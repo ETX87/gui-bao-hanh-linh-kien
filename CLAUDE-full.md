@@ -7811,6 +7811,13 @@ Nguyên văn (kèm ảnh chi tiết DH-006253-1, khoanh khối Đề xuất linh
 - Kiểm thử: typecheck 2 app. Truy vấn D1 thật để đếm đơn tồn bị chặn quyền → chưa biết số lượng; xem log `[thbSangDat]` sau deploy.
 - Mở: THB còn mở của đơn vị đã rời bước sửa — chưa có luật (để nguyên, Admin BH rút lại tay).
 
+## case-timeline gợi ý đơn cùng KTV + mã LK cho DVBH (30/11/2026) — v1.179
+
+- `routes/partnerCase.ts`: `&ktv=<ma_ktv,..≤5>&ma_lk=<mã>` → điều kiện OR thêm `p.id IN (SELECT id FROM (... ORDER BY created_at DESC LIMIT 30))`: phiếu gửi
+  `nguoi_tao` ∈ email của mã KTV (`json_each(json_array(email_dang_nhap, gmail))` — trạm có thể chỉ có `gmail`), `ma_lk` khớp, `trang_thai_cha <> 'huy_thung'`,
+  180 ngày, chưa xong (không có đơn vị, hoặc còn đơn vị không `ket_thuc%` và phiếu trả không `ktv_da_nhan` / `ket_thuc_khong_gui`). DVBH gọi qua endpoint
+  riêng `GET /cases/:id/don-lk-goi-y` (chỉ ô gợi ý mã đơn giải trình), không lẫn vào tab Bảo hành / bước 7–8.
+
 ## case-timeline nhận `ma_don` DH- cho DVBH (30/11/2026) — v1.178
 
 - `routes/partnerCase.ts` `GET /case-timeline?id=<ca>&ma_don=DH-..,DH-..` (tuỳ chọn, regex `(?<![A-Z])DH-\d{3,}`, ≤ 20): đơn cha lấy `WHERE p.case_id = ? OR p.id IN (json_each)`;

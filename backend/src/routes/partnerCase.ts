@@ -74,14 +74,40 @@ partnerCase.get("/case-timeline", async (c) => {
   // thieu LK (don KTV gui chung voi ca khac, khong mang ma ca nay) -> gop them vao ket qua. Bo qua ma DDH- (don app Dat LK).
   const maDon = [...new Set((c.req.query("ma_don") ?? "").toUpperCase().match(/(?<![A-Z])DH-\d{3,}/g) ?? [])].slice(0, 20);
 
+  // ktv + ma_lk (tuy chon, 30/11/2026 - dvbh v1.681): goi y don cho giai trinh thieu LK - them cac don CHUA XONG cung ma LK cua chinh
+  // KTV dang xu ly ca (ma_ktv ben dvbh = ktv_lien_he_bh.ma_ktv -> email -> phieu_gui_bh.nguoi_tao). Chua xong = khong huy thung, chua tach
+  // don vi HOAC con don vi chua ket thuc va phieu tra chua "KTV da nhan" / "ket thuc khong gui". 180 ngay gan nhat, toi da 30 don.
+  const ktv = [...new Set((c.req.query("ktv") ?? "").split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 5);
+  const maLk = (c.req.query("ma_lk") ?? "").trim().slice(0, 64);
+  const goiY = ktv.length > 0 && maLk !== "";
+
+  const dk: string[] = ["p.case_id = ?"];
+  const tham: unknown[] = [caseId];
+  if (maDon.length) {
+    dk.push("p.id IN (SELECT value FROM json_each(?))");
+    tham.push(JSON.stringify(maDon));
+  }
+  if (goiY) {
+    dk.push(`p.id IN (SELECT id FROM (
+        SELECT p2.id FROM phieu_sua_chua_bh p2 JOIN phieu_gui_bh g ON g.id = p2.phieu_gui_id
+        WHERE g.nguoi_tao IN (SELECT j.value FROM ktv_lien_he_bh k, json_each(json_array(k.email_dang_nhap, k.gmail)) j WHERE k.ma_ktv IN (SELECT value FROM json_each(?)) AND j.value IS NOT NULL)
+          AND p2.ma_lk = ? AND p2.trang_thai_cha <> 'huy_thung' AND p2.created_at >= datetime('now', '-180 days')
+          AND (NOT EXISTS (SELECT 1 FROM phieu_sua_chua_bh_ct u WHERE u.parent_id = p2.id)
+               OR EXISTS (SELECT 1 FROM phieu_sua_chua_bh_ct u LEFT JOIN phieu_tra_bh t ON t.id = u.phieu_tra_id
+                          WHERE u.parent_id = p2.id AND u.trang_thai NOT LIKE 'ket_thuc%'
+                            AND COALESCE(t.trang_thai, '') NOT IN ('ktv_da_nhan', 'ket_thuc_khong_gui')))
+        ORDER BY p2.created_at DESC LIMIT 30))`);
+    tham.push(JSON.stringify(ktv), maLk);
+  }
+
   const { results: parents } = await db
     .prepare(
       `SELECT p.id, p.phieu_gui_id, p.odoo_id, p.ma_lk, lk.ten_lk, p.mo_ta_loi, p.so_luong_khai, p.so_luong_thuc_nhan,
               p.ly_do_chenh_lech_sl, p.loai_doi_tru_de_xuat, p.nguon_tao, p.trang_thai_cha, p.created_at, p.case_id
        FROM phieu_sua_chua_bh p LEFT JOIN linh_kien_bh lk ON lk.ma_lk = p.ma_lk
-       WHERE p.case_id = ?${maDon.length ? " OR p.id IN (SELECT value FROM json_each(?))" : ""} ORDER BY p.created_at, p.id`,
+       WHERE ${dk.join(" OR ")} ORDER BY p.created_at, p.id`,
     )
-    .bind(...(maDon.length ? [caseId, JSON.stringify(maDon)] : [caseId]))
+    .bind(...tham)
     .all<Row>();
   if (parents.length === 0) return c.json({ case_id: caseId, don: [] });
 

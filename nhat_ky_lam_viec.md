@@ -27,6 +27,15 @@
 - Kiểm thử: typecheck BE + FE suachua, `tsc` backend app Đặt LK, `npm run build` qua. Chưa thử trên dữ liệu thật.
 - Còn mở: đơn Đổi mới có hàng về (ticket "Hàng đã về") chưa có cảnh báo riêng — Admin BH thấy ở tab 📦 Thiếu hàng (nhóm "Cần xem").
 
+## 30/11/2026 — v1.179: case-timeline gợi ý đơn chưa xong cùng mã LK của KTV (DVBH giải trình thiếu LK)
+
+- Yêu cầu (chủ hệ thống, bên DVBH): "danh sách DDH- và DH- đề xuất hiện thêm cả các đơn cùng mã linh kiện của chính ktv đang xử lý ... thì load cả các mã DH-
+  của ktv đó đang chưa xong".
+- Đã làm: `GET /api/partner/v1/case-timeline` thêm `ktv=<ma_ktv,..>&ma_lk=<mã>` (tuỳ chọn) → gộp thêm ≤ 30 đơn cha CHƯA XONG cùng mã LK do KTV đó gửi
+  (`ktv_lien_he_bh` email_dang_nhap + gmail → `phieu_gui_bh.nguoi_tao`): không `huy_thung`, chưa tách đơn vị hoặc còn đơn vị chưa kết thúc mà phiếu trả chưa
+  "KTV đã nhận" / "kết thúc không gửi"; 180 ngày gần nhất.
+- Kiểm thử: typecheck; chạy câu SQL trên D1 thật (chỉ đọc) với KTV thanhlv.trambhptdv-hcm + LK 2008010460 → 9 đơn (13 đơn trừ 4 huỷ thùng), 738 dòng đọc.
+
 ## 30/11/2026 — v1.178: API case-timeline nhận thêm mã đơn DH- (DVBH giải trình thiếu LK)
 
 - Yêu cầu (chủ hệ thống, bên DVBH): "phát sinh thêm trường hợp thiếu linh kiện do đơn bảo hành gửi trả ktv chưa có linh kiện để trả" → DVBH v1.680 cho GS chọn /
