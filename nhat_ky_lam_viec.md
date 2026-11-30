@@ -3,6 +3,12 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.182: Đổi tên khối đặt bù để không trùng khối đề xuất cấp LK cho NV
+
+- Phát hiện khi kiểm tra v1.181 trên production (DH-002497-1, Sửa chữa, đã sửa xong, chờ gộp phiếu trả): chi tiết đơn có 2 khối cùng tên "🔩 Đề xuất linh kiện"
+  (lịch sử cấp LK cho NV + khối đặt bù mới). Đổi tên khối đặt bù thành "🔩 Đề xuất linh kiện — đặt bù kho".
+- Kiểm thử v1.181 trên production (tài khoản Admin hệ thống): nút "+ Đề xuất linh kiện" hiện ở đơn trên, form "Đề xuất linh kiện (đặt bù kho)" mở đúng — đóng, không gửi.
+
 ## 30/11/2026 — v1.181: Gộp nút "+ Đề xuất linh kiện" cho Admin BH ở mọi bước (thay báo thiếu)
 
 - Yêu cầu (nguyên văn): (1) "với đơn không gửi sửa chữa thì sẽ hiện chức năng đề xuất linh kiện thay cho báo thiếu linh kiện => khi báo như vậy sẽ đi theo luồng thiếu lk bình thường cho đến khi lk bên linh kiện app được kế toán duyệt" (2) "nhưng admin bh đang báo không thấy hiện nút đặt lk đề xuất (với trường hợp này) nên mở nút báo thiếu lk hay gộp chung vào mục tạo lk đề xuất cho admin BH"

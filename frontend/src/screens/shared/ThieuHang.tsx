@@ -113,7 +113,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   const chuaXem = rows.filter((r) => !r.da_xem && !THIEU_HANG_MO.includes(r.trang_thai) && r.trang_thai !== "Da huy");
   return (
     <Section
-      title={doiTra ? `🔩 Đề xuất linh kiện (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
+      title={doiTra ? `🔩 Đề xuất linh kiện — đặt bù kho (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
       right={
         <>
           {doiTra?.duocDeXuat && (

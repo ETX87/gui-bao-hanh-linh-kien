@@ -7880,4 +7880,4 @@ Nguyên văn: (1) "với đơn không gửi sửa chữa thì sẽ hiện chức
   `tu_choi` / `chuyen_kho` (`DA_KET_THUC`), phiếu trả đã qua KT (`PHIEU_TRA_DA_DUYET`). `routes/thieuHang.ts` đổi thông báo lỗi tương ứng.
 - FE `UnitDetailModal.tsx`: `ThieuHangSection` có `doiTra` cho mọi đơn vị `trang_thai !== 'cho_chan_doan'` (điều kiện nút giống backend); bước NV sửa giữ khối lịch sử.
   Tiêu đề khối "🔩 Đề xuất linh kiện", form "Đề xuất linh kiện (đặt bù kho)".
-
+- v1.182: khối đặt bù đổi tên "🔩 Đề xuất linh kiện — đặt bù kho" (đơn từng qua NV sửa có thêm khối lịch sử cấp LK cùng tên). Kiểm tra production v1.181 trên DH-002497-1: nút + form đặt bù hiện đúng.
