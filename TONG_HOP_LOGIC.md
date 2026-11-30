@@ -120,8 +120,14 @@ mỗi mã case = 1 xác, ghép 1–1 qua 3 lượt mã B → mã A/C → lệch 
 lệch mã / trong thùng khác / đã trả / đã có kết quả / không phải xác trả / chưa đủ ĐK / thừa / không có); chỉ dòng khớp (+ A/C nếu tick) qua được
 luật thùng mới vào thùng (có sẵn hoặc tạo mới), ghi kiện theo ô "Số thùng" (ô gộp áp cho cả nhóm). Quy trình: `du an sua chua bao hanh/Quy-trinh-doi-chieu-BBBG-tra-xac_26-11-2026.md`.
 
+**Kiểm soát xác / đối chiếu tồn kho xác** (v1.174, tab "📊 Kiểm soát xác" + "📋 Tất cả xác" — `GET /api/tra-xac/kiem-soat`, `/xac?nhom=tat_ca`):
+tình trạng xác = chờ gom (chưa thùng, chưa kết quả) · trong thùng nháp · chờ KT duyệt · đã trả (thùng KT duyệt) · xử lý khác (có kết quả ngoài thùng).
+"Chưa trả" = 3 trạng thái đầu; tuổi = số ngày lịch từ **ngày phát sinh xác** (đơn vị KTV gửi: Kho nhận thùng, không có thì lúc tạo đơn vị; xác sau sửa
+chữa: Admin xác nhận tiêu hao / Kho xuất LK); mốc < 30 ngày / 30 – 90 / > 90. Tốc độ trả theo đối tác = TB ngày phát sinh → KT duyệt thùng. Tốc độ KT
+duyệt = TB giờ SLA (bỏ Chủ nhật) mỗi lần gửi KT → KT duyệt / trả lại (bỏ "Huỷ gửi"). Phạm vi theo miền; vai trò Trả xác chỉ đối tác được gán.
+
 **Cảnh báo tồn trả xác** (v1.173, thẻ "Cảnh báo đơn tồn" — `lib/canhBao.ts`): "Xác tồn chưa vào thùng trả đối tác" (Admin BH, điều kiện = Xác chờ gom,
-cảnh báo > 30 ngày lịch, đỏ > 60 ngày) và "Thùng trả xác chờ Kế toán xác nhận" (Kế toán + Admin BH theo dõi, cảnh báo > 16h giờ SLA bỏ Chủ nhật, đỏ > 32h;
+cảnh báo > 30 ngày lịch tính từ ngày phát sinh xác, đỏ > 60 ngày) và "Thùng trả xác chờ Kế toán xác nhận" (Kế toán + Admin BH theo dõi, cảnh báo > 16h giờ SLA bỏ Chủ nhật, đỏ > 32h;
 mốc = `gui_kt_luc`). Các giai đoạn khác giữ ngưỡng 24h / 72h.
 
 ## 7. Lịch chạy tự động

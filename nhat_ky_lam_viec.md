@@ -3,6 +3,28 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.174: Kiểm soát xác linh kiện + Đối chiếu tồn kho xác
+
+- Yêu cầu (nguyên văn): "1.Kiểm soát xác linh kiện 2/Đối chiếu tồn kho xác linh kiện. Tuân thủ các nguyên tắc xây dựng phần mềm đã nót
+Tôi muốn khi vào app có thể xem đc, hiện tại còn bao nhiêu xác chưa trả, xác tồn chia theo các mốc dưới 1 tháng, 1 - 3 tháng, trên 3 tháng, xác đã trả xong, xác đang chờ kế toán duyệt, tốc độ trả xác theo hãng, tốc độ kế toán duyệt xác tb (theo giờ làm việc). các số liệu đề có thể click vào để vào trực tiếp ds xác (filter theo danh sách đó), tải về được theo ds filter để tiện đối soát"
+- Đã làm:
+  - Màn **Trả xác › 📊 Kiểm soát xác** (Admin BH, Trả xác, Kế toán, Giám sát, View, Admin hệ thống): ô số xác chưa trả (= chờ gom + trong thùng nháp
+    + chờ Kế toán duyệt) chia theo tuổi **dưới 1 tháng / 1 – 3 tháng / trên 3 tháng**, xác đã trả xong (KT duyệt thùng), xác chờ KT duyệt, xác xử lý khác;
+    **tốc độ Kế toán duyệt** (TB 30 ngày, TB từ đầu, lâu nhất — giờ SLA hệ thống, không tính Chủ nhật; mỗi lần gửi KT → KT duyệt / trả lại, bỏ lần
+    Admin "Huỷ gửi"); bảng **theo hãng / đối tác** (chưa trả, chờ KT, đã trả, đã trả 30 ngày, TB số ngày phát sinh → trả, xác chưa trả lâu nhất) có
+    sắp xếp tiêu đề + ô tìm không dấu; điện thoại thành thẻ.
+  - Mọi con số bấm được → tab mới **📋 Tất cả xác** lọc sẵn (`?tt=` tình trạng, `?moc=` mốc tồn, `?doi_tac=`, `?tra=30n`). Danh sách thêm cột Tình trạng,
+    Phát sinh · số ngày tồn (vàng ≥ 30, đỏ > 90), Thùng · EO, KT duyệt trả; lọc Excel trên tiêu đề (chọn nhiều) + bộ lọc nhanh; **⬇ Tải Excel** đúng
+    danh sách đang lọc, sheet "Doi soat xac" thêm cột tình trạng, ngày phát sinh, số ngày tồn, mốc tồn, thùng, EO, gửi KT, KT duyệt.
+  - Backend `routes/xac.ts`: `GET /api/tra-xac/kiem-soat`; `GET /api/tra-xac/xac?nhom=tat_ca` (lọc `tt`, `moc`, `thung`, `ps`, `tra`). Ngày phát sinh xác
+    dùng chung `lib/xac.ts` `XAC_NGAY_PS_*` (Kho nhận thùng / xác nhận tiêu hao / Kho xuất LK); cảnh báo "Xác tồn" v1.173 đổi sang cùng mốc này
+    (trước dùng lần cập nhật cuối của đơn vị — dễ bị làm mới). `useListFilters` nhận giá trị lọc ban đầu.
+- Kiểm thử: typecheck BE + FE; local D1 (12 xác mẫu): tổng hợp 6 chưa trả (1 chờ gom · 3 thùng nháp · 2 chờ KT, cả 6 ở mốc 1 – 3 tháng), 1 đã trả,
+  5 xử lý khác; lọc `tt+moc`, `tt+doi_tac` (Karofi 4 = bảng), `da_tra+30n`, sắp xếp ngày phát sinh đều khớp; bấm "Chưa trả 4" của Karofi mở đúng 4 xác
+  lọc sẵn; Tải Excel lấy đủ danh sách lọc; giao diện 1440px + 375px.
+- Còn mở: "giờ làm việc" đang hiểu = giờ SLA hệ thống (24h liên tục bỏ Chủ nhật) — chưa chốt có phải khung 8h–17h hay không; "hãng" đang hiểu = đối tác
+  nhận xác của đơn; số liệu tính từ đầu (không chọn kỳ) trừ cột "30 ngày"; xác đơn trước 01/11/2026 nằm ở "xử lý khác".
+
 ## 30/11/2026 — v1.173: Thẻ "Cảnh báo đơn tồn" thêm xác tồn + thùng trả xác chờ Kế toán
 
 - Yêu cầu (nguyên văn): "tồn xác và chờ kế toán xác nhận xác đã đẩy lên popup cảnh báo tồn chưa?" → "Thêm vào cảnh báo" → "cảnh báo với xác quá 30 ngày chưa xử lý với admin bh + cảnh báo quá 16h chưa xác nhận phiếu trả xác với kế toán."

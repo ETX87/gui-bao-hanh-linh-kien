@@ -11,7 +11,8 @@ import { kwClause, tenOf, tenLkOf } from "../lib/search";
 import { HUONG_CO_XAC_SQL } from "../lib/constants";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { normVi } from "../lib/timKiem";
-import { XAC_CHO_GOM, XAC_DX_CHO_GOM, XAC_KQ, XAC_KQ_LABEL, XAC_KQ_SQL, laDx } from "../lib/xac";
+import { XAC_CHO_GOM, XAC_DX_CHO_GOM, XAC_KQ, XAC_KQ_LABEL, XAC_KQ_SQL, XAC_NGAY_PS_D, XAC_NGAY_PS_U, laDx } from "../lib/xac";
+import { parseVn, slaHoursBetween, nowVnMs } from "../lib/sla";
 import { DOI_TAC_ID_SQL, doiTacXacCuaToi } from "../lib/doiTac";
 import { ghepBbbg, KL_NHAN, moTaXac, type BbbgDong, type XacUngVien } from "../lib/ghepBbbg";
 
@@ -48,14 +49,16 @@ function xacFrom(condU: string, condD: string): string {
     SELECT u.id, CASE WHEN u.huong_xu_ly = 'xac_nhan_tru_no' THEN 'tru_no' ELSE 'doi_moi' END AS loai, u.id AS unit_id, u.parent_id, 1 AS so_luong, p.ma_lk, u.ma_lk_nhan, ${LK_XAC} AS ma_lk_xac,
       u.ma_lk_thuc_te, ${LK_DOI} AS ma_lk_doi, p.case_id, p.mien, p.mo_ta_loi, p.tim_kiem, g.nguoi_tao AS ktv, ${KH_CASE} AS khach_hang,
       u.trang_thai, u.xac_tt, u.thung_xac_id, u.xac_xl_boi, u.xac_xl_luc, u.xac_xl_ghi_chu, u.nguoi_sua_chua,
-      u.created_at, u.updated_at, COALESCE(u.xac_xl_luc, u.updated_at) AS ngay_xl, ${DOI_TAC_ID_SQL("p")} AS doi_tac_id, u.xac_kien AS kien
+      u.created_at, u.updated_at, COALESCE(u.xac_xl_luc, u.updated_at) AS ngay_xl, ${DOI_TAC_ID_SQL("p")} AS doi_tac_id, u.xac_kien AS kien,
+      ${XAC_NGAY_PS_U} AS ngay_ps
     FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
     WHERE ${condU}
     UNION ALL
     SELECT d.id, 'sua_chua', d.unit_id, u.parent_id, COALESCE(d.sl_dung, d.so_luong), p.ma_lk, u.ma_lk_nhan, d.ma_lk,
       d.ma_lk, d.ma_lk, p.case_id, p.mien, p.mo_ta_loi, p.tim_kiem, g.nguoi_tao, ${KH_CASE},
       u.trang_thai, d.xac_tt, d.thung_xac_id, d.xac_xl_boi, d.xac_xl_luc, d.xac_xl_ghi_chu, u.nguoi_sua_chua,
-      d.created_at, COALESCE(d.kho_xuat_luc, d.updated_at), COALESCE(d.xac_xl_luc, d.kho_xuat_luc, d.updated_at), ${DOI_TAC_ID_SQL("p")}, d.xac_kien
+      d.created_at, COALESCE(d.kho_xuat_luc, d.updated_at), COALESCE(d.xac_xl_luc, d.kho_xuat_luc, d.updated_at), ${DOI_TAC_ID_SQL("p")}, d.xac_kien,
+      ${XAC_NGAY_PS_D}
     FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id
       LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
     WHERE ${condD}
@@ -68,6 +71,7 @@ const XAC_COLS = `x.id, x.loai, x.unit_id, x.parent_id, x.so_luong, x.ma_lk, x.m
 const XAC_NGOAI_U = `u.huong_xu_ly IN (${HUONG_CO_XAC_SQL}) AND u.xac_tt IN (${XAC_KQ_SQL})`;
 const XAC_NGOAI_D = `d.xac_tt IN (${XAC_KQ_SQL})`;
 
+
 // 16/11/2026: loc kieu Excel giong Don BH - loai xac, ket qua, LK A / B / C, KTV gui, NV sua, mien + loc chu tren cot + sap xep.
 const LOC_UNIT = { doi_tac: "(SELECT dt.ten FROM doi_tac_bh dt WHERE dt.id = x.doi_tac_id)", loai: "x.loai", kq: "x.xac_tt", nguoi_gui: "x.ktv", nv: "x.nguoi_sua_chua", lk_a: "x.ma_lk", lk_b: "x.ma_lk_xac", lk: "x.ma_lk_doi", mien: "x.mien" };
 const TXT_UNIT = {
@@ -77,6 +81,20 @@ const TXT_UNIT = {
 };
 const SORT_UNIT: Record<string, string> = { doi_tac: "(SELECT dt.ten FROM doi_tac_bh dt WHERE dt.id = x.doi_tac_id)", id: "x.id", loai: "x.loai", lk: "x.ma_lk_xac", c: "x.ma_lk_doi", sl: "x.so_luong", ktv: "x.ktv", case: "x.case_id", mien: "x.mien", cn: "x.updated_at", xl: "x.ngay_xl", kq: "x.xac_tt" };
 const UNIT_KW = ["x.id", "x.unit_id", "x.case_id", "x.ma_lk", "x.ma_lk_xac", tenLkOf("x.ma_lk_xac"), "x.ktv", tenOf("x.ktv"), "x.mo_ta_loi"];
+
+// 30/11/2026 (v1.174) - "Kiểm soát xác linh kiện / Đối chiếu tồn kho xác": TAT CA xac (cho gom + trong thung + da xu ly khac),
+// kem tinh trang (TT_XAC) + moc tuoi xac chua tra (MOC_XAC, tinh tu ngay phat sinh xac x.ngay_ps - lib/xac.ts XAC_NGAY_PS_*).
+const XAC_ALL_U = `((${XAC_CHO_GOM}) OR u.thung_xac_id IS NOT NULL OR (${XAC_NGOAI_U}))`;
+const XAC_ALL_D = `((${XAC_DX_CHO_GOM}) OR d.thung_xac_id IS NOT NULL OR (${XAC_NGOAI_D}))`;
+const XAC_ALL_FROM = `${xacFrom(XAC_ALL_U, XAC_ALL_D)} LEFT JOIN thung_xac_bh tx ON tx.id = x.thung_xac_id`;
+// cho_gom | thung_nhap | cho_kt | da_tra | ngoai. "Chua tra" = cho_gom + thung_nhap + cho_kt.
+const TT_XAC = `(CASE WHEN x.thung_xac_id IS NULL THEN (CASE WHEN x.xac_tt IS NULL THEN 'cho_gom' ELSE 'ngoai' END)
+  WHEN tx.trang_thai = 'da_duyet' THEN 'da_tra' WHEN tx.trang_thai = 'cho_ke_toan' THEN 'cho_kt' ELSE 'thung_nhap' END)`;
+const TUOI_XAC = "(julianday('now', '+7 hours') - julianday(x.ngay_ps))"; // so ngay lich tu khi phat sinh xac
+// Moc tuoi: duoi 1 thang (< 30 ngay) | 1 - 3 thang (30 - 90 ngay) | tren 3 thang (> 90 ngay); xac da tra / xu ly khac = NULL.
+const MOC_XAC = `(CASE WHEN ${TT_XAC} IN ('cho_gom','thung_nhap','cho_kt') THEN (CASE WHEN ${TUOI_XAC} < 30 THEN 'duoi_1t' WHEN ${TUOI_XAC} <= 90 THEN '1_3t' ELSE 'tren_3t' END) END)`;
+const LOC_ALL = { ...LOC_UNIT, tt: TT_XAC, moc: MOC_XAC, thung: "x.thung_xac_id" };
+const SORT_ALL: Record<string, string> = { ...SORT_UNIT, tt: TT_XAC, ps: "x.ngay_ps", tra: "tx.kt_luc", thung: "x.thung_xac_id" };
 
 async function logThung(db: D1Database, id: string, tu: string | null, den: string | null, actor: string, ghi: string) {
   await db.prepare("INSERT INTO thung_xac_log_bh (thung_id, tu_trang_thai, den_trang_thai, nguoi_thuc_hien, thoi_gian, ghi_chu) VALUES (?, ?, ?, ?, ?, ?)").bind(id, tu, den, actor, nowVN(), ghi).run();
@@ -130,26 +148,125 @@ xac.get("/xac", async (c) => {
   const user = c.get("user");
   const pv = await doiTacXacCuaToi(c.env.DB, user);
   if (pv === undefined && !user.la_view && !user.la_giam_sat) return c.json({ error: "FORBIDDEN" }, 403);
-  const nhom = c.req.query("nhom") === "ngoai" ? "ngoai" : "cho_gom";
+  const nq = c.req.query("nhom");
+  const nhom = nq === "ngoai" ? "ngoai" : nq === "tat_ca" ? "tat_ca" : "cho_gom";
+  const tatCa = nhom === "tat_ca";
   const { limit, offset } = parsePage(c, 20, 500);
   const ms0 = mienScope(user, "x");
   const pvs = PV_SQL("x.doi_tac_id", pv);
   const ms = { sql: ms0.sql + pvs.sql, binds: [...ms0.binds, ...pvs.binds] };
-  const base = `${nhom === "ngoai" ? xacFrom(XAC_NGOAI_U, XAC_NGOAI_D) : xacFrom(XAC_CHO_GOM, XAC_DX_CHO_GOM)} WHERE 1 = 1${ms.sql}`;
-  if (c.req.query("loc_only")) return c.json({ loc: await distinctOpts(c.env.DB, LOC_UNIT, base, ms.binds) });
+  const base = `${tatCa ? XAC_ALL_FROM : nhom === "ngoai" ? xacFrom(XAC_NGOAI_U, XAC_NGOAI_D) : xacFrom(XAC_CHO_GOM, XAC_DX_CHO_GOM)} WHERE 1 = 1${ms.sql}`;
+  const locMap = tatCa ? LOC_ALL : LOC_UNIT;
+  if (c.req.query("loc_only")) return c.json({ loc: await distinctOpts(c.env.DB, locMap, base, ms.binds) });
   const kw = kwClause(c.req.query("q"), UNIT_KW, ["x.tim_kiem"]);
-  const f = joinF(eqFilters(c, LOC_UNIT), timeFilter(c, "x.updated_at"), timeFilter(c, "x.ngay_xl", "xl"), textFilters(c, TXT_UNIT));
-  const so = sortParam(c, SORT_UNIT);
+  const f = joinF(
+    eqFilters(c, locMap),
+    timeFilter(c, "x.updated_at"),
+    timeFilter(c, "x.ngay_xl", "xl"),
+    ...(tatCa ? [timeFilter(c, "x.ngay_ps", "ps"), timeFilter(c, "tx.kt_luc", "tra")] : []),
+    textFilters(c, TXT_UNIT),
+  );
+  const so = sortParam(c, tatCa ? SORT_ALL : SORT_UNIT);
   // Thung dang sua (de them xac): chi lay xac cung mien voi thung (mien NULL thi khong rang buoc).
   const mienThung = c.req.query("mien_thung");
   const mt = mienThung ? { sql: " AND (x.mien = ? OR x.mien IS NULL)", binds: [mienThung] } : { sql: "", binds: [] as string[] };
   const where = `${base}${kw.sql}${f.sql}${mt.sql}`;
   const binds = [...ms.binds, ...kw.binds, ...f.binds, ...mt.binds];
   const [rows, tot] = await Promise.all([
-    c.env.DB.prepare(`SELECT ${XAC_COLS} ${where} ORDER BY ${so ? `${so.expr} ${so.dir}, ` : nhom === "ngoai" ? "x.ngay_xl DESC, " : ""}x.updated_at, x.id LIMIT ? OFFSET ?`).bind(...binds, limit, offset).all(),
+    c.env.DB.prepare(
+      `SELECT ${XAC_COLS}${tatCa ? `, x.ngay_ps, ${TT_XAC} AS tinh_trang, CAST(${TUOI_XAC} AS INTEGER) AS tuoi_ngay, tx.trang_thai AS thung_tt, tx.ma_eo AS thung_eo, tx.gui_kt_luc AS thung_gui_kt, tx.kt_luc AS ngay_tra` : ""} ${where}
+       ORDER BY ${so ? `${so.expr} ${so.dir}, ` : nhom === "ngoai" ? "x.ngay_xl DESC, " : tatCa ? "x.ngay_ps, " : ""}x.updated_at, x.id LIMIT ? OFFSET ?`,
+    )
+      .bind(...binds, limit, offset)
+      .all(),
     c.env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(x.so_luong), 0) AS sl ${where}`).bind(...binds).first<{ n: number; sl: number }>(),
   ]);
   return c.json({ xac: rows.results, total: tot?.n ?? 0, tong_sl: tot?.sl ?? 0 });
+});
+
+// ---- Kiem soat xac linh kien (30/11/2026, v1.174) ----
+// Nguyen van: "Kiểm soát xác linh kiện / Đối chiếu tồn kho xác linh kiện ... bao nhiêu xác chưa trả, xác tồn chia theo các mốc dưới 1 tháng,
+// 1 - 3 tháng, trên 3 tháng, xác đã trả xong, xác đang chờ kế toán duyệt, tốc độ trả xác theo hãng, tốc độ kế toán duyệt xác tb (theo giờ làm việc)".
+// Cung pham vi voi danh sach (mien + doi tac duoc gan cua vai tro Tra xac). FE bam so -> GET /xac?nhom=tat_ca + bo loc tt / moc / doi_tac.
+xac.get("/kiem-soat", async (c) => {
+  const user = c.get("user");
+  if (!canView(user)) return c.json({ error: "FORBIDDEN" }, 403);
+  const pv = await doiTacXacCuaToi(c.env.DB, user);
+  const pvXem: PhamVi = isKt(user) || user.la_view || user.la_giam_sat ? null : pv;
+  const ms0 = mienScope(user, "x");
+  const pvs = PV_SQL("x.doi_tac_id", pvXem);
+  const binds = [...ms0.binds, ...pvs.binds];
+  const where = `${XAC_ALL_FROM} WHERE 1 = 1${ms0.sql}${pvs.sql}`;
+  const DT = "(SELECT dt.ten FROM doi_tac_bh dt WHERE dt.id = x.doi_tac_id)";
+  const CHUA = "('cho_gom','thung_nhap','cho_kt')";
+  const ms1 = mienScope(user, "t");
+  const pvt = PV_SQL("t.doi_tac_id", pvXem);
+  const [theoTt, theoDt, logs] = await Promise.all([
+    c.env.DB.prepare(`SELECT tt, moc, COUNT(*) AS n, SUM(sl) AS sl FROM (SELECT ${TT_XAC} AS tt, ${MOC_XAC} AS moc, x.so_luong AS sl ${where}) GROUP BY tt, moc`)
+      .bind(...binds)
+      .all<{ tt: string; moc: string | null; n: number; sl: number }>(),
+    // Theo hang / doi tac: chua tra, cho KT, da tra; TB so ngay (lich) tu phat sinh xac -> KT duyet thung; xac chua tra lau nhat.
+    c.env.DB.prepare(
+      `SELECT dt, SUM(tt IN ${CHUA}) AS chua_tra, SUM(tt = 'cho_kt') AS cho_kt, SUM(tt = 'da_tra') AS da_tra,
+              SUM(tt = 'da_tra' AND tra >= date('now', '+7 hours', '-29 days')) AS da_tra_30,
+              AVG(CASE WHEN tt = 'da_tra' THEN julianday(tra) - julianday(ps) END) AS tb_ngay_tra,
+              MAX(CASE WHEN tt IN ${CHUA} THEN tuoi END) AS lau_nhat
+       FROM (SELECT ${DT} AS dt, ${TT_XAC} AS tt, x.ngay_ps AS ps, tx.kt_luc AS tra, ${TUOI_XAC} AS tuoi ${where})
+       WHERE tt <> 'ngoai' GROUP BY dt ORDER BY chua_tra DESC, da_tra DESC`,
+    )
+      .bind(...binds)
+      .all<{ dt: string | null; chua_tra: number; cho_kt: number; da_tra: number; da_tra_30: number; tb_ngay_tra: number | null; lau_nhat: number | null }>(),
+    c.env.DB.prepare(
+      `SELECT l.thung_id, l.tu_trang_thai AS tu, l.den_trang_thai AS den, l.thoi_gian, l.ghi_chu FROM thung_xac_log_bh l JOIN thung_xac_bh t ON t.id = l.thung_id
+       WHERE 1 = 1${ms1.sql}${pvt.sql} ORDER BY l.thung_id, l.thoi_gian, l.id`,
+    )
+      .bind(...ms1.binds, ...pvt.binds)
+      .all<{ thung_id: string; tu: string | null; den: string | null; thoi_gian: string; ghi_chu: string | null }>(),
+  ]);
+  // Toc do Ke toan duyet: moi lan "gui KT -> KT duyet / KT tra lai" trong nhat ky thung, gio lam viec = gio SLA he thong (24h lien tuc bo
+  // Chu nhat - lib/sla.ts). "Huỷ gửi Kế toán" (Admin rut lai) khong tinh.
+  const cut30 = nowVnMs() - 30 * 86400_000;
+  const kt = { n: 0, sum: 0, max: 0, n30: 0, sum30: 0, duyet: 0, tra_lai: 0 };
+  let cur = "";
+  let since: number | null = null;
+  for (const l of logs.results) {
+    if (l.thung_id !== cur) {
+      cur = l.thung_id;
+      since = null;
+    }
+    if (l.tu === "cho_ke_toan" && l.den !== "cho_ke_toan") {
+      const huy = (l.ghi_chu || "").startsWith("Huỷ gửi");
+      if (since !== null && !huy) {
+        const b = parseVn(l.thoi_gian);
+        const h = slaHoursBetween(since, b);
+        kt.n++;
+        kt.sum += h;
+        kt.max = Math.max(kt.max, h);
+        if (b >= cut30) {
+          kt.n30++;
+          kt.sum30 += h;
+        }
+        if (l.den === "da_duyet") kt.duyet++;
+        else kt.tra_lai++;
+      }
+      since = null;
+    }
+    if (l.den === "cho_ke_toan" && l.tu !== "cho_ke_toan") since = parseVn(l.thoi_gian);
+  }
+  const r1 = (v: number | null | undefined) => (v == null ? null : Math.round(v * 10) / 10);
+  return c.json({
+    theo_tt: theoTt.results,
+    theo_doi_tac: theoDt.results.map((r) => ({ ...r, tb_ngay_tra: r1(r.tb_ngay_tra), lau_nhat: r.lau_nhat == null ? null : Math.floor(r.lau_nhat) })),
+    kt_duyet: {
+      so_lan: kt.n,
+      tb_gio: kt.n ? r1(kt.sum / kt.n) : null,
+      lau_nhat_gio: kt.n ? r1(kt.max) : null,
+      so_lan_30: kt.n30,
+      tb_gio_30: kt.n30 ? r1(kt.sum30 / kt.n30) : null,
+      duyet: kt.duyet,
+      tra_lai: kt.tra_lai,
+    },
+  });
 });
 
 // Ket qua xac ngoai thung (hang loat): 'ngoai' | 'tieu_huy' | 'that_lac' | 'khong_co'; dua_lai = ve danh sach cho gom.

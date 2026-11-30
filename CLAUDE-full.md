@@ -7763,3 +7763,15 @@ Mở: chưa đổi bảng màu toàn app sang phong cách Apple (skill giao-dien
   - `thung_xac_kt`: `thung_xac_bh.trang_thai = 'cho_ke_toan'`, mốc `COALESCE(gui_kt_luc, updated_at)`; 16h SLA, đỏ 32h; TB từ `thung_xac_log_bh`.
 - Mở: mức đỏ gấp đôi là tạm đặt; vai trò Trả xác thuần chưa có trong thẻ.
 - `lib/sla.ts`: export `nowVnMs`.
+
+## Kiểm soát xác linh kiện + Đối chiếu tồn kho xác (30/11/2026) — v1.174
+
+- Nguyên văn: "1.Kiểm soát xác linh kiện 2/Đối chiếu tồn kho xác linh kiện. Tuân thủ các nguyên tắc xây dựng phần mềm đã nót
+Tôi muốn khi vào app có thể xem đc, hiện tại còn bao nhiêu xác chưa trả, xác tồn chia theo các mốc dưới 1 tháng, 1 - 3 tháng, trên 3 tháng, xác đã trả xong, xác đang chờ kế toán duyệt, tốc độ trả xác theo hãng, tốc độ kế toán duyệt xác tb (theo giờ làm việc). các số liệu đề có thể click vào để vào trực tiếp ds xác (filter theo danh sách đó), tải về được theo ds filter để tiện đối soát"
+- Đã chốt khi làm (người dùng chưa trả lời — ghi "mở" ở nhật ký): giờ làm việc = giờ SLA hệ thống (bỏ Chủ nhật); hãng = đối tác nhận xác; 1 tháng = 30 ngày,
+  3 tháng = 90 ngày; số liệu từ đầu.
+- BE `routes/xac.ts`: `XAC_ALL_FROM` (cho gom ∪ trong thùng ∪ ngoài thùng, LEFT JOIN `thung_xac_bh tx`), `TT_XAC`, `TUOI_XAC`, `MOC_XAC`, `LOC_ALL`, `SORT_ALL`;
+  `xacFrom` thêm cột `ngay_ps`. `GET /kiem-soat` trả `theo_tt[] (tt, moc, n, sl)`, `theo_doi_tac[]`, `kt_duyet {so_lan, tb_gio, lau_nhat_gio, so_lan_30, tb_gio_30, duyet, tra_lai}`.
+- `lib/xac.ts` `XAC_NGAY_PS_U/D`; `lib/canhBao.ts` giai đoạn `xac_cho_gom` dùng cùng mốc; TB `thung_xac_kt` bỏ lần "Huỷ gửi".
+- FE `TraXacScreen.tsx`: `KiemSoatXac`, `XacTatCa`, `XacBrowser` prop `tatCa` + `init`; `FilterBar.useListFilters(locPath, keys, init?)`.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.174.

@@ -129,13 +129,14 @@ export interface ListFilters {
 }
 
 // locPath: duong dan API danh sach (co the kem query co dinh, vd "/phieu-tra?trang_thai=nhap").
-export function useListFilters(locPath: string | null, keys: string[]): ListFilters {
+// init (30/11/2026): gia tri loc ban dau - VD bam 1 con so o man Kiem soat xac mo danh sach da loc san.
+export function useListFilters(locPath: string | null, keys: string[], init?: Record<string, string>): ListFilters {
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
   // 04/11/2026: o loc "ktv" dong bo voi tham so ?ktv= tren URL (menu 2 danh sach KTV ben canh sidebar).
   const urlKtv = useRoute().query.get("ktv") || "";
   const hasKtv = keys.includes("ktv");
-  const [values, setValues] = useState<Record<string, string>>(() => (hasKtv && urlKtv ? { ktv: urlKtv } : ({} as Record<string, string>)));
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...(init || {}), ...(hasKtv && urlKtv ? { ktv: urlKtv } : {}) }));
   const [loc, setLoc] = useState<Record<string, string[]>>({});
   const [sortSt, setSortSt] = useState<{ k: string; d: "asc" | "desc" }>({ k: "", d: "asc" });
   const [tick, setTick] = useState(0);

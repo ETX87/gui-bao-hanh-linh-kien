@@ -3,7 +3,8 @@ import { TabScreen, type TabDef } from "../../ui/TabScreen";
 import { useListFilters, withQuery, KHOANG_DEF, LK_A_DEF, LK_B_DEF, LK_C_DEF, type FilterDef } from "../../ui/FilterBar";
 import { ExcelToolbar, colsFilterKeys, type FilterCol } from "../../ui/ColumnFilter";
 import { GroupedDonView, DonViewToggle, useDonViewMode, type GroupRow } from "../../ui/GroupedDonView";
-import { Card, Badge, Btn, Input, Textarea, Field, Spinner, EmptyState } from "../../ui/primitives";
+import { Card, Badge, Btn, Input, Textarea, Field, Spinner, EmptyState, StatCard } from "../../ui/primitives";
+import { useRoute } from "../../router/Router";
 import { Modal } from "../../ui/Modal";
 import { Table, type Column } from "../../ui/Table";
 import { Pagination } from "../../ui/Pagination";
@@ -57,6 +58,14 @@ export interface XacRow {
   doi_tac_id?: number | null; // 16/11/2026 (v1.142): doi tac cua don bao hanh (Admin chot > CRM)
   doi_tac?: string | null;
   kien?: string | null; // 26/11/2026 (v1.162): so kien (thung vat ly) khi xac nam trong thung TX
+  // 30/11/2026 (v1.174) - chi co o danh sach "Tất cả xác" (nhom=tat_ca)
+  ngay_ps?: string | null; // ngay phat sinh xac (Kho nhan thung / xac nhan tieu hao / Kho xuat LK)
+  tinh_trang?: string; // cho_gom | thung_nhap | cho_kt | da_tra | ngoai
+  tuoi_ngay?: number | null;
+  thung_tt?: string | null;
+  thung_eo?: string | null;
+  thung_gui_kt?: string | null;
+  ngay_tra?: string | null; // KT duyet thung
 }
 interface ThungXac {
   id: string;
@@ -122,6 +131,17 @@ const XL_DEF: FilterDef = { key: "xl", label: "Ngày xử lý (từ → đến)"
 const DOI_TAC_DEF: FilterDef = { key: "doi_tac", label: "Đối tác", noneLabel: "Chưa có đối tác" };
 const XAC_DEFS: FilterDef[] = [XL_DEF, DOI_TAC_DEF, LOAI_DEF, KQ_DEF, NGUOI_GUI, NV_DEF, LK_A_DEF, LK_XAC_DEF, LK_C_DEF, MIEN_DEF, { ...KHOANG_DEF, label: "Cập nhật" }];
 const XAC_KEYS = [...XAC_DEFS.map((d) => d.key), "f_id", "f_case", "f_mota"];
+// 30/11/2026 (v1.174) "Kiểm soát xác / Đối chiếu tồn kho xác": danh sach TAT CA xac + tinh trang + moc ton (= BE routes/xac.ts TT_XAC / MOC_XAC).
+export const TT_XAC_LABEL: Record<string, string> = { cho_gom: "Chờ gom thùng", thung_nhap: "Trong thùng nháp", cho_kt: "Chờ KT duyệt", da_tra: "Đã trả xong", ngoai: "Đã xử lý khác" };
+const TT_XAC_TONE: Record<string, "amber" | "orange" | "blue" | "green" | "gray"> = { cho_gom: "amber", thung_nhap: "orange", cho_kt: "blue", da_tra: "green", ngoai: "gray" };
+export const MOC_XAC_LABEL: Record<string, string> = { duoi_1t: "Dưới 1 tháng", "1_3t": "1 – 3 tháng", tren_3t: "Trên 3 tháng" };
+const TT_DEF: FilterDef = { key: "tt", label: "Tình trạng", kind: "map", labels: TT_XAC_LABEL };
+const MOC_DEF: FilterDef = { key: "moc", label: "Mốc tồn (xác chưa trả)", kind: "map", labels: MOC_XAC_LABEL, noneLabel: "Đã trả / xử lý khác" };
+const PS_DEF: FilterDef = { key: "ps", label: "Ngày phát sinh xác (từ → đến)", range: true };
+const TRA_DEF: FilterDef = { key: "tra", label: "Ngày KT duyệt trả (từ → đến)", range: true };
+const THUNG_DEF: FilterDef = { key: "thung", label: "Thùng trả xác", noneLabel: "Chưa vào thùng" };
+const XAC_ALL_DEFS: FilterDef[] = [TT_DEF, MOC_DEF, DOI_TAC_DEF, PS_DEF, TRA_DEF, THUNG_DEF, ...XAC_DEFS];
+export const XAC_ALL_KEYS = [...new Set([...XAC_ALL_DEFS.map((d) => d.key), "f_id", "f_case", "f_mota"])];
 // Cot khong hien tren bang nhung van loc duoc (chip + nut cot o che do nhom).
 const XAC_EXTRA_COLS: FilterCol[] = [
   { key: "lk_a", label: "LK KTV chọn (A)", filter: { type: "multi", def: LK_A_DEF } },
@@ -129,7 +149,7 @@ const XAC_EXTRA_COLS: FilterCol[] = [
   { key: "mota", label: "Mô tả lỗi", filter: { type: "text", key: "f_mota", placeholder: "Từ trong mô tả…" } },
 ];
 
-function useXacCols(selected?: Set<string>, onToggle?: (id: string) => void, ngoai?: boolean): Column<XacRow>[] {
+function useXacCols(selected?: Set<string>, onToggle?: (id: string) => void, ngoai?: boolean, tatCa?: boolean): Column<XacRow>[] {
   const { nameOf } = useLkName();
   const cols: Column<XacRow>[] = [
     {
@@ -167,13 +187,65 @@ function useXacCols(selected?: Set<string>, onToggle?: (id: string) => void, ngo
         </span>
       ),
     });
+  if (tatCa)
+    cols.splice(
+      2,
+      0,
+      {
+        key: "tt",
+        header: "Tình trạng",
+        filter: { type: "multi", def: TT_DEF },
+        sortKey: "tt",
+        render: (r) => (
+          <span title={r.tinh_trang === "ngoai" ? XAC_KQ_LABEL[r.xac_tt || ""] || undefined : undefined}>
+            <Badge tone={TT_XAC_TONE[r.tinh_trang || ""] || "gray"}>{TT_XAC_LABEL[r.tinh_trang || ""] || r.tinh_trang}</Badge>
+          </span>
+        ),
+      },
+      {
+        key: "ps",
+        header: "Phát sinh · tồn",
+        filter: { type: "date", key: "ps" },
+        sortKey: "ps",
+        render: (r) => (
+          <span className="text-xs tabular-nums">
+            {r.ngay_ps ? fmtDate(r.ngay_ps).split(" ").pop() : "—"}
+            {r.tinh_trang && ["cho_gom", "thung_nhap", "cho_kt"].includes(r.tinh_trang) && r.tuoi_ngay != null && (
+              <b className={`ml-1 ${r.tuoi_ngay > 90 ? "text-[var(--red-600)]" : r.tuoi_ngay >= 30 ? "text-[var(--amber-700)]" : "text-[var(--ink-soft)]"}`}>{r.tuoi_ngay} ngày</b>
+            )}
+          </span>
+        ),
+      },
+      {
+        key: "thung",
+        header: "Thùng · EO",
+        filter: { type: "multi", def: THUNG_DEF },
+        sortKey: "thung",
+        render: (r) => (r.thung_xac_id ? <span className="text-xs"><span className="font-mono font-semibold">{r.thung_xac_id}</span>{r.thung_eo ? ` · ${r.thung_eo}` : ""}</span> : <span className="text-[var(--ink-faint)]">—</span>),
+      },
+      { key: "tra", header: "KT duyệt trả", filter: { type: "date", key: "tra" }, sortKey: "tra", render: (r) => <span className="text-xs tabular-nums">{r.ngay_tra ? fmtDate(r.ngay_tra) : "—"}</span> },
+    );
   return cols;
 }
 
 // 16/11/2026: cot file Excel "tải theo bộ lọc" cua danh sach xac.
-function xacExportCols(nameOf: (m: string | null | undefined) => string): ExportCol<XacRow>[] {
+function xacExportCols(nameOf: (m: string | null | undefined) => string, tatCa?: boolean): ExportCol<XacRow>[] {
   const mienTxt = (v: string | null) => (v === "MB" ? "Miền Bắc" : v === "MN" ? "Miền Nam" : "Chưa khai báo");
-  return [
+  const chuaTra = (r: XacRow) => !!r.tinh_trang && ["cho_gom", "thung_nhap", "cho_kt"].includes(r.tinh_trang);
+  // 30/11/2026 (v1.174): file doi soat ton kho xac - them tinh trang, ngay phat sinh, so ngay ton, moc ton, thung / EO, ngay KT duyet.
+  const them: ExportCol<XacRow>[] = tatCa
+    ? [
+        { header: "Tình trạng", value: (r) => TT_XAC_LABEL[r.tinh_trang || ""] || r.tinh_trang || "", width: 18 },
+        { header: "Ngày phát sinh xác", value: (r) => (r.ngay_ps ? fmtDate(r.ngay_ps) : ""), width: 16 },
+        { header: "Số ngày tồn", value: (r) => (chuaTra(r) ? (r.tuoi_ngay ?? "") : ""), width: 10 },
+        { header: "Mốc tồn", value: (r) => (!chuaTra(r) || r.tuoi_ngay == null ? "" : r.tuoi_ngay < 30 ? MOC_XAC_LABEL.duoi_1t : r.tuoi_ngay <= 90 ? MOC_XAC_LABEL["1_3t"] : MOC_XAC_LABEL.tren_3t), width: 14 },
+        { header: "Thùng trả xác", value: (r) => r.thung_xac_id, width: 14 },
+        { header: "Mã EO", value: (r) => r.thung_eo, width: 14 },
+        { header: "Gửi KT lúc", value: (r) => (r.thung_gui_kt ? fmtDate(r.thung_gui_kt) : ""), width: 16 },
+        { header: "KT duyệt trả lúc", value: (r) => (r.ngay_tra ? fmtDate(r.ngay_tra) : ""), width: 16 },
+      ]
+    : [];
+  return [...them,
     { header: "Mã xác", value: (r) => r.id, width: 16 },
     { header: "Loại", value: (r) => (r.loai === "sua_chua" ? "Sau sửa chữa" : r.loai === "tru_no" ? "Trừ công nợ" : "Đổi mới"), width: 14 },
     { header: "Đơn vị BH", value: (r) => r.unit_id, width: 16 },
@@ -238,7 +310,11 @@ function XacBrowser({
   ngoai,
   pathRef,
   file = "tra-xac",
+  tatCa,
+  init,
 }: {
+  tatCa?: boolean;
+  init?: Record<string, string>;
   ngoai?: boolean;
   pathRef?: { current: string };
   file?: string;
@@ -251,7 +327,7 @@ function XacBrowser({
   extra?: Column<XacRow>;
   reloadRef?: { current: (() => void) | null };
 }) {
-  const flt = useListFilters(base, XAC_KEYS);
+  const flt = useListFilters(base, tatCa ? XAC_ALL_KEYS : XAC_KEYS, init);
   const [mode, setMode] = useDonViewMode(viewKey);
   const grouped = mode !== "list";
   const { items, total, page, pageCount, setPage, reload, loading, raw } = usePagedApi<XacRow>(withQuery(base, flt.query), "xac", grouped ? 500 : 50);
@@ -261,7 +337,7 @@ function XacBrowser({
   if (pathRef) pathRef.current = listPath;
   const { nameOf } = useLkName();
   const toggleOne = setSel ? (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; }) : undefined;
-  const cols = useXacCols(sel, toggleOne, ngoai);
+  const cols = useXacCols(sel, toggleOne, ngoai, tatCa);
   useEffect(() => setSel?.(() => new Set()), [flt.query, page, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const allOn = items.length > 0 && items.every((r) => sel?.has(r.id));
   const groupRows: GroupRow[] = useMemo(
@@ -292,7 +368,7 @@ function XacBrowser({
       <ExcelToolbar
         flt={flt}
         cols={[...cols.map((c) => ({ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey })), ...XAC_EXTRA_COLS]}
-        defs={ngoai ? XAC_DEFS : XAC_DEFS.filter((d) => d.key !== "kq")}
+        defs={tatCa ? XAC_ALL_DEFS : ngoai ? XAC_DEFS : XAC_DEFS.filter((d) => d.key !== "kq")}
         placeholder={placeholder}
         total={total}
         unit={tongSl > total ? `xác · SL ${tongSl}` : "xác"}
@@ -300,7 +376,7 @@ function XacBrowser({
         compactSearch
         extra={
           <>
-            <ExcelExportButton file={file} disabled={!total} sources={[{ path: listPath, itemsKey: "xac", sheet: ngoai ? "Xac da xu ly khac" : "Xac", cols: xacExportCols(nameOf) }]} />
+            <ExcelExportButton file={file} disabled={!total} sources={[{ path: listPath, itemsKey: "xac", sheet: tatCa ? "Doi soat xac" : ngoai ? "Xac da xu ly khac" : "Xac", cols: xacExportCols(nameOf, tatCa) }]} />
             <DonViewToggle value={mode} onChange={setMode} modes={["list", "ktv", "lk", "sc"]} />
           </>
         }
@@ -957,11 +1033,193 @@ function ThemXacModal({ thung, onClose, onDone }: { thung: ThungXac; onClose: ()
   );
 }
 
+// ---- Kiem soat xac linh kien / Doi chieu ton kho xac (30/11/2026, v1.174) ----
+// Nguyen van: "1.Kiểm soát xác linh kiện 2/Đối chiếu tồn kho xác linh kiện ... Tôi muốn khi vào app có thể xem đc, hiện tại còn bao nhiêu xác
+// chưa trả, xác tồn chia theo các mốc dưới 1 tháng, 1 - 3 tháng, trên 3 tháng, xác đã trả xong, xác đang chờ kế toán duyệt, tốc độ trả xác theo
+// hãng, tốc độ kế toán duyệt xác tb (theo giờ làm việc). các số liệu đề có thể click vào để vào trực tiếp ds xác (filter theo danh sách đó), tải về
+// được theo ds filter để tiện đối soát". Backend: GET /api/tra-xac/kiem-soat; bam so -> tab "Tất cả xác" loc san (?tt= &moc= &doi_tac=).
+interface KiemSoatResp {
+  theo_tt: { tt: string; moc: string | null; n: number; sl: number }[];
+  theo_doi_tac: { dt: string | null; chua_tra: number; cho_kt: number; da_tra: number; da_tra_30: number; tb_ngay_tra: number | null; lau_nhat: number | null }[];
+  kt_duyet: { so_lan: number; tb_gio: number | null; lau_nhat_gio: number | null; so_lan_30: number; tb_gio_30: number | null; duyet: number; tra_lai: number };
+}
+const CHUA_TRA = "cho_gom,thung_nhap,cho_kt";
+const boDau = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
+const fmtSo = (v: number | null | undefined, donVi: string) => (v == null ? "—" : `${String(v).replace(".", ",")} ${donVi}`);
+
+function KiemSoatXac() {
+  const { nav } = useRoute();
+  const [d, setD] = useState<KiemSoatResp | null>(null);
+  const [loi, setLoi] = useState("");
+  const [timDt, setTimDt] = useState("");
+  const [sx, setSx] = useState<{ k: keyof KiemSoatResp["theo_doi_tac"][number]; dir: 1 | -1 }>({ k: "chua_tra", dir: -1 });
+  useEffect(() => {
+    api.get<KiemSoatResp>("/tra-xac/kiem-soat").then(setD).catch((e) => setLoi(err(e)));
+  }, []);
+  if (loi) return <Banner tone="red">{loi}</Banner>;
+  if (!d) return <Spinner />;
+  const dem = (f: (r: KiemSoatResp["theo_tt"][number]) => boolean) => d.theo_tt.filter(f).reduce((s, r) => s + r.n, 0);
+  const chuaTra = dem((r) => CHUA_TRA.includes(r.tt));
+  const moc = (m: string) => dem((r) => r.moc === m);
+  const tt = (t: string) => dem((r) => r.tt === t);
+  const mo = (q: Record<string, string>) => nav(`/tra-xac?tab=tat_ca&${new URLSearchParams(q).toString()}`);
+  const dtVal = (dt: string | null) => dt ?? "__none__";
+  const k = boDau(timDt);
+  const rows = d.theo_doi_tac
+    .filter((r) => !k || boDau(r.dt || "chưa có đối tác").includes(k))
+    .sort((a, b) => {
+      const x = a[sx.k];
+      const y = b[sx.k];
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (typeof x === "string" ? x.localeCompare(String(y), "vi") : (x as number) - (y as number)) * sx.dir;
+    });
+  const Th = ({ k: key, children, right }: { k: typeof sx.k; children: string; right?: boolean }) => (
+    <th className={`cursor-pointer select-none whitespace-nowrap ${right ? "text-right" : ""}`} onClick={() => setSx((s) => ({ k: key, dir: s.k === key ? (s.dir === 1 ? -1 : 1) : -1 }))} title="Bấm để sắp xếp">
+      {children}
+      <span className={sx.k === key ? "text-[var(--accent)]" : "text-[var(--ink-faint)]"}> {sx.k === key ? (sx.dir === 1 ? "▲" : "▼") : "↕"}</span>
+    </th>
+  );
+  const SoLink = ({ n, q, tone }: { n: number; q: Record<string, string>; tone?: string }) =>
+    n ? (
+      <button type="button" className={`font-semibold tabular-nums hover:underline ${tone || "text-[var(--link)]"}`} onClick={() => mo(q)}>
+        {n}
+      </button>
+    ) : (
+      <span className="text-[var(--ink-faint)]">0</span>
+    );
+  return (
+    <div className="space-y-3">
+      <Card className="p-3" title="♻️ Xác chưa trả đối tác">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+          <StatCard label="Tổng xác chưa trả" value={chuaTra} tone="amber" icon="♻️" onClick={() => mo({ tt: CHUA_TRA })} />
+          <StatCard label="Dưới 1 tháng" value={moc("duoi_1t")} tone="green" icon="🟢" onClick={() => mo({ tt: CHUA_TRA, moc: "duoi_1t" })} />
+          <StatCard label="1 – 3 tháng" value={moc("1_3t")} tone="orange" icon="🟠" onClick={() => mo({ tt: CHUA_TRA, moc: "1_3t" })} />
+          <StatCard label="Trên 3 tháng" value={moc("tren_3t")} tone="red" icon="🔴" onClick={() => mo({ tt: CHUA_TRA, moc: "tren_3t" })} />
+        </div>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--ink-soft)]">
+          <span>Trong đó: chờ gom thùng <SoLink n={tt("cho_gom")} q={{ tt: "cho_gom" }} /></span>
+          <span>· trong thùng nháp <SoLink n={tt("thung_nhap")} q={{ tt: "thung_nhap" }} /></span>
+          <span>· chờ Kế toán duyệt <SoLink n={tt("cho_kt")} q={{ tt: "cho_kt" }} /></span>
+          <span className="text-[var(--ink-faint)]">Tuổi xác tính theo ngày lịch từ lúc xác phát sinh (Kho nhận thùng / xác nhận tiêu hao / Kho xuất linh kiện).</span>
+        </p>
+      </Card>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Card className="p-3" title="✔ Đã xử lý">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <StatCard label="Đã trả xong (KT duyệt)" value={tt("da_tra")} tone="green" icon="✔" onClick={() => mo({ tt: "da_tra" })} />
+            <StatCard label="Đang chờ KT duyệt" value={tt("cho_kt")} tone="blue" icon="⏳" onClick={() => mo({ tt: "cho_kt" })} />
+            <StatCard label="Xử lý khác (tiêu huỷ, thất lạc…)" value={tt("ngoai")} tone="gray" icon="∅" onClick={() => mo({ tt: "ngoai" })} />
+          </div>
+        </Card>
+        <Card className="p-3" title="⏱ Tốc độ Kế toán duyệt thùng trả xác">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-[14px] bg-[var(--surface-2)] p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-soft)]">TB 30 ngày</p>
+              <p className="mt-1 text-[24px] font-bold leading-none tabular-nums text-[var(--ink)]">{fmtSo(d.kt_duyet.tb_gio_30, "giờ")}</p>
+              <p className="mt-1 text-xs text-[var(--ink-soft)]">{d.kt_duyet.so_lan_30} lần xử lý</p>
+            </div>
+            <div className="rounded-[14px] bg-[var(--surface-2)] p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-soft)]">TB từ đầu</p>
+              <p className="mt-1 text-[24px] font-bold leading-none tabular-nums text-[var(--ink)]">{fmtSo(d.kt_duyet.tb_gio, "giờ")}</p>
+              <p className="mt-1 text-xs text-[var(--ink-soft)]">{d.kt_duyet.duyet} duyệt · {d.kt_duyet.tra_lai} trả lại</p>
+            </div>
+            <div className="rounded-[14px] bg-[var(--surface-2)] p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-soft)]">Lâu nhất</p>
+              <p className={`mt-1 text-[24px] font-bold leading-none tabular-nums ${(d.kt_duyet.lau_nhat_gio ?? 0) > 16 ? "text-[var(--red-600)]" : "text-[var(--ink)]"}`}>{fmtSo(d.kt_duyet.lau_nhat_gio, "giờ")}</p>
+              <button type="button" className="mt-1 text-xs font-semibold text-[var(--link)] hover:underline" onClick={() => nav("/tra-xac?tab=da_duyet")}>Xem thùng đã duyệt ›</button>
+            </div>
+          </div>
+          <p className="mt-2 text-[11px] text-[var(--ink-faint)]">Mỗi lần Admin gửi Kế toán → Kế toán duyệt hoặc trả lại; giờ làm việc theo quy tắc SLA hệ thống (24h liên tục, không tính Chủ nhật). Cảnh báo khi quá 16h.</p>
+        </Card>
+      </div>
+      <Card className="p-3" title="🏭 Tốc độ trả xác theo hãng / đối tác" actions={<Input className="!w-56" placeholder="Tìm hãng / đối tác…" value={timDt} onChange={(e) => setTimDt(e.target.value)} />}>
+        {/* Dien thoai: moi hang / doi tac 1 the (luat "bang -> the tren mobile"). */}
+        <ul className="md:hidden space-y-2">
+          {rows.map((r) => (
+            <li key={r.dt ?? "__none__"} className="rounded-[14px] bg-[var(--surface-2)] px-3 py-2.5 text-[13px]">
+              <p className="font-semibold text-[var(--ink)]">{r.dt || "Chưa có đối tác"}</p>
+              <div className="mt-1 grid grid-cols-3 gap-1 text-xs text-[var(--ink-soft)]">
+                <span>Chưa trả <SoLink n={r.chua_tra} q={{ tt: CHUA_TRA, doi_tac: dtVal(r.dt) }} /></span>
+                <span>Chờ KT <SoLink n={r.cho_kt} q={{ tt: "cho_kt", doi_tac: dtVal(r.dt) }} /></span>
+                <span>Đã trả <SoLink n={r.da_tra} q={{ tt: "da_tra", doi_tac: dtVal(r.dt) }} tone="text-[var(--green-700)]" /></span>
+                <span className="col-span-3">TB phát sinh → trả <b className="text-[var(--ink)]">{fmtSo(r.tb_ngay_tra, "ngày")}</b> · lâu nhất chưa trả <b className={(r.lau_nhat ?? 0) > 90 ? "text-[var(--red-600)]" : "text-[var(--ink)]"}>{fmtSo(r.lau_nhat, "ngày")}</b></span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden md:block overflow-x-auto">
+          <table className="tbl w-full text-[13px]">
+            <thead>
+              <tr className="text-left text-[var(--ink-soft)]">
+                <Th k="dt">Hãng / đối tác</Th>
+                <Th k="chua_tra" right>Chưa trả</Th>
+                <Th k="cho_kt" right>Chờ KT duyệt</Th>
+                <Th k="da_tra" right>Đã trả</Th>
+                <Th k="da_tra_30" right>Đã trả 30 ngày</Th>
+                <Th k="tb_ngay_tra" right>TB phát sinh → trả</Th>
+                <Th k="lau_nhat" right>Xác chưa trả lâu nhất</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.dt ?? "__none__"} className="whitespace-nowrap">
+                  <td className="font-semibold">{r.dt || <span className="text-[var(--ink-faint)]">Chưa có đối tác</span>}</td>
+                  <td className="text-right"><SoLink n={r.chua_tra} q={{ tt: CHUA_TRA, doi_tac: dtVal(r.dt) }} /></td>
+                  <td className="text-right"><SoLink n={r.cho_kt} q={{ tt: "cho_kt", doi_tac: dtVal(r.dt) }} /></td>
+                  <td className="text-right"><SoLink n={r.da_tra} q={{ tt: "da_tra", doi_tac: dtVal(r.dt) }} tone="text-[var(--green-700)]" /></td>
+                  <td className="text-right"><SoLink n={r.da_tra_30} q={{ tt: "da_tra", doi_tac: dtVal(r.dt), tra: "30n" }} tone="text-[var(--green-700)]" /></td>
+                  <td className="text-right tabular-nums">{fmtSo(r.tb_ngay_tra, "ngày")}</td>
+                  <td className={`text-right tabular-nums ${(r.lau_nhat ?? 0) > 90 ? "font-bold text-[var(--red-600)]" : (r.lau_nhat ?? 0) >= 30 ? "font-semibold text-[var(--amber-700)]" : ""}`}>{fmtSo(r.lau_nhat, "ngày")}</td>
+                </tr>
+              ))}
+              {!rows.length && (
+                <tr>
+                  <td colSpan={7} className="py-6 text-center text-[var(--ink-faint)]">Không có hãng / đối tác nào khớp.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-[11px] text-[var(--ink-faint)]">
+          {rows.length}/{d.theo_doi_tac.length} hãng / đối tác. TB phát sinh → trả = số ngày trung bình từ lúc xác phát sinh tới khi Kế toán duyệt thùng (xác đã trả). Bấm số để mở danh sách xác đã lọc, tải Excel đối soát ở đó.
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+// Danh sach tat ca xac - nhan bo loc ban dau tu URL (bam so o "Kiểm soát xác"); doi link -> dung lai bo loc moi.
+function XacTatCa({ user }: { user: AppUser }) {
+  const { query } = useRoute();
+  const init: Record<string, string> = {};
+  for (const k of XAC_ALL_KEYS) {
+    const v = query.get(k);
+    if (v) init[k] = v;
+  }
+  const khoa = JSON.stringify(init);
+  const [openUnit, setOpenUnit] = useState<string | null>(null);
+  const reloadRef = useRef<(() => void) | null>(null);
+  return (
+    <Card className="p-3">
+      <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-1">📋 Tất cả xác — đối chiếu tồn kho xác</h3>
+      <p className="text-xs text-[var(--ink-soft)] mb-2">
+        Mọi xác linh kiện: chờ gom, trong thùng nháp, chờ Kế toán duyệt, đã trả xong, đã xử lý khác. Lọc trên tiêu đề cột rồi bấm “Tải Excel” để lấy đúng danh sách đang lọc đem đối soát.
+      </p>
+      <XacBrowser key={khoa} base="/tra-xac/xac?nhom=tat_ca" viewKey="xac_view_tat_ca" file="doi-soat-xac" placeholder="Tìm mã đơn, case, linh kiện, KTV, thùng…" tatCa init={init} onOpen={(r) => setOpenUnit(r.unit_id)} reloadRef={reloadRef} />
+      {openUnit && <UnitDetailModal unitId={openUnit} user={user} onClose={() => setOpenUnit(null)} onChanged={() => reloadRef.current?.()} />}
+    </Card>
+  );
+}
+
 // ---- Man chinh ----
 export function TraXacScreen({ user }: { user: AppUser }) {
   const { refresh } = useWorkload();
   const ch = () => refresh();
   const tabs: TabDef[] = [
+    { key: "kiem_soat", label: "📊 Kiểm soát xác", show: xem, hint: "Tồn xác theo mốc thời gian, theo hãng / đối tác, tốc độ trả + Kế toán duyệt", render: () => <KiemSoatXac /> },
+    { key: "tat_ca", label: "📋 Tất cả xác", show: xem, hint: "Danh sách mọi xác + tình trạng, lọc và tải Excel để đối soát tồn kho xác", render: () => <XacTatCa user={user} /> },
     { key: "cho_gom", label: "♻️ Xác chờ gom", show: (u) => admin(u) || u.la_view || u.la_giam_sat, countKeys: ["admin_xac_cho_gom"], hint: "Xác Đổi mới 'Trả đối tác' chưa vào thùng", render: () => <XacChoGom user={user} onChanged={ch} /> },
     { key: "nhap", label: "📦 Thùng nháp", show: admin, countKeys: ["admin_thung_xac_tra_lai"], hint: "Thùng đang gom — thêm / bớt xác, nhập mã EO, gửi Kế toán", render: () => <ThungList key="nhap" user={user} tt="nhap" title="Thùng trả xác nháp" empty="Chưa có thùng nháp nào." onChanged={ch} /> },
     { key: "cho_kt", label: "⏳ Chờ KT duyệt", show: (u) => admin(u) || kt(u), countKeys: ["ketoan_thung_xac"], hint: "Kế toán kiểm tra thông tin, duyệt hoặc trả lại", render: () => <ThungList key="cho_kt" user={user} tt="cho_ke_toan" title="Thùng chờ Kế toán duyệt" empty="Không có thùng nào chờ duyệt." onChanged={ch} /> },

@@ -4,7 +4,7 @@ import { mienScope } from "./mien";
 import { viewKhuVucEmailInSql } from "./scope";
 import { GS_KTV_SUBQUERY } from "./gs";
 import { nowVN } from "./vnTime";
-import { XAC_CHO_GOM, XAC_DX_CHO_GOM } from "./xac";
+import { XAC_CHO_GOM, XAC_DX_CHO_GOM, XAC_NGAY_PS_D, XAC_NGAY_PS_U } from "./xac";
 
 // Canh bao don ton theo tung vai tro + thoi gian xu ly trung binh tung giai doan (12/10/2026, yeu cau
 // "cần bổ sung thêm các cảnh báo riêng về đơn tồn với mỗi vai trò, ví dụ kho đang tồn bao nhiêu đơn chưa
@@ -188,13 +188,14 @@ export const STAGES: StageDef[] = [
   {
     // 30/11/2026: xac "Tra doi tac" da du dieu kien gom (2 nguon: don vi Doi moi / Tru cong no + linh kien cap sua chua da xuat),
     // Admin BH chua dua vao thung tra xac. Dieu kien = XAC_CHO_GOM / XAC_DX_CHO_GOM (lib/xac.ts) - khop tab "Xác chờ gom".
+    // Moc = ngay phat sinh xac (XAC_NGAY_PS_*, v1.174 - cung moc tuoi xac o man Kiem soat xac).
     key: "xac_cho_gom",
     label: "Xác tồn chưa vào thùng trả đối tác",
     vai_tro: ["admin"],
     don_vi: "xác",
-    from: `(SELECT p.mien, g.nguoi_tao AS ktv, u.updated_at AS since FROM ${U_FROM} WHERE ${XAC_CHO_GOM}
+    from: `(SELECT p.mien, g.nguoi_tao AS ktv, ${XAC_NGAY_PS_U} AS since FROM ${U_FROM} WHERE ${XAC_CHO_GOM}
        UNION ALL
-       SELECT p.mien, g.nguoi_tao, COALESCE(d.xn_luc, d.kho_xuat_luc, d.updated_at) FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE ${XAC_DX_CHO_GOM}
+       SELECT p.mien, g.nguoi_tao, ${XAC_NGAY_PS_D} FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE ${XAC_DX_CHO_GOM}
      ) x WHERE 1 = 1`,
     since: "x.since",
     ktvCol: "x.ktv",
@@ -486,9 +487,9 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
 
   // 4) Thung tra xac: gui Ke toan (den cho_ke_toan) -> KT duyet / tra lai (tu cho_ke_toan).
   const { results: tx } = await db
-    .prepare("SELECT thung_id, tu_trang_thai AS tu, den_trang_thai AS den, thoi_gian FROM thung_xac_log_bh WHERE thoi_gian >= ? ORDER BY thung_id, thoi_gian, id")
+    .prepare("SELECT thung_id, tu_trang_thai AS tu, den_trang_thai AS den, thoi_gian, ghi_chu FROM thung_xac_log_bh WHERE thoi_gian >= ? ORDER BY thung_id, thoi_gian, id")
     .bind(cut60)
-    .all<{ thung_id: string; tu: string | null; den: string | null; thoi_gian: string }>();
+    .all<{ thung_id: string; tu: string | null; den: string | null; thoi_gian: string; ghi_chu: string | null }>();
   let txId = "";
   let txSince: string | null = null;
   for (const l of tx) {
@@ -497,7 +498,7 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
       txSince = null;
     }
     if (l.tu === "cho_ke_toan" && l.den !== "cho_ke_toan" && txSince) {
-      add("thung_xac_kt", txSince, l.thoi_gian);
+      if (!(l.ghi_chu || "").startsWith("Huỷ gửi")) add("thung_xac_kt", txSince, l.thoi_gian); // Admin rut lai: khong tinh
       txSince = null;
     }
     if (l.den === "cho_ke_toan" && l.tu !== "cho_ke_toan") txSince = l.thoi_gian;

@@ -12,6 +12,12 @@ export const XAC_DX_CHO_GOM = `d.thung_xac_id IS NULL AND d.xac_tt IS NULL
   AND ((d.trang_thai = 'da_cap' AND d.kho_tt = 'da_xuat')
     OR (d.trang_thai = 'lien_ket' AND d.lk_buoc = 'xong' AND d.xn_luc IS NOT NULL AND d.xac_kq = 'tra_doi_tac' AND COALESCE(d.sl_dung, 0) > 0))`;
 
+// 30/11/2026 (v1.174): "ngay phat sinh xac" = luc xac thuc su ve kho / duoc thao ra - moc tinh tuoi xac ton (Kiem soat xac,
+// canh bao xac ton 30 ngay). Don vi KTV gui: Kho nhan thung (don Admin tao ho: luc tao don vi); xac sau sua chua: luc Admin
+// xac nhan tieu hao (luong cong no) / Kho xuat linh kien (luong cu). Alias u + g / d.
+export const XAC_NGAY_PS_U = "COALESCE(g.thoi_gian_nhan_kho, u.created_at)";
+export const XAC_NGAY_PS_D = "COALESCE(d.xn_luc, d.kho_xuat_luc, d.created_at)";
+
 // Ket qua xac ngoai thung (khong tra doi tac qua he thong).
 export const XAC_KQ = ["ngoai", "tieu_huy", "that_lac", "khong_co", "luu_kho"] as const;
 export const XAC_KQ_LABEL: Record<string, string> = {
