@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.178: API case-timeline nhận thêm mã đơn DH- (DVBH giải trình thiếu LK)
+
+- Yêu cầu (chủ hệ thống, bên DVBH): "phát sinh thêm trường hợp thiếu linh kiện do đơn bảo hành gửi trả ktv chưa có linh kiện để trả" → DVBH v1.680 cho GS chọn /
+  nhập tay mã đơn gửi BH `DH-…` khi giải trình thiếu linh kiện; cần kiểm mã có tồn tại và đã trả LK cho KTV chưa.
+- Đã làm: `GET /api/partner/v1/case-timeline` thêm tham số tuỳ chọn `ma_don=DH-…,DH-…` (≤ 20, bỏ mã DDH-) — gộp thêm các đơn đó (đơn KTV gửi chung với ca khác)
+  vào kết quả; mỗi đơn trả thêm `case_id` (mã ca ghi trên đơn). Không truyền `ma_don` = như cũ.
+- Kiểm thử: typecheck backend + frontend.
+
 ## 30/11/2026 — v1.177: Cảnh báo thùng trả xác nháp chưa gửi Kế toán (Admin BH)
 
 - Yêu cầu (nguyên văn): "tôi thấy có 1 thùng nháp được tạo mà chưa đẩy sang kế toán => cái này có cảnh báo cho admin BH không?" → trả lời: chưa có; xác đã vào

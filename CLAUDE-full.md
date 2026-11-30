@@ -7811,6 +7811,12 @@ Nguyên văn (kèm ảnh chi tiết DH-006253-1, khoanh khối Đề xuất linh
 - Kiểm thử: typecheck 2 app. Truy vấn D1 thật để đếm đơn tồn bị chặn quyền → chưa biết số lượng; xem log `[thbSangDat]` sau deploy.
 - Mở: THB còn mở của đơn vị đã rời bước sửa — chưa có luật (để nguyên, Admin BH rút lại tay).
 
+## case-timeline nhận `ma_don` DH- cho DVBH (30/11/2026) — v1.178
+
+- `routes/partnerCase.ts` `GET /case-timeline?id=<ca>&ma_don=DH-..,DH-..` (tuỳ chọn, regex `(?<![A-Z])DH-\d{3,}`, ≤ 20): đơn cha lấy `WHERE p.case_id = ? OR p.id IN (json_each)`;
+  output mỗi đơn thêm `case_id`. DVBH chỉ truyền `ma_don` khi kiểm mã giải trình thiếu LK (không truyền cho tab Bảo hành / bước 7–8 của chi tiết ca).
+  DVBH coi đơn "đã trả LK cho KTV" khi mọi đơn vị có phiếu trả `ktv_da_nhan`; log cuối của phiếu trả có người "Hệ thống" (cron `tuDongNhanHang.ts`) = hệ thống tự xác nhận.
+
 ## Cảnh báo thùng trả xác nháp chưa gửi Kế toán (30/11/2026) — v1.177
 
 Yêu cầu (nguyên văn): "tôi thấy có 1 thùng nháp được tạo mà chưa đẩy sang kế toán => cái này có cảnh báo cho admin BH không?" → "Có, thêm cảnh báo".

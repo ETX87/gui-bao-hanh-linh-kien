@@ -70,15 +70,18 @@ partnerCase.get("/case-timeline", async (c) => {
   const caseId = normCaseId(c.req.query("id"));
   if (!caseId || caseId.length > 64) return c.json({ error: "INVALID_ID" }, 400);
   const db = c.env.DB;
+  // ma_don (tuy chon, 30/11/2026 - dvbh v1.680): "DH-009204,DH-009212" - ma don gui BH ma GS dvbh chon / nhap tay khi giai trinh
+  // thieu LK (don KTV gui chung voi ca khac, khong mang ma ca nay) -> gop them vao ket qua. Bo qua ma DDH- (don app Dat LK).
+  const maDon = [...new Set((c.req.query("ma_don") ?? "").toUpperCase().match(/(?<![A-Z])DH-\d{3,}/g) ?? [])].slice(0, 20);
 
   const { results: parents } = await db
     .prepare(
       `SELECT p.id, p.phieu_gui_id, p.odoo_id, p.ma_lk, lk.ten_lk, p.mo_ta_loi, p.so_luong_khai, p.so_luong_thuc_nhan,
-              p.ly_do_chenh_lech_sl, p.loai_doi_tru_de_xuat, p.nguon_tao, p.trang_thai_cha, p.created_at
+              p.ly_do_chenh_lech_sl, p.loai_doi_tru_de_xuat, p.nguon_tao, p.trang_thai_cha, p.created_at, p.case_id
        FROM phieu_sua_chua_bh p LEFT JOIN linh_kien_bh lk ON lk.ma_lk = p.ma_lk
-       WHERE p.case_id = ? ORDER BY p.created_at, p.id`,
+       WHERE p.case_id = ?${maDon.length ? " OR p.id IN (SELECT value FROM json_each(?))" : ""} ORDER BY p.created_at, p.id`,
     )
-    .bind(caseId)
+    .bind(...(maDon.length ? [caseId, JSON.stringify(maDon)] : [caseId]))
     .all<Row>();
   if (parents.length === 0) return c.json({ case_id: caseId, don: [] });
 
@@ -352,6 +355,8 @@ partnerCase.get("/case-timeline", async (c) => {
       });
     return {
       id: p.id,
+      // ma ca ghi tren don (khac ca dang tra = don lay theo ma_don, KTV gui chung voi ca khac)
+      case_id: s(p.case_id),
       odoo_id: p.odoo_id ?? null,
       ma_lk: s(p.ma_lk),
       ten_lk: s(p.ten_lk),
