@@ -9,6 +9,7 @@ import { useLinhKien, lkOptions, useLkName } from "../../hooks/useLinhKien";
 import { UserName } from "../../hooks/useUserNames";
 import { fmtDate } from "../../lib/format";
 import type { AppUser } from "../../lib/types";
+import { DeXuatFormModal } from "./DeXuatLinhKien";
 
 // THIEU HANG BAO HANH (04/11/2026, backend routes/thieuHang.ts) - yeu cau thieu linh kien gui sang app Dat mua linh kien de Kho / Mua
 // hang xu ly. Tu v1.176 (30/11/2026) BO tao moi - chi con lich su ticket cu; ticket con mo tu chuyen thanh don dat (backend lib/thbSangDat.ts).
@@ -75,11 +76,14 @@ export function ChiTietDong({ r }: { r: ThieuHangRow }) {
 }
 
 // Khoi trong UI chi tiet don vi bao hanh.
-export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChanged }: { unitId: string; defaultLk: string | null; user: AppUser; nguoiSuaChua: string | null; onChanged?: () => void }) {
+// v1.177: doiTra = don vi Doi moi - khoi doi thanh "Đề xuất linh kiện — đổi trả" (nut "+ Đề xuất linh kiện" khi duocDeXuat; app Dat LK kiem ton,
+// thieu thi ticket cho hang dat bu ve kho - backend POST /thieu-hang/doi-tra).
+export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChanged, doiTra }: { unitId: string; defaultLk: string | null; user: AppUser; nguoiSuaChua: string | null; onChanged?: () => void; doiTra?: { duocDeXuat: boolean } }) {
   const toast = useToast();
   const { nameOf } = useLkName();
   const [rows, setRows] = useState<ThieuHangRow[] | null>(null);
   const [huy, setHuy] = useState<ThieuHangRow | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const quanLy = user.la_admin_bh || user.la_qtri;
   const load = () =>
     api
@@ -92,7 +96,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   }, [unitId]);
   if (!rows) return null;
   // v1.176: bo bao thieu hang - khoi chi con hien lich su ticket cu (khong co ticket thi an).
-  if (!rows.length) return null;
+  if (!rows.length && !doiTra?.duocDeXuat) return null;
   void nguoiSuaChua;
   void defaultLk;
   const daNam = async (ids: number[]) => {
@@ -108,9 +112,14 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   const chuaXem = rows.filter((r) => !r.da_xem && !THIEU_HANG_MO.includes(r.trang_thai) && r.trang_thai !== "Da huy");
   return (
     <Section
-      title={`📦 Thiếu hàng (${rows.length})`}
+      title={doiTra ? `🔩 Đề xuất linh kiện — đổi trả (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
       right={
         <>
+          {doiTra?.duocDeXuat && (
+            <Btn size="sm" variant="primary" onClick={() => setFormOpen(true)} title="Kiểm tồn kho công ty — thiếu thì đặt bù về kho (không xuất kho)">
+              + Đề xuất linh kiện
+            </Btn>
+          )}
           {quanLy && chuaXem.length > 0 && (
             <Btn size="sm" onClick={() => daNam(chuaXem.map((r) => r.id))}>
               ✔ Đã nắm
@@ -119,10 +128,18 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
         </>
       }
     >
+      {doiTra ? (
+        <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
+          Đơn đổi mới không qua NV sửa chữa: cần linh kiện mới mà sợ kho thiếu thì bấm <b>"+ Đề xuất linh kiện"</b> — app Đặt linh kiện kiểm tồn,
+          còn đủ thì không đặt; thiếu thì Kho / Mua hàng đặt bù về kho. Linh kiện vẫn xuất qua phiếu trả. Đề xuất được tới khi Kế toán duyệt phiếu trả.
+        </div>
+      ) : (
       <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
         Đã bỏ báo thiếu hàng (30/11/2026): cần linh kiện thì bấm <b>"+ Đề xuất linh kiện"</b> — app Đặt linh kiện tự kiểm tồn, thiếu thì đơn ở trạng thái
         <b> Chờ hàng</b>. Yêu cầu thiếu hàng còn mở hệ thống tự chuyển thành đơn đặt khi đơn đang ở bước sửa (giữ tiến độ Kho / Mua hàng).
       </div>
+      )}
+      {rows.length === 0 && <p className="text-xs text-[var(--ink-faint)]">Chưa có đề xuất.</p>}
       {choDx.length > 0 && (
         <div className="mb-2 rounded-lg border border-[var(--green-200)] bg-[var(--green-50)] text-[var(--green-700)] px-3 py-2 text-[13px]">
           <b>✅ Hàng đã về — có thể đặt linh kiện để sửa chữa:</b> {choDx.map((r) => `${r.ten_lk || nameOf(r.ma_lk)} × ${r.so_luong}`).join(", ")}.
@@ -154,6 +171,18 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
             </li>
           ))}
       </ul>
+      {formOpen && (
+        <DeXuatFormModal
+          unitId={unitId}
+          doiTra
+          onClose={() => setFormOpen(false)}
+          onDone={() => {
+            setFormOpen(false);
+            load();
+            onChanged?.();
+          }}
+        />
+      )}
       {huy && (
         <RutLaiModal
           row={huy}

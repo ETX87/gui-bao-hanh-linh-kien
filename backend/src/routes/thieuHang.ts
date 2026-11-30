@@ -4,7 +4,8 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { mienScope } from "../lib/mien";
 import { parsePage } from "../lib/pagination";
-import { dongBoThieuHang, HANG_VE_CHO_DX_SQL, huyThieuHang, THB_MO_LOCAL } from "../lib/thieuHang";
+import { dongBoThieuHang, guiThieuHangCho, HANG_VE_CHO_DX_SQL, huyThieuHang, logDonVi, loiDatBuDoiTra, NGUON_DOI_TRA, THB_MO_LOCAL } from "../lib/thieuHang";
+import { nowVN } from "../lib/vnTime";
 import { chuyenThieuHangSangDat } from "../lib/thbSangDat";
 
 // /api/thieu-hang (04/11/2026) - yeu cau thieu linh kien gui sang linh-kien-app (lib/thieuHang.ts, migration 0026).
@@ -79,6 +80,60 @@ r.get("/don-vi/:unitId", async (c) => {
 r.post("/don-vi/:unitId", (c) =>
   c.json({ error: "DA_BO_BAO_THIEU", message: "Đã bỏ báo thiếu hàng — cần linh kiện thì bấm \"+ Đề xuất linh kiện\"; app Đặt linh kiện tự kiểm tồn, thiếu thì đơn chờ hàng." }, 410),
 );
+
+// POST /api/thieu-hang/doi-tra/:unitId - { items: [{ ma_lk, so_luong, ghi_chu? }] } (v1.177, 30/11/2026) - "+ Đề xuất linh kiện" cua don vi DOI MOI
+// (khong qua NV sua chua): Admin BH / qtri. Gui ngay sang app Dat LK kem kiem ton: du -> khong dat (bao lai); thieu -> ticket cho hang cho Kho /
+// Mua hang (KHONG xuat kho - linh kien van xuat qua phieu tra). Dieu kien: lib/thieuHang.ts loiDatBuDoiTra.
+const LOI_DOI_TRA: Record<string, string> = {
+  KHONG_PHAI_DOI_MOI: "Chỉ đơn hướng Đổi mới mới đề xuất linh kiện đổi trả ở đây (đơn sửa chữa đề xuất ở bước NV sửa).",
+  WRONG_STATE: "Đơn vị chưa ở bước chờ gộp phiếu trả.",
+  PHIEU_TRA_DA_DUYET: "Phiếu trả của đơn đã được Kế toán duyệt — không đề xuất thêm được.",
+};
+r.post("/doi-tra/:unitId", async (c) => {
+  const user = c.get("user");
+  if (!quanLy(user)) return c.json({ error: "FORBIDDEN" }, 403);
+  const unitId = c.req.param("unitId");
+  const loi = await loiDatBuDoiTra(c.env.DB, unitId);
+  if (loi) return c.json({ error: loi, message: LOI_DOI_TRA[loi] }, loi === "NOT_FOUND" ? 404 : 400);
+  const body = await c.req.json<{ items?: { ma_lk?: string; so_luong?: number; ghi_chu?: string }[] }>().catch(() => ({}) as { items?: undefined });
+  const items = (body.items ?? [])
+    .filter((x) => typeof x.ma_lk === "string" && x.ma_lk.trim())
+    .map((x) => ({ ma_lk: x.ma_lk!.trim(), so_luong: Math.max(1, Math.min(999, Math.round(Number(x.so_luong) || 1))), ghi_chu: (x.ghi_chu ?? "").trim().slice(0, 1000) || null }))
+    .slice(0, 20);
+  if (!items.length) return c.json({ error: "MISSING_LINH_KIEN" }, 400);
+  const db = c.env.DB;
+  const { results: co } = await db.prepare("SELECT ma_lk FROM linh_kien_bh WHERE ma_lk IN (SELECT value FROM json_each(?))").bind(JSON.stringify(items.map((x) => x.ma_lk))).all<{ ma_lk: string }>();
+  const coSet = new Set(co.map((x) => x.ma_lk));
+  if (items.some((x) => !coSet.has(x.ma_lk))) return c.json({ error: "INVALID_LINH_KIEN" }, 400);
+  const ids: number[] = [];
+  const trung: string[] = [];
+  const now = nowVN();
+  for (const it of items) {
+    // Cung ma dang co yeu cau mo -> khong tao them (ben app Dat LK cung tra lai ticket dang mo).
+    const mo = await db
+      .prepare(`SELECT 1 FROM thieu_hang_bh WHERE unit_id = ? AND ma_lk = ? AND trang_thai IN (${THB_MO_LOCAL.map(() => "?").join(",")}) LIMIT 1`)
+      .bind(unitId, it.ma_lk, ...THB_MO_LOCAL)
+      .first();
+    if (mo) {
+      trung.push(it.ma_lk);
+      continue;
+    }
+    const ins = await db
+      .prepare(
+        `INSERT INTO thieu_hang_bh (unit_id, ma_lk, so_luong, ly_do, ghi_chu, nguon, nguoi_bao, ngay_bao, trang_thai, updated_at)
+         VALUES (?, ?, ?, 'Đổi trả bảo hành — đặt bù kho (kho thiếu)', ?, ?, ?, ?, 'Cho gui', ?)`,
+      )
+      .bind(unitId, it.ma_lk, it.so_luong, it.ghi_chu, NGUON_DOI_TRA, user.email, now, now)
+      .run();
+    ids.push(Number(ins.meta.last_row_id));
+  }
+  if (!ids.length) return c.json({ ok: true, ket_qua: [], trung, gui: { da_gui: 0 } });
+  const gui = await guiThieuHangCho(c.env, ids);
+  if (gui.loi) {
+    await logDonVi(db, unitId, user.email, `🔩 Đề xuất linh kiện đổi trả: ${items.filter((x) => !trung.includes(x.ma_lk)).map((x) => `${x.ma_lk} × ${x.so_luong}`).join(", ")} — chưa gửi được sang app Đặt linh kiện (${gui.loi}), hệ thống tự gửi lại mỗi 15 phút`);
+  }
+  return c.json({ ok: true, ket_qua: gui.ket_qua ?? [], trung, loi: gui.loi ?? null });
+});
 
 // POST /api/thieu-hang/chuyen-dat - Admin BH / qtri chay ngay viec chuyen ticket thieu hang dang mo thanh don dat (cron 15 phut cung chay).
 r.post("/chuyen-dat", async (c) => {

@@ -7832,3 +7832,29 @@ nháp thoát khỏi cảnh báo 30 ngày.
 - TB 30 ngày (`computeGiaiDoanTb`): từ lúc tạo thùng (hoặc lúc KT trả lại) → log `nhap → cho_ke_toan`, giờ làm việc. Lần gửi lại sau "Huỷ gửi" không tính mẫu.
 - FE không đổi (thẻ cảnh báo hiển thị theo danh sách stage từ API).
 - Kiểm thử: typecheck BE + FE; SQL điều kiện chạy trên D1 local.
+
+## Đề xuất linh kiện cho đơn đổi trả (Đổi mới) — đặt bù khi thiếu (30/11/2026) — v1.179 (app Đặt LK v1.581)
+
+Nguyên văn (kèm ảnh chi tiết thùng BH-001303: KAROFI, Trong BH, Đổi mới, Đổi trả, xử lý xác Trả đối tác, khối "THIẾU HÀNG (0)" giao diện cũ): "linh kiện đổi trả, không gửi nv sửa chữa cũng hiện đề xuất linh kiện để đặt hàng (nếu thiếu)".
+
+Bối cảnh: v1.176 bỏ báo thiếu hàng → đơn Đổi mới (đi thẳng `san_sang_gom_phieu_tra`, không có NV) không còn đường nào báo kho thiếu; khối Đề xuất linh kiện chỉ
+hiện ở `cho_chan_doan` và đơn `/don-sc` bên app Đặt LK bắt buộc NV sửa chữa nhận hàng + loại CÔNG NỢ / HỖ TRỢ / MUA HÀNG SỬA CHỮA (xuất kho) — dùng cho đổi mới
+sẽ trừ kho 2 lần (phiếu trả cũng xuất).
+
+Đã hỏi người dùng, chốt:
+- "Chỉ đặt bù khi thiếu (Khuyến nghị)": app Đặt LK kiểm tồn; đủ → báo không cần đặt; thiếu → yêu cầu chờ hàng cho Kho / Mua hàng mua về kho; KHÔNG xuất kho.
+- "Từ khi chốt Đổi mới tới lúc KT duyệt phiếu trả (Khuyến nghị)".
+
+Đã làm:
+- `lib/thieuHang.ts`: `NGUON_DOI_TRA = 'doi_tra'`, `loiDatBuDoiTra(db, unitId)` (NOT_FOUND / KHONG_PHAI_DOI_MOI / WRONG_STATE / PHIEU_TRA_DA_DUYET — phiếu trả
+  cho phép `nhap`, `cho_ke_toan_duyet`). `guiThieuHangCho(env, ids?)` bỏ cờ `DUNG_GUI`, chỉ lấy dòng `nguon = 'doi_tra'` (dòng cũ của đơn sửa chữa vẫn do
+  `thbSangDat` chuyển thành đơn đặt), gửi kèm `kiem_ton: true`; phản hồi `du_hang` → `DELETE` dòng chờ + nhật ký "kho công ty còn đủ (tồn khả dụng n)";
+  trả `ket_qua[]` cho UI.
+- `routes/thieuHang.ts`: `POST /doi-tra/:unitId` { items ≤ 20 } — Admin BH / qtri, mã phải có trong `linh_kien_bh`, trùng mã đang mở → `trung[]`; insert
+  `Cho gui` (ly_do "Đổi trả bảo hành — đặt bù kho (kho thiếu)") rồi gửi ngay; lỗi kết nối → nhật ký + cron 15 phút gửi lại.
+- App Đặt LK `routes/suachuaPartner.ts` POST `/thieu-hang-bh`: `kiem_ton` → `tonKhaDungMien` = `computeTonKhoGoc(<mien>1)` (cả 3 khu vực một miền dùng chung bộ
+  kho) − Σ `computeTonKhoPhatSinh` các khu vực `MB*`/`MN*`; LK `khong_kiem_ton` = đủ; miền không phải MB/MN → null (mở ticket). Đủ → `du_hang`, không ghi gì.
+- FE: `UnitDetailModal` — đơn vị `huong_xu_ly = doi_moi` hiện `ThieuHangSection doiTra` ngay dưới khối Đề xuất (ẩn khối Thiếu hàng thường); `ThieuHang.tsx` chế độ
+  đổi trả (tiêu đề, lời dẫn, nút, hiện cả khi rỗng nếu được đề xuất); `DeXuatFormModal doiTra` gọi `/thieu-hang/doi-tra`, toast tách kho đủ / đã đặt bù / trùng / lỗi.
+- Kiểm thử: typecheck suachua BE + FE, `tsc` backend app Đặt LK, build suachua.
+- Mở: chưa có cảnh báo riêng khi ticket đổi trả "Hàng đã về" (Admin BH xem ở tab 📦 Thiếu hàng); tồn khả dụng chưa trừ các phiếu trả đổi mới chưa xuất MISA.

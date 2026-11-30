@@ -54,7 +54,9 @@ interface Row {
 }
 
 // Form NV tao 1 hoac nhieu dong de xuat.
-export function DeXuatFormModal({ unitId, ldx, onClose, onDone }: { unitId: string; ldx?: string | null; onClose: () => void; onDone: () => void }) {
+// v1.177: doiTra = don vi Doi moi (khong qua NV sua chua) - gui /thieu-hang/doi-tra: app Dat LK kiem ton, du thi khong dat, thieu thi ticket cho hang
+// (Kho / Mua hang dat bu ve kho), KHONG xuat kho - linh kien van xuat qua phieu tra.
+export function DeXuatFormModal({ unitId, ldx, doiTra, onClose, onDone }: { unitId: string; ldx?: string | null; doiTra?: boolean; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
   const { items } = useLinhKien();
   const opts = lkOptions(items);
@@ -88,6 +90,23 @@ export function DeXuatFormModal({ unitId, ldx, onClose, onDone }: { unitId: stri
     setBusy(true);
     try {
       const its = rows.filter((r) => r.ma_lk).map((r) => ({ ma_lk: r.ma_lk, so_luong: Math.max(1, Math.round(Number(r.so_luong) || 1)), ghi_chu: r.ghi_chu }));
+      if (doiTra) {
+        const d = await api.post<{ ket_qua: { ma_lk: string; so_luong: number; ticket?: string; du_hang?: boolean; ton?: number | null }[]; trung: string[]; loi: string | null }>(
+          `/thieu-hang/doi-tra/${encodeURIComponent(unitId)}`,
+          { items: its },
+        );
+        const du = d.ket_qua.filter((x) => x.du_hang);
+        const dat = d.ket_qua.filter((x) => x.ticket);
+        const parts = [
+          du.length ? `Kho còn đủ, không cần đặt: ${du.map((x) => `${x.ma_lk} ×${x.so_luong}${x.ton != null && x.ton < 1e8 ? ` (tồn ${x.ton})` : ""}`).join(", ")}` : "",
+          dat.length ? `Kho thiếu — đã đặt bù: ${dat.map((x) => `${x.ma_lk} ×${x.so_luong} (${x.ticket})`).join(", ")}` : "",
+          d.trung.length ? `Đã có yêu cầu đang mở: ${d.trung.join(", ")}` : "",
+          d.loi ? `Chưa gửi được sang app Đặt linh kiện (${d.loi}) — hệ thống tự gửi lại mỗi 15 phút` : "",
+        ].filter(Boolean);
+        toast(parts.join(" · ") || "Đã gửi đề xuất.", d.loi ? "error" : "ok");
+        onDone();
+        return;
+      }
       const r = await api.post<{ ket_qua: { ma_lk: string; ddh?: string; nhan?: string; loi?: string }[] }>(`/de-xuat/don-vi/${unitId}`, { items: its });
       const loi = r.ket_qua.filter((x) => x.loi);
       const ok = r.ket_qua.filter((x) => x.ddh);
@@ -106,7 +125,7 @@ export function DeXuatFormModal({ unitId, ldx, onClose, onDone }: { unitId: stri
 
   return (
     <Modal
-      title={`Đề xuất cấp linh kiện — ${unitId}`}
+      title={doiTra ? `Đề xuất linh kiện đổi trả — ${unitId}` : `Đề xuất cấp linh kiện — ${unitId}`}
       onClose={onClose}
       maxWidthClass="max-w-2xl"
       footerActions={
@@ -119,13 +138,21 @@ export function DeXuatFormModal({ unitId, ldx, onClose, onDone }: { unitId: stri
       }
     >
       <div className="space-y-3">
+        {doiTra ? (
+          <p className="text-sm text-[var(--ink-body)]">
+            Đơn <b>Đổi mới</b>: app Đặt linh kiện <b>kiểm tồn kho công ty</b> của miền. Còn đủ → không cần đặt (linh kiện xuất qua phiếu trả như thường).
+            Thiếu → mở yêu cầu <b>chờ hàng</b> cho Kho / Mua hàng đặt bù về kho; tiến độ (dự kiến có hàng, hàng đã về) tự cập nhật về đây.
+            Không tạo đơn xuất kho — không trừ kho 2 lần.
+          </p>
+        ) : (
         <p className="text-sm text-[var(--ink-body)]">
           Mỗi dòng tạo ngay 1 đơn <b>{ldx || "CÔNG NỢ SỬA CHỮA"}</b> trên app Đặt linh kiện (loại theo Hãng / Đối tác / bảo hành của đơn).
           {ldx === "MUA HÀNG SỬA CHỮA" ? " Hết bảo hành: NV chuyển tiền vào phiếu như đơn mua hàng, Kế toán xác nhận tiền rồi mới xuất." : ldx === "HỖ TRỢ SỬA CHỮA 0 ĐỒNG" ? " Đối tác Karofi còn bảo hành: không tính công nợ, sửa xong Admin BH vẫn xác nhận xác." : ""}{" "}
           Kế toán duyệt và Kho xuất hàng trên app đó, trạng thái tự cập nhật về đây.
           Sửa được linh kiện / số lượng cho tới khi Kế toán xử lý. Có thể đề xuất nhiều lần cho tới khi sửa xong.
         </p>
-        {soDienSan > 0 && (
+        )}
+        {soDienSan > 0 && !doiTra && (
           <p className="rounded-lg border border-[var(--green-200)] bg-[var(--green-50)] px-3 py-2 text-[13px] text-[var(--green-700)]">
             ✅ Đã điền sẵn {soDienSan} linh kiện báo thiếu <b>đã về kho</b>. Có thể đổi mã, sửa số lượng, xoá dòng hoặc thêm linh kiện khác — nếu không dùng
             linh kiện đã về, lúc nộp kết quả sẽ phải ghi lý do.

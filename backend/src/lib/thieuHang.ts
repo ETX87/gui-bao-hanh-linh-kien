@@ -36,9 +36,28 @@ export const HANG_VE_CHO_DX_SQL = (t = "t", u = "u") =>
 // cham + bam tay). Ticket cu con mo -> lib/thbSangDat.ts tu chuyen thanh de xuat (don dat ben app Dat LK). Phan con lai cua file giu de dong
 // bo trang thai / rut lai ticket cu cho toi khi chuyen het.
 
-// Danh dau trong isolate: co yeu cau moi cho gui -> middleware index.ts goi guiThieuHangCho trong waitUntil (tu v1.176 khong con yeu cau moi).
+// DE XUAT LINH KIEN DOI TRA (30/11/2026, v1.177). Nguyen van: "linh kiện đổi trả, không gửi nv sửa chữa cũng hiện đề xuất linh kiện để đặt hàng
+// (nếu thiếu)". Chot: "Chỉ đặt bù khi thiếu" (app Dat LK kiem ton: du -> khong dat; thieu -> ticket cho hang cho Kho / Mua hang mua ve kho, KHONG
+// xuat kho - linh kien van xuat qua phieu tra nhu cu, khong tru 2 lan) + "Từ khi chốt Đổi mới tới lúc KT duyệt phiếu trả".
+// Dung lai kenh ticket THB (nguon = 'doi_tra'): chi dong nguon nay con gui sang app Dat LK (don sua chua da chuyen sang de xuat tu v1.176).
+export const NGUON_DOI_TRA = "doi_tra";
+/** Don vi duoc de xuat dat bu doi tra: huong Doi moi, cho gop / da vao phieu tra chua duoc Ke toan duyet. null = duoc; chuoi = ma loi. */
+export async function loiDatBuDoiTra(db: D1Database, unitId: string): Promise<string | null> {
+  const u = await db
+    .prepare(
+      `SELECT u.huong_xu_ly, u.trang_thai, t.trang_thai AS pt_tt FROM phieu_sua_chua_bh_ct u LEFT JOIN phieu_tra_bh t ON t.id = u.phieu_tra_id WHERE u.id = ?`,
+    )
+    .bind(unitId)
+    .first<{ huong_xu_ly: string | null; trang_thai: string; pt_tt: string | null }>();
+  if (!u) return "NOT_FOUND";
+  if (u.huong_xu_ly !== "doi_moi") return "KHONG_PHAI_DOI_MOI";
+  if (u.trang_thai !== "san_sang_gom_phieu_tra") return "WRONG_STATE";
+  if (u.pt_tt && !["nhap", "cho_ke_toan_duyet"].includes(u.pt_tt)) return "PHIEU_TRA_DA_DUYET";
+  return null;
+}
+
+// Danh dau trong isolate: co yeu cau moi cho gui -> middleware index.ts goi guiThieuHangCho trong waitUntil.
 let coYeuCauMoi = false;
-const DUNG_GUI = true as boolean;
 export function layVaXoaCoYeuCauMoi(): boolean {
   const v = coYeuCauMoi;
   coYeuCauMoi = false;
@@ -70,10 +89,19 @@ interface ChoGuiRow {
   ktv_ten: string | null;
 }
 
-/** Gui cac yeu cau chua co ticket sang linh-kien-app. */
-export async function guiThieuHangCho(env: Env): Promise<{ da_gui: number; loi?: string }> {
-  // v1.176: khong gui yeu cau "Cho gui" sang app Dat LK nua - lib/thbSangDat.ts chuyen thang thanh don dat khi don vi o buoc sua.
-  if (DUNG_GUI) return { da_gui: 0 };
+export interface KetQuaGui {
+  id: number;
+  ma_lk: string;
+  so_luong: number;
+  ticket?: string;
+  moi?: boolean;
+  du_hang?: boolean;
+  ton?: number | null;
+}
+
+/** Gui cac yeu cau chua co ticket sang linh-kien-app. v1.176: chi con dong de xuat doi tra (nguon 'doi_tra', v1.177) - kem kiem_ton:
+ *  app Dat LK con du ton kho cong ty cua mien -> khong mo ticket, dong local bi XOA (khong can dat) + ghi nhat ky. `ids` = chi gui cac dong nay. */
+export async function guiThieuHangCho(env: Env, ids?: number[]): Promise<{ da_gui: number; loi?: string; ket_qua?: KetQuaGui[] }> {
   if (!env.LINHKIEN_SERVICE || !env.LINHKIEN_SYNC_API_KEY) return { da_gui: 0, loi: "CHUA_CAU_HINH" };
   const db = env.DB;
   const { results } = await db
@@ -88,8 +116,10 @@ export async function guiThieuHangCho(env: Env): Promise<{ da_gui: number; loi?:
        LEFT JOIN linh_kien_bh l ON l.ma_lk = t.ma_lk
        LEFT JOIN users ub ON ub.email = t.nguoi_bao
        LEFT JOIN users uk ON uk.email = g.nguoi_tao
-       WHERE t.ticket_id IS NULL AND t.trang_thai = 'Cho gui' ORDER BY t.id LIMIT 100`,
+       WHERE t.ticket_id IS NULL AND t.trang_thai = 'Cho gui' AND t.nguon = '${NGUON_DOI_TRA}'${ids ? " AND t.id IN (SELECT value FROM json_each(?))" : ""}
+       ORDER BY t.id LIMIT 100`,
     )
+    .bind(...(ids ? [JSON.stringify(ids)] : []))
     .all<ChoGuiRow>();
   if (!results.length) return { da_gui: 0 };
   const now = nowVN();
@@ -101,24 +131,34 @@ export async function guiThieuHangCho(env: Env): Promise<{ da_gui: number; loi?:
         items: results.map((r) => ({
           nguon_id: r.unit_id, ma_lk: r.ma_nguon, ten_lk: r.ten_lk, so_luong: r.so_luong, ly_do: r.ly_do, ghi_chu: r.ghi_chu,
           mien: r.mien, case_id: r.case_id, ktv_email: r.ktv_email, ktv_ten: r.ktv_ten, nguoi_bao: r.nguoi_bao, nguoi_bao_ten: r.nguoi_bao_ten,
+          kiem_ton: true,
         })),
       }),
     });
     if (!res.ok) throw new Error(`HTTP_${res.status}`);
-    const data = (await res.json()) as { rows?: { nguon_id: string; ma_lk: string; id: string; trang_thai: string; moi: boolean }[] };
+    const data = (await res.json()) as { rows?: { nguon_id: string; ma_lk: string; id: string; trang_thai: string; moi: boolean; du_hang?: boolean; ton?: number | null }[] };
     const map = new Map((data.rows ?? []).map((x) => [`${x.nguon_id}|${x.ma_lk}`, x]));
     let n = 0;
+    const kq: KetQuaGui[] = [];
     for (const r of results) {
       const x = map.get(`${r.unit_id}|${r.ma_nguon}`);
       if (!x) continue;
+      if (x.du_hang) {
+        // Kho cong ty con du -> khong can dat bu: xoa dong cho gui, ghi nhat ky de Admin BH biet cu gop phieu tra binh thuong.
+        await db.prepare("DELETE FROM thieu_hang_bh WHERE id = ? AND ticket_id IS NULL").bind(r.id).run();
+        await logDonVi(db, r.unit_id, r.nguoi_bao, `🔩 Đề xuất linh kiện đổi trả: ${r.ten_lk ?? r.ma_lk} × ${r.so_luong} — kho công ty còn đủ${x.ton != null && x.ton < 1e8 ? ` (tồn khả dụng ${x.ton})` : ""}, không cần đặt; linh kiện xuất qua phiếu trả như thường`);
+        kq.push({ id: r.id, ma_lk: r.ma_lk, so_luong: r.so_luong, du_hang: true, ton: x.ton ?? null });
+        continue;
+      }
+      kq.push({ id: r.id, ma_lk: r.ma_lk, so_luong: r.so_luong, ticket: x.id, moi: x.moi, ton: x.ton ?? null });
       await db
         .prepare("UPDATE thieu_hang_bh SET ticket_id = ?, trang_thai = ?, loi_gui = NULL, cap_nhat_lk = ?, updated_at = ? WHERE id = ? AND ticket_id IS NULL")
         .bind(x.id, x.trang_thai, now, now, r.id)
         .run();
-      await logDonVi(db, r.unit_id, r.nguoi_bao, `📦 Đã báo thiếu hàng sang Kho / Mua hàng (app Đặt mua linh kiện): ${r.ten_lk ?? r.ma_lk} × ${r.so_luong} — ticket ${x.id}${x.moi ? "" : " (ticket đang mở sẵn)"}`);
+      await logDonVi(db, r.unit_id, r.nguoi_bao, `🔩 Đề xuất linh kiện đổi trả — kho thiếu, đã đặt bù sang Kho / Mua hàng (app Đặt linh kiện): ${r.ten_lk ?? r.ma_lk} × ${r.so_luong} — ticket chờ hàng ${x.id}${x.moi ? "" : " (ticket đang mở sẵn)"}`);
       n++;
     }
-    return { da_gui: n };
+    return { da_gui: n, ket_qua: kq };
   } catch (e) {
     const loi = e instanceof Error ? e.message : String(e);
     await db.batch(results.map((r) => db.prepare("UPDATE thieu_hang_bh SET loi_gui = ?, updated_at = ? WHERE id = ?").bind(loi.slice(0, 200), now, r.id)));

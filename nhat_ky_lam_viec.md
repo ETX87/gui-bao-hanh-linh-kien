@@ -3,6 +3,22 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.179 (app Đặt LK v1.581): Đề xuất linh kiện cho đơn đổi trả (Đổi mới) — đặt bù khi kho thiếu
+
+- Yêu cầu (nguyên văn, kèm ảnh chi tiết thùng BH-001303 — đơn KAROFI, Đổi mới, Đổi trả, khối Thiếu hàng (0)): "linh kiện đổi trả, không gửi nv sửa chữa cũng hiện đề xuất linh kiện để đặt hàng (nếu thiếu)".
+- Đã hỏi + chốt: (1) "Chỉ đặt bù khi thiếu" — app Đặt LK kiểm tồn; đủ → không đặt; thiếu → yêu cầu chờ hàng cho Kho / Mua hàng mua về kho, KHÔNG xuất kho
+  (linh kiện vẫn xuất qua phiếu trả, không trừ 2 lần). (2) Hiện "Từ khi chốt Đổi mới tới lúc KT duyệt phiếu trả".
+- Đã làm:
+  - BE: `POST /api/thieu-hang/doi-tra/:unitId` (Admin BH / qtri) — điều kiện `loiDatBuDoiTra` (hướng `doi_moi`, `san_sang_gom_phieu_tra`, phiếu trả chưa có
+    hoặc `nhap` / `cho_ke_toan_duyet`); mỗi mã 1 dòng `thieu_hang_bh` nguồn `doi_tra`, trùng mã đang mở thì bỏ qua; gửi ngay sang app Đặt LK kèm `kiem_ton`.
+    Kho còn đủ → xoá dòng chờ + nhật ký "kho công ty còn đủ"; thiếu → ticket THB chờ hàng như cũ. `guiThieuHangCho` chạy lại (cron 15 phút) nhưng CHỈ dòng nguồn `doi_tra`.
+  - App Đặt LK v1.581: `POST /suachua-partner/thieu-hang-bh` nhận `kiem_ton` → tồn khả dụng kho công ty của miền (tồn gốc − SL đơn còn hiệu lực các khu vực cùng miền;
+    LK "không kiểm tồn" = đủ; miền không rõ = không kiểm) ≥ SL → trả `du_hang`, không mở ticket.
+  - FE: chi tiết đơn vị Đổi mới có khối **"🔩 Đề xuất linh kiện — đổi trả"** (thay khối Thiếu hàng) + nút "+ Đề xuất linh kiện" (dùng lại form đề xuất, lời dẫn riêng);
+    toast báo mã nào kho đủ / mã nào đã đặt bù (mã ticket).
+- Kiểm thử: typecheck BE + FE suachua, `tsc` backend app Đặt LK, `npm run build` qua. Chưa thử trên dữ liệu thật.
+- Còn mở: đơn Đổi mới có hàng về (ticket "Hàng đã về") chưa có cảnh báo riêng — Admin BH thấy ở tab 📦 Thiếu hàng (nhóm "Cần xem").
+
 ## 30/11/2026 — v1.178: API case-timeline nhận thêm mã đơn DH- (DVBH giải trình thiếu LK)
 
 - Yêu cầu (chủ hệ thống, bên DVBH): "phát sinh thêm trường hợp thiếu linh kiện do đơn bảo hành gửi trả ktv chưa có linh kiện để trả" → DVBH v1.680 cho GS chọn /

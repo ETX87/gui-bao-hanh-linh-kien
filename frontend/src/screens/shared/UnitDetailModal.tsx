@@ -686,9 +686,31 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
             </Section>
 
             <DeXuatSection unitId={u.id} unitTrangThai={u.trang_thai} nguoiSuaChua={u.nguoi_sua_chua} user={user} onChanged={onChanged} ldx={u.ldx_sua_chua} />
+            {/* v1.177: don Doi moi (khong qua NV sua chua) - de xuat linh kien dat bu khi kho thieu, tu khi chot Doi moi toi luc KT duyet phieu tra. */}
+            {u.huong_xu_ly === "doi_moi" && (
+              <ThieuHangSection
+                key={`thb-dt-${u.id}`}
+                unitId={u.id}
+                defaultLk={u.ma_lk_thuc_te || lkB}
+                nguoiSuaChua={u.nguoi_sua_chua}
+                user={user}
+                onChanged={() => {
+                  load();
+                  onChanged();
+                }}
+                doiTra={{
+                  duocDeXuat:
+                    !!(user.la_admin_bh || user.la_qtri) &&
+                    u.trang_thai === "san_sang_gom_phieu_tra" &&
+                    (!u.phieu_tra_id || ["nhap", "cho_ke_toan_duyet"].includes(pt?.trang_thai ?? "")),
+                }}
+              />
+            )}
 
             <LichSuGiaiTrinh ids={[u.id, p.id, p.phieu_gui_id, u.phieu_tra_id]} reloadKey={gtKey} />
-            <ThieuHangSection key={`thb-${u.id}`} unitId={u.id} defaultLk={u.ma_lk_thuc_te || lkB} nguoiSuaChua={u.nguoi_sua_chua} user={user} onChanged={onChanged} />
+            {u.huong_xu_ly !== "doi_moi" && (
+              <ThieuHangSection key={`thb-${u.id}`} unitId={u.id} defaultLk={u.ma_lk_thuc_te || lkB} nguoiSuaChua={u.nguoi_sua_chua} user={user} onChanged={onChanged} />
+            )}
 
             <ThuHoiHangSection key={`${u.id}-${u.thu_hoi_hang_luc || ""}`} unit={u} user={user} onSaved={load} />
 
