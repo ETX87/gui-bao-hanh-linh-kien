@@ -7888,4 +7888,4 @@ Nguyên văn: "đổi tên tiêu đề và nút cho admin bh, vì họ chỉ hi�
 - Chỉ đổi nhãn (FE): `ThieuHang.tsx` (khối đặt bù: "📦 Thiếu linh kiện — đặt hàng", nút "+ Báo thiếu linh kiện"), `DeXuatLinhKien.tsx` (form doiTra "Báo thiếu linh kiện — …",
   "Gửi báo thiếu"; nút Admin BH ở bước NV sửa "+ Báo thiếu LK hộ NV"). Luồng / API giữ nguyên (`/thieu-hang/doi-tra`, `/de-xuat/don-vi`).
 - Hướng dẫn: `du an sua chua bao hanh/Huong-dan-Bao-thieu-linh-kien_30-11-2026.html` (5W1H, ảnh chụp production, ảnh nhúng base64).
-
+- v1.184: câu dẫn khối lịch sử "📦 Thiếu hàng" ghi đúng tên nút theo vai (Admin BH "+ Báo thiếu LK hộ NV" / NV "+ Đề xuất linh kiện").

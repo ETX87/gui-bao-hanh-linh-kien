@@ -137,8 +137,8 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
         </div>
       ) : (
       <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
-        Đã bỏ báo thiếu hàng (30/11/2026): cần linh kiện thì bấm <b>"+ Đề xuất linh kiện"</b> — app Đặt linh kiện tự kiểm tồn, thiếu thì đơn ở trạng thái
-        <b> Chờ hàng</b>. Yêu cầu thiếu hàng còn mở hệ thống tự chuyển thành đơn đặt khi đơn đang ở bước sửa (giữ tiến độ Kho / Mua hàng).
+        Lịch sử báo thiếu cũ. Từ 30/11/2026 kho thiếu / cần linh kiện thì bấm nút ở khối <b>Đề xuất linh kiện</b> phía trên ({quanLy ? <b>"+ Báo thiếu LK hộ NV"</b> : <b>"+ Đề xuất linh kiện"</b>})
+        — app Đặt linh kiện tự kiểm tồn, thiếu thì đơn ở trạng thái <b>Chờ hàng</b>, hàng về tự duyệt. Yêu cầu cũ còn mở hệ thống tự chuyển thành đơn đặt (giữ tiến độ Kho / Mua hàng).
       </div>
       )}
       {rows.length === 0 && <p className="text-xs text-[var(--ink-faint)]">Chưa báo thiếu linh kiện nào.</p>}

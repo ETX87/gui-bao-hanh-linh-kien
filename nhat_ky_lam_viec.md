@@ -3,6 +3,10 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.184: Câu dẫn khối lịch sử thiếu hàng khớp tên nút mới
+
+- Khối "📦 Thiếu hàng" (lịch sử ticket cũ, bước NV sửa) ghi đúng nút đang có: Admin BH "+ Báo thiếu LK hộ NV", NV "+ Đề xuất linh kiện". Phát hiện khi chụp ảnh hướng dẫn.
+
 ## 30/11/2026 — v1.183: Đổi tên nút / tiêu đề cho Admin BH theo chữ "thiếu linh kiện" + hướng dẫn HTML
 
 - Yêu cầu (nguyên văn): "đổi tên tiêu đề và nút cho admin bh, vì họ chỉ hiểu là thiếu hàng mới tạo. => sau đó tạo hướng dẫn chi tiết html kèm ảnh minh họa"
