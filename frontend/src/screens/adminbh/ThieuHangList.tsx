@@ -72,6 +72,19 @@ export function ThieuHangListScreen({ user }: { user: AppUser }) {
       setBusy(false);
     }
   };
+  // v1.176: chuyen ngay ticket thieu hang con mo thanh don dat (cron 15 phut cung tu chay - backend lib/thbSangDat.ts).
+  const chuyenDat = async () => {
+    setBusy(true);
+    try {
+      const r = await api.post<{ da_chuyen: number; da_co_dx: number; loi: number; chi_tiet: string[] }>("/thieu-hang/chuyen-dat");
+      toast(`Đã chuyển ${r.da_chuyen} yêu cầu thành đơn đặt, đóng ${r.da_co_dx} yêu cầu đã có đề xuất${r.loi ? `, lỗi ${r.loi}: ${r.chi_tiet.filter((x) => x.includes("lỗi")).slice(0, 3).join(" · ")}` : ""}.`, r.loi ? "error" : "ok");
+      reload();
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
   const coTheXem = (r: ThieuHangRow) => !r.da_xem && !THIEU_HANG_MO.includes(r.trang_thai) && r.trang_thai !== "Da huy";
   const cols: Column<ThieuHangRow>[] = [
     {
@@ -104,15 +117,21 @@ export function ThieuHangListScreen({ user }: { user: AppUser }) {
       title="📦 Thiếu hàng — yêu cầu gửi Kho / Mua hàng"
       actions={
         quanLy && (
-          <Btn size="sm" disabled={busy} onClick={dongBo}>
-            ↻ Đồng bộ ngay
-          </Btn>
+          <span className="inline-flex gap-1.5">
+            <Btn size="sm" disabled={busy} onClick={chuyenDat} title="Chuyển các yêu cầu thiếu hàng còn mở của đơn đang ở bước sửa thành đơn đặt bên app Đặt linh kiện">
+              ⇢ Chuyển thành đơn đặt
+            </Btn>
+            <Btn size="sm" disabled={busy} onClick={dongBo}>
+              ↻ Đồng bộ ngay
+            </Btn>
+          </span>
         )
       }
     >
       <div className="p-3 space-y-3">
         <p className="text-xs text-[var(--ink-soft)]">
-          Tự tạo khi ghi lý do chậm "Không có linh kiện" / "Hết hàng tồn kho" (hoặc bấm "Báo thiếu hàng" trong chi tiết đơn). Kho / Mua hàng xử lý bên app Đặt mua linh kiện; trạng thái cập nhật về đây ngay khi họ thao tác.
+          <b>Đã bỏ báo thiếu hàng từ 30/11/2026</b> — cần linh kiện thì "+ Đề xuất linh kiện", app Đặt linh kiện tự kiểm tồn (thiếu → đơn Chờ hàng). Danh sách này chỉ còn yêu cầu cũ:
+          yêu cầu còn mở của đơn đang ở bước sửa được hệ thống tự chuyển thành đơn đặt mỗi 15 phút (giữ tiến độ Kho / Mua hàng, mã EO, ngày dự kiến); đơn chưa tới bước sửa sẽ chuyển khi tới.
         </p>
         <div className="flex flex-wrap gap-1.5">
           {NHOM.map((o) => (

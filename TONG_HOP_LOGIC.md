@@ -90,15 +90,16 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   dù đơn còn bảo hành. Đây là loại GỢI Ý — từ v1.152 (app Đặt LK v1.547) NV được chọn loại khác trên app Đặt LK (VD sản
   phẩm hết BH nhưng linh kiện bên trong còn BH); lần cấp chọn khác gợi ý lưu `lk_loai_goi_y` + lý do và hiện cảnh báo đỏ "Khác loại gợi ý".
 - Đối tác = danh mục `doi_tac_bh` (tự nạp từ CRM, đánh dấu Karofi); Hãng = chữ CRM, Admin BH sửa được.
-- **Thiếu hàng → hàng về → đề xuất** (v1.164): ticket thiếu hàng (THB, `lib/thieuHang.ts`) chỉ BÁO THIẾU, Kho xác nhận "Hàng đã về" **không tự tạo
-  đề xuất / đơn cấp LK**. Hệ thống CẢNH BÁO khi: ticket "Hàng đã về" + đơn vị còn đang sửa (`cho_chan_doan`, bước duy nhất tạo được đề xuất) + chưa có
-  đề xuất CÙNG mã LK (không huỷ / từ chối) tạo sau lúc báo thiếu (`HANG_VE_CHO_DX_SQL`). Báo cho: NV sửa chữa được giao (push ngay lúc hàng về + số việc
-  `nv_hang_ve_cho_dx` ở tab "Việc sửa của tôi") và Admin BH theo miền (`admin_hang_ve_cho_dx`, tab 📦 Thiếu hàng nhóm "Đã về — chờ đề xuất LK"); cả 2 vào
-  thông báo tổng hợp 12h. Chi tiết đơn: dòng xanh "Hàng đã về — có thể đặt linh kiện để sửa chữa" + nhãn "Chờ đề xuất LK". Tự hết khi đã đề xuất đúng mã
-  hoặc đơn vị rời bước đang sửa.
-- **Điền sẵn + hỏi lý do không dùng** (v1.165): form "+ Đề xuất linh kiện" tự điền các mã đã về chưa đề xuất (đúng số lượng, vẫn đổi / xoá / thêm được).
-  NV (hoặc Admin BH nộp hộ) nộp kết quả / bàn giao máy mà còn linh kiện đã về chưa đề xuất đúng mã → form hiện cảnh báo đỏ + **bắt buộc lý do không sử dụng**
-  (≥ 5 ký tự; backend chặn `409 LK_DA_VE_CHUA_DUNG`, `lkDaVeChuaDung()`); lý do ghi nhật ký đơn vị "⚠ Không dùng linh kiện báo thiếu ĐÃ VỀ …".
+- **Không còn báo thiếu hàng** (v1.176, 30/11/2026): cần linh kiện thì luôn "+ Đề xuất linh kiện" — kể cả khi kho hết; app Đặt LK tự kiểm tồn theo luồng của nó
+  (đủ → tự duyệt vào phiếu; thiếu → "Chờ hàng" + ticket thiếu hàng TLK do Kho / Mua hàng xử lý; hàng về tự duyệt). Lý do chậm "Không có linh kiện" /
+  "Hết hàng tồn kho" chỉ còn là lý do chậm, không tạo yêu cầu thiếu hàng; nút báo thiếu bỏ (API 410).
+- **Ticket thiếu hàng cũ (THB) tự chuyển thành đơn đặt** (`lib/thbSangDat.ts`, cron 15 phút + nút Admin BH "⇢ Chuyển thành đơn đặt" ở tab 📦 Thiếu hàng):
+  ticket còn mở hoặc "Hàng đã về" chưa đề xuất, của đơn vị `cho_chan_doan` đã giao NV → đề xuất DX = đơn đặt bên app Đặt LK (kèm mã THB); app Đặt LK chép
+  tiến độ (Kho tiếp nhận / Chờ Mua hàng / Mua hàng đã đặt, ngày dự kiến, mã EO) sang TLK mới rồi đóng THB. Đã có đề xuất cùng mã → chỉ đóng ticket.
+  Đơn vị chưa tới bước sửa → chờ tới mới chuyển. Lỗi → ghi `loi_gui` "CHUYEN_DAT_LOI…", thử lại sau 2 giờ. Tab 📦 Thiếu hàng + khối trong chi tiết đơn
+  chỉ còn xem lịch sử / rút lại ticket cũ.
+- Cảnh báo "Hàng đã về — chờ đề xuất" và bắt lý do không dùng (`409 LK_DA_VE_CHUA_DUNG`, v1.164–v1.165) vẫn còn trong mã nhưng chỉ áp ticket cũ chưa kịp
+  chuyển (tự hết sau khi hệ thống chuyển thành đơn đặt).
 
 ## 5. Xác nhận tiêu hao & trừ công nợ sửa chữa
 

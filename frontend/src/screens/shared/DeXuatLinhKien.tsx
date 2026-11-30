@@ -511,7 +511,7 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
       }
     >
       {list.length === 0 ? (
-        <p className="text-xs text-[var(--ink-faint)]">Chưa có đề xuất. Cần linh kiện để sửa thì bấm "+ Đề xuất linh kiện".</p>
+        <p className="text-xs text-[var(--ink-faint)]">Chưa có đề xuất. Cần linh kiện để sửa thì bấm "+ Đề xuất linh kiện" — kể cả khi kho đang hết: app Đặt linh kiện tự kiểm tồn, thiếu thì đơn chờ hàng (không báo thiếu hàng riêng nữa).</p>
       ) : (
         <ul className="divide-y divide-[var(--line)]">
           {list.map((d) => (

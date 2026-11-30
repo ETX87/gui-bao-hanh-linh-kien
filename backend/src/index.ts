@@ -54,6 +54,7 @@ import thieuHangRoutes from "./routes/thieuHang";
 import anhRoutes from "./routes/anh";
 import { chuyenAnhCuSangDrive } from "./lib/anhDrive";
 import { dongBoThieuHang, guiThieuHangCho, layVaXoaCoYeuCauMoi } from "./lib/thieuHang";
+import { chuyenThieuHangSangDat } from "./lib/thbSangDat";
 import { layCuaSoThongTin } from "./lib/cuaSoThongTin";
 import { danhDauXacDonCu } from "./lib/xac";
 import { nowVN } from "./lib/vnTime";
@@ -140,7 +141,14 @@ export default {
     // 12/11/2026: chuyen dan anh cu (base64 trong D1) sang Google Drive, moi lan toi da 25 anh.
     ctx.waitUntil(chuyenAnhCuSangDrive(env, 25, 120000).then(() => undefined).catch((e) => console.error("[anhDrive]", e instanceof Error ? e.message : e)));
     // 04/11/2026: thieu hang bao hanh - gui yeu cau con cho + keo trang thai ticket ben linh-kien-app.
-    ctx.waitUntil(dongBoThieuHang(env).then(() => undefined).catch((e) => console.error("[thieuHang]", e instanceof Error ? e.message : e)));
+    // 30/11/2026 (v1.176): bo bao thieu hang - keo trang thai ticket cu XONG roi chuyen ticket con mo thanh don dat (lib/thbSangDat.ts).
+    ctx.waitUntil(
+      dongBoThieuHang(env)
+        .catch((e) => console.error("[thieuHang]", e instanceof Error ? e.message : e))
+        .then(() => chuyenThieuHangSangDat(env))
+        .then((r) => { if (r.da_chuyen || r.loi || r.da_co_dx) console.log("[thbSangDat]", JSON.stringify(r)); })
+        .catch((e) => console.error("[thbSangDat]", e instanceof Error ? e.message : e)),
+    );
     ctx.waitUntil(pushPhanLoaiPending(env).then(() => undefined).catch(() => undefined));
     // 12/11/2026: phieu cap linh kien -> don "SỬA CHỮA TẠI KHO" ben linh-kien-app (gui lai dong loi / bi lo).
     ctx.waitUntil(dayCapLkCho(env).then(() => undefined).catch((e) => console.error("[capLk]", e instanceof Error ? e.message : e)));

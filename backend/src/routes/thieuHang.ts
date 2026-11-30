@@ -4,7 +4,8 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { mienScope } from "../lib/mien";
 import { parsePage } from "../lib/pagination";
-import { dongBoThieuHang, guiThieuHangCho, HANG_VE_CHO_DX_SQL, huyThieuHang, taoYeuCauThieuHang, THB_MO_LOCAL } from "../lib/thieuHang";
+import { dongBoThieuHang, HANG_VE_CHO_DX_SQL, huyThieuHang, THB_MO_LOCAL } from "../lib/thieuHang";
+import { chuyenThieuHangSangDat } from "../lib/thbSangDat";
 
 // /api/thieu-hang (04/11/2026) - yeu cau thieu linh kien gui sang linh-kien-app (lib/thieuHang.ts, migration 0026).
 const r = new Hono<{ Bindings: Env }>();
@@ -73,23 +74,16 @@ r.get("/don-vi/:unitId", async (c) => {
   return c.json({ rows: results });
 });
 
-// POST /api/thieu-hang/don-vi/:unitId - { items: [{ ma_lk, so_luong }], ghi_chu? } - bao tay (Admin BH / qtri / NV duoc giao).
-r.post("/don-vi/:unitId", async (c) => {
-  const user = c.get("user");
-  const unitId = c.req.param("unitId");
-  const unit = await c.env.DB.prepare("SELECT id, nguoi_sua_chua, trang_thai FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(unitId).first<{ id: string; nguoi_sua_chua: string | null; trang_thai: string }>();
-  if (!unit) return c.json({ error: "NOT_FOUND" }, 404);
-  if (!quanLy(user) && !(user.la_nv_sua_chua && unit.nguoi_sua_chua === user.email)) return c.json({ error: "FORBIDDEN" }, 403);
-  if (["ket_thuc_tu_choi", "chuyen_kho"].includes(unit.trang_thai)) return c.json({ error: "WRONG_STATE" }, 400);
-  const body = await c.req.json<{ items?: { ma_lk?: string; so_luong?: number }[]; ghi_chu?: string }>().catch(() => ({}) as { items?: undefined; ghi_chu?: string });
-  const items = (body.items ?? []).filter((x) => typeof x.ma_lk === "string" && x.ma_lk.trim()).map((x) => ({ ma_lk: x.ma_lk!.trim(), so_luong: Number(x.so_luong) || 1 })).slice(0, 20);
-  if (!items.length) return c.json({ error: "MISSING_LINH_KIEN" }, 400);
-  const { results: co } = await c.env.DB.prepare("SELECT ma_lk FROM linh_kien_bh WHERE ma_lk IN (SELECT value FROM json_each(?))").bind(JSON.stringify(items.map((x) => x.ma_lk))).all<{ ma_lk: string }>();
-  const coSet = new Set(co.map((x) => x.ma_lk));
-  if (items.some((x) => !coSet.has(x.ma_lk))) return c.json({ error: "INVALID_LINH_KIEN" }, 400);
-  const n = await taoYeuCauThieuHang(c.env.DB, unitId, items, "Báo tay: thiếu linh kiện", user.email, "tay", (body.ghi_chu ?? "").trim().slice(0, 1000) || null);
-  const gui = n ? await guiThieuHangCho(c.env) : { da_gui: 0 };
-  return c.json({ tao: n, ...gui });
+// POST /api/thieu-hang/don-vi/:unitId - BO tu v1.176 (30/11/2026): khong bao thieu hang nua - can linh kien thi "+ Đề xuất linh kiện"
+// (don dat ben app Dat LK tu kiem ton, thieu thi Cho hang).
+r.post("/don-vi/:unitId", (c) =>
+  c.json({ error: "DA_BO_BAO_THIEU", message: "Đã bỏ báo thiếu hàng — cần linh kiện thì bấm \"+ Đề xuất linh kiện\"; app Đặt linh kiện tự kiểm tồn, thiếu thì đơn chờ hàng." }, 410),
+);
+
+// POST /api/thieu-hang/chuyen-dat - Admin BH / qtri chay ngay viec chuyen ticket thieu hang dang mo thanh don dat (cron 15 phut cung chay).
+r.post("/chuyen-dat", async (c) => {
+  if (!quanLy(c.get("user"))) return c.json({ error: "FORBIDDEN" }, 403);
+  return c.json(await chuyenThieuHangSangDat(c.env, c.get("user").email));
 });
 
 // POST /api/thieu-hang/:id/huy - { ly_do } - rut lai bao thieu.

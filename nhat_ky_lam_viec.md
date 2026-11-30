@@ -3,6 +3,23 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.176 (app Đặt LK v1.580): Bỏ báo thiếu hàng — chuyển hết về đặt linh kiện
+
+- Yêu cầu (nguyên văn, kèm ảnh chi tiết đơn DH-006253-1 khoanh khối Đề xuất linh kiện + Thiếu hàng): "bỏ tính năng báo thiếu lk => mặc định chuyển hết về đặt, thiếu thì sang bên app linh tự tính toàn theo luồng. các đơn sửa chữa đang tồn bước thiếu lk => tự chuyển sang thành đơn đặt luôn. => bên app linh kiện các đơn thiếu linh kiện tiếp nhận từ đơn thiếu bên sửa chữa thì tự sinh ra đơn đặt chờ đúng logic."
+- Đã làm:
+  - **Bỏ tạo báo thiếu hàng mới**: lý do chậm "Không có linh kiện" / "Hết hàng tồn kho" không còn tự tạo yêu cầu thiếu hàng (`lib/logs.ts`); nút
+    "+ Báo thiếu hàng" ở chi tiết đơn bỏ; `POST /api/thieu-hang/don-vi/:id` trả 410 `DA_BO_BAO_THIEU`; không gửi yêu cầu "Chờ gửi" sang app Đặt LK nữa.
+    Cần linh kiện → "+ Đề xuất linh kiện" (đơn đặt bên app Đặt LK — app đó tự kiểm tồn: đủ → tự duyệt; thiếu → "Chờ hàng" + ticket TLK như mọi đơn).
+  - **Tự chuyển đơn đang tồn thiếu hàng** (`lib/thbSangDat.ts`, cron 15 phút + nút "⇢ Chuyển thành đơn đặt" ở tab 📦 Thiếu hàng cho Admin BH): ticket
+    còn mở + ticket "Hàng đã về" chưa đề xuất, của đơn vị đang ở bước sửa (đã giao NV) → tạo đề xuất DX (nguồn đổi trả) = đơn đặt bên app Đặt LK, kèm
+    mã ticket THB. Bên app Đặt LK chép tiến độ THB (Kho đã tiếp nhận / Chờ Mua hàng / Mua hàng đã đặt + ngày dự kiến + mã EO) sang ticket chờ hàng TLK
+    mới, rồi đóng THB ("Đã rút lại", ghi chú "đã chuyển thành đơn đặt DDH-…"). Đơn vị đã có đề xuất cùng mã → chỉ đóng ticket. Đơn vị chưa tới bước sửa →
+    để nguyên, chuyển khi tới. Lỗi (vd NV chưa có tài khoản app Đặt LK) → ghi lỗi trên dòng, thử lại sau 2 giờ. Mỗi lần chuyển ghi nhật ký đơn vị.
+  - Khối "📦 Thiếu hàng" ở chi tiết đơn chỉ còn hiện khi có ticket cũ (lịch sử) + dòng giải thích đã bỏ báo thiếu.
+- Kiểm thử: typecheck BE + FE (suachua) và backend app Đặt LK 0 lỗi. KHÔNG chạy được truy vấn D1 thật để đếm số đơn tồn (bị chặn quyền) — số đơn đã
+  chuyển xem ở nhật ký Worker `[thbSangDat]` hoặc bấm nút "Chuyển thành đơn đặt" (báo số đã chuyển / lỗi). Chưa thử luồng 2 app nối nhau ở local.
+- Còn mở: ticket thiếu hàng của đơn vị đã rời bước sửa (đã nộp kết quả / đổi hướng) mà còn mở — chưa có luật; hiện để nguyên, Admin BH "Rút lại" tay.
+
 ## 30/11/2026 — v1.175: Giờ làm việc (bỏ CN + chiều T7) cho Kế toán duyệt xác · Sửa lỗi tạo đơn báo trùng
 
 - Yêu cầu (nguyên văn): "1. bỏ chủ nhật và nửa ngày thứ 7

@@ -1,6 +1,5 @@
 import type { Env } from "../types";
 import { nowVN } from "./vnTime";
-import { normVi } from "./timKiem";
 import { sendPushToUser } from "./webPush";
 
 // THIEU HANG BAO HANH -> ticket ben linh-kien-app (04/11/2026, migration 0026; ben kia migration 0106, routes/thieuHangBh.ts).
@@ -32,88 +31,21 @@ export const HANG_VE_CHO_DX_SQL = (t = "t", u = "u") =>
   `(${t}.trang_thai = 'Kho xac nhan hang da ve' AND ${u}.trang_thai = 'cho_chan_doan' AND NOT EXISTS (SELECT 1 FROM de_xuat_linh_kien_bh dx
     WHERE dx.unit_id = ${t}.unit_id AND dx.ma_lk = ${t}.ma_lk AND dx.trang_thai NOT IN ('huy', 'tu_choi') AND dx.created_at >= ${t}.ngay_bao))`;
 
-/** Ly do cham thuoc nhom thieu hang (so khop khong dau, chiu duoc ten danh muc co / khong dau). */
-export function laLyDoThieuHang(lyDo: string | null | undefined): boolean {
-  const n = normVi(lyDo);
-  return n.includes("khong co linh kien") || n.includes("het hang ton kho");
-}
+// 30/11/2026 (v1.176) - nguyen van: "bỏ tính năng báo thiếu lk => mặc định chuyển hết về đặt, thiếu thì sang bên app linh tự tính toàn theo
+// luồng. các đơn sửa chữa đang tồn bước thiếu lk => tự chuyển sang thành đơn đặt luôn". BO tao yeu cau thieu hang moi (tu dong theo ly do
+// cham + bam tay). Ticket cu con mo -> lib/thbSangDat.ts tu chuyen thanh de xuat (don dat ben app Dat LK). Phan con lai cua file giu de dong
+// bo trang thai / rut lai ticket cu cho toi khi chuyen het.
 
-// Danh dau trong isolate: co yeu cau moi cho gui -> middleware index.ts goi guiThieuHangCho trong waitUntil.
+// Danh dau trong isolate: co yeu cau moi cho gui -> middleware index.ts goi guiThieuHangCho trong waitUntil (tu v1.176 khong con yeu cau moi).
 let coYeuCauMoi = false;
+const DUNG_GUI = true as boolean;
 export function layVaXoaCoYeuCauMoi(): boolean {
   const v = coYeuCauMoi;
   coYeuCauMoi = false;
   return v;
 }
 
-/** Tach ly do cham tu ghi chu nhat ky ("... | Lý do chậm: X" hoac "⏱ Ghi nhận lý do chậm (...): X"). */
-function lyDoChamTuGhiChu(ghiChu: string): string | null {
-  const m = ghiChu.match(/l[ýy] do ch[ậa]m[^:]*:\s*([^|]+)/i);
-  return m ? m[1].trim() : null;
-}
-
-export async function ghiNhanThieuHangTuLog(db: D1Database, entityType: string, entityId: string, actor: string, ghiChu: string): Promise<void> {
-  if (!/ch[ậa]m/i.test(ghiChu)) return;
-  const lyDo = lyDoChamTuGhiChu(ghiChu);
-  if (!lyDo || !laLyDoThieuHang(lyDo)) return;
-  let unitIds: string[] = [];
-  if (entityType === "phieu_sc_ct") unitIds = [entityId];
-  else if (entityType === "phieu_tra" || entityType === "phieu_sc") {
-    const col = entityType === "phieu_tra" ? "phieu_tra_id" : "parent_id";
-    const { results } = await db.prepare(`SELECT id FROM phieu_sua_chua_bh_ct WHERE ${col} = ? LIMIT 50`).bind(entityId).all<{ id: string }>();
-    unitIds = results.map((r) => r.id);
-  }
-  for (const u of unitIds) await taoYeuCauThieuHang(db, u, null, lyDo, actor, "tu_dong");
-}
-
-/** Tao yeu cau thieu hang cho 1 don vi. items null = tu suy (de xuat NV dang cho cap, khong co thi linh kien hieu luc). */
-export async function taoYeuCauThieuHang(
-  db: D1Database,
-  unitId: string,
-  items: { ma_lk: string; so_luong: number }[] | null,
-  lyDo: string,
-  actor: string,
-  nguon: "tu_dong" | "tay",
-  ghiChu?: string | null,
-): Promise<number> {
-  let ds = items;
-  if (!ds) {
-    const { results: dx } = await db
-      .prepare("SELECT ma_lk, so_luong FROM de_xuat_linh_kien_bh WHERE unit_id = ? AND trang_thai = 'cho_cap'")
-      .bind(unitId)
-      .all<{ ma_lk: string; so_luong: number }>();
-    if (dx.length) ds = dx;
-    else {
-      const u = await db
-        .prepare(
-          `SELECT COALESCE(u.ma_lk_thuc_te, u.ma_lk_nhan, p.ma_lk) AS ma_lk FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.id = ?`,
-        )
-        .bind(unitId)
-        .first<{ ma_lk: string | null }>();
-      ds = u?.ma_lk ? [{ ma_lk: u.ma_lk, so_luong: 1 }] : [];
-    }
-  }
-  const now = nowVN();
-  let n = 0;
-  for (const it of ds) {
-    const co = await db
-      .prepare(`SELECT id FROM thieu_hang_bh WHERE unit_id = ? AND ma_lk = ? AND trang_thai IN (${THB_MO_LOCAL.map(() => "?").join(",")}) LIMIT 1`)
-      .bind(unitId, it.ma_lk, ...THB_MO_LOCAL)
-      .first();
-    if (co) continue;
-    await db
-      .prepare(
-        "INSERT INTO thieu_hang_bh (unit_id, ma_lk, so_luong, ly_do, ghi_chu, nguon, nguoi_bao, ngay_bao, trang_thai, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Cho gui', ?)",
-      )
-      .bind(unitId, it.ma_lk, Math.max(1, Math.min(999, Math.round(it.so_luong) || 1)), lyDo, ghiChu ?? null, nguon, actor, now, now)
-      .run();
-    n++;
-  }
-  if (n) coYeuCauMoi = true;
-  return n;
-}
-
-async function logDonVi(db: D1Database, unitId: string, actor: string, ghiChu: string) {
+export async function logDonVi(db: D1Database, unitId: string, actor: string, ghiChu: string) {
   const u = await db.prepare("SELECT trang_thai FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(unitId).first<{ trang_thai: string }>();
   await db
     .prepare("INSERT INTO logs_bh (entity_type, entity_id, tu_trang_thai, den_trang_thai, nguoi_thuc_hien, thoi_gian, ghi_chu) VALUES ('phieu_sc_ct', ?, ?, ?, ?, ?, ?)")
@@ -140,6 +72,8 @@ interface ChoGuiRow {
 
 /** Gui cac yeu cau chua co ticket sang linh-kien-app. */
 export async function guiThieuHangCho(env: Env): Promise<{ da_gui: number; loi?: string }> {
+  // v1.176: khong gui yeu cau "Cho gui" sang app Dat LK nua - lib/thbSangDat.ts chuyen thang thanh don dat khi don vi o buoc sua.
+  if (DUNG_GUI) return { da_gui: 0 };
   if (!env.LINHKIEN_SERVICE || !env.LINHKIEN_SYNC_API_KEY) return { da_gui: 0, loi: "CHUA_CAU_HINH" };
   const db = env.DB;
   const { results } = await db

@@ -11,7 +11,7 @@ import { fmtDate } from "../../lib/format";
 import type { AppUser } from "../../lib/types";
 
 // THIEU HANG BAO HANH (04/11/2026, backend routes/thieuHang.ts) - yeu cau thieu linh kien gui sang app Dat mua linh kien de Kho / Mua
-// hang xu ly. Tu tao khi ly do cham la "Không có linh kiện" / "Hết hàng tồn kho", hoac bam tay. Trang thai ticket bao ve tu dong.
+// hang xu ly. Tu v1.176 (30/11/2026) BO tao moi - chi con lich su ticket cu; ticket con mo tu chuyen thanh don dat (backend lib/thbSangDat.ts).
 
 export interface ThieuHangRow {
   id: number;
@@ -79,10 +79,8 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   const toast = useToast();
   const { nameOf } = useLkName();
   const [rows, setRows] = useState<ThieuHangRow[] | null>(null);
-  const [form, setForm] = useState(false);
   const [huy, setHuy] = useState<ThieuHangRow | null>(null);
   const quanLy = user.la_admin_bh || user.la_qtri;
-  const coTheBao = quanLy || (user.la_nv_sua_chua && nguoiSuaChua === user.email);
   const load = () =>
     api
       .get<{ rows: ThieuHangRow[] }>(`/thieu-hang/don-vi/${encodeURIComponent(unitId)}`)
@@ -93,7 +91,10 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unitId]);
   if (!rows) return null;
-  if (!rows.length && !coTheBao) return null;
+  // v1.176: bo bao thieu hang - khoi chi con hien lich su ticket cu (khong co ticket thi an).
+  if (!rows.length) return null;
+  void nguoiSuaChua;
+  void defaultLk;
   const daNam = async (ids: number[]) => {
     try {
       await api.post("/thieu-hang/da-xem", { ids });
@@ -115,24 +116,20 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
               ✔ Đã nắm
             </Btn>
           )}
-          {coTheBao && (
-            <Btn size="sm" onClick={() => setForm(true)}>
-              + Báo thiếu hàng
-            </Btn>
-          )}
         </>
       }
     >
+      <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
+        Đã bỏ báo thiếu hàng (30/11/2026): cần linh kiện thì bấm <b>"+ Đề xuất linh kiện"</b> — app Đặt linh kiện tự kiểm tồn, thiếu thì đơn ở trạng thái
+        <b> Chờ hàng</b>. Yêu cầu thiếu hàng còn mở hệ thống tự chuyển thành đơn đặt khi đơn đang ở bước sửa (giữ tiến độ Kho / Mua hàng).
+      </div>
       {choDx.length > 0 && (
         <div className="mb-2 rounded-lg border border-[var(--green-200)] bg-[var(--green-50)] text-[var(--green-700)] px-3 py-2 text-[13px]">
           <b>✅ Hàng đã về — có thể đặt linh kiện để sửa chữa:</b> {choDx.map((r) => `${r.ten_lk || nameOf(r.ma_lk)} × ${r.so_luong}`).join(", ")}.
           <span className="text-[var(--ink-soft)]"> Bấm "+ Đề xuất linh kiện" (khối Đề xuất linh kiện ở trên) — form tự điền sẵn mã đã về. Cảnh báo tự hết khi đã đề xuất đúng mã này; không dùng thì lúc nộp kết quả phải ghi lý do.</span>
         </div>
       )}
-      {rows.length === 0 ? (
-        <p className="text-[13px] text-[var(--ink-soft)]">Chưa báo thiếu hàng. Khi chọn lý do chậm "Không có linh kiện" / "Hết hàng tồn kho", hệ thống tự gửi yêu cầu sang Kho / Mua hàng.</p>
-      ) : (
-        <ul className="divide-y divide-[var(--line)]">
+      <ul className="divide-y divide-[var(--line)]">
           {rows.map((r) => (
             <li key={r.id} className="py-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="text-[13px] font-semibold truncate max-w-[60%]">
@@ -156,20 +153,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
               </div>
             </li>
           ))}
-        </ul>
-      )}
-      {form && (
-        <BaoThieuModal
-          unitId={unitId}
-          defaultLk={defaultLk}
-          onClose={() => setForm(false)}
-          onDone={() => {
-            setForm(false);
-            load();
-            onChanged?.();
-          }}
-        />
-      )}
+      </ul>
       {huy && (
         <RutLaiModal
           row={huy}
@@ -182,63 +166,6 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
         />
       )}
     </Section>
-  );
-}
-
-function BaoThieuModal({ unitId, defaultLk, onClose, onDone }: { unitId: string; defaultLk: string | null; onClose: () => void; onDone: () => void }) {
-  const toast = useToast();
-  const { items } = useLinhKien();
-  const opts = lkOptions(items);
-  const [maLk, setMaLk] = useState(defaultLk || "");
-  const [sl, setSl] = useState("1");
-  const [ghiChu, setGhiChu] = useState("");
-  const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    setBusy(true);
-    try {
-      const r = await api.post<{ tao: number; da_gui: number; loi?: string }>(`/thieu-hang/don-vi/${encodeURIComponent(unitId)}`, {
-        items: [{ ma_lk: maLk, so_luong: Math.max(1, Math.round(Number(sl) || 1)) }],
-        ghi_chu: ghiChu,
-      });
-      if (!r.tao) toast("Linh kiện này đã có yêu cầu thiếu hàng đang mở.", "info");
-      else if (r.da_gui) toast("Đã gửi yêu cầu thiếu hàng sang Kho / Mua hàng.", "ok");
-      else toast(`Đã ghi nhận — chưa gửi được sang Kho (${r.loi || "lỗi kết nối"}), hệ thống sẽ tự gửi lại.`, "error");
-      onDone();
-    } catch (e) {
-      toast(errorMessage(e), "error");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Modal
-      title={`Báo thiếu hàng — ${unitId}`}
-      onClose={onClose}
-      maxWidthClass="max-w-lg"
-      footerActions={
-        <>
-          <Btn onClick={onClose}>Huỷ</Btn>
-          <Btn variant="primary" disabled={!maLk || busy || Number(sl) < 1} onClick={submit}>
-            Gửi sang Kho / Mua hàng
-          </Btn>
-        </>
-      }
-    >
-      <div className="space-y-3">
-        <p className="text-sm text-[var(--ink-body)]">Yêu cầu sẽ thành ticket "Thiếu hàng bảo hành" bên app Đặt mua linh kiện. Kho / Mua hàng xử lý tới đâu, đơn này cập nhật tới đó.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_110px] gap-2">
-          <Field label="Linh kiện thiếu" required>
-            <SearchableSelect options={opts} value={maLk} onChange={setMaLk} placeholder="Chọn linh kiện" />
-          </Field>
-          <Field label="Số lượng" required>
-            <Input type="number" min={1} value={sl} onChange={(e) => setSl(e.target.value)} />
-          </Field>
-        </div>
-        <Field label="Ghi chú (tuỳ chọn)">
-          <Textarea rows={2} value={ghiChu} onChange={(e) => setGhiChu(e.target.value)} />
-        </Field>
-      </div>
-    </Modal>
   );
 }
 

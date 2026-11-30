@@ -7786,3 +7786,28 @@ Tôi muốn khi vào app có thể xem đc, hiện tại còn bao nhiêu xác ch
   TRUNG_LINH_KIEN; `onClose` hộp thêm đơn không gọi `load()`. Sửa: INSERT ... SELECT ... WHERE NOT EXISTS (`CON_HIEU_LUC` export từ `lib/donTrung.ts`);
   `useAddDonForm` khoá `useRef` + `daTaoTrongThung()`; `PhieuGuiDetailModal` onClose → `load()`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.175.
+
+## Bỏ báo thiếu hàng — chuyển hết về đặt linh kiện (30/11/2026) — v1.176 (app Đặt LK v1.580)
+
+Nguyên văn (kèm ảnh chi tiết DH-006253-1, khoanh khối Đề xuất linh kiện (0) + Thiếu hàng (4)): "bỏ tính năng báo thiếu lk => mặc định chuyển hết về đặt, thiếu thì sang bên app linh tự tính toàn theo luồng. các đơn sửa chữa đang tồn bước thiếu lk => tự chuyển sang thành đơn đặt luôn. => bên app linh kiện các đơn thiếu linh kiện tiếp nhận từ đơn thiếu bên sửa chữa thì tự sinh ra đơn đặt chờ đúng logic."
+
+Đã chốt / đã làm:
+- Hiểu yêu cầu: không còn đường "báo thiếu" riêng (ticket THB chỉ báo, không tạo đơn xuất); mọi nhu cầu linh kiện đi qua đề xuất = đơn đặt bên app Đặt LK.
+  App Đặt LK vốn đã kiểm tồn khi tạo đơn sửa chữa (`/don-sc` → `taoPhieuDat`): thiếu + không tiền → "Chờ hàng" + TLK tự động (`moTicketChoHangTuDong`);
+  MUA HÀNG SỬA CHỮA (có tiền) thiếu → "Chờ thanh toán" như đơn mua thường. Không viết logic thiếu hàng thứ 2.
+- suachua: `lib/logs.ts` bỏ gọi `ghiNhanThieuHangTuLog`; `lib/thieuHang.ts` bỏ `taoYeuCauThieuHang` / `laLyDoThieuHang`, `guiThieuHangCho` dừng gửi (`DUNG_GUI`);
+  `POST /api/thieu-hang/don-vi/:id` → 410 `DA_BO_BAO_THIEU`; thêm `POST /api/thieu-hang/chuyen-dat` (Admin BH / qtri). Cron: `dongBoThieuHang` xong mới
+  `chuyenThieuHangSangDat` (kéo trạng thái mới nhất trước khi chuyển).
+- `lib/thbSangDat.ts`: chọn THB mở (`THB_MO_LOCAL`) + `HANG_VE_CHO_DX_SQL`, đơn vị `cho_chan_doan` + có `nguoi_sua_chua`, tối đa 20 / lần. Giữ chỗ CAS bằng
+  `loi_gui = 'CHUYEN_DAT:dang'`; lỗi → `CHUYEN_DAT_LOI: …`, thử lại khi `updated_at` cũ hơn 2 giờ. Có đề xuất cùng mã (không huỷ / từ chối, tạo sau
+  `ngay_bao`) → gọi `/thb-dong/:ticket` + đóng local. Còn lại: `nextSequentialId` DX → `/don-sc` (kèm `thb_id`, `loai_de_xuat`, người tạo hộ = người báo
+  thiếu) → insert `de_xuat_linh_kien_bh` (nguồn `doitra`, `lien_ket`) → THB mở thành `Da huy` + ghi chú "Đã chuyển thành đơn đặt DDH (DX) — ticket TLK";
+  THB "Hàng đã về" giữ nguyên trạng thái (cảnh báo tự hết vì đã có DX). Nhật ký đơn vị "📦 Bỏ báo thiếu hàng: chuyển … thành cấp linh kiện …".
+- app Đặt LK (v1.580, `routes/suachuaDonSc.ts`): `/don-sc` nhận `thb_id` → `chepThbSangDon`: TLK vừa mở đang "Cho kho xu ly" + THB ở Kho đã tiếp nhận / Chờ
+  mua hàng / Mua hàng đã đặt → thêm 1 dòng log TLK cùng trạng thái (người = người xử lý THB nếu có tài khoản, không thì NV) + chép ngày dự kiến, mã EO; THB
+  mở → `Da huy` (ghi chú chuyển đơn). Trả `thb: { tlk_id, chep }`. Thêm `POST /thb-dong/:id`.
+- FE: `ThieuHang.tsx` bỏ `BaoThieuModal` + nút; khối ẩn khi không có ticket; `ThieuHangList.tsx` thêm nút "⇢ Chuyển thành đơn đặt" + đổi mô tả; gợi ý trống ở
+  khối Đề xuất linh kiện nói rõ kho hết vẫn đề xuất.
+- Kiểm thử: typecheck 2 app. Truy vấn D1 thật để đếm đơn tồn bị chặn quyền → chưa biết số lượng; xem log `[thbSangDat]` sau deploy.
+- Mở: THB còn mở của đơn vị đã rời bước sửa — chưa có luật (để nguyên, Admin BH rút lại tay).
+
