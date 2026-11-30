@@ -12,7 +12,7 @@ import { HUONG_CO_XAC_SQL } from "../lib/constants";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { normVi } from "../lib/timKiem";
 import { XAC_CHO_GOM, XAC_DX_CHO_GOM, XAC_KQ, XAC_KQ_LABEL, XAC_KQ_SQL, XAC_NGAY_PS_D, XAC_NGAY_PS_U, laDx } from "../lib/xac";
-import { parseVn, slaHoursBetween, nowVnMs } from "../lib/sla";
+import { parseVn, gioLamViecBetween, nowVnMs } from "../lib/sla";
 import { DOI_TAC_ID_SQL, doiTacXacCuaToi } from "../lib/doiTac";
 import { ghepBbbg, KL_NHAN, moTaXac, type BbbgDong, type XacUngVien } from "../lib/ghepBbbg";
 
@@ -223,8 +223,8 @@ xac.get("/kiem-soat", async (c) => {
       .bind(...ms1.binds, ...pvt.binds)
       .all<{ thung_id: string; tu: string | null; den: string | null; thoi_gian: string; ghi_chu: string | null }>(),
   ]);
-  // Toc do Ke toan duyet: moi lan "gui KT -> KT duyet / KT tra lai" trong nhat ky thung, gio lam viec = gio SLA he thong (24h lien tuc bo
-  // Chu nhat - lib/sla.ts). "Huỷ gửi Kế toán" (Admin rut lai) khong tinh.
+  // Toc do Ke toan duyet: moi lan "gui KT -> KT duyet / KT tra lai" trong nhat ky thung, tinh GIO LAM VIEC (v1.175: bo Chu nhat + chieu thu 7
+  // tu 12:00 - lib/sla.ts gioLamViecBetween). "Huỷ gửi Kế toán" (Admin rut lai) khong tinh.
   const cut30 = nowVnMs() - 30 * 86400_000;
   const kt = { n: 0, sum: 0, max: 0, n30: 0, sum30: 0, duyet: 0, tra_lai: 0 };
   let cur = "";
@@ -238,7 +238,7 @@ xac.get("/kiem-soat", async (c) => {
       const huy = (l.ghi_chu || "").startsWith("Huỷ gửi");
       if (since !== null && !huy) {
         const b = parseVn(l.thoi_gian);
-        const h = slaHoursBetween(since, b);
+        const h = gioLamViecBetween(since, b);
         kt.n++;
         kt.sum += h;
         kt.max = Math.max(kt.max, h);

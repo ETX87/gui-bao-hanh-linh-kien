@@ -11,7 +11,7 @@ export interface DonTrung {
   created_at: string;
 }
 
-const CON_HIEU_LUC = `p.trang_thai_cha <> 'huy_thung'
+export const CON_HIEU_LUC = `p.trang_thai_cha <> 'huy_thung'
   AND NOT (p.trang_thai_cha = 'da_tach' AND NOT EXISTS (
     SELECT 1 FROM phieu_sua_chua_bh_ct u WHERE u.parent_id = p.id AND u.trang_thai <> 'ket_thuc_tu_choi'))`;
 

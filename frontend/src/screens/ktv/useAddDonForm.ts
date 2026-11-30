@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, errorMessage } from "../../lib/api";
 import { fileToDataUrl } from "../../lib/format";
 import { useToast } from "../../ui/Toast";
@@ -29,6 +29,8 @@ export function useAddDonForm(guiId: string, onDone: () => void, ktvEmail: strin
   const [loaiDoiTru, setLoaiDoiTru] = useState("doi_tra");
   const [anhFiles, setAnhFiles] = useState<FileList | null>(null);
   const [busy, setBusy] = useState(false);
+  // 30/11/2026 (v1.175): khoa DONG BO chong bam 2 lan - state busy chi doi o lan ve sau nen 2 cham sat nhau van gui 2 request.
+  const dangGui = useRef(false);
   // 20/11/2026 (v1.150): linh kien da dat ben app Dat LK cho case nay (bo don huy / tu choi) -> len dau o chon linh kien.
   const lkDaDat = useLkDaDat(caseId, caseValid);
   const lkOpts = useMemo(() => lkOptionsUuTien(linhKien, lkDaDat), [linhKien, lkDaDat]);
@@ -61,6 +63,8 @@ export function useAddDonForm(guiId: string, onDone: () => void, ktvEmail: strin
     ? "Nhập mã case rồi bấm “Kiểm tra”."
     : !caseValid
       ? "Mã yêu cầu chưa hợp lệ — bấm “🔍 Kiểm tra” (sửa mã thì phải kiểm tra lại) và xem cảnh báo ngay dưới ô Mã yêu cầu (mã Lada không tìm thấy thì phải tích xác nhận)."
+      : trung && trung.phieu_gui_id === guiId
+        ? `Đơn ${trung.id} cùng mã case + linh kiện đã nằm trong thùng này rồi — đóng hộp này để xem.`
       : trung
         ? `Mã case này đã có đơn ${trung.id}${trung.phieu_gui_id ? ` (thùng ${trung.phieu_gui_id})` : ""} cùng linh kiện — không thể tạo trùng.`
       : !(Number(soLuong) >= 1)
@@ -73,8 +77,21 @@ export function useAddDonForm(guiId: string, onDone: () => void, ktvEmail: strin
   // khong buoc nao co gioi han thoi gian (doc anh, gui request, backend tra case DVBH) -> 1 buoc treo la busy
   // ket true mai mai. Gio: doc anh toi da 20s/anh (fileToDataUrl), request toi da 60s, het han -> bao loi ro +
   // mo lai nut. Het han KHONG chac la chua tao (server co the da ghi xong) -> nhac kiem tra phieu truoc khi bam lai.
+  // 30/11/2026 (v1.175) - "tạo xong bị báo lỗi không tạo trùng phải tắt đi mở lại thùng mới hiện danh sách đơn vừa tạo": lan gui truoc
+  // da ghi xong tren server nhung may khong nhan duoc tra loi (het 45s cho / mat mang / bam 2 lan) -> lan sau bi chan TRUNG. Gap TRUNG / het
+  // thoi gian: hoi lai server, don trung nam trong CHINH thung nay = da tao xong -> bao thanh cong + tai lai danh sach.
+  const daTaoTrongThung = async (): Promise<string | null> => {
+    if (!maLk || !caseId.trim()) return null;
+    try {
+      const r = await api.get<{ trung: { id: string; phieu_gui_id: string | null } | null }>(`/phieu-gui/kiem-tra-trung?case_id=${encodeURIComponent(caseId.trim())}&ma_lk=${encodeURIComponent(maLk)}`);
+      return r.trung && r.trung.phieu_gui_id === guiId ? r.trung.id : null;
+    } catch {
+      return null;
+    }
+  };
   const submit = async () => {
-    if (busy) return;
+    if (busy || dangGui.current) return;
+    dangGui.current = true;
     setBusy(true);
     try {
       let anh: string[] = [];
@@ -104,12 +121,18 @@ export function useAddDonForm(guiId: string, onDone: () => void, ktvEmail: strin
       toast("Đã thêm đơn vào phiếu.", "ok");
       onDone();
     } catch (e) {
-      if (e instanceof ApiError && e.code === "TIMEOUT") {
+      const ma = e instanceof ApiError ? e.code : "";
+      const daCo = ma === "TRUNG_LINH_KIEN" || ma === "TIMEOUT" || ma === "NETWORK" ? await daTaoTrongThung() : null;
+      if (daCo) {
+        toast(`Đơn ${daCo} đã được thêm vào thùng (lần gửi trước đã lưu xong) — đã cập nhật danh sách.`, "ok");
+        onDone();
+      } else if (e instanceof ApiError && e.code === "TIMEOUT") {
         toast("Mạng bị ngắt khi đang gửi (không tải lên được thêm trong 45 giây). Đơn có thể đã được thêm — đóng hộp này, kiểm tra danh sách đơn trong phiếu rồi mới thêm lại.", "error");
       } else {
         toast(errorMessage(e), "error");
       }
     } finally {
+      dangGui.current = false;
       setBusy(false);
       setTienDo(null);
     }

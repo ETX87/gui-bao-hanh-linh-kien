@@ -20,7 +20,7 @@ import { syncCaseSnapshots } from "../lib/caseSnapshot";
 import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { nhanHoThung } from "../lib/nhanHo";
 import { kiemTraCase, ghiDoiCase } from "../lib/kiemTraCase";
-import { timDonTrung, msgTrung } from "../lib/donTrung";
+import { timDonTrung, msgTrung, CON_HIEU_LUC } from "../lib/donTrung";
 
 // Man hinh KTV: tao/quan ly phieu gui, them don, xac nhan gui xe, ghi chu/phan hoi (dung chung voi
 // Kho/Admin BH - xem CLAUDE.md "Phan hoi vong 1 muc #5"). Port dung cac ham createPhieuGui()/
@@ -501,12 +501,20 @@ phieuGui.post("/:id/don", async (c) => {
   // khi co "tao ho" (nguoi_tao_ho co the la GS/Admin BH, khong co dong ktv_lien_he_bh nao ca) thi
   // dung user.email se luon tra ve NULL - da sua tan goc, khong chi vá luc them "tao ho".
   const emailGs = await computeEmailGs(c.env.DB, g.nguoi_tao);
-  await c.env.DB.prepare(
+  // 30/11/2026 (v1.175) - loi "tạo xong bị báo lỗi không tạo trùng": 2 request cung luc (bam 2 lan / gui lai sau khi het thoi gian cho)
+  // deu qua buoc timDonTrung o tren (buoc kiem tra case DVBH + tai anh Drive mat vai giay) -> chen CO DIEU KIEN, chi ghi khi chua co don
+  // con hieu luc cung case + linh kien; request sau tra TRUNG_LINH_KIEN (FE nhan ra don nam trong chinh thung nay -> coi nhu da tao xong).
+  const ins = await c.env.DB.prepare(
     `INSERT INTO phieu_sua_chua_bh (id, phieu_gui_id, case_id, ma_lk, mo_ta_loi, so_luong_khai, loai_doi_tru_de_xuat, nguon_tao, trang_thai_cha, email_gs, xac_nhan_khac_ktv, ktv_tren_case, created_at, mien, case_xac_minh, loai_ma, lada_tim_thay)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'ktv', 'cho_xac_nhan_so_luong', ?, ?, ?, ?, (SELECT mien FROM phieu_gui_bh WHERE id = ?), ?, ?, ?)`,
+     SELECT ?, ?, ?, ?, ?, ?, ?, 'ktv', 'cho_xac_nhan_so_luong', ?, ?, ?, ?, (SELECT mien FROM phieu_gui_bh WHERE id = ?), ?, ?, ?
+     WHERE ? IS NULL OR NOT EXISTS (SELECT 1 FROM phieu_sua_chua_bh p WHERE p.case_id = ? AND p.ma_lk = ? AND ${CON_HIEU_LUC})`,
   )
-    .bind(id, guiId, caseId, body.ma_lk || null, body.mo_ta_loi.trim(), soLuong, body.loai_doi_tru_de_xuat || "doi_tra", emailGs, xacNhanKhac, casePreview?.ky_thuat_vien ?? (ladaSnap?.ky_thuat_vien as string | null | undefined) ?? null, nowVN(), guiId, chuaXacMinh ? 1 : 0, laLada ? "lada" : null, laLada ? (ladaTimThay ? 1 : 0) : null)
+    .bind(id, guiId, caseId, body.ma_lk || null, body.mo_ta_loi.trim(), soLuong, body.loai_doi_tru_de_xuat || "doi_tra", emailGs, xacNhanKhac, casePreview?.ky_thuat_vien ?? (ladaSnap?.ky_thuat_vien as string | null | undefined) ?? null, nowVN(), guiId, chuaXacMinh ? 1 : 0, laLada ? "lada" : null, laLada ? (ladaTimThay ? 1 : 0) : null, body.ma_lk || null, caseId, body.ma_lk || null)
     .run();
+  if (!ins.meta.changes) {
+    const t2 = await timDonTrung(c.env.DB, caseId, body.ma_lk);
+    return c.json({ error: "TRUNG_LINH_KIEN", trung: t2, message: t2 ? msgTrung(t2) : undefined }, 400);
+  }
   if (laLada) {
     await addLog(c.env.DB, "phieu_sc", id, null, "cho_xac_nhan_so_luong", user.email, ladaTimThay
       ? `Tạo đơn theo mã Lada ${caseId} (đã tìm thấy trên hệ Lada)`

@@ -3,6 +3,24 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.175: Giờ làm việc (bỏ CN + chiều T7) cho Kế toán duyệt xác · Sửa lỗi tạo đơn báo trùng
+
+- Yêu cầu (nguyên văn): "1. bỏ chủ nhật và nửa ngày thứ 7
+2. Check bug, khi người dùng tạo đơn trong phiếu, tạo xong bị báo lỗi không tạo trùng phải tắt đi mở lại thùng mới hiện danh sách đơn vừa tạo"
+- Đã làm:
+  1. `lib/sla.ts` thêm `gioLamViecBetween` / `gioLamViecSince`: đồng hồ liên tục, trừ cả ngày Chủ nhật + thứ 7 từ 12:00. Áp vào **tốc độ Kế toán duyệt**
+     (màn Kiểm soát xác) và cảnh báo **"Thùng trả xác chờ Kế toán xác nhận"** (16h / 32h, TB 30 ngày). SLA các bước khác giữ nguyên (chỉ bỏ Chủ nhật).
+  2. Lỗi tạo đơn: lần gửi trước **đã lưu xong trên server** nhưng máy không nhận được trả lời (hết 45 giây chờ khi mạng yếu / tải ảnh lâu, hoặc bấm 2 lần
+     sát nhau) → lần sau bị chặn "không thể tạo trùng", hộp thêm đơn vẫn mở, đóng hộp cũng không tải lại danh sách → phải đóng thùng mở lại. Sửa:
+     - Backend: chèn đơn **có điều kiện** (chỉ ghi khi chưa có đơn còn hiệu lực cùng case + linh kiện) — 2 request đồng thời không tạo ra 2 đơn.
+     - App: khoá bấm đúp tức thì (`useRef`); gặp báo trùng / hết thời gian / mất mạng → hỏi lại server, nếu đơn trùng nằm trong **chính thùng này** thì
+       báo "Đơn DH-… đã được thêm vào thùng (lần gửi trước đã lưu xong)" + đóng hộp + tải lại danh sách; cảnh báo đỏ trong form ghi rõ "đã nằm trong
+       thùng này rồi"; đóng hộp thêm đơn luôn tải lại danh sách đơn của thùng.
+- Kiểm thử: typecheck BE + FE; hàm giờ làm việc 4 ca (T7 8–11h = 3h; T7 10h → T2 8h = 10h; T6 17h → T2 9h = 28h; trong CN = 0); local: 3 request tạo cùng
+  1 đơn cùng lúc → đúng 1 đơn (201), 2 request còn lại 400 kèm mã đơn trong cùng thùng; đơn không chọn linh kiện và đơn linh kiện khác vẫn tạo bình thường;
+  đã xoá dữ liệu thử.
+- Còn mở: "giờ làm việc" vẫn tính cả buổi tối / đêm các ngày thường (chỉ bỏ CN + chiều T7) — chưa chốt có giới hạn khung giờ trong ngày không.
+
 ## 30/11/2026 — v1.174: Kiểm soát xác linh kiện + Đối chiếu tồn kho xác
 
 - Yêu cầu (nguyên văn): "1.Kiểm soát xác linh kiện 2/Đối chiếu tồn kho xác linh kiện. Tuân thủ các nguyên tắc xây dựng phần mềm đã nót

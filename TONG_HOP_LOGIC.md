@@ -78,6 +78,9 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   Khác "Lỗi của tôi" thì bắt buộc **bằng chứng**: mô tả chữ hoặc ảnh (ảnh lưu Google Drive, D1 chỉ lưu link). Lý do chậm chọn ở cổng SLA
   (tự ghi giải trình vai BO) không có phân loại lỗi.
 
+- **Thêm đơn vào thùng nháp không tạo trùng** (v1.175): server chèn đơn có điều kiện (không có đơn còn hiệu lực cùng case + linh kiện); app gặp báo trùng
+  mà đơn trùng nằm trong chính thùng đang mở → coi như lần gửi trước đã lưu, tải lại danh sách.
+
 ## 4. Cấp linh kiện sửa chữa (từ 16/11/2026 xử lý hoàn toàn ở app Đặt linh kiện)
 
 - NV / Admin BH tạo đề xuất ở đây hoặc NV đặt trực tiếp trên app Đặt linh kiện; đơn bên app LK là nơi duy nhất Kế toán / Kho xử lý.
@@ -124,10 +127,10 @@ luật thùng mới vào thùng (có sẵn hoặc tạo mới), ghi kiện theo 
 tình trạng xác = chờ gom (chưa thùng, chưa kết quả) · trong thùng nháp · chờ KT duyệt · đã trả (thùng KT duyệt) · xử lý khác (có kết quả ngoài thùng).
 "Chưa trả" = 3 trạng thái đầu; tuổi = số ngày lịch từ **ngày phát sinh xác** (đơn vị KTV gửi: Kho nhận thùng, không có thì lúc tạo đơn vị; xác sau sửa
 chữa: Admin xác nhận tiêu hao / Kho xuất LK); mốc < 30 ngày / 30 – 90 / > 90. Tốc độ trả theo đối tác = TB ngày phát sinh → KT duyệt thùng. Tốc độ KT
-duyệt = TB giờ SLA (bỏ Chủ nhật) mỗi lần gửi KT → KT duyệt / trả lại (bỏ "Huỷ gửi"). Phạm vi theo miền; vai trò Trả xác chỉ đối tác được gán.
+duyệt = TB **giờ làm việc** (bỏ Chủ nhật + chiều thứ 7 từ 12:00, `gioLamViecBetween`) mỗi lần gửi KT → KT duyệt / trả lại (bỏ "Huỷ gửi"). Phạm vi theo miền; vai trò Trả xác chỉ đối tác được gán.
 
 **Cảnh báo tồn trả xác** (v1.173, thẻ "Cảnh báo đơn tồn" — `lib/canhBao.ts`): "Xác tồn chưa vào thùng trả đối tác" (Admin BH, điều kiện = Xác chờ gom,
-cảnh báo > 30 ngày lịch tính từ ngày phát sinh xác, đỏ > 60 ngày) và "Thùng trả xác chờ Kế toán xác nhận" (Kế toán + Admin BH theo dõi, cảnh báo > 16h giờ SLA bỏ Chủ nhật, đỏ > 32h;
+cảnh báo > 30 ngày lịch tính từ ngày phát sinh xác, đỏ > 60 ngày) và "Thùng trả xác chờ Kế toán xác nhận" (Kế toán + Admin BH theo dõi, cảnh báo > 16 giờ làm việc (bỏ Chủ nhật + chiều thứ 7), đỏ > 32h;
 mốc = `gui_kt_luc`). Các giai đoạn khác giữ ngưỡng 24h / 72h.
 
 ## 7. Lịch chạy tự động

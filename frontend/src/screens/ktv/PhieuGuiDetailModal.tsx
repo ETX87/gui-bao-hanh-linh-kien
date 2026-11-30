@@ -886,11 +886,12 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
           }}
         />
       )}
+      {/* 30/11/2026 (v1.175): dong hop them don (ke ca sau khi bao loi) cung tai lai danh sach - don co the da luu tren server. */}
       {addDonOpen &&
         (isMobile ? (
-          <AddDonMobileSheet guiId={g.id} ktvEmail={g.nguoi_tao} onClose={() => setAddDonOpen(false)} onDone={() => { setAddDonOpen(false); load(); onChanged(); }} />
+          <AddDonMobileSheet guiId={g.id} ktvEmail={g.nguoi_tao} onClose={() => { setAddDonOpen(false); load(); }} onDone={() => { setAddDonOpen(false); load(); onChanged(); }} />
         ) : (
-          <AddDonModal guiId={g.id} ktvEmail={g.nguoi_tao} onClose={() => setAddDonOpen(false)} onDone={() => { setAddDonOpen(false); load(); onChanged(); }} />
+          <AddDonModal guiId={g.id} ktvEmail={g.nguoi_tao} onClose={() => { setAddDonOpen(false); load(); }} onDone={() => { setAddDonOpen(false); load(); onChanged(); }} />
         ))}
       {suaDon && <SuaDonModal don={suaDon} onClose={() => setSuaDon(null)} onDone={() => { setSuaDon(null); onChanged(); load(); }} />}
       {openUnit && user && <UnitDetailModal unitId={openUnit} user={user} nested onClose={() => setOpenUnit(null)} onChanged={() => { onChanged(); load(); }} />}

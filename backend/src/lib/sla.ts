@@ -38,6 +38,25 @@ export function slaHoursBetween(fromMs: number, toMs: number): number {
   return (toMs - fromMs - sundayOverlapMs(fromMs, toMs)) / HOUR;
 }
 
+// 30/11/2026 (v1.175) - GIO LAM VIEC cho toc do Ke toan duyet xac + canh bao thung xac cho KT 16h. Nguyen van: "bỏ chủ nhật và nửa ngày thứ 7".
+// Dong ho lien tuc nhung tru: ca ngay Chu nhat + thu 7 tu 12:00 toi 24:00 (gio VN). Chi dung o 2 cho tren - SLA buoc van theo slaHoursBetween.
+export function gioLamViecBetween(fromMs: number, toMs: number): number {
+  if (toMs <= fromMs) return (toMs - fromMs) / HOUR;
+  let tru = 0;
+  for (let d = Math.floor(fromMs / DAY) * DAY; d < toMs; d += DAY) {
+    const dow = new Date(d).getUTCDay();
+    const s = dow === 0 ? d : dow === 6 ? d + 12 * HOUR : -1;
+    if (s < 0) continue;
+    tru += Math.max(0, Math.min(toMs, d + DAY) - Math.max(fromMs, s));
+  }
+  return (toMs - fromMs - tru) / HOUR;
+}
+export function gioLamViecSince(dateStr: string | null | undefined): number {
+  if (!dateStr) return 0;
+  const then = parseVn(dateStr);
+  return Number.isNaN(then) ? 0 : gioLamViecBetween(then, nowVnMs());
+}
+
 export function hoursSince(dateStr: string | null | undefined): number {
   if (!dateStr) return 0;
   const then = parseVn(dateStr);

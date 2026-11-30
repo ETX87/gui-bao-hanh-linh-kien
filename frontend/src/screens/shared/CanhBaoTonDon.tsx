@@ -24,6 +24,7 @@ export interface CanhBaoRow {
   nguong_qua?: number;
   nguong_nguy?: number;
   gio_lich?: boolean;
+  gio_lv?: boolean;
   lau_nhat_gio: number;
   muc: "ok" | "qua_han" | "nguy_hiem";
   hash: string | null;
@@ -130,7 +131,7 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
                           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${MUC_DOT[r.muc]}`} />
                           {r.label}
                           {coNguongRieng(r) && (
-                            <span className="text-[11px] text-[var(--ink-faint)]" title={r.gio_lich ? "Tính theo ngày lịch (cả Chủ nhật)" : "Giờ SLA, không tính Chủ nhật"}>
+                            <span className="text-[11px] text-[var(--ink-faint)]" title={r.gio_lich ? "Tính theo ngày lịch (cả Chủ nhật)" : r.gio_lv ? "Giờ làm việc: không tính Chủ nhật và chiều thứ 7 (từ 12:00)" : "Giờ SLA, không tính Chủ nhật"}>
                               (cảnh báo &gt; {fmtNguong(r.nguong_qua, 24)})
                             </span>
                           )}

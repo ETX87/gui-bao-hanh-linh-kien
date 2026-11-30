@@ -1,5 +1,5 @@
 import type { AppUser } from "../types";
-import { hoursSince, nowVnMs, parseVn, slaHoursBetween } from "./sla";
+import { gioLamViecBetween, gioLamViecSince, hoursSince, nowVnMs, parseVn, slaHoursBetween } from "./sla";
 import { mienScope } from "./mien";
 import { viewKhuVucEmailInSql } from "./scope";
 import { GS_KTV_SUBQUERY } from "./gs";
@@ -29,7 +29,8 @@ interface StageDef {
   own?: { vai_tro: VaiTro; col: string }; // "cua toi": KTV / NV chi thay viec cua chinh minh
   hash: Partial<Record<VaiTro | "theo_doi", string>>;
   // Nguong rieng (gio): mac dinh qua han > 24h, nguy hiem > 72h gio SLA (bo Chu nhat). gioLich = tinh theo gio lich (ca Chu nhat).
-  nguong?: { qua: number; nguy: number; gioLich?: boolean };
+  // gioLV (v1.175) = gio lam viec: bo Chu nhat + chieu thu 7 tu 12:00.
+  nguong?: { qua: number; nguy: number; gioLich?: boolean; gioLV?: boolean };
   khongTheoDoi?: boolean; // khong co cot KTV (VD thung tra xac) -> Giam sat / View khong xem giai doan nay
 }
 
@@ -215,8 +216,9 @@ export const STAGES: StageDef[] = [
     ktvCol: "t.nguoi_tao",
     mienAlias: "t",
     khongTheoDoi: true,
-    // 30/11/2026: "cảnh báo quá 16h chưa xác nhận phiếu trả xác với kế toán" - gio SLA (bo Chu nhat); do = gap doi (32h, tam - mo).
-    nguong: { qua: 16, nguy: 32 },
+    // 30/11/2026: "cảnh báo quá 16h chưa xác nhận phiếu trả xác với kế toán" - gio lam viec (v1.175: "bỏ chủ nhật và nửa ngày thứ 7");
+    // do = gap doi (32h, tam - mo).
+    nguong: { qua: 16, nguy: 32, gioLV: true },
     hash: { ketoan: "/tra-xac?tab=cho_kt", admin: "/tra-xac?tab=cho_kt" },
   },
   {
@@ -320,6 +322,7 @@ export interface CanhBaoRow {
   nguong_qua: number;
   nguong_nguy: number;
   gio_lich: boolean;
+  gio_lv: boolean;
   lau_nhat_gio: number;
   muc: "ok" | "qua_han" | "nguy_hiem";
   hash: string | null;
@@ -349,7 +352,7 @@ export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: C
       const ng = s.nguong ?? { qua: 24, nguy: 72 };
       const now = nowVnMs();
       for (const r of results) {
-        const h = ng.gioLich ? gioLich(r.since, now) : hoursSince(r.since);
+        const h = ng.gioLich ? gioLich(r.since, now) : ng.gioLV ? gioLamViecSince(r.since) : hoursSince(r.since);
         if (h > ng.qua) qua++;
         if (h > ng.nguy) nguy++;
         if (h > max) max = h;
@@ -369,6 +372,7 @@ export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: C
         nguong_qua: ng.qua,
         nguong_nguy: ng.nguy,
         gio_lich: !!ng.gioLich,
+        gio_lv: !!ng.gioLV,
         lau_nhat_gio: Math.round(max * 10) / 10,
         muc: nguy > 0 ? "nguy_hiem" : qua > 0 ? "qua_han" : "ok",
         hash: s.hash[vt] ?? (u.la_qtri ? (Object.values(s.hash)[0] ?? null) : null),
@@ -418,12 +422,12 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
   const cut30 = vnCutoff(30);
   const cut60 = vnCutoff(60);
   const acc: Record<string, { sum: number; n: number }> = {};
-  const add = (key: string, from: string | null, to: string | null) => {
+  const add = (key: string, from: string | null, to: string | null, gioLV = false) => {
     if (!from || !to || to < cut30) return;
     const a = parseVn(from);
     const b = parseVn(to);
     if (Number.isNaN(a) || Number.isNaN(b) || b < a) return;
-    const h = slaHoursBetween(a, b);
+    const h = gioLV ? gioLamViecBetween(a, b) : slaHoursBetween(a, b);
     (acc[key] ??= { sum: 0, n: 0 }).sum += h;
     acc[key].n++;
   };
@@ -498,7 +502,7 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
       txSince = null;
     }
     if (l.tu === "cho_ke_toan" && l.den !== "cho_ke_toan" && txSince) {
-      if (!(l.ghi_chu || "").startsWith("Huỷ gửi")) add("thung_xac_kt", txSince, l.thoi_gian); // Admin rut lai: khong tinh
+      if (!(l.ghi_chu || "").startsWith("Huỷ gửi")) add("thung_xac_kt", txSince, l.thoi_gian, true); // Admin rut lai: khong tinh
       txSince = null;
     }
     if (l.den === "cho_ke_toan" && l.tu !== "cho_ke_toan") txSince = l.thoi_gian;

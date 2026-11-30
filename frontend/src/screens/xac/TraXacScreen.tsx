@@ -1131,7 +1131,7 @@ function KiemSoatXac() {
               <button type="button" className="mt-1 text-xs font-semibold text-[var(--link)] hover:underline" onClick={() => nav("/tra-xac?tab=da_duyet")}>Xem thùng đã duyệt ›</button>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-[var(--ink-faint)]">Mỗi lần Admin gửi Kế toán → Kế toán duyệt hoặc trả lại; giờ làm việc theo quy tắc SLA hệ thống (24h liên tục, không tính Chủ nhật). Cảnh báo khi quá 16h.</p>
+          <p className="mt-2 text-[11px] text-[var(--ink-faint)]">Mỗi lần Admin gửi Kế toán → Kế toán duyệt hoặc trả lại; tính giờ làm việc — không tính Chủ nhật và chiều thứ 7 (từ 12:00). Cảnh báo khi quá 16h.</p>
         </Card>
       </div>
       <Card className="p-3" title="🏭 Tốc độ trả xác theo hãng / đối tác" actions={<Input className="!w-56" placeholder="Tìm hãng / đối tác…" value={timDt} onChange={(e) => setTimDt(e.target.value)} />}>

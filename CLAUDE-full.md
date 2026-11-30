@@ -7775,3 +7775,14 @@ Tôi muốn khi vào app có thể xem đc, hiện tại còn bao nhiêu xác ch
 - `lib/xac.ts` `XAC_NGAY_PS_U/D`; `lib/canhBao.ts` giai đoạn `xac_cho_gom` dùng cùng mốc; TB `thung_xac_kt` bỏ lần "Huỷ gửi".
 - FE `TraXacScreen.tsx`: `KiemSoatXac`, `XacTatCa`, `XacBrowser` prop `tatCa` + `init`; `FilterBar.useListFilters(locPath, keys, init?)`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.174.
+
+## Giờ làm việc cho Kế toán duyệt xác + lỗi tạo đơn báo trùng (30/11/2026) — v1.175
+
+- Nguyên văn: "1. bỏ chủ nhật và nửa ngày thứ 7
+2. Check bug, khi người dùng tạo đơn trong phiếu, tạo xong bị báo lỗi không tạo trùng phải tắt đi mở lại thùng mới hiện danh sách đơn vừa tạo"
+- (1) Trả lời câu hỏi "giờ làm việc" của v1.174: bỏ Chủ nhật + nửa ngày thứ 7 → chốt nửa ngày = thứ 7 từ 12:00. `lib/sla.ts` `gioLamViecBetween/Since`; dùng ở
+  `routes/xac.ts` (`/kiem-soat` kt_duyet) và `lib/canhBao.ts` giai đoạn `thung_xac_kt` (`nguong.gioLV`, TB). SLA bước KHÔNG đổi.
+- (2) Nguyên nhân: POST `/phieu-gui/:id/don` chậm (kiểm tra case DVBH + tải ảnh Drive) → `postJsonWithProgress` hết 45s / mất mạng / bấm đúp → lần sau
+  TRUNG_LINH_KIEN; `onClose` hộp thêm đơn không gọi `load()`. Sửa: INSERT ... SELECT ... WHERE NOT EXISTS (`CON_HIEU_LUC` export từ `lib/donTrung.ts`);
+  `useAddDonForm` khoá `useRef` + `daTaoTrongThung()`; `PhieuGuiDetailModal` onClose → `load()`.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.175.
