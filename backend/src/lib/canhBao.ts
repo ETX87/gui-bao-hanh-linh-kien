@@ -1,9 +1,10 @@
 import type { AppUser } from "../types";
-import { hoursSince, parseVn, slaHoursBetween } from "./sla";
+import { hoursSince, nowVnMs, parseVn, slaHoursBetween } from "./sla";
 import { mienScope } from "./mien";
 import { viewKhuVucEmailInSql } from "./scope";
 import { GS_KTV_SUBQUERY } from "./gs";
 import { nowVN } from "./vnTime";
+import { XAC_CHO_GOM, XAC_DX_CHO_GOM } from "./xac";
 
 // Canh bao don ton theo tung vai tro + thoi gian xu ly trung binh tung giai doan (12/10/2026, yeu cau
 // "cần bổ sung thêm các cảnh báo riêng về đơn tồn với mỗi vai trò, ví dụ kho đang tồn bao nhiêu đơn chưa
@@ -20,13 +21,16 @@ interface StageDef {
   key: string;
   label: string;
   vai_tro: VaiTro[];
-  don_vi: "thùng" | "đơn" | "phiếu";
+  don_vi: "thùng" | "đơn" | "phiếu" | "xác";
   from: string; // FROM ... WHERE dieu kien hang doi (chua gom pham vi)
   since: string; // bieu thuc moc bat dau cho
   ktvCol: string; // email KTV cua dong (pham vi GS / View)
   mienAlias: string;
   own?: { vai_tro: VaiTro; col: string }; // "cua toi": KTV / NV chi thay viec cua chinh minh
   hash: Partial<Record<VaiTro | "theo_doi", string>>;
+  // Nguong rieng (gio): mac dinh qua han > 24h, nguy hiem > 72h gio SLA (bo Chu nhat). gioLich = tinh theo gio lich (ca Chu nhat).
+  nguong?: { qua: number; nguy: number; gioLich?: boolean };
+  khongTheoDoi?: boolean; // khong co cot KTV (VD thung tra xac) -> Giam sat / View khong xem giai doan nay
 }
 
 const U_FROM = `phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id`;
@@ -182,6 +186,39 @@ export const STAGES: StageDef[] = [
     hash: { ketoan: "/phieu-tra?tab=cap_lk", admin: "/admin/de-xuat?tab=cho_ke_toan" },
   },
   {
+    // 30/11/2026: xac "Tra doi tac" da du dieu kien gom (2 nguon: don vi Doi moi / Tru cong no + linh kien cap sua chua da xuat),
+    // Admin BH chua dua vao thung tra xac. Dieu kien = XAC_CHO_GOM / XAC_DX_CHO_GOM (lib/xac.ts) - khop tab "Xác chờ gom".
+    key: "xac_cho_gom",
+    label: "Xác tồn chưa vào thùng trả đối tác",
+    vai_tro: ["admin"],
+    don_vi: "xác",
+    from: `(SELECT p.mien, g.nguoi_tao AS ktv, u.updated_at AS since FROM ${U_FROM} WHERE ${XAC_CHO_GOM}
+       UNION ALL
+       SELECT p.mien, g.nguoi_tao, COALESCE(d.xn_luc, d.kho_xuat_luc, d.updated_at) FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE ${XAC_DX_CHO_GOM}
+     ) x WHERE 1 = 1`,
+    since: "x.since",
+    ktvCol: "x.ktv",
+    mienAlias: "x",
+    // 30/11/2026: "cảnh báo với xác quá 30 ngày chưa xử lý với admin bh" - 30 ngay lich; do = gap doi (60 ngay, tam - mo).
+    nguong: { qua: 30 * 24, nguy: 60 * 24, gioLich: true },
+    hash: { admin: "/tra-xac?tab=cho_gom" },
+  },
+  {
+    // 30/11/2026: thung tra xac Admin BH da gui, Ke toan chua duyet / tra lai.
+    key: "thung_xac_kt",
+    label: "Thùng trả xác chờ Kế toán xác nhận",
+    vai_tro: ["ketoan", "admin"],
+    don_vi: "thùng",
+    from: `thung_xac_bh t WHERE t.trang_thai = 'cho_ke_toan'`,
+    since: "COALESCE(t.gui_kt_luc, t.updated_at)",
+    ktvCol: "t.nguoi_tao",
+    mienAlias: "t",
+    khongTheoDoi: true,
+    // 30/11/2026: "cảnh báo quá 16h chưa xác nhận phiếu trả xác với kế toán" - gio SLA (bo Chu nhat); do = gap doi (32h, tam - mo).
+    nguong: { qua: 16, nguy: 32 },
+    hash: { ketoan: "/tra-xac?tab=cho_kt", admin: "/tra-xac?tab=cho_kt" },
+  },
+  {
     key: "kho_dong_goi",
     label: "Phiếu đã duyệt, Kho chưa gửi trả",
     vai_tro: ["kho"],
@@ -251,6 +288,7 @@ function modeFor(u: AppUser, s: StageDef): Mode | null {
     if (s.own && s.own.vai_tro === r) return { kind: "own", vai_tro: r, col: s.own.col };
     if (r === "kho" || r === "admin" || r === "ketoan") return { kind: "mien", vai_tro: r };
   }
+  if (s.khongTheoDoi) return null;
   if (u.la_giam_sat) return { kind: "gs", vai_tro: "theo_doi" };
   if (u.la_view) return { kind: "view", vai_tro: "theo_doi" };
   return null;
@@ -276,13 +314,22 @@ export interface CanhBaoRow {
   don_vi: string;
   pham_vi: string;
   so_luong: number;
-  qua_han: number; // > 24h SLA
-  nguy_hiem: number; // > 72h SLA
+  qua_han: number; // > nguong_qua (mac dinh 24h SLA)
+  nguy_hiem: number; // > nguong_nguy (mac dinh 72h SLA)
+  nguong_qua: number;
+  nguong_nguy: number;
+  gio_lich: boolean;
   lau_nhat_gio: number;
   muc: "ok" | "qua_han" | "nguy_hiem";
   hash: string | null;
   tb_gio: number | null;
   tb_mau: number;
+}
+
+function gioLich(since: string | null, now: number): number {
+  if (!since) return 0;
+  const t = parseVn(since);
+  return Number.isNaN(t) ? 0 : Math.max(0, (now - t) / 3600_000);
 }
 
 const PHAM_VI_LABEL: Record<Mode["kind"], string> = { all: "Toàn hệ thống", mien: "Theo miền", gs: "Khu vực phụ trách", view: "Khu vực được xem", own: "Của tôi" };
@@ -298,10 +345,12 @@ export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: C
       let qua = 0;
       let nguy = 0;
       let max = 0;
+      const ng = s.nguong ?? { qua: 24, nguy: 72 };
+      const now = nowVnMs();
       for (const r of results) {
-        const h = hoursSince(r.since);
-        if (h > 24) qua++;
-        if (h > 72) nguy++;
+        const h = ng.gioLich ? gioLich(r.since, now) : hoursSince(r.since);
+        if (h > ng.qua) qua++;
+        if (h > ng.nguy) nguy++;
         if (h > max) max = h;
       }
       const t = tb.data[s.key];
@@ -316,6 +365,9 @@ export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: C
         so_luong: results.length,
         qua_han: qua,
         nguy_hiem: nguy,
+        nguong_qua: ng.qua,
+        nguong_nguy: ng.nguy,
+        gio_lich: !!ng.gioLich,
         lau_nhat_gio: Math.round(max * 10) / 10,
         muc: nguy > 0 ? "nguy_hiem" : qua > 0 ? "qua_han" : "ok",
         hash: s.hash[vt] ?? (u.la_qtri ? (Object.values(s.hash)[0] ?? null) : null),
@@ -431,6 +483,25 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
     .bind(cut30)
     .all<{ a: string | null; b: string | null }>();
   for (const r of sl) add("xac_nhan_sl", r.a, r.b);
+
+  // 4) Thung tra xac: gui Ke toan (den cho_ke_toan) -> KT duyet / tra lai (tu cho_ke_toan).
+  const { results: tx } = await db
+    .prepare("SELECT thung_id, tu_trang_thai AS tu, den_trang_thai AS den, thoi_gian FROM thung_xac_log_bh WHERE thoi_gian >= ? ORDER BY thung_id, thoi_gian, id")
+    .bind(cut60)
+    .all<{ thung_id: string; tu: string | null; den: string | null; thoi_gian: string }>();
+  let txId = "";
+  let txSince: string | null = null;
+  for (const l of tx) {
+    if (l.thung_id !== txId) {
+      txId = l.thung_id;
+      txSince = null;
+    }
+    if (l.tu === "cho_ke_toan" && l.den !== "cho_ke_toan" && txSince) {
+      add("thung_xac_kt", txSince, l.thoi_gian);
+      txSince = null;
+    }
+    if (l.den === "cho_ke_toan" && l.tu !== "cho_ke_toan") txSince = l.thoi_gian;
+  }
 
   const out: Record<string, { tb: number; n: number }> = {};
   for (const [k, v] of Object.entries(acc)) out[k] = { tb: Math.round((v.sum / v.n) * 10) / 10, n: v.n };

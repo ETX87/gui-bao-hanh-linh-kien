@@ -7753,3 +7753,13 @@ Mở: chưa đổi bảng màu toàn app sang phong cách Apple (skill giao-dien
   ngầm (`waitUntil`, ≤ 15 case).
 - FE: `screens/ktv/CanhBaoTon7Ngay.tsx` (gắn `App.tsx` trong `AuthedApp`); `TaoPhieu.tsx` nhận `?tab=odoo|thung&chon=id,id`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.172.
+
+## Cảnh báo tồn trả xác (30/11/2026) — v1.173
+
+- Nguyên văn: "tồn xác và chờ kế toán xác nhận xác đã đẩy lên popup cảnh báo tồn chưa?" → "Thêm vào cảnh báo" → "cảnh báo với xác quá 30 ngày chưa xử lý với admin bh + cảnh báo quá 16h chưa xác nhận phiếu trả xác với kế toán."
+- Đã chốt: đưa vào thẻ "Cảnh báo đơn tồn" (Trang chủ / Tổng quan), không vào popup KTV 7 ngày (người xử lý là Admin BH / Kế toán).
+- `StageDef` thêm `nguong { qua, nguy, gioLich }` + `khongTheoDoi`; API `/canh-bao` trả thêm `nguong_qua`, `nguong_nguy`, `gio_lich` từng dòng.
+  - `xac_cho_gom`: UNION 2 nguồn theo `XAC_CHO_GOM` / `XAC_DX_CHO_GOM`, mốc `u.updated_at` / `COALESCE(d.xn_luc, d.kho_xuat_luc, d.updated_at)`; 30 ngày lịch (720h), đỏ 60 ngày.
+  - `thung_xac_kt`: `thung_xac_bh.trang_thai = 'cho_ke_toan'`, mốc `COALESCE(gui_kt_luc, updated_at)`; 16h SLA, đỏ 32h; TB từ `thung_xac_log_bh`.
+- Mở: mức đỏ gấp đôi là tạm đặt; vai trò Trả xác thuần chưa có trong thẻ.
+- `lib/sla.ts`: export `nowVnMs`.

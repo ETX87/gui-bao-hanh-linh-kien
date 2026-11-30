@@ -3,6 +3,20 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.173: Thẻ "Cảnh báo đơn tồn" thêm xác tồn + thùng trả xác chờ Kế toán
+
+- Yêu cầu (nguyên văn): "tồn xác và chờ kế toán xác nhận xác đã đẩy lên popup cảnh báo tồn chưa?" → "Thêm vào cảnh báo" → "cảnh báo với xác quá 30 ngày chưa xử lý với admin bh + cảnh báo quá 16h chưa xác nhận phiếu trả xác với kế toán."
+- Đã làm (`backend/src/lib/canhBao.ts`, `frontend/src/screens/shared/CanhBaoTonDon.tsx`):
+  - Giai đoạn **"Xác tồn chưa vào thùng trả đối tác"** (Admin BH, theo miền, đơn vị "xác"): đúng điều kiện tab "Xác chờ gom" (2 nguồn: đơn vị Đổi mới /
+    Trừ công nợ + linh kiện cấp sửa chữa đã xuất). Mốc = lần cập nhật cuối của đơn vị / lúc xác nhận tiêu hao hoặc Kho xuất. Cảnh báo (vàng) khi quá
+    **30 ngày lịch**, đỏ khi quá 60 ngày. Bấm → `/tra-xac?tab=cho_gom`.
+  - Giai đoạn **"Thùng trả xác chờ Kế toán xác nhận"** (Kế toán; Admin BH thấy để theo dõi): thùng `cho_ke_toan`, mốc = lúc gửi KT. Cảnh báo khi quá
+    **16 giờ SLA** (bỏ Chủ nhật), đỏ khi quá 32h. Bấm → `/tra-xac?tab=cho_kt`. TB xử lý tính từ nhật ký thùng (gửi KT → KT duyệt / trả lại).
+  - Mỗi giai đoạn nay có ngưỡng riêng (mặc định vẫn 24h / 72h giờ SLA); thẻ ghi "(cảnh báo > 30 ngày / 16h)" cạnh tên, cột đổi tên "Quá hạn" / "Nguy hiểm".
+  - Giám sát / View không thấy giai đoạn thùng xác (thùng không gắn KTV).
+- Kiểm thử: typecheck BE + FE; chạy 2 câu SQL mới trên D1 local (có 1 thùng chờ KT, nhật ký thùng 17 dòng) — không lỗi.
+- Còn mở: mức đỏ (60 ngày / 32h = gấp đôi ngưỡng cảnh báo) là tạm đặt, người dùng chưa chốt; vai trò "Trả xác" (không phải Admin BH) chưa thấy giai đoạn xác tồn trong thẻ (vẫn thấy ở việc cần làm).
+
 ## 28/11/2026 — v1.172: Popup cảnh báo KTV — linh kiện tồn quá 7 ngày chưa gửi
 
 - Yêu cầu (nguyên văn): "với linh kiện gửi bảo hành đã có trên hệ thống quá 7 ngày (đơn kéo từ odoo) hoặc tạo nháp trong thùng chưa gửi. mỗi lần ktv vào sẽ hiện popup cảnh báo nhắc nhở. yêu cầu xử lý gấp. Đặc biệt lưu ý với các đơn hãng không phải Karofi, Livotec, Korihome (là hãng khác). có link ấn đến vị trí các vùng cần xử lý)"

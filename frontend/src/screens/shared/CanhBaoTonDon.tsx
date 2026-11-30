@@ -20,6 +20,10 @@ export interface CanhBaoRow {
   so_luong: number;
   qua_han: number;
   nguy_hiem: number;
+  // 30/11/2026: nguong rieng tung giai doan (gio) - mac dinh 24 / 72 gio SLA; gio_lich = tinh ca Chu nhat.
+  nguong_qua?: number;
+  nguong_nguy?: number;
+  gio_lich?: boolean;
   lau_nhat_gio: number;
   muc: "ok" | "qua_han" | "nguy_hiem";
   hash: string | null;
@@ -33,6 +37,13 @@ export function fmtGio(h: number | null | undefined): string {
   if (h < 48) return `${Math.round(h)} giờ`;
   return `${(h / 24).toFixed(1).replace(".", ",")} ngày`;
 }
+
+// Nhan nguong ngan: 24 -> "24h", 720 -> "30 ngày".
+export function fmtNguong(h: number | undefined, macDinh: number): string {
+  const v = h ?? macDinh;
+  return v >= 48 && v % 24 === 0 ? `${v / 24} ngày` : `${v}h`;
+}
+const coNguongRieng = (r: CanhBaoRow) => (r.nguong_qua ?? 24) !== 24 || (r.nguong_nguy ?? 72) !== 72;
 
 const MUC_DOT: Record<CanhBaoRow["muc"], string> = {
   ok: "bg-[var(--green-500,#22c55e)]",
@@ -78,8 +89,8 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
       title={
         <span className="flex flex-wrap items-center gap-2">
           ⚠ Cảnh báo đơn tồn
-          {nguyHiem.length > 0 && <Badge tone="red-solid">🚨 {nguyHiem.reduce((s, r) => s + r.nguy_hiem, 0)} quá 72h</Badge>}
-          {quaHan.length + nguyHiem.length > 0 && <Badge tone="amber">{data.rows.reduce((s, r) => s + r.qua_han, 0)} quá hạn 24h</Badge>}
+          {nguyHiem.length > 0 && <Badge tone="red-solid">🚨 {nguyHiem.reduce((s, r) => s + r.nguy_hiem, 0)} nguy hiểm</Badge>}
+          {quaHan.length + nguyHiem.length > 0 && <Badge tone="amber">{data.rows.reduce((s, r) => s + r.qua_han, 0)} quá hạn</Badge>}
           {!nguyHiem.length && !quaHan.length && <Badge tone="green">Không có đơn quá hạn</Badge>}
         </span>
       }
@@ -105,8 +116,8 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
                   <tr className="text-left text-[var(--ink-soft)]">
                     <th className="w-[38%]">Giai đoạn</th>
                     <th className="text-right">Đang tồn</th>
-                    <th className="text-right">Quá hạn 24h</th>
-                    <th className="text-right">Nguy hiểm 72h</th>
+                    <th className="text-right" title="Mặc định quá 24h (giờ SLA); giai đoạn có ngưỡng riêng ghi ở số">Quá hạn</th>
+                    <th className="text-right" title="Mặc định quá 72h (giờ SLA); giai đoạn có ngưỡng riêng ghi ở số">Nguy hiểm</th>
                     <th className="text-right">Lâu nhất</th>
                     <th className="text-right" title="Thời gian xử lý trung bình 30 ngày gần nhất (giờ SLA, bỏ Chủ nhật)">TB xử lý 30 ngày</th>
                   </tr>
@@ -118,13 +129,18 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
                         <span className="inline-flex items-center gap-2">
                           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${MUC_DOT[r.muc]}`} />
                           {r.label}
+                          {coNguongRieng(r) && (
+                            <span className="text-[11px] text-[var(--ink-faint)]" title={r.gio_lich ? "Tính theo ngày lịch (cả Chủ nhật)" : "Giờ SLA, không tính Chủ nhật"}>
+                              (cảnh báo &gt; {fmtNguong(r.nguong_qua, 24)})
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td className={`text-right font-semibold ${r.so_luong ? "text-[var(--ink)]" : "text-[var(--ink-faint)]"}`}>
                         {r.so_luong} {r.don_vi}
                       </td>
-                      <td className={`text-right ${r.qua_han ? "font-semibold text-[var(--amber-800)]" : "text-[var(--ink-faint)]"}`}>{r.qua_han}</td>
-                      <td className={`text-right ${r.nguy_hiem ? "font-bold text-[var(--red-600)]" : "text-[var(--ink-faint)]"}`}>{r.nguy_hiem}</td>
+                      <td className={`text-right ${r.qua_han ? "font-semibold text-[var(--amber-800)]" : "text-[var(--ink-faint)]"}`} title={`Quá ${fmtNguong(r.nguong_qua, 24)}`}>{r.qua_han}</td>
+                      <td className={`text-right ${r.nguy_hiem ? "font-bold text-[var(--red-600)]" : "text-[var(--ink-faint)]"}`} title={`Quá ${fmtNguong(r.nguong_nguy, 72)}`}>{r.nguy_hiem}</td>
                       <td className={`text-right ${r.so_luong ? "" : "text-[var(--ink-faint)]"}`}>{r.so_luong ? fmtGio(r.lau_nhat_gio) : "—"}</td>
                       <td className="text-right text-[var(--ink-soft)]" title={r.tb_mau ? `Tính trên ${r.tb_mau} lần xử lý` : "Chưa đủ dữ liệu"}>
                         {fmtGio(r.tb_gio)}
@@ -147,8 +163,8 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
                   </span>
                   <span className="mt-0.5 block text-xs text-[var(--ink-soft)]">
                     Tồn {r.so_luong} {r.don_vi}
-                    {r.qua_han > 0 && ` · quá hạn ${r.qua_han}`}
-                    {r.nguy_hiem > 0 && ` · nguy hiểm ${r.nguy_hiem}`}
+                    {r.qua_han > 0 && ` · quá ${fmtNguong(r.nguong_qua, 24)}: ${r.qua_han}`}
+                    {r.nguy_hiem > 0 && ` · quá ${fmtNguong(r.nguong_nguy, 72)}: ${r.nguy_hiem}`}
                     {r.so_luong > 0 && ` · lâu nhất ${fmtGio(r.lau_nhat_gio)}`} · TB {fmtGio(r.tb_gio)}
                   </span>
                 </button>
@@ -157,7 +173,7 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
           </div>
         ))}
         <p className="hidden md:block text-[11px] text-[var(--ink-faint)]">
-          Xanh: trong 24h · Vàng: có đơn quá 24h · Đỏ: có đơn quá 72h (giờ SLA, không tính Chủ nhật). TB xử lý = thời gian trung bình 30 ngày gần nhất
+          Xanh: trong 24h · Vàng: có đơn quá 24h · Đỏ: có đơn quá 72h (giờ SLA, không tính Chủ nhật) — giai đoạn có ngưỡng riêng ghi cạnh tên (vd xác tồn 30 ngày, thùng xác chờ Kế toán 16h). TB xử lý = thời gian trung bình 30 ngày gần nhất
           {data.tb_cap_nhat && `, cập nhật ${fmtDate(data.tb_cap_nhat)}`}.
         </p>
       </div>

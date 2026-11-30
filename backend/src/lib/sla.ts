@@ -14,7 +14,7 @@ const DAY = 24 * HOUR;
 export function parseVn(dateStr: string): number {
   return new Date(dateStr.replace(" ", "T").replace(/Z$/i, "") + "Z").getTime();
 }
-function nowVnMs(): number {
+export function nowVnMs(): number {
   return Date.now() + 7 * HOUR;
 }
 

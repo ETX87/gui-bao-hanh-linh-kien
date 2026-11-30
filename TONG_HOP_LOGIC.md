@@ -120,6 +120,10 @@ mỗi mã case = 1 xác, ghép 1–1 qua 3 lượt mã B → mã A/C → lệch 
 lệch mã / trong thùng khác / đã trả / đã có kết quả / không phải xác trả / chưa đủ ĐK / thừa / không có); chỉ dòng khớp (+ A/C nếu tick) qua được
 luật thùng mới vào thùng (có sẵn hoặc tạo mới), ghi kiện theo ô "Số thùng" (ô gộp áp cho cả nhóm). Quy trình: `du an sua chua bao hanh/Quy-trinh-doi-chieu-BBBG-tra-xac_26-11-2026.md`.
 
+**Cảnh báo tồn trả xác** (v1.173, thẻ "Cảnh báo đơn tồn" — `lib/canhBao.ts`): "Xác tồn chưa vào thùng trả đối tác" (Admin BH, điều kiện = Xác chờ gom,
+cảnh báo > 30 ngày lịch, đỏ > 60 ngày) và "Thùng trả xác chờ Kế toán xác nhận" (Kế toán + Admin BH theo dõi, cảnh báo > 16h giờ SLA bỏ Chủ nhật, đỏ > 32h;
+mốc = `gui_kt_luc`). Các giai đoạn khác giữ ngưỡng 24h / 72h.
+
 ## 7. Lịch chạy tự động
 
 Cron mỗi 15 phút (`*/15 * * * *`) điều phối: đồng bộ đơn Odoo về app và đẩy trạng thái về DVBH theo các đợt trong ngày, danh bạ KTV /
