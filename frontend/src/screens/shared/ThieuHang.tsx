@@ -113,12 +113,12 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   const chuaXem = rows.filter((r) => !r.da_xem && !THIEU_HANG_MO.includes(r.trang_thai) && r.trang_thai !== "Da huy");
   return (
     <Section
-      title={doiTra ? `🔩 Đề xuất linh kiện — đặt bù kho (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
+      title={doiTra ? `📦 Thiếu linh kiện — đặt hàng (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
       right={
         <>
           {doiTra?.duocDeXuat && (
             <Btn size="sm" variant="primary" onClick={() => setFormOpen(true)} title="Kiểm tồn kho công ty — thiếu thì đặt bù về kho (không xuất kho)">
-              + Đề xuất linh kiện
+              + Báo thiếu linh kiện
             </Btn>
           )}
           {quanLy && chuaXem.length > 0 && (
@@ -131,9 +131,9 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
     >
       {doiTra ? (
         <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
-          Đơn không ở bước NV sửa (chờ phân loại, đổi mới, trả lại, chờ gộp phiếu trả…): cần linh kiện thì bấm <b>"+ Đề xuất linh kiện"</b> (thay cho báo thiếu) —
+          Đơn không ở bước NV sửa (chờ phân loại, đổi mới, trả lại, chờ gộp phiếu trả…): kho thiếu / cần linh kiện thì bấm <b>"+ Báo thiếu linh kiện"</b> —
           app Đặt linh kiện kiểm tồn kho công ty của miền: còn đủ thì không đặt; thiếu thì Kho / Mua hàng đặt bù về kho, tiến độ tự cập nhật về đây. Linh kiện
-          vẫn xuất qua phiếu trả. Đề xuất được tới khi Kế toán duyệt phiếu trả. Đơn chuyển sang NV sửa thì yêu cầu đang chờ hàng tự thành đơn cấp linh kiện cho NV.
+          vẫn xuất qua phiếu trả. Báo được tới khi Kế toán duyệt phiếu trả. Đơn chuyển sang NV sửa thì yêu cầu đang chờ hàng tự thành đơn cấp linh kiện cho NV.
         </div>
       ) : (
       <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
@@ -141,7 +141,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
         <b> Chờ hàng</b>. Yêu cầu thiếu hàng còn mở hệ thống tự chuyển thành đơn đặt khi đơn đang ở bước sửa (giữ tiến độ Kho / Mua hàng).
       </div>
       )}
-      {rows.length === 0 && <p className="text-xs text-[var(--ink-faint)]">Chưa có đề xuất.</p>}
+      {rows.length === 0 && <p className="text-xs text-[var(--ink-faint)]">Chưa báo thiếu linh kiện nào.</p>}
       {choDx.length > 0 && (
         <div className="mb-2 rounded-lg border border-[var(--green-200)] bg-[var(--green-50)] text-[var(--green-700)] px-3 py-2 text-[13px]">
           <b>✅ Hàng đã về — có thể đặt linh kiện để sửa chữa:</b> {choDx.map((r) => `${r.ten_lk || nameOf(r.ma_lk)} × ${r.so_luong}`).join(", ")}.

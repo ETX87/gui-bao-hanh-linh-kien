@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.183: Đổi tên nút / tiêu đề cho Admin BH theo chữ "thiếu linh kiện" + hướng dẫn HTML
+
+- Yêu cầu (nguyên văn): "đổi tên tiêu đề và nút cho admin bh, vì họ chỉ hiểu là thiếu hàng mới tạo. => sau đó tạo hướng dẫn chi tiết html kèm ảnh minh họa"
+- Đã làm (chỉ đổi chữ, không đổi luồng):
+  - Đơn không ở bước NV sửa: khối "📦 Thiếu linh kiện — đặt hàng", nút **"+ Báo thiếu linh kiện"**, form "Báo thiếu linh kiện — DH-…", nút gửi "Gửi báo thiếu".
+  - Đơn ở bước NV sửa: nút của Admin BH (tạo hộ NV) đổi "+ Đề xuất hộ NV" → **"+ Báo thiếu LK hộ NV"**. NV sửa chữa vẫn thấy "+ Đề xuất linh kiện".
+  - Hướng dẫn HTML 5W1H có ảnh chụp app thật: `du an sua chua bao hanh/Huong-dan-Bao-thieu-linh-kien_30-11-2026.html`.
+- Kiểm thử: typecheck BE + FE.
+
 ## 30/11/2026 — v1.182: Đổi tên khối đặt bù để không trùng khối đề xuất cấp LK cho NV
 
 - Phát hiện khi kiểm tra v1.181 trên production (DH-002497-1, Sửa chữa, đã sửa xong, chờ gộp phiếu trả): chi tiết đơn có 2 khối cùng tên "🔩 Đề xuất linh kiện"

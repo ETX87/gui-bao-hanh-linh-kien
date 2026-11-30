@@ -7881,3 +7881,11 @@ Nguyên văn: (1) "với đơn không gửi sửa chữa thì sẽ hiện chức
 - FE `UnitDetailModal.tsx`: `ThieuHangSection` có `doiTra` cho mọi đơn vị `trang_thai !== 'cho_chan_doan'` (điều kiện nút giống backend); bước NV sửa giữ khối lịch sử.
   Tiêu đề khối "🔩 Đề xuất linh kiện", form "Đề xuất linh kiện (đặt bù kho)".
 - v1.182: khối đặt bù đổi tên "🔩 Đề xuất linh kiện — đặt bù kho" (đơn từng qua NV sửa có thêm khối lịch sử cấp LK cùng tên). Kiểm tra production v1.181 trên DH-002497-1: nút + form đặt bù hiện đúng.
+
+## Đổi tên cho Admin BH: "Báo thiếu linh kiện" (30/11/2026) — v1.183
+
+Nguyên văn: "đổi tên tiêu đề và nút cho admin bh, vì họ chỉ hiểu là thiếu hàng mới tạo. => sau đó tạo hướng dẫn chi tiết html kèm ảnh minh họa"
+- Chỉ đổi nhãn (FE): `ThieuHang.tsx` (khối đặt bù: "📦 Thiếu linh kiện — đặt hàng", nút "+ Báo thiếu linh kiện"), `DeXuatLinhKien.tsx` (form doiTra "Báo thiếu linh kiện — …",
+  "Gửi báo thiếu"; nút Admin BH ở bước NV sửa "+ Báo thiếu LK hộ NV"). Luồng / API giữ nguyên (`/thieu-hang/doi-tra`, `/de-xuat/don-vi`).
+- Hướng dẫn: `du an sua chua bao hanh/Huong-dan-Bao-thieu-linh-kien_30-11-2026.html` (5W1H, ảnh chụp production, ảnh nhúng base64).
+

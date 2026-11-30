@@ -103,7 +103,7 @@ export function DeXuatFormModal({ unitId, ldx, doiTra, onClose, onDone }: { unit
           d.trung.length ? `Đã có yêu cầu đang mở: ${d.trung.join(", ")}` : "",
           d.loi ? `Chưa gửi được sang app Đặt linh kiện (${d.loi}) — hệ thống tự gửi lại mỗi 15 phút` : "",
         ].filter(Boolean);
-        toast(parts.join(" · ") || "Đã gửi đề xuất.", d.loi ? "error" : "ok");
+        toast(parts.join(" · ") || "Đã gửi báo thiếu linh kiện.", d.loi ? "error" : "ok");
         onDone();
         return;
       }
@@ -125,14 +125,14 @@ export function DeXuatFormModal({ unitId, ldx, doiTra, onClose, onDone }: { unit
 
   return (
     <Modal
-      title={doiTra ? `Đề xuất linh kiện (đặt bù kho) — ${unitId}` : `Đề xuất cấp linh kiện — ${unitId}`}
+      title={doiTra ? `Báo thiếu linh kiện — ${unitId}` : `Đề xuất cấp linh kiện — ${unitId}`}
       onClose={onClose}
       maxWidthClass="max-w-2xl"
       footerActions={
         <>
           <Btn onClick={onClose}>Huỷ</Btn>
           <Btn variant="primary" disabled={!valid || busy} onClick={submit}>
-            Gửi đề xuất
+            {doiTra ? "Gửi báo thiếu" : "Gửi đề xuất"}
           </Btn>
         </>
       }
@@ -140,7 +140,7 @@ export function DeXuatFormModal({ unitId, ldx, doiTra, onClose, onDone }: { unit
       <div className="space-y-3">
         {doiTra ? (
           <p className="text-sm text-[var(--ink-body)]">
-            Đơn không ở bước NV sửa: app Đặt linh kiện <b>kiểm tồn kho công ty</b> của miền. Còn đủ → không cần đặt (linh kiện xuất qua phiếu trả như thường).
+            Báo thiếu linh kiện cho đơn không ở bước NV sửa: app Đặt linh kiện <b>kiểm tồn kho công ty</b> của miền. Còn đủ → không cần đặt (linh kiện xuất qua phiếu trả như thường).
             Thiếu → mở yêu cầu <b>chờ hàng</b> cho Kho / Mua hàng đặt bù về kho; tiến độ (dự kiến có hàng, hàng đã về) tự cập nhật về đây.
             Không tạo đơn xuất kho — không trừ kho 2 lần.
           </p>
@@ -531,14 +531,15 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
           )}
           {canDeXuat && (
             <Btn size="sm" variant="primary" onClick={() => setFormOpen(true)}>
-              {thayNv ? "+ Đề xuất hộ NV" : "+ Đề xuất linh kiện"}
+              {/* v1.183: Admin BH quen chu "thieu hang" - nut cua Admin BH goi la "Bao thieu LK ho NV" (cung luong: tao don cap LK, app Dat LK tu kiem ton). */}
+              {thayNv ? "+ Báo thiếu LK hộ NV" : "+ Đề xuất linh kiện"}
             </Btn>
           )}
         </>
       }
     >
       {list.length === 0 ? (
-        <p className="text-xs text-[var(--ink-faint)]">Chưa có đề xuất. Cần linh kiện để sửa thì bấm "+ Đề xuất linh kiện" — kể cả khi kho đang hết: app Đặt linh kiện tự kiểm tồn, thiếu thì đơn chờ hàng (không báo thiếu hàng riêng nữa).</p>
+        <p className="text-xs text-[var(--ink-faint)]">Chưa có đề xuất. Cần linh kiện để sửa (kể cả khi kho đang hết) thì bấm {thayNv ? '"+ Báo thiếu LK hộ NV"' : '"+ Đề xuất linh kiện"'} — app Đặt linh kiện tự kiểm tồn, thiếu thì đơn chờ hàng, hàng về tự duyệt.</p>
       ) : (
         <ul className="divide-y divide-[var(--line)]">
           {list.map((d) => (

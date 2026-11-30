@@ -98,8 +98,8 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   tiến độ (Kho tiếp nhận / Chờ Mua hàng / Mua hàng đã đặt, ngày dự kiến, mã EO) sang TLK mới rồi đóng THB. Đã có đề xuất cùng mã → chỉ đóng ticket.
   Đơn vị chưa tới bước sửa → chờ tới mới chuyển. Lỗi → ghi `loi_gui` "CHUYEN_DAT_LOI…", thử lại sau 2 giờ. Tab 📦 Thiếu hàng + khối trong chi tiết đơn
   chỉ còn xem lịch sử / rút lại ticket cũ.
-- **Đơn không ở bước NV sửa — đề xuất linh kiện đặt bù** (v1.179, mở rộng v1.181): khối "🔩 Đề xuất linh kiện — đặt bù kho" ở chi tiết đơn vị, Admin BH / qtri bấm
-  "+ Đề xuất linh kiện" khi đơn vị chưa kết thúc, không ở bước NV sửa (chờ phân loại / cần xem lại / chờ KTV bổ sung / chờ Admin xác nhận / chờ gộp phiếu trả),
+- **Đơn không ở bước NV sửa — đề xuất linh kiện đặt bù** (v1.179, mở rộng v1.181): khối "📦 Thiếu linh kiện — đặt hàng" ở chi tiết đơn vị, Admin BH / qtri bấm
+  "+ Báo thiếu linh kiện" (v1.183; ở bước NV sửa nút của Admin BH là "+ Báo thiếu LK hộ NV" = đề xuất cấp LK hộ NV) khi đơn vị chưa kết thúc, không ở bước NV sửa (chờ phân loại / cần xem lại / chờ KTV bổ sung / chờ Admin xác nhận / chờ gộp phiếu trả),
   hướng khác Từ chối / Chuyển kho, phiếu trả chưa có hoặc nháp / chờ KT duyệt (KT duyệt rồi thì khoá). Bước NV sửa dùng đề xuất cấp LK cho NV. App Đặt LK kiểm
   tồn kho công ty của miền: còn đủ → không đặt (ghi nhật ký); thiếu → ticket THB chờ hàng (nguồn `doi_tra`) cho Kho / Mua hàng đặt bù về kho, tiến độ đồng bộ
   về. KHÔNG tạo đơn xuất kho — linh kiện vẫn xuất qua phiếu trả. Đơn vị sau đó sang NV sửa → ticket đang mở tự thành đơn cấp LK cho NV (`lib/thbSangDat.ts`).
