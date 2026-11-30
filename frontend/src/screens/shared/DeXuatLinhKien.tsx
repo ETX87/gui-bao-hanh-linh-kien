@@ -125,7 +125,7 @@ export function DeXuatFormModal({ unitId, ldx, doiTra, onClose, onDone }: { unit
 
   return (
     <Modal
-      title={doiTra ? `Đề xuất linh kiện đổi trả — ${unitId}` : `Đề xuất cấp linh kiện — ${unitId}`}
+      title={doiTra ? `Đề xuất linh kiện (đặt bù kho) — ${unitId}` : `Đề xuất cấp linh kiện — ${unitId}`}
       onClose={onClose}
       maxWidthClass="max-w-2xl"
       footerActions={
@@ -140,7 +140,7 @@ export function DeXuatFormModal({ unitId, ldx, doiTra, onClose, onDone }: { unit
       <div className="space-y-3">
         {doiTra ? (
           <p className="text-sm text-[var(--ink-body)]">
-            Đơn <b>Đổi mới</b>: app Đặt linh kiện <b>kiểm tồn kho công ty</b> của miền. Còn đủ → không cần đặt (linh kiện xuất qua phiếu trả như thường).
+            Đơn không ở bước NV sửa: app Đặt linh kiện <b>kiểm tồn kho công ty</b> của miền. Còn đủ → không cần đặt (linh kiện xuất qua phiếu trả như thường).
             Thiếu → mở yêu cầu <b>chờ hàng</b> cho Kho / Mua hàng đặt bù về kho; tiến độ (dự kiến có hàng, hàng đã về) tự cập nhật về đây.
             Không tạo đơn xuất kho — không trừ kho 2 lần.
           </p>

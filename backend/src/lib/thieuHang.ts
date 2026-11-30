@@ -50,8 +50,11 @@ export async function loiDatBuDoiTra(db: D1Database, unitId: string): Promise<st
     .bind(unitId)
     .first<{ huong_xu_ly: string | null; trang_thai: string; pt_tt: string | null }>();
   if (!u) return "NOT_FOUND";
-  if (u.huong_xu_ly !== "doi_moi") return "KHONG_PHAI_DOI_MOI";
-  if (u.trang_thai !== "san_sang_gom_phieu_tra") return "WRONG_STATE";
+  // v1.181 (30/11/2026) - "admin bh đang báo không thấy hiện nút đặt lk đề xuất ... gộp chung vào mục tạo lk đề xuất cho admin BH": mo rong tu
+  // "chi Doi moi + cho gop phieu tra" sang MOI buoc chua ket thuc khong qua NV sua (cho phan loai / can xem lai / cho bo sung / cho Admin xac nhan /
+  // cho gop phieu tra), moi huong tru Tu choi / Chuyen kho. Buoc NV sua (cho_chan_doan) -> de xuat cap LK cho NV (routes/deXuat.ts).
+  if (u.trang_thai === "cho_chan_doan") return "DANG_SUA_CHUA";
+  if (u.trang_thai.startsWith("ket_thuc") || ["tu_choi", "chuyen_kho"].includes(u.huong_xu_ly ?? "")) return "DA_KET_THUC";
   if (u.pt_tt && !["nhap", "cho_ke_toan_duyet"].includes(u.pt_tt)) return "PHIEU_TRA_DA_DUYET";
   return null;
 }

@@ -686,8 +686,10 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
             </Section>
 
             <DeXuatSection unitId={u.id} unitTrangThai={u.trang_thai} nguoiSuaChua={u.nguoi_sua_chua} user={user} onChanged={onChanged} ldx={u.ldx_sua_chua} />
-            {/* v1.177: don Doi moi (khong qua NV sua chua) - de xuat linh kien dat bu khi kho thieu, tu khi chot Doi moi toi luc KT duyet phieu tra. */}
-            {u.huong_xu_ly === "doi_moi" && (
+            {/* v1.177: don Doi moi - de xuat linh kien dat bu khi kho thieu. v1.181: gop chung - moi buoc chua ket thuc KHONG o buoc NV sua (cho phan loai /
+                can xem lai / cho bo sung / cho Admin xac nhan / cho gop phieu tra), moi huong tru Tu choi / Chuyen kho, toi luc KT duyet phieu tra. Buoc NV sua
+                dung khoi DeXuatSection o tren (don cap LK cho NV). Backend lib/thieuHang.ts loiDatBuDoiTra. */}
+            {u.trang_thai !== "cho_chan_doan" ? (
               <ThieuHangSection
                 key={`thb-dt-${u.id}`}
                 unitId={u.id}
@@ -701,16 +703,16 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
                 doiTra={{
                   duocDeXuat:
                     !!(user.la_admin_bh || user.la_qtri) &&
-                    u.trang_thai === "san_sang_gom_phieu_tra" &&
+                    !u.trang_thai.startsWith("ket_thuc") &&
+                    !["tu_choi", "chuyen_kho"].includes(u.huong_xu_ly ?? "") &&
                     (!u.phieu_tra_id || ["nhap", "cho_ke_toan_duyet"].includes(pt?.trang_thai ?? "")),
                 }}
               />
+            ) : (
+              <ThieuHangSection key={`thb-${u.id}`} unitId={u.id} defaultLk={u.ma_lk_thuc_te || lkB} nguoiSuaChua={u.nguoi_sua_chua} user={user} onChanged={onChanged} />
             )}
 
             <LichSuGiaiTrinh ids={[u.id, p.id, p.phieu_gui_id, u.phieu_tra_id]} reloadKey={gtKey} />
-            {u.huong_xu_ly !== "doi_moi" && (
-              <ThieuHangSection key={`thb-${u.id}`} unitId={u.id} defaultLk={u.ma_lk_thuc_te || lkB} nguoiSuaChua={u.nguoi_sua_chua} user={user} onChanged={onChanged} />
-            )}
 
             <ThuHoiHangSection key={`${u.id}-${u.thu_hoi_hang_luc || ""}`} unit={u} user={user} onSaved={load} />
 

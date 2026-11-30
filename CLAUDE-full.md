@@ -7872,3 +7872,12 @@ sẽ trừ kho 2 lần (phiếu trả cũng xuất).
 - FE: `CaseLookupPreview.ktv_trien_khai?` (`lib/types.ts`); `CaseLookupPreviewCard` hiện "Trạm (case)" + "KTV triển khai" khi 2 giá trị khác nhau, câu cảnh báo lệch KTV ghi cả hai;
   `CaseSnapshotPanel` thêm dòng "KTV triển khai".
 
+## Gộp nút "+ Đề xuất linh kiện" cho Admin BH ở mọi bước (30/11/2026) — v1.181
+
+Nguyên văn: (1) "với đơn không gửi sửa chữa thì sẽ hiện chức năng đề xuất linh kiện thay cho báo thiếu linh kiện => khi báo như vậy sẽ đi theo luồng thiếu lk bình thường cho đến khi lk bên linh kiện app được kế toán duyệt" (2) "nhưng admin bh đang báo không thấy hiện nút đặt lk đề xuất (với trường hợp này) nên mở nút báo thiếu lk hay gộp chung vào mục tạo lk đề xuất cho admin BH"
+- Hỏi người dùng (1): giữ v1.179 (đặt bù, không tạo đơn xuất bên app Đặt LK) — KHÔNG đổi sang đơn đặt thật / Kế toán app LK duyệt. (2): gộp vào nút đề xuất, không mở lại báo thiếu.
+- `lib/thieuHang.ts` `loiDatBuDoiTra`: bỏ điều kiện `huong_xu_ly = 'doi_moi'` + `trang_thai = 'san_sang_gom_phieu_tra'`; chặn `cho_chan_doan` (`DANG_SUA_CHUA`), `ket_thuc*` hoặc hướng
+  `tu_choi` / `chuyen_kho` (`DA_KET_THUC`), phiếu trả đã qua KT (`PHIEU_TRA_DA_DUYET`). `routes/thieuHang.ts` đổi thông báo lỗi tương ứng.
+- FE `UnitDetailModal.tsx`: `ThieuHangSection` có `doiTra` cho mọi đơn vị `trang_thai !== 'cho_chan_doan'` (điều kiện nút giống backend); bước NV sửa giữ khối lịch sử.
+  Tiêu đề khối "🔩 Đề xuất linh kiện", form "Đề xuất linh kiện (đặt bù kho)".
+

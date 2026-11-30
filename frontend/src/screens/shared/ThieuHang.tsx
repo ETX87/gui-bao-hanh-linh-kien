@@ -96,6 +96,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   }, [unitId]);
   if (!rows) return null;
   // v1.176: bo bao thieu hang - khoi chi con hien lich su ticket cu (khong co ticket thi an).
+  // v1.181: khoi de xuat chung (khong o buoc NV sua) - Admin BH luon thay khi con de xuat duoc; nguoi khac chi thay khi co dong.
   if (!rows.length && !doiTra?.duocDeXuat) return null;
   void nguoiSuaChua;
   void defaultLk;
@@ -112,7 +113,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
   const chuaXem = rows.filter((r) => !r.da_xem && !THIEU_HANG_MO.includes(r.trang_thai) && r.trang_thai !== "Da huy");
   return (
     <Section
-      title={doiTra ? `🔩 Đề xuất linh kiện — đổi trả (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
+      title={doiTra ? `🔩 Đề xuất linh kiện (${rows.length})` : `📦 Thiếu hàng (${rows.length})`}
       right={
         <>
           {doiTra?.duocDeXuat && (
@@ -130,8 +131,9 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
     >
       {doiTra ? (
         <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
-          Đơn đổi mới không qua NV sửa chữa: cần linh kiện mới mà sợ kho thiếu thì bấm <b>"+ Đề xuất linh kiện"</b> — app Đặt linh kiện kiểm tồn,
-          còn đủ thì không đặt; thiếu thì Kho / Mua hàng đặt bù về kho. Linh kiện vẫn xuất qua phiếu trả. Đề xuất được tới khi Kế toán duyệt phiếu trả.
+          Đơn không ở bước NV sửa (chờ phân loại, đổi mới, trả lại, chờ gộp phiếu trả…): cần linh kiện thì bấm <b>"+ Đề xuất linh kiện"</b> (thay cho báo thiếu) —
+          app Đặt linh kiện kiểm tồn kho công ty của miền: còn đủ thì không đặt; thiếu thì Kho / Mua hàng đặt bù về kho, tiến độ tự cập nhật về đây. Linh kiện
+          vẫn xuất qua phiếu trả. Đề xuất được tới khi Kế toán duyệt phiếu trả. Đơn chuyển sang NV sửa thì yêu cầu đang chờ hàng tự thành đơn cấp linh kiện cho NV.
         </div>
       ) : (
       <div className="mb-2 rounded-lg border border-[var(--line)] bg-[var(--surface-2,#f5f5f7)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">

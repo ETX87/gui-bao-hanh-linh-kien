@@ -3,6 +3,18 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.181: Gộp nút "+ Đề xuất linh kiện" cho Admin BH ở mọi bước (thay báo thiếu)
+
+- Yêu cầu (nguyên văn): (1) "với đơn không gửi sửa chữa thì sẽ hiện chức năng đề xuất linh kiện thay cho báo thiếu linh kiện => khi báo như vậy sẽ đi theo luồng thiếu lk bình thường cho đến khi lk bên linh kiện app được kế toán duyệt" (2) "nhưng admin bh đang báo không thấy hiện nút đặt lk đề xuất (với trường hợp này) nên mở nút báo thiếu lk hay gộp chung vào mục tạo lk đề xuất cho admin BH"
+- Đã hỏi + chốt: (1) Giữ cách v1.179 — đơn không qua NV sửa chỉ đặt bù về kho (kiểm tồn, thiếu thì ticket chờ hàng), KHÔNG tạo đơn xuất bên app Đặt LK
+  (linh kiện vẫn xuất qua phiếu trả). (2) Không mở lại nút báo thiếu — gộp vào nút "+ Đề xuất linh kiện".
+- Nguyên nhân Admin BH không thấy nút: v1.179 chỉ hiện khi đơn vị đã chốt hướng **Đổi mới** và đang **chờ gộp phiếu trả**; đơn ở bước khác (chờ phân loại,
+  cần xem lại, chờ KTV bổ sung, chờ Admin xác nhận) hoặc hướng khác (trả lại KTV, xác nhận trừ nợ, dịch vụ tính phí) không có nút nào.
+- Đã làm: `loiDatBuDoiTra` mở rộng — mọi đơn vị chưa kết thúc, không ở bước NV sửa, hướng khác Từ chối / Chuyển kho, phiếu trả chưa có hoặc nháp / chờ KT duyệt.
+  Bước NV sửa trả `DANG_SUA_CHUA` (dùng khối đề xuất cấp LK cho NV như cũ). Chi tiết đơn vị: khối "🔩 Đề xuất linh kiện" hiện ở mọi bước không phải NV sửa
+  (Admin BH luôn thấy nút khi còn đề xuất được). Đơn sau đó chuyển sang NV sửa → yêu cầu đang chờ hàng tự thành đơn cấp LK cho NV (`lib/thbSangDat.ts`, v1.176).
+- Kiểm thử: typecheck BE + FE.
+
 ## 30/11/2026 — v1.180: Thẻ thông tin case hiện thêm "KTV triển khai"
 
 - Yêu cầu: kiểm lỗi giống app Đặt LK v1.582 (ca SC2611260496 của KTV triển khai dienmaykp.mn bị báo "không phải ca của bạn") bên app đổi trả khi KTV tạo đơn; người dùng chọn "Có, thêm luôn" phần hiển thị.

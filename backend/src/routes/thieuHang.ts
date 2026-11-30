@@ -85,8 +85,8 @@ r.post("/don-vi/:unitId", (c) =>
 // (khong qua NV sua chua): Admin BH / qtri. Gui ngay sang app Dat LK kem kiem ton: du -> khong dat (bao lai); thieu -> ticket cho hang cho Kho /
 // Mua hang (KHONG xuat kho - linh kien van xuat qua phieu tra). Dieu kien: lib/thieuHang.ts loiDatBuDoiTra.
 const LOI_DOI_TRA: Record<string, string> = {
-  KHONG_PHAI_DOI_MOI: "Chỉ đơn hướng Đổi mới mới đề xuất linh kiện đổi trả ở đây (đơn sửa chữa đề xuất ở bước NV sửa).",
-  WRONG_STATE: "Đơn vị chưa ở bước chờ gộp phiếu trả.",
+  DANG_SUA_CHUA: "Đơn đang ở bước NV sửa — dùng \"+ Đề xuất linh kiện\" ở khối Đề xuất linh kiện (tạo đơn cấp linh kiện cho NV).",
+  DA_KET_THUC: "Đơn đã huỷ / từ chối / chuyển kho — không đề xuất linh kiện được.",
   PHIEU_TRA_DA_DUYET: "Phiếu trả của đơn đã được Kế toán duyệt — không đề xuất thêm được.",
 };
 r.post("/doi-tra/:unitId", async (c) => {
