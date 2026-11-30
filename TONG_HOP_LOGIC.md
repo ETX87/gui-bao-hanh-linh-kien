@@ -16,7 +16,7 @@
 
 | Vai trò | Việc chính |
 |---|---|
-| KTV / CTV / Trạm (+ KTV triển khai) | Tạo thùng gửi (có thể tạo hộ KTV khác), thêm đơn, xác nhận gửi xe, xác nhận nhận hàng trả |
+| KTV / CTV / Trạm (+ KTV triển khai — khớp 1 trong 2 là được tạo đơn; thẻ case hiện cả hai khi khác nhau) | Tạo thùng gửi (có thể tạo hộ KTV khác), thêm đơn, xác nhận gửi xe, xác nhận nhận hàng trả |
 | Kho (theo miền Bắc / Nam) | Tiếp nhận ở mức thùng (không mở kiểm từng LK), có thể tiếp nhận trái miền; đóng gói, in, gửi phiếu trả |
 | Admin bảo hành (theo miền) | Nhận thùng từ Kho (hoặc từ chối thùng), phân loại Trong / Ngoài BH, chọn hướng xử lý, Hãng / Đối tác, xác nhận hoàn tất, lên phiếu trả, xác nhận tiêu hao linh kiện sửa chữa |
 | NV sửa chữa | Chẩn đoán và nộp kết quả (4 kết quả), không tự đóng đơn |

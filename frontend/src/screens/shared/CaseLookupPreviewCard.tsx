@@ -122,6 +122,9 @@ export function CaseLookupPreviewCard({
   const lk = linhKien.find((l) => l.ma_lk === maLk);
   const w = computeWarranty(preview.ngay_mua, lk?.so_thang_bao_hanh ?? null, preview.thoi_gian_cskh_tiep_nhan);
   const mismatch = !!ktvEmail && khopKtv === false;
+  // v1.180: ca co KTV trien khai khac Tram -> hien ca 2 (duoc tao don neu la 1 trong 2).
+  const ktvTk = preview.ktv_trien_khai && preview.ktv_trien_khai !== preview.ky_thuat_vien ? preview.ktv_trien_khai : null;
+  const nguoiTrenCase = [preview.ky_thuat_vien && (ktvTk ? `Trạm ${preview.ky_thuat_vien}` : preview.ky_thuat_vien), ktvTk && `KTV triển khai ${ktvTk}`].filter(Boolean).join(" · ") || "không xác định";
 
   return (
     <div className="rounded-lg border border-[var(--green-200)] bg-[var(--green-50)] px-3 py-2.5 space-y-1.5">
@@ -137,16 +140,17 @@ export function CaseLookupPreviewCard({
         {preview.seri_san_pham && <span>Serial: {preview.seri_san_pham}</span>}
         {preview.ngay_mua && <span>Ngày mua: {preview.ngay_mua}</span>}
         {preview.hang && <span>Hãng: {preview.hang}</span>}
-        {preview.ky_thuat_vien && <span className="sm:col-span-2">Kỹ thuật viên (case): {preview.ky_thuat_vien}</span>}
+        {preview.ky_thuat_vien && <span className="sm:col-span-2">{ktvTk ? "Trạm (case)" : "Kỹ thuật viên (case)"}: {preview.ky_thuat_vien}</span>}
+        {ktvTk && <span className="sm:col-span-2">KTV triển khai: {ktvTk}</span>}
       </div>
       {mismatch && !allowOverride && (
         <p className="text-xs font-bold text-[var(--red-700)] bg-[var(--red-100)] rounded px-2 py-1.5">
-          ⚠ Sai mã sự vụ — case này không thuộc về KTV đang được tạo đơn (kỹ thuật viên trên case: {preview.ky_thuat_vien || "không xác định"}). Chưa thể tạo đơn với mã sự cố này.
+          ⚠ Sai mã sự vụ — case này không thuộc về KTV đang được tạo đơn (kỹ thuật viên trên case: {nguoiTrenCase}). Chưa thể tạo đơn với mã sự cố này.
         </p>
       )}
       {mismatch && allowOverride && (
         <div className="rounded px-2 py-1.5 bg-[var(--amber-100)] border border-[var(--amber-200)] space-y-1.5">
-          <p className="text-xs font-bold text-[var(--amber-800)]">⚠ Case này không thuộc KTV đang được tạo đơn (kỹ thuật viên trên case: {preview.ky_thuat_vien || "không xác định"}).</p>
+          <p className="text-xs font-bold text-[var(--amber-800)]">⚠ Case này không thuộc KTV đang được tạo đơn (kỹ thuật viên trên case: {nguoiTrenCase}).</p>
           <label className="flex items-start gap-2 text-xs font-semibold text-[var(--ink)] cursor-pointer">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" checked={!!override} onChange={(e) => onOverrideChange?.(e.target.checked)} />
             Xác nhận tạo đơn bảo hành cho người khác người phụ trách case trên hệ thống

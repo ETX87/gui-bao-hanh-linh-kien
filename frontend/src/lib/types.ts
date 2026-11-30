@@ -341,6 +341,8 @@ export interface SettingItem {
 // cua partnerApi.ts truoc khi viet, khong doan).
 export interface CaseLookupPreview {
   ky_thuat_vien: string | null;
+  // v1.180: KTV trien khai (DVBH) - nguoi nhan ca thuc te khi khac Tram (ky_thuat_vien); backend khop 1 trong 2 (lib/ktvMa.ts).
+  ktv_trien_khai?: string | null;
   khach_hang: string | null;
   seri_san_pham: string | null;
   khu_vuc: string | null;

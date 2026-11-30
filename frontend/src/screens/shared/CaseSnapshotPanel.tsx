@@ -65,6 +65,7 @@ export function CaseSnapshotPanel({ caseId, canSync, soThangBh }: { caseId: stri
         ["Địa bàn", diaBan || data.khu_vuc],
         ["Hãng", data.hang],
         ["KTV trên case", data.ky_thuat_vien],
+        ...(data.ktv_trien_khai && data.ktv_trien_khai !== data.ky_thuat_vien ? ([["KTV triển khai", data.ktv_trien_khai]] as [string, ReactNode][]) : []),
       ]
     : [];
   const phu: [string, ReactNode][] = data

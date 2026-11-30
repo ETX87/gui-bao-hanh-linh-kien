@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.180: Thẻ thông tin case hiện thêm "KTV triển khai"
+
+- Yêu cầu: kiểm lỗi giống app Đặt LK v1.582 (ca SC2611260496 của KTV triển khai dienmaykp.mn bị báo "không phải ca của bạn") bên app đổi trả khi KTV tạo đơn; người dùng chọn "Có, thêm luôn" phần hiển thị.
+- Kết quả kiểm: app này KHÔNG có lỗi — mọi chỗ so khớp (tra case, thêm đơn, cron xác minh, phiếu trả) đã khớp Trạm HOẶC KTV triển khai từ v1.076.
+- Đã làm (chỉ hiển thị): thẻ "✔ Tìm thấy case" khi thêm đơn + khối bằng chứng case trong chi tiết đơn hiện thêm dòng "KTV triển khai" khi khác Trạm;
+  câu cảnh báo "Sai mã sự vụ" ghi cả Trạm lẫn KTV triển khai.
+- Kiểm thử: typecheck backend + frontend 0 lỗi. Chưa chụp trên production.
+
 ## 30/11/2026 — v1.179 (app Đặt LK v1.581): Đề xuất linh kiện cho đơn đổi trả (Đổi mới) — đặt bù khi kho thiếu
 
 - Yêu cầu (nguyên văn, kèm ảnh chi tiết thùng BH-001303 — đơn KAROFI, Đổi mới, Đổi trả, khối Thiếu hàng (0)): "linh kiện đổi trả, không gửi nv sửa chữa cũng hiện đề xuất linh kiện để đặt hàng (nếu thiếu)".

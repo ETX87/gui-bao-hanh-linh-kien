@@ -7858,3 +7858,10 @@ sẽ trừ kho 2 lần (phiếu trả cũng xuất).
   đổi trả (tiêu đề, lời dẫn, nút, hiện cả khi rỗng nếu được đề xuất); `DeXuatFormModal doiTra` gọi `/thieu-hang/doi-tra`, toast tách kho đủ / đã đặt bù / trùng / lỗi.
 - Kiểm thử: typecheck suachua BE + FE, `tsc` backend app Đặt LK, build suachua.
 - Mở: chưa có cảnh báo riêng khi ticket đổi trả "Hàng đã về" (Admin BH xem ở tab 📦 Thiếu hàng); tồn khả dụng chưa trừ các phiếu trả đổi mới chưa xuất MISA.
+
+## Thẻ case hiện "KTV triển khai" (30/11/2026) — v1.180
+
+- Bối cảnh: app Đặt LK v1.582 sửa lỗi chỉ khớp Trạm khi tra mã YCSC. Kiểm app này: luật khớp đã đúng từ v1.076 (`lib/ktvMa.ts` `caseThuocKtv` / `maKtvCuaCase`), không sửa backend.
+- FE: `CaseLookupPreview.ktv_trien_khai?` (`lib/types.ts`); `CaseLookupPreviewCard` hiện "Trạm (case)" + "KTV triển khai" khi 2 giá trị khác nhau, câu cảnh báo lệch KTV ghi cả hai;
+  `CaseSnapshotPanel` thêm dòng "KTV triển khai".
+
