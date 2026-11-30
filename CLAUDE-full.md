@@ -7889,3 +7889,10 @@ Nguyên văn: "đổi tên tiêu đề và nút cho admin bh, vì họ chỉ hi�
   "Gửi báo thiếu"; nút Admin BH ở bước NV sửa "+ Báo thiếu LK hộ NV"). Luồng / API giữ nguyên (`/thieu-hang/doi-tra`, `/de-xuat/don-vi`).
 - Hướng dẫn: `du an sua chua bao hanh/Huong-dan-Bao-thieu-linh-kien_30-11-2026.html` (5W1H, ảnh chụp production, ảnh nhúng base64).
 - v1.184: câu dẫn khối lịch sử "📦 Thiếu hàng" ghi đúng tên nút theo vai (Admin BH "+ Báo thiếu LK hộ NV" / NV "+ Đề xuất linh kiện").
+
+## 30/11/2026 — v1.185: Đổi khoá VAPID + tự kiểm khoá thông báo đẩy
+
+Yêu cầu: "Làm, đổi cả 4 app" + "sửa code để các app liên quan tự kiểm tra lại 1 mã sai để báo lại người dùng bật cấp quyền lại". Hook `usePushNotifications` tự so khoá đăng ký trên máy với `/api/thong-bao/push/vapid-public-key`, khác thì tự đăng ký lại; không được thì
+`components/BatLaiThongBao.tsx` (gắn 1 lần ở khung app) nhắc người dùng bật lại. Khoá bí mật mới: bản gốc kho etx87-khoa trước, Cloudflare sau.
+Muốn đổi khoá lần sau: sinh cặp mới → `dat-khoa <app> VAPID_SERVER_PRIVATE_KEY --chi-kho` → sửa `VAPID_SERVER_PUBLIC_KEY` trong `wrangler.jsonc`
+→ commit → deploy → cài secret từ kho → xoá dòng đăng ký cũ (id ≤ id lớn nhất trước deploy). Người dùng mở app là tự đăng ký lại.

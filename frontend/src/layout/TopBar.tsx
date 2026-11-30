@@ -4,6 +4,7 @@ import { InstallAppButton } from "./InstallAppButton";
 import { TestModeModal, useTestMode } from "./TestMode";
 import { useUserNames } from "../hooks/useUserNames";
 import { ThongBaoBell } from "./ThongBaoBell";
+import { BatLaiThongBao } from "../components/BatLaiThongBao";
 import { useIsMobile } from "../hooks/useIsMobile";
 
 // TopBar (DESIGN_SYSTEM.md §4):
@@ -90,6 +91,7 @@ export function TopBar({ user }: { user: AppUser }) {
           Đăng xuất
         </button>
       </header>
+      <BatLaiThongBao />
     </>
   );
 }
