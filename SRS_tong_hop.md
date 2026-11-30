@@ -36,7 +36,7 @@ KTV / CTV / Trạm, KTV triển khai, Kho, Admin bảo hành, NV sửa chữa, K
 - Phân loại hướng **Đổi mới** hoặc **Xác nhận trừ công nợ** bắt buộc chọn xử lý xác (Trả đối tác / Tiêu huỷ / Lưu kho); xác "Trả đối tác" của cả hai hướng vào Xác chờ gom (v1.166 — trừ nợ là trừ công nợ KTV, xác vẫn có).
 - Thùng trả xác gửi Kế toán / Kế toán duyệt: bắt buộc mã EO + ≥ 1 xác; 1 thùng 1 miền 1 đối tác (cả khi import Excel).
 - Kiểm soát xác (v1.174): xem xác chưa trả theo mốc < 1 tháng / 1 – 3 tháng / > 3 tháng, đã trả, chờ KT duyệt, tốc độ trả theo hãng, tốc độ KT duyệt TB (giờ làm việc); mọi số bấm mở danh sách xác lọc sẵn, tải Excel theo bộ lọc để đối soát.
-- Cảnh báo tồn trả xác: xác chờ gom quá 30 ngày → cảnh báo Admin BH; thùng trả xác chờ Kế toán quá 16h → cảnh báo Kế toán (thẻ "Cảnh báo đơn tồn").
+- Cảnh báo tồn trả xác: xác chờ gom quá 30 ngày → cảnh báo Admin BH; thùng trả xác chờ Kế toán quá 16h → cảnh báo Kế toán; thùng trả xác nháp đã có xác mà chưa gửi Kế toán quá 16h giờ làm việc → cảnh báo Admin BH (thẻ "Cảnh báo đơn tồn").
 - Biên bản bàn giao (BBBG) trả xác lập TỪ thùng TX (nút Tải BBBG): 1 mã hàng (mã B) 1 dòng, cột Kiện, mã case; thùng chưa KT duyệt → ghi "BẢN NHÁP".
   BBBG lập tay → Import BBBG: mỗi mã case = 1 xác, ghép 1–1 theo mã B → A/C; chỉ dòng "Khớp" (và "Khớp theo A/C" khi người import tick) vào thùng; số kiện ≤ 40 ký tự.
 

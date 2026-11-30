@@ -132,7 +132,8 @@ duyệt = TB **giờ làm việc** (bỏ Chủ nhật + chiều thứ 7 từ 12:
 
 **Cảnh báo tồn trả xác** (v1.173, thẻ "Cảnh báo đơn tồn" — `lib/canhBao.ts`): "Xác tồn chưa vào thùng trả đối tác" (Admin BH, điều kiện = Xác chờ gom,
 cảnh báo > 30 ngày lịch tính từ ngày phát sinh xác, đỏ > 60 ngày) và "Thùng trả xác chờ Kế toán xác nhận" (Kế toán + Admin BH theo dõi, cảnh báo > 16 giờ làm việc (bỏ Chủ nhật + chiều thứ 7), đỏ > 32h;
-mốc = `gui_kt_luc`). Các giai đoạn khác giữ ngưỡng 24h / 72h.
+mốc = `gui_kt_luc`) và "Thùng trả xác nháp chưa gửi Kế toán" (v1.177, Admin BH, thùng `nhap` đã có ≥ 1 xác; cùng ngưỡng 16h / 32h giờ làm việc;
+mốc = lúc Kế toán trả lại, không có thì lúc tạo thùng). Các giai đoạn khác giữ ngưỡng 24h / 72h.
 
 ## 7. Lịch chạy tự động
 

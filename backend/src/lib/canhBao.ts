@@ -206,6 +206,23 @@ export const STAGES: StageDef[] = [
     hash: { admin: "/tra-xac?tab=cho_gom" },
   },
   {
+    // 30/11/2026 (v1.177): thung tra xac nhap DA CO XAC, Admin BH chua gui Ke toan ("thùng nháp được tạo mà chưa đẩy sang kế toán").
+    // Xac vao thung nhap thi roi khoi "xac_cho_gom" -> canh bao nay bit lo hong do. Thung nhap rong khong tinh (xoa duoc).
+    // Moc = luc Ke toan tra lai (neu co) hoac luc tao thung; Admin tu "Huy gui KT" khong reset dong ho.
+    key: "thung_xac_nhap",
+    label: "Thùng trả xác nháp chưa gửi Kế toán",
+    vai_tro: ["admin"],
+    don_vi: "thùng",
+    from: `thung_xac_bh t WHERE t.trang_thai = 'nhap' AND (EXISTS (SELECT 1 FROM phieu_sua_chua_bh_ct u WHERE u.thung_xac_id = t.id) OR EXISTS (SELECT 1 FROM de_xuat_linh_kien_bh d WHERE d.thung_xac_id = t.id))`,
+    since: "COALESCE(t.tra_lai_luc, t.created_at)",
+    ktvCol: "t.nguoi_tao",
+    mienAlias: "t",
+    khongTheoDoi: true,
+    // Nguong tam = cung muc thung cho KT (16h / 32h gio lam viec) - mo, cho Giam doc chot.
+    nguong: { qua: 16, nguy: 32, gioLV: true },
+    hash: { admin: "/tra-xac?tab=nhap" },
+  },
+  {
     // 30/11/2026: thung tra xac Admin BH da gui, Ke toan chua duyet / tra lai.
     key: "thung_xac_kt",
     label: "Thùng trả xác chờ Kế toán xác nhận",
@@ -494,13 +511,26 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
     .prepare("SELECT thung_id, tu_trang_thai AS tu, den_trang_thai AS den, thoi_gian, ghi_chu FROM thung_xac_log_bh WHERE thoi_gian >= ? ORDER BY thung_id, thoi_gian, id")
     .bind(cut60)
     .all<{ thung_id: string; tu: string | null; den: string | null; thoi_gian: string; ghi_chu: string | null }>();
+  // Moc bat dau nhap = luc tao thung (lan gui dau) / luc KT tra lai (lan gui lai).
+  const { results: txTao } = await db
+    .prepare("SELECT id, created_at FROM thung_xac_bh WHERE created_at >= ?")
+    .bind(cut60)
+    .all<{ id: string; created_at: string }>();
+  const txCreated = new Map(txTao.map((x) => [x.id, x.created_at]));
   let txId = "";
   let txSince: string | null = null;
+  let nhapSince: string | null = null;
   for (const l of tx) {
     if (l.thung_id !== txId) {
       txId = l.thung_id;
       txSince = null;
+      nhapSince = txCreated.get(l.thung_id) ?? null;
     }
+    if (l.tu === "nhap" && l.den === "cho_ke_toan" && nhapSince) {
+      add("thung_xac_nhap", nhapSince, l.thoi_gian, true);
+      nhapSince = null;
+    }
+    if (l.tu === "cho_ke_toan" && l.den === "nhap" && !(l.ghi_chu || "").startsWith("Huỷ gửi")) nhapSince = l.thoi_gian;
     if (l.tu === "cho_ke_toan" && l.den !== "cho_ke_toan" && txSince) {
       if (!(l.ghi_chu || "").startsWith("Huỷ gửi")) add("thung_xac_kt", txSince, l.thoi_gian, true); // Admin rut lai: khong tinh
       txSince = null;

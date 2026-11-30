@@ -7811,3 +7811,18 @@ Nguyên văn (kèm ảnh chi tiết DH-006253-1, khoanh khối Đề xuất linh
 - Kiểm thử: typecheck 2 app. Truy vấn D1 thật để đếm đơn tồn bị chặn quyền → chưa biết số lượng; xem log `[thbSangDat]` sau deploy.
 - Mở: THB còn mở của đơn vị đã rời bước sửa — chưa có luật (để nguyên, Admin BH rút lại tay).
 
+## Cảnh báo thùng trả xác nháp chưa gửi Kế toán (30/11/2026) — v1.177
+
+Yêu cầu (nguyên văn): "tôi thấy có 1 thùng nháp được tạo mà chưa đẩy sang kế toán => cái này có cảnh báo cho admin BH không?" → "Có, thêm cảnh báo".
+
+Phát hiện: chỉ có `xac_cho_gom` (điều kiện `thung_xac_id IS NULL`) và `thung_xac_kt` (`cho_ke_toan`) → thùng `nhap` không có cảnh báo, xác đã vào thùng
+nháp thoát khỏi cảnh báo 30 ngày.
+
+Đã chốt / đã làm:
+- `lib/canhBao.ts` thêm stage `thung_xac_nhap` (đặt trước `thung_xac_kt`): `thung_xac_bh t WHERE t.trang_thai = 'nhap'` + EXISTS xác trong thùng (đơn vị
+  `phieu_sua_chua_bh_ct.thung_xac_id` hoặc đề xuất `de_xuat_linh_kien_bh.thung_xac_id`). Vai `admin`, phạm vi miền (`t.mien`), `khongTheoDoi` (không có cột KTV).
+- Mốc `COALESCE(t.tra_lai_luc, t.created_at)` — KT trả lại thì đếm lại từ lúc trả; "Huỷ gửi KT" của Admin không đặt lại mốc (tránh tự reset đồng hồ).
+- Ngưỡng `{ qua: 16, nguy: 32, gioLV: true }` — TẠM bằng ngưỡng thùng chờ KT (mở, chờ chốt). Link `/tra-xac?tab=nhap`.
+- TB 30 ngày (`computeGiaiDoanTb`): từ lúc tạo thùng (hoặc lúc KT trả lại) → log `nhap → cho_ke_toan`, giờ làm việc. Lần gửi lại sau "Huỷ gửi" không tính mẫu.
+- FE không đổi (thẻ cảnh báo hiển thị theo danh sách stage từ API).
+- Kiểm thử: typecheck BE + FE; SQL điều kiện chạy trên D1 local.

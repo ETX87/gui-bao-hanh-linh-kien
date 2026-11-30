@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 30/11/2026 — v1.177: Cảnh báo thùng trả xác nháp chưa gửi Kế toán (Admin BH)
+
+- Yêu cầu (nguyên văn): "tôi thấy có 1 thùng nháp được tạo mà chưa đẩy sang kế toán => cái này có cảnh báo cho admin BH không?" → trả lời: chưa có; xác đã vào
+  thùng nháp còn rơi khỏi cảnh báo "Xác tồn chưa vào thùng". Người dùng: "Có, thêm cảnh báo".
+- Đã làm: thẻ "Cảnh báo đơn tồn" thêm giai đoạn **"Thùng trả xác nháp chưa gửi Kế toán"** (`lib/canhBao.ts`, key `thung_xac_nhap`): Admin BH theo miền, chỉ
+  thùng `nhap` đã có ít nhất 1 xác (thùng rỗng không tính). Mốc = lúc Kế toán trả lại (nếu có) hoặc lúc tạo thùng; Admin tự "Huỷ gửi KT" không đặt lại mốc.
+  Tính giờ làm việc (bỏ Chủ nhật + chiều thứ 7): vàng > 16h, đỏ > 32h. Bấm mở tab "📦 Thùng nháp". Thêm thời gian TB 30 ngày (tạo / bị trả lại → gửi KT).
+- Kiểm thử: typecheck BE + FE 0 lỗi; câu SQL chạy được trên D1 local. Chưa xem trên dữ liệu thật.
+- Còn mở: ngưỡng 16h / 32h đang tạm lấy bằng ngưỡng thùng chờ Kế toán — chờ chốt.
+
 ## 30/11/2026 — v1.176 (app Đặt LK v1.580): Bỏ báo thiếu hàng — chuyển hết về đặt linh kiện
 
 - Yêu cầu (nguyên văn, kèm ảnh chi tiết đơn DH-006253-1 khoanh khối Đề xuất linh kiện + Thiếu hàng): "bỏ tính năng báo thiếu lk => mặc định chuyển hết về đặt, thiếu thì sang bên app linh tự tính toàn theo luồng. các đơn sửa chữa đang tồn bước thiếu lk => tự chuyển sang thành đơn đặt luôn. => bên app linh kiện các đơn thiếu linh kiện tiếp nhận từ đơn thiếu bên sửa chữa thì tự sinh ra đơn đặt chờ đúng logic."
