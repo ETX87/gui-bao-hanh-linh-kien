@@ -35,7 +35,7 @@ const S: Record<KtvStageKey, KtvStage> = {
   khieu_nai: { key: "khieu_nai", label: "Đang xử lý khiếu nại", tone: "red", step: 4 },
   da_nhan: { key: "da_nhan", label: "Đã nhận lại", tone: "green", step: 5 },
   that_lac: { key: "that_lac", label: "Thất lạc khi trả", tone: "red", step: 5 },
-  huy: { key: "huy", label: "Không bảo hành (đã huỷ)", tone: "gray", step: 5 },
+  huy: { key: "huy", label: "Không bảo hành (đã huỷ)", tone: "red", step: 5 }, // v1.186: do - noi bat so voi don dang tra
 };
 
 const ORDER: KtvStageKey[] = ["bo_sung", "chua_gui", "tren_xe", "kho_nhan", "dang_xu_ly", "chuan_bi_tra", "khieu_nai", "dang_tra", "that_lac", "da_nhan", "huy"];

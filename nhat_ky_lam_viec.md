@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 01/12/2026 — v1.186: Nhãn trạng thái đơn trong chi tiết thùng có màu theo trạng thái
+
+- Yêu cầu (nguyên văn, kèm ảnh chi tiết thùng BH-001262 — các nhãn "1 Đang trả về bạn" và "1 Không bảo hành (đã huỷ)" cùng màu xám): "các trạng thái đơn khác nhau cho màu khác nhau"
+- Nguyên nhân: nhãn trạng thái từng đơn ở khối "Đơn trong thùng" bị gán cứng màu xám (`tone="gray"`), dù mỗi trạng thái đã có màu riêng.
+- Đã làm: nhãn lấy màu theo trạng thái — KTV dùng màu nhãn kiểu KTV (`lib/ktvStage.ts`: chưa gửi xám · trên xe / kho nhận xanh dương · đang xử lý vàng ·
+  chuẩn bị trả tím · đang trả cam · đã nhận xanh lá · bổ sung / khiếu nại / thất lạc đỏ), BO dùng màu giai đoạn (`GIAI_DOAN`); thêm chấm tròn đầu nhãn.
+  "Không bảo hành (đã huỷ)" đổi xám → **đỏ** cho nổi bật. Nhãn của BO ghi theo giai đoạn thực tế (đã vào phiếu trả thì theo trạng thái phiếu trả), giống nhóm "Trạng thái LK".
+- Kiểm thử: typecheck BE + FE.
+
 ## 30/11/2026 — v1.185: Kết quả đổi khoá VAPID trên production
 
 - Thứ tự đã chạy: khoá bí mật mới vào kho etx87-khoa (`dat-khoa --chi-kho`) → commit + đẩy origin/etx87 → deploy (khoá công khai mới) → cài

@@ -7896,3 +7896,10 @@ Yêu cầu: "Làm, đổi cả 4 app" + "sửa code để các app liên quan t�
 `components/BatLaiThongBao.tsx` (gắn 1 lần ở khung app) nhắc người dùng bật lại. Khoá bí mật mới: bản gốc kho etx87-khoa trước, Cloudflare sau.
 Muốn đổi khoá lần sau: sinh cặp mới → `dat-khoa <app> VAPID_SERVER_PRIVATE_KEY --chi-kho` → sửa `VAPID_SERVER_PUBLIC_KEY` trong `wrangler.jsonc`
 → commit → deploy → cài secret từ kho → xoá dòng đăng ký cũ (id ≤ id lớn nhất trước deploy). Người dùng mở app là tự đăng ký lại.
+
+## Màu nhãn trạng thái đơn trong chi tiết thùng (01/12/2026) — v1.186
+
+Nguyên văn (ảnh BH-001262): "các trạng thái đơn khác nhau cho màu khác nhau"
+- `PhieuGuiDetailModal.tsx` `renderDon`: Badge trạng thái từng đơn hết gán cứng `gray` — KTV: `ktvUnitStage(...).tone`; BO: `GIAI_DOAN_MAP[gd].tone` với `gd = tra_<trạng thái phiếu trả>` hoặc trạng thái đơn vị
+  (nhãn BO cũng theo `GIAI_DOAN_MAP[gd].label`); thêm `dot`. `lib/ktvStage.ts`: `huy` tone gray → red (ảnh hưởng cả thẻ đơn KTV ở Trang chủ / Đơn của tôi).
+

@@ -403,11 +403,16 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
           <span className="text-xs text-[var(--ink-soft)]">×{d.so_luong_khai}</span>
           {!!d.odoo_id && <Badge tone="blue">Odoo</Badge>}
           {d.loai_doi_tru_de_xuat && !ktvView && <Badge tone="gray">{LOAI_DOI_TRU_LABELS[d.loai_doi_tru_de_xuat]}</Badge>}
-          {td.map((x) => (
-            <Badge key={x.trang_thai} tone="gray" className="!font-medium">
-              {x.n} {ktvView ? ktvUnitStage({ id: "", trang_thai: x.trang_thai, tra_trang_thai: x.tra_trang_thai }).label : TRANG_THAI_UNIT_LABELS[x.trang_thai] ?? x.trang_thai}
-            </Badge>
-          ))}
+          {/* 01/12/2026 (v1.186) - "các trạng thái đơn khác nhau cho màu khác nhau": mau theo trang thai (KTV: ktvStage tone; BO: GIAI_DOAN tone). */}
+          {td.map((x) => {
+            const st = ktvUnitStage({ id: "", trang_thai: x.trang_thai, tra_trang_thai: x.tra_trang_thai });
+            const gd = x.tra_trang_thai ? `tra_${x.tra_trang_thai}` : x.trang_thai;
+            return (
+              <Badge key={`${x.trang_thai}|${x.tra_trang_thai ?? ""}`} tone={ktvView ? st.tone : GIAI_DOAN_MAP[gd]?.tone ?? "gray"} dot className="!font-medium">
+                {x.n} {ktvView ? st.label : GIAI_DOAN_MAP[gd]?.label ?? TRANG_THAI_UNIT_LABELS[x.trang_thai] ?? x.trang_thai}
+              </Badge>
+            );
+          })}
           {isNhap && (
             <span className="ml-auto text-xs font-semibold text-[var(--link)]">✎ Sửa</span>
           )}
