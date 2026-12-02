@@ -67,7 +67,9 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   bị "Hủy đơn lỗi".
 - **"Đơn của tôi" của KTV** (`GET /api/phieu-gui/don-cua-toi`): 1 thẻ / đơn cha, gồm cả đơn trong thùng nháp / đang về Kho; 3 tab Đang xử lý /
   Đã xong / Huỷ – từ chối + chip bước đang dừng. **Ô tìm có chữ thì tìm trên mọi đơn của KTV (cả 3 tab)** (v1.187), bỏ lọc tab / bước; số trên tab = số đơn khớp
-  từng nhóm; bấm tab = xoá ô tìm, mở nhóm đó.
+  từng nhóm; bấm tab = xoá ô tìm, mở nhóm đó. **Bấm thẻ đơn → mở UI chi tiết đơn** (đơn vị cần bổ sung ưu tiên, rồi đơn vị đầu; v1.188); đơn chưa được
+  Admin tách đơn vị (thùng nháp / đang về / Kho mới nhận) thì mở thùng. **Bấm mã 📦 thùng trên thẻ → mở thùng**; dải xanh "📬 … đang trả về" → mở phiếu trả
+  để xác nhận đã nhận (nhiều lần trả thì chọn). Áp cả thẻ đơn ở Trang chủ "Việc của tôi".
 - **Popup cảnh báo tồn quá 7 ngày cho KTV** (v1.172): mỗi lần KTV / CTV / Trạm mở app (1 lần / phiên) mà còn linh kiện nằm trên hệ thống quá 7 ngày
   chưa gửi — đơn Odoo chờ gửi chưa vào thùng (tính từ ngày tạo trên Odoo) hoặc đơn trong thùng nháp chưa gửi (tính từ ngày tạo đơn Odoo gốc / lúc
   thêm vào thùng) — hiện popup "cần xử lý gấp" (`GET /api/odoo-don/canh-bao-7-ngay`). Đơn **hãng khác** (hãng không phải Karofi / Livotec / Korihome;

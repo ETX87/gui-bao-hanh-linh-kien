@@ -7910,3 +7910,9 @@ Nguyên văn: "vai trò KTV, chức năng tìm tổng đơn trước có, giờ 
 - `phieuGui.ts` `GET /don-cua-toi`: `tim = !!kw.sql` → bỏ `nhomSql` + `buoc`; 3 câu đếm `so_dang/so_xong/so_huy` dùng `cw = base + kw + f` (đếm đơn khớp), `dem_buoc` = null, trả `tim_moi_nhom`.
 - `DonCuaToi.tsx`: có `q` → gọi không kèm `nhom`/`buoc`; tab không tô chọn, bấm tab = xoá ô tìm + đổi nhóm; dòng gợi ý "Đang tìm trên mọi đơn"; ẩn chip bước.
 
+## Thẻ đơn KTV — bấm đơn mở chi tiết đơn, bấm mã thùng mở thùng (02/12/2026) — v1.188
+
+Nguyên văn: "khi click vào 1 đơn thì mở UI của đơn đó (mục đơn của tôi). khi click vào thùng thì mới mở thùng"
+- `openKtvDon(d, { don, gui })`: có đơn vị → `UnitDetailModal` (ưu tiên `cho_bo_sung_tt`, rồi id nhỏ nhất); chưa có → `PhieuGuiDetailModal`. Quyền xem: `GET /admin/don-vi/:id` đã cho KTV chủ / tạo hộ thùng (08/11/2026).
+- `openKtvTra` tách riêng, gắn vào dải "📬" (nút, stopPropagation). `KtvDonCard` thêm `onOpenThung` (mã thùng thành nút) + `onOpenTra`. Dùng ở `DonCuaToi.tsx` + `KtvHome.tsx`.
+

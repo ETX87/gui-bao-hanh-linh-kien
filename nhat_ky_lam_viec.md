@@ -3,7 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
-## 02/12/2026 — v1.187: "Đơn của tôi" (KTV) — ô tìm tìm trên mọi đơn
+## 02/12/2026 — v1.188: Thẻ đơn KTV — bấm đơn mở chi tiết đơn, bấm mã thùng mới mở thùng
+
+- Yêu cầu (nguyên văn): "khi click vào 1 đơn thì mở UI của đơn đó (mục đơn của tôi). khi click vào thùng thì mới mở thùng"
+- Trước: bấm thẻ đơn mở thùng chứa đơn (hoặc phiếu trả nếu đang trả về).
+- Đã làm (`KtvCards.tsx`, `DonCuaToi.tsx`, `KtvHome.tsx`): bấm thẻ → `UnitDetailModal` của đơn (đơn vị cần bổ sung ưu tiên; backend đã cho KTV chủ thùng xem, chỉ xem);
+  đơn chưa tách đơn vị → mở thùng như cũ (chưa có UI chi tiết đơn). Mã thùng trên thẻ thành nút "📦 BH-…" mở thùng. Dải "📬 … đang trả về" thành nút riêng mở
+  phiếu trả (nhiều phiếu → chọn), hiện cả khi đơn đang trả về 1 lần (trước đó cả thẻ làm việc này). Áp cả thẻ đơn ở Trang chủ KTV.
+- Kiểm thử: typecheck BE + FE, build. Chưa bấm thử bằng tài khoản KTV thật.
+
+: "Đơn của tôi" (KTV) — ô tìm tìm trên mọi đơn
 
 - Yêu cầu (nguyên văn): "vai trò KTV, chức năng tìm tổng đơn trước có, giờ đi đâu rồi?" → sau giải thích + đề xuất: "Làm luôn"
 - Nguyên nhân: tới v1.047 KTV có màn "Tra cứu tiến độ đơn của tôi" tìm trên mọi đơn. Từ v1.048 thay bằng "Đơn của tôi" chia 3 tab, ô tìm chỉ tìm

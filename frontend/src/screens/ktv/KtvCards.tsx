@@ -42,12 +42,21 @@ export function phieuTraDangVe(d: KtvDon): { id: string; n: number }[] {
   return [...m].map(([id, n]) => ({ id, n }));
 }
 
-// Mo 1 the don: 1 phieu tra dang ve -> mo phieu tra; nhieu phieu -> hien danh sach chon; khong co -> mo thung gui.
-export function openKtvDon(d: KtvDon, o: { gui: (id: string) => void; tra: (id: string) => void; chon: (l: { id: string; n: number }[]) => void }) {
+// 02/12/2026 (v1.188, "khi click vào 1 đơn thì mở UI của đơn đó (mục đơn của tôi). khi click vào thùng thì mới mở thùng"):
+// bam the don -> mo UI chi tiet don (UnitDetailModal, don vi can bo sung uu tien, roi don vi dau tien). Don chua duoc Admin
+// tach don vi (thung nhap / dang ve Kho / Kho moi nhan) chua co UI chi tiet don -> mo thung (trong thung bam don de xem / sua).
+export function openKtvDon(d: KtvDon, o: { don: (unitId: string) => void; gui: (id: string) => void }) {
+  const ds = [...d.don_vi].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+  const u = ds.find((x) => x.trang_thai === "cho_bo_sung_tt") ?? ds[0];
+  if (u) o.don(u.id);
+  else o.gui(d.phieu_gui_id);
+}
+
+// Phieu tra dang ve cua 1 don: 1 phieu -> mo phieu tra; nhieu phieu -> hien danh sach chon (bam dai "📬 … đang trả về").
+export function openKtvTra(d: KtvDon, o: { tra: (id: string) => void; chon: (l: { id: string; n: number }[]) => void }) {
   const l = phieuTraDangVe(d);
   if (l.length === 1) o.tra(l[0].id);
   else if (l.length > 1) o.chon(l);
-  else o.gui(d.phieu_gui_id);
 }
 
 export function ChonPhieuTraModal({ list, onPick, onClose }: { list: { id: string; n: number }[]; onPick: (id: string) => void; onClose: () => void }) {
@@ -94,7 +103,7 @@ export function MiniProgress({ stage }: { stage: KtvStage }) {
 }
 
 // The "1 don bao hanh" (don cha) cua KTV.
-export function KtvDonCard({ don, onOpen, onBoSung }: { don: KtvDon; onOpen?: () => void; onBoSung?: (u: DonVi) => void }) {
+export function KtvDonCard({ don, onOpen, onBoSung, onOpenThung, onOpenTra }: { don: KtvDon; onOpen?: () => void; onBoSung?: (u: DonVi) => void; onOpenThung?: () => void; onOpenTra?: () => void }) {
   const { nameOf } = useLkName();
   const stage = ktvDonStage(don.gui_trang_thai, don.don_vi);
   const boSung = don.don_vi.find((u) => u.trang_thai === "cho_bo_sung_tt");
@@ -124,15 +133,17 @@ export function KtvDonCard({ don, onOpen, onBoSung }: { don: KtvDon; onOpen?: ()
       <div className="mt-2">
         <MiniProgress stage={stage} />
       </div>
-      {dangVe > 0 && stage.key !== "dang_tra" && (
-        <div className="mt-2 rounded-lg bg-[var(--blue-50)] px-2.5 py-1.5 text-xs font-semibold text-[var(--blue-700)]">
-          📬 {dangVe}/{nDv} món đang trả về bạn — bấm để xác nhận đã nhận
-        </div>
-      )}
-      {stage.key === "dang_tra" && nPhieuVe > 1 && (
-        <div className="mt-2 rounded-lg bg-[var(--blue-50)] px-2.5 py-1.5 text-xs font-semibold text-[var(--blue-700)]">
-          📬 Hàng về theo {nPhieuVe} lần — bấm để chọn lần cần xác nhận
-        </div>
+      {nPhieuVe > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenTra?.();
+          }}
+          className="focus-ring mt-2 block w-full rounded-lg bg-[var(--blue-50)] px-2.5 py-1.5 text-left text-xs font-semibold text-[var(--blue-700)] hover:underline"
+        >
+          📬 {nPhieuVe > 1 ? `Hàng về theo ${nPhieuVe} lần — bấm để chọn lần cần xác nhận` : stage.key === "dang_tra" ? "Hàng đang trả về bạn — bấm để mở phiếu trả, xác nhận đã nhận" : `${dangVe}/${nDv} món đang trả về bạn — bấm để xác nhận đã nhận`} ›
+        </button>
       )}
       {boSung && (
         <div className="mt-2 rounded-lg bg-[var(--red-50)] px-2.5 py-1.5 text-xs text-[var(--red-700)]">
@@ -142,7 +153,14 @@ export function KtvDonCard({ don, onOpen, onBoSung }: { don: KtvDon; onOpen?: ()
       )}
       <div className="mt-2 flex items-center gap-2 text-[11px] text-[var(--ink-faint)]" onClick={(e) => e.stopPropagation()}>
         <span className="min-w-0 truncate">
-          {don.id} · thùng {don.phieu_gui_id}
+          {don.id} · thùng{" "}
+          {onOpenThung ? (
+            <button type="button" className="font-mono font-semibold text-[var(--link)] hover:underline" title="Mở thùng chứa đơn này" onClick={onOpenThung}>
+              📦 {don.phieu_gui_id}
+            </button>
+          ) : (
+            don.phieu_gui_id
+          )}
           {nDv > 1 && ` · ${nXong}/${nDv} xong`}
         </span>
         {don.case_id && (

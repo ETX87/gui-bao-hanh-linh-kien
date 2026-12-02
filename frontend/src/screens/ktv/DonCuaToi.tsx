@@ -4,10 +4,11 @@ import { usePagedApi } from "../../hooks/usePagedApi";
 import { useWorkload } from "../../hooks/useWorkload";
 import { Input, Spinner } from "../../ui/primitives";
 import { Pagination } from "../../ui/Pagination";
-import { KtvDonCard, openKtvDon, ChonPhieuTraModal, type KtvDon } from "./KtvCards";
+import { KtvDonCard, openKtvDon, openKtvTra, ChonPhieuTraModal, type KtvDon } from "./KtvCards";
 import { KtvBoSungModal } from "./KtvBoSungModal";
 import { PhieuGuiDetailModal } from "./PhieuGuiDetailModal";
 import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
+import { UnitDetailModal } from "../shared/UnitDetailModal";
 import type { AppUser, DonVi } from "../../lib/types";
 
 // 30/10/2026 (ra soat UX mobile KTV, de xuat 2): "Đơn của tôi" thay man "Tiến độ" cu - 1 the / don cha,
@@ -37,6 +38,7 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
   const [boSung, setBoSung] = useState<DonVi | null>(null);
   const [guiId, setGuiId] = useState<string | null>(null);
   const [traId, setTraId] = useState<string | null>(null);
+  const [donId, setDonId] = useState<string | null>(null);
   const [chon, setChon] = useState<{ id: string; n: number }[] | null>(null);
   const after = () => {
     reload();
@@ -116,7 +118,7 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
       ) : (
         <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
           {items.map((d) => (
-            <KtvDonCard key={d.id} don={d} onOpen={() => openKtvDon(d, { gui: setGuiId, tra: setTraId, chon: setChon })} onBoSung={setBoSung} />
+            <KtvDonCard key={d.id} don={d} onOpen={() => openKtvDon(d, { don: setDonId, gui: setGuiId })} onOpenThung={() => setGuiId(d.phieu_gui_id)} onOpenTra={() => openKtvTra(d, { tra: setTraId, chon: setChon })} onBoSung={setBoSung} />
           ))}
         </div>
       )}
@@ -133,6 +135,7 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
       )}
       {guiId && <PhieuGuiDetailModal guiId={guiId} onClose={() => setGuiId(null)} onChanged={after} />}
       {chon && <ChonPhieuTraModal list={chon} onClose={() => setChon(null)} onPick={(id) => { setChon(null); setTraId(id); }} />}
+      {donId && <UnitDetailModal unitId={donId} user={user} onClose={() => setDonId(null)} onChanged={after} />}
       {traId && <PhieuTraDetailModal traId={traId} user={user} onClose={() => setTraId(null)} onChanged={after} />}
     </div>
   );

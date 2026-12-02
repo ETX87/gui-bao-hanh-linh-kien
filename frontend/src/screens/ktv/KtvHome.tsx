@@ -6,10 +6,11 @@ import { useWorkload } from "../../hooks/useWorkload";
 import { Btn, Spinner } from "../../ui/primitives";
 import { fmtDateOnly, hoursSince } from "../../lib/format";
 import { HINH_THUC_GUI_LABELS } from "../../lib/constants";
-import { KtvDonCard, KtvPhieuTraCard, openKtvDon, ChonPhieuTraModal, type KtvDon, type KtvPhieuTra } from "./KtvCards";
+import { KtvDonCard, KtvPhieuTraCard, openKtvDon, openKtvTra, ChonPhieuTraModal, type KtvDon, type KtvPhieuTra } from "./KtvCards";
 import { KtvBoSungModal } from "./KtvBoSungModal";
 import { PhieuGuiDetailModal } from "./PhieuGuiDetailModal";
 import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
+import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { ThungTuChoiList } from "../shared/TuChoiThung";
 import type { AppUser, DonVi, PhieuGui } from "../../lib/types";
 
@@ -30,6 +31,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
   const [boSung, setBoSung] = useState<DonVi | null>(null);
   const [guiId, setGuiId] = useState<string | null>(null);
   const [traId, setTraId] = useState<string | null>(null);
+  const [donId, setDonId] = useState<string | null>(null);
   const [chon, setChon] = useState<{ id: string; n: number }[] | null>(null);
 
   const load = useCallback(() => {
@@ -92,7 +94,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
         <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
           {tuChoi > 0 && <ThungTuChoiList user={user} tt="cho_ktv" compact />}
           {canBoSung.map((d) => (
-            <KtvDonCard key={d.id} don={d} onOpen={() => openKtvDon(d, { gui: setGuiId, tra: setTraId, chon: setChon })} onBoSung={setBoSung} />
+            <KtvDonCard key={d.id} don={d} onOpen={() => openKtvDon(d, { don: setDonId, gui: setGuiId })} onOpenThung={() => setGuiId(d.phieu_gui_id)} onOpenTra={() => openKtvTra(d, { tra: setTraId, chon: setChon })} onBoSung={setBoSung} />
           ))}
           {tra.map((t) => (
             <KtvPhieuTraCard key={t.id} pt={t} onDone={after} onOpen={() => setTraId(t.id)} />
@@ -141,7 +143,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
         ) : (
           <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
             {theoDoi.map((d) => (
-              <KtvDonCard key={d.id} don={d} onOpen={() => openKtvDon(d, { gui: setGuiId, tra: setTraId, chon: setChon })} />
+              <KtvDonCard key={d.id} don={d} onOpen={() => openKtvDon(d, { don: setDonId, gui: setGuiId })} onOpenThung={() => setGuiId(d.phieu_gui_id)} onOpenTra={() => openKtvTra(d, { tra: setTraId, chon: setChon })} />
             ))}
           </div>
         )}
@@ -159,6 +161,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
       )}
       {guiId && <PhieuGuiDetailModal guiId={guiId} onClose={() => setGuiId(null)} onChanged={after} />}
       {chon && <ChonPhieuTraModal list={chon} onClose={() => setChon(null)} onPick={(id) => { setChon(null); setTraId(id); }} />}
+      {donId && <UnitDetailModal unitId={donId} user={user} onClose={() => setDonId(null)} onChanged={after} />}
       {traId && <PhieuTraDetailModal traId={traId} user={user} onClose={() => setTraId(null)} onChanged={after} />}
     </div>
   );
