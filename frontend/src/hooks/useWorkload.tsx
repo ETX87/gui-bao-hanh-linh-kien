@@ -44,6 +44,7 @@ export interface WorkloadCounts {
   admin_xac_cho_gom: number;
   admin_thung_xac_nhap: number;
   admin_thung_xac_tra_lai: number;
+  admin_thung_xac_cho_kt: number; // chi de hien so ton tren tab (khong phai viec cua Admin)
   ketoan_thung_xac: number;
 }
 
@@ -80,6 +81,7 @@ const EMPTY: WorkloadCounts = {
   admin_xac_cho_gom: 0,
   admin_thung_xac_nhap: 0,
   admin_thung_xac_tra_lai: 0,
+  admin_thung_xac_cho_kt: 0,
   ketoan_thung_xac: 0,
 };
 

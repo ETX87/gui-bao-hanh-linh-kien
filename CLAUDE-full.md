@@ -7916,3 +7916,13 @@ Nguyên văn: "khi click vào 1 đơn thì mở UI của đơn đó (mục đơn
 - `openKtvDon(d, { don, gui })`: có đơn vị → `UnitDetailModal` (ưu tiên `cho_bo_sung_tt`, rồi id nhỏ nhất); chưa có → `PhieuGuiDetailModal`. Quyền xem: `GET /admin/don-vi/:id` đã cho KTV chủ / tạo hộ thùng (08/11/2026).
 - `openKtvTra` tách riêng, gắn vào dải "📬" (nút, stopPropagation). `KtvDonCard` thêm `onOpenThung` (mã thùng thành nút) + `onOpenTra`. Dùng ở `DonCuaToi.tsx` + `KtvHome.tsx`.
 
+## Số tồn trên tab màn Trả xác + vì sao Admin BH chưa nhập mã EO (02/12/2026) — v1.189
+
+Nguyên văn (ảnh tab Thùng nháp, TX-000002 Mã EO "Chưa có"): "tại sao tôi thấy admin bh không nhập mã misa? họ không thấy cảnh báo nhắc nhở à? => điền thêm số lượng còn tồn vào tab cho tôi"
+- Vì sao: mã EO chỉ bắt buộc ở `POST /tra-xac/thung/:id/gui-kt` (FE khoá nút); tạo thùng / import BBBG để trống được. Nhắc có: Home pill `admin_thung_xac_nhap`,
+  stage `thung_xac_nhap` (lib/canhBao.ts, v1.177). Thiếu: số trên tab (tab nháp chỉ `admin_thung_xac_tra_lai`), menu `/tra-xac` (countKeys chỉ trả lại + KT), push
+  (`thongBao.ts` MUC không có nháp), eOffice (chỉ việc giải trình bước đơn), nhắc riêng "chưa có EO". Truy vấn D1 thật bị chặn quyền trong phiên → dựa ảnh.
+- Sửa: `TraXacScreen` tab nhap → `countKeys: ["admin_thung_xac_nhap"]`; tab cho_kt → `kt(user) ? "ketoan_thung_xac" : "admin_thung_xac_cho_kt"` (tránh cộng đôi
+  với Admin hệ thống). `workload.ts` thêm `admin_thung_xac_cho_kt` ở khối Admin BH (theo miền) + khối Trả xác (theo đối tác được gán). FE: `useWorkload` +
+  `COUNT_LABEL` + Home LABELS/ICON/TONE (không HASH_OF → không lên Trang chủ).
+- Mở: nhắc riêng thùng nháp chưa có mã EO — đề xuất cho người dùng chọn, chưa làm.

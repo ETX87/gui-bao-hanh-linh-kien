@@ -46,6 +46,7 @@ const LABELS: Record<keyof WorkloadCounts, string> = {
   admin_xac_cho_gom: "Xác chờ gom thùng trả",
   admin_thung_xac_nhap: "Thùng trả xác nháp",
   admin_thung_xac_tra_lai: "Thùng trả xác KT trả lại",
+  admin_thung_xac_cho_kt: "Thùng trả xác đang chờ KT duyệt", // khong co HASH_OF -> khong len Trang chu (chi so tren tab)
   ketoan_thung_xac: "Thùng trả xác chờ KT duyệt",
 };
 
@@ -117,6 +118,7 @@ const ICON_OF: Record<keyof WorkloadCounts, string> = {
   admin_xac_cho_gom: "♻️",
   admin_thung_xac_nhap: "📦",
   admin_thung_xac_tra_lai: "↩️",
+  admin_thung_xac_cho_kt: "⏳",
   ketoan_thung_xac: "♻️",
 };
 
@@ -155,6 +157,7 @@ const TONE_OF: Record<keyof WorkloadCounts, "amber" | "blue" | "brand" | "red"> 
   admin_xac_cho_gom: "blue",
   admin_thung_xac_nhap: "blue",
   admin_thung_xac_tra_lai: "red",
+  admin_thung_xac_cho_kt: "blue",
   ketoan_thung_xac: "amber",
 };
 

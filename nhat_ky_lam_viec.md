@@ -3,6 +3,19 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 02/12/2026 — v1.189: Số tồn trên tab màn Trả xác + giải thích vì sao Admin BH chưa nhập mã EO
+
+- Yêu cầu (nguyên văn, kèm ảnh tab "📦 Thùng nháp": TX-000002, Nháp, 354 xác, KAROFI, Mã EO "Chưa có", MB, cập nhật 11:28 28/11/2026):
+  "tại sao tôi thấy admin bh không nhập mã misa? họ không thấy cảnh báo nhắc nhở à? => điền thêm số lượng còn tồn vào tab cho tôi"
+- Trả lời (đọc mã): cột trên màn là **Mã EO** (thùng trả xác không có trường mã MISA). Mã EO không bắt buộc lúc tạo thùng / import BBBG, chỉ bắt buộc khi bấm
+  "Gửi Kế toán". Nhắc Admin BH trước đây chỉ có: Trang chủ "📦 Thùng trả xác nháp" (xếp theo số, dễ chìm sau "Xác chờ gom" hàng nghìn; mobile chỉ 4 mục đầu)
+  và Cảnh báo tồn "Thùng trả xác nháp chưa gửi Kế toán" (từ v1.177 — 30/11, > 16h giờ LV). Tab "Thùng nháp" chỉ đếm thùng KT trả lại → TX-000002 không
+  hiện số; menu Trả xác không đếm thùng nháp; không có thông báo đẩy / việc eOffice; không có nhắc riêng "chưa có mã EO". Không tra được D1 thật trong phiên này.
+- Đã làm: tab Thùng nháp đếm mọi thùng nháp (`admin_thung_xac_nhap`, đã có sẵn phía server); tab Chờ KT duyệt hiện số cho cả Admin BH / Trả xác
+  (khoá mới `admin_thung_xac_cho_kt`, cùng phạm vi miền / đối tác; không lên Trang chủ / menu / thông báo). Kế toán giữ `ketoan_thung_xac`.
+- Kiểm thử: typecheck BE + FE, build. Chưa xem bằng tài khoản Admin BH thật.
+- Mở (chờ người dùng chọn): nhắc riêng thùng nháp chưa có mã EO (nhãn trên Trang chủ / menu / thông báo đẩy / eOffice).
+
 ## 02/12/2026 — v1.188: Thẻ đơn KTV — bấm đơn mở chi tiết đơn, bấm mã thùng mới mở thùng
 
 - Yêu cầu (nguyên văn): "khi click vào 1 đơn thì mở UI của đơn đó (mục đơn của tôi). khi click vào thùng thì mới mở thùng"

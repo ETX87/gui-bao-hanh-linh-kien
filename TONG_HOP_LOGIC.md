@@ -145,6 +145,14 @@ cảnh báo > 30 ngày lịch tính từ ngày phát sinh xác, đỏ > 60 ngày
 mốc = `gui_kt_luc`) và "Thùng trả xác nháp chưa gửi Kế toán" (v1.177, Admin BH, thùng `nhap` đã có ≥ 1 xác; cùng ngưỡng 16h / 32h giờ làm việc;
 mốc = lúc Kế toán trả lại, không có thì lúc tạo thùng). Các giai đoạn khác giữ ngưỡng 24h / 72h.
 
+**Mã EO thùng trả xác + nhắc việc Admin BH** (hiện trạng v1.189): mã EO nhập tay trong chi tiết thùng (hoặc khi tạo thùng — không bắt buộc lúc tạo),
+**bắt buộc khi bấm "Gửi Kế toán"** (nút khoá, dòng chữ "Nhập Mã EO để gửi Kế toán"); app không có trường "mã MISA" cho thùng trả xác. Nhắc Admin BH:
+Trang chủ "📦 Thùng trả xác nháp" (mọi thùng `nhap`) + Cảnh báo tồn (thùng nháp có xác > 16h giờ LV) + **số trên tab** (v1.189). KHÔNG có: nhắc riêng
+"chưa có mã EO", số trên menu Trả xác (menu chỉ đếm thùng KT trả lại + thùng chờ KT của Kế toán), thông báo đẩy, việc eOffice.
+Số trên tab màn Trả xác (`useWorkload`, đếm phía server theo miền / đối tác được gán như danh sách): Xác chờ gom = `admin_xac_cho_gom` ·
+Thùng nháp = `admin_thung_xac_nhap` (mọi thùng nháp, gồm KT trả lại) · Chờ KT duyệt = `ketoan_thung_xac` (Kế toán / Admin hệ thống) hoặc
+`admin_thung_xac_cho_kt` (Admin BH / Trả xác — chỉ để hiện số, không lên Trang chủ / menu / thông báo). Kiểm soát xác, Tất cả xác, Đã duyệt, Đã xử lý khác không có số.
+
 ## 7. Lịch chạy tự động
 
 Cron mỗi 15 phút (`*/15 * * * *`) điều phối: đồng bộ đơn Odoo về app và đẩy trạng thái về DVBH theo các đợt trong ngày, danh bạ KTV /

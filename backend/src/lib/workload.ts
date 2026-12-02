@@ -48,6 +48,7 @@ export const EMPTY_COUNTS = {
   admin_xac_cho_gom: 0,
   admin_thung_xac_nhap: 0,
   admin_thung_xac_tra_lai: 0,
+  admin_thung_xac_cho_kt: 0,
   ketoan_thung_xac: 0,
 };
 export type Counts = typeof EMPTY_COUNTS;
@@ -229,6 +230,11 @@ export async function demWorkload(db: D1Database, user: AppUser): Promise<Counts
       one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE t.trang_thai = 'nhap' AND t.ly_do_tra_lai IS NOT NULL${mt.sql}`, ...mt.binds).then((r) => {
         counts.admin_thung_xac_tra_lai = r?.cnt ?? 0;
       }),
+      // 02/12/2026 (v1.189): so thung Admin BH da gui, dang cho Ke toan duyet - chi de hien so ton tren tab "Cho KT duyet"
+      // (khong phai viec cua Admin -> khong len Trang chu / menu / thong bao).
+      one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE t.trang_thai = 'cho_ke_toan'${mt.sql}`, ...mt.binds).then((r) => {
+        counts.admin_thung_xac_cho_kt = r?.cnt ?? 0;
+      }),
       // 20/10/2026: phieu tra Ke toan tu choi, tra ve Admin BH.
       one(`SELECT COUNT(*) as cnt FROM phieu_tra_bh t WHERE t.trang_thai = 'nhap' AND t.ly_do_tu_choi_kt IS NOT NULL${mt.sql}`, ...mt.binds).then((r) => {
         counts.admin_phieu_tra_tu_choi = r?.cnt ?? 0;
@@ -254,6 +260,9 @@ export async function demWorkload(db: D1Database, user: AppUser): Promise<Counts
       }),
       one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE t.trang_thai = 'nhap' AND t.ly_do_tra_lai IS NOT NULL AND t.doi_tac_id IN (SELECT value FROM json_each(?))${mt.sql}`, ds, ...mt.binds).then((r) => {
         counts.admin_thung_xac_tra_lai = r?.cnt ?? 0;
+      }),
+      one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE t.trang_thai = 'cho_ke_toan' AND t.doi_tac_id IN (SELECT value FROM json_each(?))${mt.sql}`, ds, ...mt.binds).then((r) => {
+        counts.admin_thung_xac_cho_kt = r?.cnt ?? 0;
       }),
     );
   }

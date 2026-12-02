@@ -182,6 +182,7 @@ export const COUNT_LABEL: Record<keyof WorkloadCounts, string> = {
   admin_xac_cho_gom: "xác chờ gom thùng",
   admin_thung_xac_nhap: "thùng trả xác nháp",
   admin_thung_xac_tra_lai: "thùng trả xác KT trả lại",
+  admin_thung_xac_cho_kt: "thùng trả xác đang chờ KT duyệt",
   ketoan_thung_xac: "thùng trả xác chờ KT duyệt",
 };
 
