@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 02/12/2026 — v1.190: Nhắc thùng trả xác chưa có mã EO — trên tab + popup khi vào app
+
+- Yêu cầu (nguyên văn, sau đề xuất nhắc riêng mã EO ở v1.189): "thêm vào tab + nhắc nhở popup khi vào app"
+- Đã làm: đếm "thùng nháp đã có xác mà chưa có mã EO" phía server (`admin_thung_xac_chua_eo`, theo miền / đối tác được gán). Tab Thùng nháp thêm pill đỏ
+  "⚠ n chưa EO" cạnh số thùng nháp (TabDef `warnKeys` / `warnLabel` — dùng lại được cho tab khác); Trang chủ thêm mục đỏ "Thùng trả xác chưa có mã EO";
+  số trên menu Trả xác cộng thêm số này. Popup `NhacMaEo` hiện 1 lần mỗi phiên mở app cho Admin BH / vai trò Trả xác khi còn thùng chưa EO: danh sách
+  thùng (cũ nhất trước, số xác, đối tác, miền, tạo mấy ngày trước), nút "Nhập mã EO" mở thẳng chi tiết thùng; đóng thùng thì danh sách tự tải lại.
+  `GET /tra-xac/thung` nhận thêm `chua_eo=1`.
+- Kiểm thử: typecheck BE + FE, build. Chưa xem popup bằng tài khoản Admin BH thật (app cần đăng nhập Google).
+- Mở: thông báo đẩy / việc eOffice cho thùng chưa EO — chưa làm.
+
 ## 02/12/2026 — v1.189: Số tồn trên tab màn Trả xác + giải thích vì sao Admin BH chưa nhập mã EO
 
 - Yêu cầu (nguyên văn, kèm ảnh tab "📦 Thùng nháp": TX-000002, Nháp, 354 xác, KAROFI, Mã EO "Chưa có", MB, cập nhật 11:28 28/11/2026):

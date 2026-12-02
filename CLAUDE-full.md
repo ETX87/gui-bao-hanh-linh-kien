@@ -7926,3 +7926,13 @@ Nguyên văn (ảnh tab Thùng nháp, TX-000002 Mã EO "Chưa có"): "tại sao 
   với Admin hệ thống). `workload.ts` thêm `admin_thung_xac_cho_kt` ở khối Admin BH (theo miền) + khối Trả xác (theo đối tác được gán). FE: `useWorkload` +
   `COUNT_LABEL` + Home LABELS/ICON/TONE (không HASH_OF → không lên Trang chủ).
 - Mở: nhắc riêng thùng nháp chưa có mã EO — đề xuất cho người dùng chọn, chưa làm.
+
+## Nhắc thùng trả xác chưa có mã EO — tab + popup khi vào app (02/12/2026) — v1.190
+
+Nguyên văn: "thêm vào tab + nhắc nhở popup khi vào app" (chọn từ đề xuất ở v1.189).
+- Định nghĩa: `THUNG_CHUA_EO_SQL` (`lib/xac.ts`) = `nhap` + `TRIM(COALESCE(ma_eo,''))=''` + có ≥ 1 xác (đơn vị hoặc đề xuất). Thùng rỗng không nhắc.
+- `workload.ts`: `admin_thung_xac_chua_eo` ở khối Admin BH (miền) + khối Trả xác (đối tác được gán). `GET /tra-xac/thung?chua_eo=1` lọc cùng điều kiện.
+- FE: `TabScreen` thêm `warnKeys` / `warnLabel` (pill đỏ "⚠ n …"); tab nhap `warnKeys: ["admin_thung_xac_chua_eo"], warnLabel: "chưa EO"`. Home: LABELS/HASH_OF/ICON 🏷️/TONE red.
+  Menu `/tra-xac` countKeys thêm khoá này. `screens/xac/NhacMaEo.tsx` (theo mẫu `CanhBaoTon7Ngay`): sessionStorage `nhac_ma_eo_da_xem:<email>`,
+  chỉ `la_admin_bh || la_tra_xac` (Admin hệ thống thuần không bị popup — dùng Chế độ test để xem), tối đa 8 dòng, mở `ThungXacDetailModal`.
+- Mở: push / eOffice cho thùng chưa EO.

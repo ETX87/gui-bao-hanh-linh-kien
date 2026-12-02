@@ -1,7 +1,7 @@
 import { DX_XAC_NHAN_SQL, DOI_TAC_ID_SQL } from "./doiTac";
 import type { AppUser } from "../types";
 import { mienScope } from "./mien";
-import { XAC_CHO_GOM, XAC_DX_CHO_GOM } from "./xac";
+import { THUNG_CHUA_EO_SQL, XAC_CHO_GOM, XAC_DX_CHO_GOM } from "./xac";
 import { HANG_VE_CHO_DX_SQL } from "./thieuHang";
 
 // GET /api/workload - dem "viec can lam" cho tung nhom vai tro trong 1 request duy nhat.
@@ -49,9 +49,11 @@ export const EMPTY_COUNTS = {
   admin_thung_xac_nhap: 0,
   admin_thung_xac_tra_lai: 0,
   admin_thung_xac_cho_kt: 0,
+  admin_thung_xac_chua_eo: 0,
   ketoan_thung_xac: 0,
 };
 export type Counts = typeof EMPTY_COUNTS;
+
 
 export async function demWorkload(db: D1Database, user: AppUser): Promise<Counts> {
   const counts: Counts = { ...EMPTY_COUNTS };
@@ -235,6 +237,10 @@ export async function demWorkload(db: D1Database, user: AppUser): Promise<Counts
       one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE t.trang_thai = 'cho_ke_toan'${mt.sql}`, ...mt.binds).then((r) => {
         counts.admin_thung_xac_cho_kt = r?.cnt ?? 0;
       }),
+      // 02/12/2026 (v1.190): thung nhap DA CO XAC ma chua nhap ma EO (bat buoc khi gui Ke toan) - so do tren tab + Trang chu + popup.
+      one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE ${THUNG_CHUA_EO_SQL}${mt.sql}`, ...mt.binds).then((r) => {
+        counts.admin_thung_xac_chua_eo = r?.cnt ?? 0;
+      }),
       // 20/10/2026: phieu tra Ke toan tu choi, tra ve Admin BH.
       one(`SELECT COUNT(*) as cnt FROM phieu_tra_bh t WHERE t.trang_thai = 'nhap' AND t.ly_do_tu_choi_kt IS NOT NULL${mt.sql}`, ...mt.binds).then((r) => {
         counts.admin_phieu_tra_tu_choi = r?.cnt ?? 0;
@@ -263,6 +269,9 @@ export async function demWorkload(db: D1Database, user: AppUser): Promise<Counts
       }),
       one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE t.trang_thai = 'cho_ke_toan' AND t.doi_tac_id IN (SELECT value FROM json_each(?))${mt.sql}`, ds, ...mt.binds).then((r) => {
         counts.admin_thung_xac_cho_kt = r?.cnt ?? 0;
+      }),
+      one(`SELECT COUNT(*) as cnt FROM thung_xac_bh t WHERE ${THUNG_CHUA_EO_SQL} AND t.doi_tac_id IN (SELECT value FROM json_each(?))${mt.sql}`, ds, ...mt.binds).then((r) => {
+        counts.admin_thung_xac_chua_eo = r?.cnt ?? 0;
       }),
     );
   }

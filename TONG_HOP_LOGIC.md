@@ -145,12 +145,15 @@ cảnh báo > 30 ngày lịch tính từ ngày phát sinh xác, đỏ > 60 ngày
 mốc = `gui_kt_luc`) và "Thùng trả xác nháp chưa gửi Kế toán" (v1.177, Admin BH, thùng `nhap` đã có ≥ 1 xác; cùng ngưỡng 16h / 32h giờ làm việc;
 mốc = lúc Kế toán trả lại, không có thì lúc tạo thùng). Các giai đoạn khác giữ ngưỡng 24h / 72h.
 
-**Mã EO thùng trả xác + nhắc việc Admin BH** (hiện trạng v1.189): mã EO nhập tay trong chi tiết thùng (hoặc khi tạo thùng — không bắt buộc lúc tạo),
-**bắt buộc khi bấm "Gửi Kế toán"** (nút khoá, dòng chữ "Nhập Mã EO để gửi Kế toán"); app không có trường "mã MISA" cho thùng trả xác. Nhắc Admin BH:
-Trang chủ "📦 Thùng trả xác nháp" (mọi thùng `nhap`) + Cảnh báo tồn (thùng nháp có xác > 16h giờ LV) + **số trên tab** (v1.189). KHÔNG có: nhắc riêng
-"chưa có mã EO", số trên menu Trả xác (menu chỉ đếm thùng KT trả lại + thùng chờ KT của Kế toán), thông báo đẩy, việc eOffice.
+**Mã EO thùng trả xác + nhắc việc Admin BH** (hiện trạng v1.190): mã EO nhập tay trong chi tiết thùng (hoặc khi tạo thùng — không bắt buộc lúc tạo),
+**bắt buộc khi bấm "Gửi Kế toán"** (nút khoá, dòng chữ "Nhập Mã EO để gửi Kế toán"); app không có trường "mã MISA" cho thùng trả xác.
+"Thùng chưa có mã EO" = thùng `nhap` đã có ≥ 1 xác, `ma_eo` trống (`THUNG_CHUA_EO_SQL`, `lib/xac.ts`; đếm `admin_thung_xac_chua_eo`). Nhắc Admin BH / Trả xác:
+**popup khi mở app** (1 lần mỗi phiên, chỉ tài khoản Admin BH / Trả xác, liệt kê thùng cũ nhất trước, nút "Nhập mã EO" mở thẳng chi tiết thùng —
+`NhacMaEo.tsx`, `GET /tra-xac/thung?trang_thai=nhap&chua_eo=1`) · pill đỏ "⚠ n chưa EO" trên tab Thùng nháp · mục đỏ "Thùng trả xác chưa có mã EO" trên
+Trang chủ · số trên menu Trả xác (cộng với thùng KT trả lại) · Cảnh báo tồn (thùng nháp có xác > 16h giờ LV) · Trang chủ "📦 Thùng trả xác nháp".
+Không có thông báo đẩy / việc eOffice riêng cho mã EO.
 Số trên tab màn Trả xác (`useWorkload`, đếm phía server theo miền / đối tác được gán như danh sách): Xác chờ gom = `admin_xac_cho_gom` ·
-Thùng nháp = `admin_thung_xac_nhap` (mọi thùng nháp, gồm KT trả lại) · Chờ KT duyệt = `ketoan_thung_xac` (Kế toán / Admin hệ thống) hoặc
+Thùng nháp = `admin_thung_xac_nhap` (mọi thùng nháp, gồm KT trả lại) + pill `admin_thung_xac_chua_eo` · Chờ KT duyệt = `ketoan_thung_xac` (Kế toán / Admin hệ thống) hoặc
 `admin_thung_xac_cho_kt` (Admin BH / Trả xác — chỉ để hiện số, không lên Trang chủ / menu / thông báo). Kiểm soát xác, Tất cả xác, Đã duyệt, Đã xử lý khác không có số.
 
 ## 7. Lịch chạy tự động

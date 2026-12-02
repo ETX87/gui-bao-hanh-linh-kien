@@ -46,3 +46,6 @@ export async function danhDauXacDonCu(db: D1Database, now: string): Promise<numb
   ]);
   return r.meta.changes ?? 0;
 }
+
+// 02/12/2026 (v1.190): thung tra xac nhap da co >= 1 xac nhung chua co ma EO (alias t). Dung chung workload + GET /tra-xac/thung?chua_eo=1.
+export const THUNG_CHUA_EO_SQL = `t.trang_thai = 'nhap' AND TRIM(COALESCE(t.ma_eo, '')) = '' AND (EXISTS (SELECT 1 FROM phieu_sua_chua_bh_ct u WHERE u.thung_xac_id = t.id) OR EXISTS (SELECT 1 FROM de_xuat_linh_kien_bh d WHERE d.thung_xac_id = t.id))`;

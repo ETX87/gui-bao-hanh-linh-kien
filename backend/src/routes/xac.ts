@@ -11,7 +11,7 @@ import { kwClause, tenOf, tenLkOf } from "../lib/search";
 import { HUONG_CO_XAC_SQL } from "../lib/constants";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { normVi } from "../lib/timKiem";
-import { XAC_CHO_GOM, XAC_DX_CHO_GOM, XAC_KQ, XAC_KQ_LABEL, XAC_KQ_SQL, XAC_NGAY_PS_D, XAC_NGAY_PS_U, laDx } from "../lib/xac";
+import { XAC_CHO_GOM, XAC_DX_CHO_GOM, XAC_KQ, XAC_KQ_LABEL, XAC_KQ_SQL, XAC_NGAY_PS_D, XAC_NGAY_PS_U, laDx, THUNG_CHUA_EO_SQL } from "../lib/xac";
 import { parseVn, gioLamViecBetween, nowVnMs } from "../lib/sla";
 import { DOI_TAC_ID_SQL, doiTacXacCuaToi } from "../lib/doiTac";
 import { ghepBbbg, KL_NHAN, moTaXac, type BbbgDong, type XacUngVien } from "../lib/ghepBbbg";
@@ -319,7 +319,7 @@ xac.get("/thung", async (c) => {
   const pvs = PV_SQL("t.doi_tac_id", isKt(user) || user.la_view || user.la_giam_sat ? null : pv);
   const ms = { sql: ms0.sql + pvs.sql, binds: [...ms0.binds, ...pvs.binds] };
   const ttSql = `t.trang_thai IN (${tt.map(() => "?").join(",")})`;
-  const traLai = c.req.query("tra_lai") === "1" ? " AND t.ly_do_tra_lai IS NOT NULL" : "";
+  const traLai = (c.req.query("tra_lai") === "1" ? " AND t.ly_do_tra_lai IS NOT NULL" : "") + (c.req.query("chua_eo") === "1" ? ` AND ${THUNG_CHUA_EO_SQL}` : "");
   const base = `FROM thung_xac_bh t WHERE ${ttSql}${traLai}${ms.sql}`;
   const bb = [...tt, ...ms.binds];
   if (c.req.query("loc_only")) return c.json({ loc: await distinctOpts(c.env.DB, LOC_THUNG, base, bb) });

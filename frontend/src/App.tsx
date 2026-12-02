@@ -24,6 +24,7 @@ import { KtvTaoPhieuScreen } from "./screens/ktv/TaoPhieu";
 import { KtvDonCuaToiScreen } from "./screens/ktv/DonCuaToi";
 import { KtvHomeScreen } from "./screens/ktv/KtvHome";
 import { CanhBaoTon7Ngay } from "./screens/ktv/CanhBaoTon7Ngay";
+import { NhacMaEo } from "./screens/xac/NhacMaEo";
 import { isPureKtv } from "./layout/routes";
 import { KtvNhanHangScreen } from "./screens/ktv/NhanHang";
 import { AdminDeXuatScreen } from "./screens/adminbh/DeXuatLinhKien";
@@ -97,6 +98,7 @@ function AuthedApp({ user }: { user: AppUser }) {
         <MoTheoId user={user} />
         <GiaiTrinhHost />
         <CanhBaoTon7Ngay user={user} />
+        <NhacMaEo user={user} />
       </Shell>
     </WorkloadProvider>
   );
