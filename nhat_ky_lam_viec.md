@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 02/12/2026 — v1.187: "Đơn của tôi" (KTV) — ô tìm tìm trên mọi đơn
+
+- Yêu cầu (nguyên văn): "vai trò KTV, chức năng tìm tổng đơn trước có, giờ đi đâu rồi?" → sau giải thích + đề xuất: "Làm luôn"
+- Nguyên nhân: tới v1.047 KTV có màn "Tra cứu tiến độ đơn của tôi" tìm trên mọi đơn. Từ v1.048 thay bằng "Đơn của tôi" chia 3 tab, ô tìm chỉ tìm
+  trong tab đang mở → tìm đơn đã xong khi đang ở tab "Đang xử lý" báo "Không có đơn nào khớp".
+- Đã làm: có từ khoá → backend bỏ lọc nhóm + bước, trả mọi đơn khớp (`tim_moi_nhom`), đếm số đơn khớp theo từng nhóm; FE không tô tab nào, hiện
+  dòng "🔎 Đang tìm trên mọi đơn … x đơn khớp", ẩn chip bước; bấm 1 tab = xoá ô tìm và mở nhóm đó. Thẻ đơn vẫn có nhãn trạng thái để biết đơn ở nhóm nào.
+- Kiểm thử: typecheck BE + FE, build. Chưa thử bằng tài khoản KTV thật trên production.
+
 ## 01/12/2026 — v1.186: Nhãn trạng thái đơn trong chi tiết thùng có màu theo trạng thái
 
 - Yêu cầu (nguyên văn, kèm ảnh chi tiết thùng BH-001262 — các nhãn "1 Đang trả về bạn" và "1 Không bảo hành (đã huỷ)" cùng màu xám): "các trạng thái đơn khác nhau cho màu khác nhau"

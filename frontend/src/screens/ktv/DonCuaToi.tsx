@@ -27,7 +27,11 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
   }, [qInput]);
   // 15/11/2026 (doi tac: "bộ lọc theo TỪNG BƯỚC ĐANG DỪNG"): loc theo buoc dang dung (goc nhin KTV).
   const [buoc, setBuoc] = useState("");
-  const path = `/phieu-gui/don-cua-toi?nhom=${nhom}${q ? `&q=${encodeURIComponent(q)}` : ""}${nhom === "dang" && buoc ? `&buoc=${buoc}` : ""}`;
+  // 02/12/2026 (v1.187): co tu khoa -> backend tim tren CA 3 nhom (nhu man "Tra cuu tien do" cu), tab chi hien so don khop.
+  const tim = !!q;
+  const path = tim
+    ? `/phieu-gui/don-cua-toi?q=${encodeURIComponent(q)}`
+    : `/phieu-gui/don-cua-toi?nhom=${nhom}${nhom === "dang" && buoc ? `&buoc=${buoc}` : ""}`;
   const { items, total, page, pageCount, setPage, loading, reload, raw } = usePagedApi<KtvDon>(path, "don");
   const r = raw as { so_dang?: number; so_xong?: number; so_huy?: number; dem_buoc?: Record<string, number> | null } | null;
   const [boSung, setBoSung] = useState<DonVi | null>(null);
@@ -52,16 +56,21 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
           <button
             key={k}
             role="tab"
-            aria-selected={nhom === k}
-            onClick={() => setNhom(k)}
-            className={`focus-ring flex-1 whitespace-nowrap rounded-lg px-1 py-2.5 text-[13px] font-semibold transition-colors sm:text-sm ${nhom === k ? "bg-[var(--surface)] text-[var(--accent-ink)] shadow-card" : "text-[var(--ink-soft)]"}`}
+            aria-selected={!tim && nhom === k}
+            onClick={() => {
+              setNhom(k);
+              setQInput("");
+              setQ("");
+            }}
+            title={tim ? "Số đơn khớp từ khoá trong nhóm này — bấm để bỏ tìm và mở nhóm" : undefined}
+            className={`focus-ring flex-1 whitespace-nowrap rounded-lg px-1 py-2.5 text-[13px] font-semibold transition-colors sm:text-sm ${!tim && nhom === k ? "bg-[var(--surface)] text-[var(--accent-ink)] shadow-card" : "text-[var(--ink-soft)]"}`}
           >
             {label}
-            {n != null && <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] ${nhom === k ? "bg-[var(--accent-soft)]" : "bg-[var(--line)]"}`}>{n}</span>}
+            {n != null && <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] ${!tim && nhom === k ? "bg-[var(--accent-soft)]" : "bg-[var(--line)]"}`}>{n}</span>}
           </button>
         ))}
       </div>
-      {nhom === "dang" && r?.dem_buoc && (
+      {!tim && nhom === "dang" && r?.dem_buoc && (
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
           {(
             [
@@ -95,10 +104,15 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
           🔁 Lịch sử
         </button>
       </div>
+      {tim && (
+        <p className="text-xs text-[var(--ink-soft)]">
+          🔎 Đang tìm trên <b>mọi đơn</b> (đang xử lý, đã xong, huỷ / từ chối): {total} đơn khớp. Xoá ô tìm để quay lại theo nhóm.
+        </p>
+      )}
       {loading && items.length === 0 ? (
         <Spinner />
       ) : items.length === 0 ? (
-        <p className="py-8 text-center text-sm text-[var(--ink-faint)]">{q ? "Không có đơn nào khớp." : nhom === "dang" ? "Chưa có đơn nào đang xử lý." : nhom === "huy" ? "Chưa có đơn nào bị huỷ / từ chối." : "Chưa có đơn nào đã xong."}</p>
+        <p className="py-8 text-center text-sm text-[var(--ink-faint)]">{q ? "Không có đơn nào khớp trong mọi đơn của bạn." : nhom === "dang" ? "Chưa có đơn nào đang xử lý." : nhom === "huy" ? "Chưa có đơn nào bị huỷ / từ chối." : "Chưa có đơn nào đã xong."}</p>
       ) : (
         <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
           {items.map((d) => (

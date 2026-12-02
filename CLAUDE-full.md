@@ -7903,3 +7903,10 @@ Nguyên văn (ảnh BH-001262): "các trạng thái đơn khác nhau cho màu kh
 - `PhieuGuiDetailModal.tsx` `renderDon`: Badge trạng thái từng đơn hết gán cứng `gray` — KTV: `ktvUnitStage(...).tone`; BO: `GIAI_DOAN_MAP[gd].tone` với `gd = tra_<trạng thái phiếu trả>` hoặc trạng thái đơn vị
   (nhãn BO cũng theo `GIAI_DOAN_MAP[gd].label`); thêm `dot`. `lib/ktvStage.ts`: `huy` tone gray → red (ảnh hưởng cả thẻ đơn KTV ở Trang chủ / Đơn của tôi).
 
+## "Đơn của tôi" (KTV) — ô tìm tìm trên mọi đơn (02/12/2026) — v1.187
+
+Nguyên văn: "vai trò KTV, chức năng tìm tổng đơn trước có, giờ đi đâu rồi?" → "Làm luôn".
+- Gốc: màn KTV `TraCuu.tsx` cũ ("Tra cứu tiến độ đơn của tôi", `GET /phieu-gui/don-vi/tra-cuu`) tìm mọi đơn; v1.048 xoá, thay `DonCuaToi.tsx` 3 tab, `q` ghép với `nhomSql` → chỉ tìm trong tab.
+- `phieuGui.ts` `GET /don-cua-toi`: `tim = !!kw.sql` → bỏ `nhomSql` + `buoc`; 3 câu đếm `so_dang/so_xong/so_huy` dùng `cw = base + kw + f` (đếm đơn khớp), `dem_buoc` = null, trả `tim_moi_nhom`.
+- `DonCuaToi.tsx`: có `q` → gọi không kèm `nhom`/`buoc`; tab không tô chọn, bấm tab = xoá ô tìm + đổi nhóm; dòng gợi ý "Đang tìm trên mọi đơn"; ẩn chip bước.
+

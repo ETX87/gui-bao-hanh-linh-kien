@@ -133,10 +133,15 @@ phieuGui.get("/don-cua-toi", async (c) => {
     cho_tra: UX("+u6.trang_thai = 'san_sang_gom_phieu_tra' AND (t6.id IS NULL OR t6.trang_thai IN ('nhap','cho_ke_toan_duyet','da_duyet_ke_toan'))"),
     dang_tra: UX("t6.trang_thai IN ('da_gui','khieu_nai_van_chuyen')"),
   };
-  const buocQ = c.req.query("buoc") || "";
+  // 02/12/2026 (v1.187, KTV: "chức năng tìm tổng đơn trước có, giờ đi đâu rồi?"): co tu khoa -> tim tren MOI nhom
+  // (Dang xu ly / Da xong / Huy) nhu man "Tra cuu tien do" cu, bo loc tab + buoc; so dem tung tab = so don KHOP tu khoa.
+  const tim = !!kw.sql;
+  const buocQ = tim ? "" : c.req.query("buoc") || "";
   const buocSql = BUOC_KTV[buocQ] ? ` AND ${BUOC_KTV[buocQ]}` : "";
-  const w = `${base} AND ${nhomSql}${kw.sql}${f.sql}${buocSql}`;
+  const w = `${base}${tim ? "" : ` AND ${nhomSql}`}${kw.sql}${f.sql}${buocSql}`;
   const b = [user.email, ...kw.binds, ...f.binds];
+  const cw = tim ? `${base}${kw.sql}${f.sql}` : base;
+  const cb = tim ? b : [user.email];
   const [{ results }, totalRow, dangRow, xongRow, huyRow, demRow] = await Promise.all([
     c.env.DB.prepare(
       `SELECT p.id, p.case_id, p.ma_lk, p.mo_ta_loi, p.so_luong_khai, p.phieu_gui_id, p.odoo_id, p.created_at, p.case_xac_minh, p.loai_ma, p.lada_tim_thay,
@@ -150,15 +155,15 @@ phieuGui.get("/don-cua-toi", async (c) => {
        ${w} ORDER BY can_bo_sung DESC, cap_nhat DESC LIMIT ? OFFSET ?`,
     ).bind(...b, limit, offset).all<Record<string, unknown>>(),
     c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${w}`).bind(...b).first<{ cnt: number }>(),
-    c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${base} AND NOT ${DON_XONG_SQL}`).bind(user.email).first<{ cnt: number }>(),
-    c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${base} AND ${DON_XONG_THAT_SQL}`).bind(user.email).first<{ cnt: number }>(),
-    c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${base} AND ${DON_HUY_SQL}`).bind(user.email).first<{ cnt: number }>(),
-    nhom === "xong" || nhom === "huy"
+    c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${cw} AND NOT ${DON_XONG_SQL}`).bind(...cb).first<{ cnt: number }>(),
+    c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${cw} AND ${DON_XONG_THAT_SQL}`).bind(...cb).first<{ cnt: number }>(),
+    c.env.DB.prepare(`SELECT COUNT(*) AS cnt ${cw} AND ${DON_HUY_SQL}`).bind(...cb).first<{ cnt: number }>(),
+    tim || nhom === "xong" || nhom === "huy"
       ? Promise.resolve(null)
       : c.env.DB.prepare(`SELECT ${Object.entries(BUOC_KTV).map(([k, v]) => `SUM(CASE WHEN ${v} THEN 1 ELSE 0 END) AS ${k}`).join(", ")} ${base} AND NOT ${DON_XONG_SQL}`).bind(user.email).first<Record<string, number>>(),
   ]);
   const don = results.map(({ don_vi_json, ...r }) => ({ ...r, don_vi: JSON.parse((don_vi_json as string) || "[]") }));
-  return c.json({ don, total: totalRow?.cnt ?? 0, so_dang: dangRow?.cnt ?? 0, so_xong: xongRow?.cnt ?? 0, so_huy: huyRow?.cnt ?? 0, dem_buoc: demRow });
+  return c.json({ don, total: totalRow?.cnt ?? 0, so_dang: dangRow?.cnt ?? 0, so_xong: xongRow?.cnt ?? 0, so_huy: huyRow?.cnt ?? 0, dem_buoc: demRow, tim_moi_nhom: tim });
 });
 
 interface CreatePhieuBody {
