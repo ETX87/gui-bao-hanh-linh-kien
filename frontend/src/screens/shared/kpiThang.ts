@@ -90,8 +90,9 @@ export const BO_PHAN = ["Admin BH", "KTV bổ sung", "NV sửa chữa", "Kế to
 export const vnDt = (s: string | null | undefined) => (s ? `${s.slice(11, 16)} ${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "");
 export const vnD = (s: string | null | undefined) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "");
 export const thangLabel = (t: string) => `${t.slice(5)}/${t.slice(0, 4)}`;
-// Moc chot 00:00 ngay D -> "hết ngày D-1"
+// Moc chot 00:00 ngay D (thang cu) -> "hết ngày D-1"; thang dang chay = dung luc bam tai -> "HH:mm dd/mm/yyyy (lúc bấm tải)"
 export function mocLabel(moc: string): string {
+  if (moc.slice(11, 19) !== "00:00:00") return `${vnDt(moc)} (lúc bấm tải)`;
   const d = new Date(Date.UTC(+moc.slice(0, 4), +moc.slice(5, 7) - 1, +moc.slice(8, 10)) - 86400_000);
   const p = (n: number) => String(n).padStart(2, "0");
   return `00:00 ${vnD(moc)} (hết ngày ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()})`;
@@ -563,7 +564,7 @@ function sheetHuongDan(b: BanChot): XSheet {
     cao(v, 115);
   };
   sec("1. THỜI ĐIỂM CHỐT SỐ LIỆU & LƯU BÁO CÁO");
-  para("Mốc chốt", "Tải báo cáo của tháng đang chạy → số liệu tính đến 00:00 ngày tải (trọn các ngày trước đó). Tải tháng đã qua → tính đến 24:00 ngày cuối tháng. Mọi việc xảy ra từ mốc chốt trở đi coi như chưa xảy ra.");
+  para("Mốc chốt", "Tải báo cáo của tháng đang chạy → số liệu tính đến đúng lúc bấm tải (hoặc bấm Tính lại). Tải tháng đã qua → tính đến 24:00 ngày cuối tháng. Mọi việc xảy ra từ mốc chốt trở đi coi như chưa xảy ra.");
   para("Bản chốt", "Lần đầu có người bấm tải báo cáo của 1 tháng, hệ thống tính và LƯU lại. Các lần tải sau dùng đúng bản đã lưu, không tự tính lại. Chỉ khi có người bấm \"↻ Tính lại\" thì mới tính lại theo mốc chốt mới (ghi đè bản cũ).");
   para("Bản này", `Tháng ${thangLabel(b.thang)} · chốt đến ${mocLabel(b.moc_chot)} · tạo lúc ${vnDt(b.tao_luc)} bởi ${displayName(b.tao_boi)}.`);
   out.push([]);

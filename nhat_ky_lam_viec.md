@@ -3,10 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 03/12/2026 — v1.193: BC KPIs tháng — mốc chốt tháng đang chạy = đúng lúc bấm
+
+- Yêu cầu (nguyên văn, trả lời câu hỏi mở ở v1.192 "00:00 đầu ngày tải hay tới lúc bấm?"): "Tính tới lúc bấm"
+- Đã làm: tháng đang chạy → mốc chốt = đúng lúc bấm tải lần đầu / bấm Tính lại (BE `mocChotCua`); tháng đã qua giữ 24:00 ngày cuối tháng.
+  Màn + Excel ghi "số liệu tính đến HH:mm dd/mm/yyyy (lúc bấm tải)"; nhắc "bản chốt đã cũ" với tháng đang chạy khi bản lưu từ ngày trước. Câu hỏi mở v1.192 đã đóng.
+- Kiểm thử: typecheck + build; local: Tính lại tháng 12 → mốc = giờ bấm (15:43:25), tháng 10 vẫn 00:00 01/11; màn hiện đúng nhãn.
+
 ## 03/12/2026 — v1.192: Menu "BC KPIs tháng" — báo cáo KPIs tính sẵn theo tháng, lưu bản chốt, Excel 5 sheet
 
 - Yêu cầu (nguyên văn): "tạo 1 menu bc kpis tháng tải về báo cáo KPis tính toán sẵn chia theo tháng. thời gian chốt sẽ là tính đến 00:00 đêm ngày hôm đó nếu tải trong tháng, còn không sẽ tính đến 24h ngày cuối tháng nếu tải tháng cũ. data sẽ tính khi có người tải về sau đó không tự tính lại, chỉ tính lại khi có người ấn tính lại) + có hiện thị thời gian báo cáo được tạo. (data gồm ca kho xuất trong tháng báo cáo + đơn tồn tính theo thời điểm tạo hoặc tháng báo cáo đó - ví dụ 1/12 kho xuất thì 30/11 vẫn tính tồn cho tháng 11) File có 5 sheet: 1. các sheet KPIs dữ liệu tính toán theo mẫu file đã gửi tham khảo. các chỉ số cần, mẫu thì có thể thay đổi cho phù hợp hoặc dễ hiện thị 2. "Data chi tiết" sẽ lấy danh sách trong tháng theo các cột có sẵn kèm + các cột dùng để tính toán KPIs, tốc độ... 3. Hướng dẫn, mô tả chi tiết các cột dữ liệu, cách tính kpis 4. Thêm tính năng tô màu, tạo viền để làm đẹp báo cáo" (kèm file mẫu "Báo cáo bh 2610.xlsx": Tốc độ Admin BH · Tốc độ NV Sửa chữa · Tốc độ kho · Chi tiết · Hướng dẫn)
-- Hiểu "00:00 đêm ngày hôm đó" = 00:00 đầu ngày tải (số liệu trọn tới hết hôm trước) — **mở**, chưa hỏi lại; nếu ý là tới thời điểm bấm / hết ngày tải thì sửa `mocChotCua`.
+- Hiểu "00:00 đêm ngày hôm đó" = 00:00 đầu ngày tải — đã được trả lời ở v1.193: "Tính tới lúc bấm" (đã sửa).
 - Đã làm: menu mới `#/bao-cao-kpi-thang` (Admin hệ thống / Admin BH / View; menu "BC KPIs" cũ giữ nguyên). Bấm "⬇ Tải báo cáo Excel": tháng chưa có bản chốt
   → server tính + lưu (bảng mới `bao_cao_kpi_thang` + `_phan`, migration 0048, JSON nén gzip) rồi tải file; đã có → dùng đúng bản đã lưu, không tính lại.
   "↻ Tính lại" (hỏi xác nhận) ghi đè theo mốc chốt mới. Màn hiện mốc chốt, giờ tạo, người tạo, số dòng, nhắc khi có thể chốt mới hơn; 3 thẻ KPI, 4 thẻ khối lượng,

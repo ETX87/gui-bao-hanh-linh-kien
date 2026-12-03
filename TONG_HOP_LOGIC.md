@@ -189,7 +189,7 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 
 `#/bao-cao-kpi-thang` (Admin hệ thống / Admin BH / View) — `routes/baoCaoKpiThang.ts`, `lib/baoCaoKpiThang.ts`, Excel ở FE `screens/shared/kpiThang.ts`.
 
-- **Mốc chốt**: tải tháng đang chạy → 00:00 ngày tải; tháng đã qua → 00:00 ngày 1 tháng sau (= 24:00 ngày cuối tháng); tháng tương lai bị chặn.
+- **Mốc chốt**: tháng đang chạy → đúng lúc bấm tải lần đầu / bấm Tính lại (v1.193); tháng đã qua → 00:00 ngày 1 tháng sau (= 24:00 ngày cuối tháng); tháng tương lai bị chặn.
   Mọi sự kiện từ mốc chốt trở đi coi như chưa xảy ra (trạng thái, ngày, KPI dựng lại từ `logs_bh`).
 - **Bản chốt**: lần tải đầu của tháng → tính + lưu (`bao_cao_kpi_thang` meta; `bao_cao_kpi_thang_phan` JSON gzip base64 cắt ≤ 1,5 MB/phần). Tải sau dùng bản lưu.
   Chỉ "↻ Tính lại" (`POST /tinh {tinh_lai:true}`) mới tính lại, ghi đè. Không cron.

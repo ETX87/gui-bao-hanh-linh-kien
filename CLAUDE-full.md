@@ -7948,7 +7948,7 @@ Nguyên văn: "1. Mục trả xác: thêm báo cáo nhanh số lượng xác t�
 ## BC KPIs tháng — bản chốt, Excel 5 sheet (03/12/2026) — v1.192
 
 Nguyên văn: "tạo 1 menu bc kpis tháng tải về báo cáo KPis tính toán sẵn chia theo tháng. thời gian chốt sẽ là tính đến 00:00 đêm ngày hôm đó nếu tải trong tháng, còn không sẽ tính đến 24h ngày cuối tháng nếu tải tháng cũ. data sẽ tính khi có người tải về sau đó không tự tính lại, chỉ tính lại khi có người ấn tính lại) + có hiện thị thời gian báo cáo được tạo. (data gồm ca kho xuất trong tháng báo cáo + đơn tồn tính theo thời điểm tạo hoặc tháng báo cáo đó - ví dụ 1/12 kho xuất thì 30/11 vẫn tính tồn cho tháng 11) File có 5 sheet: 1. các sheet KPIs dữ liệu tính toán theo mẫu file đã gửi tham khảo. các chỉ số cần, mẫu thì có thể thay đổi cho phù hợp hoặc dễ hiện thị 2. "Data chi tiết" sẽ lấy danh sách trong tháng theo các cột có sẵn kèm + các cột dùng để tính toán KPIs, tốc độ... 3. Hướng dẫn, mô tả chi tiết các cột dữ liệu, cách tính kpis 4. Thêm tính năng tô màu, tạo viền để làm đẹp báo cáo" (kèm file mẫu "Báo cáo bh 2610.xlsx": Tốc độ Admin BH · Tốc độ NV Sửa chữa · Tốc độ kho · Chi tiết · Hướng dẫn)
-- Chốt: menu riêng `#/bao-cao-kpi-thang` ("BC KPIs" cũ v1.158 giữ nguyên). Quyền như BC KPIs. "00:00 đêm ngày hôm đó" hiểu = 00:00 đầu ngày tải (**mở**, chưa hỏi lại).
+- Chốt: menu riêng `#/bao-cao-kpi-thang` ("BC KPIs" cũ v1.158 giữ nguyên). Quyền như BC KPIs. "00:00 đêm ngày hôm đó" ban đầu hiểu = 00:00 đầu ngày tải; v1.193 chốt lại: "Tính tới lúc bấm".
 - BE `lib/baoCaoKpiThang.ts`: `mocChotCua`, `tinhKpiThang` (phiếu trả: MIN log `da_gui`, thiếu log mà trạng thái đã gửi → `updated_at`; đơn vị: thuộc phiếu xuất trong tháng
   HOẶC về Kho trước mốc + chưa kết thúc — lọc lại bằng trạng thái dựng từ log trước mốc; đơn cha chưa tách có thùng Kho nhận trước mốc), log đọc theo lô 400 mã
   (`json_each`). `luuBanChot` / `docBanChot` / `dsBanChot` (gzip `CompressionStream`, base64, phần 1,5 MB, `db.batch` xoá + ghi). `KPI_THANG_PHIEN_BAN` = 1 (đổi cách tính → tăng).
@@ -7956,4 +7956,10 @@ Nguyên văn: "tạo 1 menu bc kpis tháng tải về báo cáo KPis tính toán
 - FE: `lib/xlsxStyled.ts` (bộ ghi xlsx có định dạng: StyleBook gom font / nền / viền / numFmt; freeze, autoFilter + `_xlnm._FilterDatabase`, tabColor, zip deflate-raw),
   `screens/shared/kpiThang.ts` (kiểu dòng, `COT_CHI_TIET` 49 cột kèm mô tả dùng cho sheet Hướng dẫn, `demAd/demNv/demKho`, 5 sheet), `BaoCaoKpiThang.tsx`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` v1.192.
+
+## BC KPIs tháng — mốc chốt tháng đang chạy = lúc bấm (03/12/2026) — v1.193
+
+Nguyên văn (trả lời câu hỏi mốc chốt v1.192): "Tính tới lúc bấm"
+- BE `mocChotCua`: trong tháng → `moc = nowVN()`; tháng cũ giữ `thangRange.den`. FE `mocLabel` nhận mốc không phải 00:00 → "HH:mm dd/mm/yyyy (lúc bấm tải)";
+  `mocNeuTinhBayGio` = giờ hiện tại; cảnh báo "bản chốt đã cũ" tháng đang chạy chỉ khi bản lưu khác ngày; sheet Hướng dẫn sửa câu mốc chốt.
 

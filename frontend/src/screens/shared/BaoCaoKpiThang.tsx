@@ -26,12 +26,12 @@ function thangOptions(): string[] {
   }
   return out;
 }
-// Moc chot neu tinh bay gio (= backend mocChotCua)
+// Moc chot neu tinh bay gio (= backend mocChotCua): thang dang chay = luc bam; thang cu = 00:00 ngay 1 thang sau.
 function mocNeuTinhBayGio(thang: string): string {
-  const now = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  const now = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 19).replace("T", " ");
   const [y, m] = thang.split("-").map(Number);
-  const den = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01`;
-  return now < den ? `${now} 00:00:00` : `${den} 00:00:00`;
+  const den = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01 00:00:00`;
+  return now < den ? now : den;
 }
 
 function TyLe({ v }: { v: number | null }) {
@@ -75,7 +75,7 @@ export function BaoCaoKpiThangScreen() {
 
   const meta = ds?.find((x) => x.thang === thang) ?? null;
   const mocMoi = mocNeuTinhBayGio(thang);
-  const cu = meta && meta.moc_chot < mocMoi;
+  const cu = meta && (mocMoi.endsWith("00:00:00") ? meta.moc_chot < mocMoi : meta.moc_chot.slice(0, 10) < mocMoi.slice(0, 10));
 
   // Xem tom tat ban chot da luu (khong tinh) khi doi thang.
   useEffect(() => {
@@ -91,7 +91,7 @@ export function BaoCaoKpiThangScreen() {
   }, [thang, meta?.tao_luc]);
 
   const chay = async (tinhLai: boolean) => {
-    if (tinhLai && meta && !confirm(`Tính lại BC KPIs tháng ${thangLabel(thang)}?\nBản chốt cũ (tạo lúc ${vnDt(meta.tao_luc)}) sẽ bị thay bằng số liệu chốt đến ${mocLabel(mocMoi)}.`)) return;
+    if (tinhLai && meta && !confirm(`Tính lại BC KPIs tháng ${thangLabel(thang)}?\nBản chốt cũ (tạo lúc ${vnDt(meta.tao_luc)}) sẽ bị thay bằng số liệu chốt đến ${mocMoi.endsWith("00:00:00") ? mocLabel(mocMoi) : "lúc bấm"}.`)) return;
     setDang(tinhLai ? "tinh" : "tai");
     setErr(null);
     try {
@@ -139,17 +139,17 @@ export function BaoCaoKpiThangScreen() {
               {displayName(meta.tao_boi)} · {meta.so_dong.toLocaleString("vi-VN")} dòng.
               {cu && (
                 <div className="mt-1 text-[var(--amber-700)]">
-                  ⚠ Đã có thể chốt mới hơn (đến {mocLabel(mocMoi)}). Bản lưu không tự cập nhật — bấm <b>↻ Tính lại</b> nếu cần số mới.
+                  ⚠ Bản chốt đã cũ (bấm Tính lại sẽ chốt đến {mocMoi.endsWith("00:00:00") ? mocLabel(mocMoi) : "lúc bấm"}). Bản lưu không tự cập nhật — bấm <b>↻ Tính lại</b> nếu cần số mới.
                 </div>
               )}
             </div>
           ) : (
             <div className="rounded-xl bg-[var(--amber-50,#fff1dc)] px-3 py-2 text-[var(--amber-700)]">
-              Tháng {thangLabel(thang)} chưa có bản chốt. Bấm <b>⬇ Tải báo cáo Excel</b> — hệ thống tính lần đầu (chốt đến {mocLabel(mocMoi)}), lưu lại rồi tải file.
+              Tháng {thangLabel(thang)} chưa có bản chốt. Bấm <b>⬇ Tải báo cáo Excel</b> — hệ thống tính lần đầu (chốt đến {mocMoi.endsWith("00:00:00") ? mocLabel(mocMoi) : "đúng lúc bấm"}), lưu lại rồi tải file.
             </div>
           )}
           <p className="text-xs text-[var(--ink-soft)]">
-            Mốc chốt: tải trong tháng → tính đến 00:00 ngày tải; tháng đã qua → tính đến 24:00 ngày cuối tháng. Dữ liệu = linh kiện <b>Kho xuất</b> trong tháng +
+            Mốc chốt: tháng đang chạy → tính đến đúng lúc bấm tải / tính lại; tháng đã qua → tính đến 24:00 ngày cuối tháng. Dữ liệu = linh kiện <b>Kho xuất</b> trong tháng +
             linh kiện <b>Tồn</b> tại mốc chốt (VD Kho xuất 01/12 thì tháng 11 vẫn tính Tồn). Bản chốt lưu lại, các lần tải sau dùng đúng bản đó — chỉ tính lại khi bấm
             "↻ Tính lại". File Excel 5 sheet: Tổng quan KPIs · Tốc độ Admin BH · Tốc độ NV &amp; Kho · Data chi tiết · Hướng dẫn.
           </p>

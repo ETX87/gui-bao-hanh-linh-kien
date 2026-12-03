@@ -8,8 +8,8 @@ import { nowVN } from "./vnTime";
 //    tính lại, chỉ tính lại khi có người ấn tính lại) + có hiện thị thời gian báo cáo được tạo. (data gồm ca kho xuất trong tháng báo
 //    cáo + đơn tồn tính theo thời điểm tạo hoặc tháng báo cáo đó - ví dụ 1/12 kho xuất thì 30/11 vẫn tính tồn cho tháng 11)"
 //
-// MOC CHOT: tai trong thang -> 00:00 cua ngay tai (so lieu tron toi het hom truoc); thang cu -> 00:00 ngay 1 thang sau (= 24h ngay
-// cuoi thang). Moi su kien tu moc tro di coi nhu CHUA xay ra (trang thai, ngay, KPI deu dung tai moc).
+// MOC CHOT: tai trong thang -> DUNG LUC BAM tai / tinh lai (chot 03/12/2026, v1.193: "Tính tới lúc bấm"); thang cu -> 00:00 ngay 1
+// thang sau (= 24h ngay cuoi thang). Moi su kien tu moc tro di coi nhu CHUA xay ra (trang thai, ngay, KPI deu dung tai moc).
 // TAP DU LIEU (moi dong = 1 don vi / 1 linh kien; don cha chua tach don vi = 1 dong voi SL khai):
 //   - "Kho xuất": don vi thuoc phieu tra co lan Kho bam Gui hang (da_gui) DAU TIEN nam trong [01 thang, moc chot).
 //   - "Tồn": don vi da ve Kho (Kho nhan thung / Admin nhan / tao) truoc moc va tai moc CHUA ket thuc (chua Kho xuat, chua huy /
@@ -120,7 +120,7 @@ export const BO_PHAN_CUA_GD: Record<string, string> = {
 export function mocChotCua(thang: string, now = nowVN()): { moc: string; trong_thang: boolean } | null {
   const r = thangRange(thang);
   if (!r || now < r.tu) return null;
-  if (now < r.den) return { moc: `${now.slice(0, 10)} 00:00:00`, trong_thang: true };
+  if (now < r.den) return { moc: now, trong_thang: true };
   return { moc: r.den, trong_thang: false };
 }
 
