@@ -50,6 +50,8 @@ interface TraCuuRow {
   serial?: string | null;
   ngay_mua?: string | null;
   ngay_sx?: string | null;
+  ly_do_huy?: string | null; // 03/12/2026: ly do huy / tu choi (don vi: Admin BH chon; thung huy: ly do huy thung)
+  ghi_chu_huy?: string | null;
 }
 import { UserName } from "../../hooks/useUserNames";
 
@@ -247,7 +249,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
       }
       const head = [
         "ID", "Loại", "Giai đoạn", "Bước chi tiết", "Thùng", "Phiếu trả", "Miền", "KTV / Nguồn", "Khách lẻ", "Case", "Serial",
-        "LK KTV chọn (A)", "LK gửi về (B)", "LK đổi mới (C)", "SL đặt", "SL duyệt", "Hướng xử lý", "NV sửa", "Mô tả lỗi", "Tạo lúc", "Cập nhật", "Bước đang dừng", "Chủ bước", "Giờ dừng ở bước", "SLA bước (giờ)",
+        "LK KTV chọn (A)", "LK gửi về (B)", "LK đổi mới (C)", "SL đặt", "SL duyệt", "Hướng xử lý", "Lý do huỷ / từ chối", "Ghi chú huỷ", "NV sửa", "Mô tả lỗi", "Tạo lúc", "Cập nhật", "Bước đang dừng", "Chủ bước", "Giờ dừng ở bước", "SLA bước (giờ)",
       ];
       const body = all.map((r) => [
         r.id,
@@ -267,6 +269,8 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
         r.sl_dat != null ? String(r.sl_dat) : "",
         r.sl_duyet != null ? String(r.sl_duyet) : "",
         r.huong_xu_ly ? HUONG_XU_LY_LABELS[r.huong_xu_ly] || r.huong_xu_ly : "",
+        r.ly_do_huy || "",
+        r.ghi_chu_huy || "",
         r.nguoi_sua_chua ? displayName(r.nguoi_sua_chua) : "",
         r.mo_ta_loi || "",
         fmtDate(r.created_at),
@@ -279,7 +283,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
       const d = new Date();
       const pad = (n: number) => String(n).padStart(2, "0");
       downloadBlob(
-        buildXlsx([{ name: "Don bao hanh", rows: [head, ...body], widths: [16, 12, 16, 28, 12, 12, 12, 30, 20, 16, 16, 30, 30, 30, 8, 8, 16, 24, 40, 16, 16, 32, 14, 10, 10] }]),
+        buildXlsx([{ name: "Don bao hanh", rows: [head, ...body], widths: [16, 12, 16, 28, 12, 12, 12, 30, 20, 16, 16, 30, 30, 30, 8, 8, 16, 32, 32, 24, 40, 16, 16, 32, 14, 10, 10] }]),
         `don-bao-hanh_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`,
       );
       toast(`Đã tải ${all.length} dòng.`, "ok");

@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 03/12/2026 — v1.195: Đơn bảo hành — file Excel thêm lý do huỷ / từ chối
+
+- Yêu cầu (nguyên văn, kèm ảnh tab "Đơn huỷ / từ chối"): "tải dữ liệu về thiếu lý do hủy/ lý do từ chối"
+- Nguyên nhân: truy vấn danh sách (`allRowsSql`, `routes/traCuu.ts`) không lấy cột lý do nên file Excel không có.
+- Đã làm: BE trả thêm `ly_do_huy` (đơn vị: `ly_do_tu_choi`; đơn cha thùng huỷ / bị từ chối: `phieu_gui_bh.tu_choi_ly_do`) + `ghi_chu_huy`;
+  file Excel thêm 2 cột "Lý do huỷ / từ chối", "Ghi chú huỷ" sau cột Hướng xử lý (áp dụng mọi tab của màn Đơn bảo hành).
+- Kiểm thử: typecheck BE + FE.
+
 ## 03/12/2026 — v1.194: BC KPIs tháng — làm đẹp file Excel
 
 - Yêu cầu (nguyên văn): "thiếu tô màu và làm đẹp báo cáo"

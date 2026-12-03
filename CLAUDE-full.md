@@ -7972,3 +7972,9 @@ Nguyên văn: "thiếu tô màu và làm đẹp báo cáo"
 - Cách kiểm hình: Excel COM `Range.CopyPicture` → ChartObject → `Chart.Export` PNG từng sheet.
 - Người dùng xem bằng: "Excel máy tính" (trả lời 03/12/2026). File thử mở bằng Excel 16 có màu → nghi tải nhầm menu "BC KPIs" cũ (Excel không tô màu) hoặc app PWA còn bản cũ trong bộ nhớ đệm.
 
+## Đơn bảo hành — Excel thêm lý do huỷ / từ chối (03/12/2026) — v1.195
+
+- Nguyên văn: "tải dữ liệu về thiếu lý do hủy/ lý do từ chối" (ảnh tab "Đơn huỷ / từ chối", lọc Hướng xử lý = Huỷ đơn bảo hành).
+- `allRowsSql` thêm 2 cột `ly_do_huy`, `ghi_chu_huy` (nhánh đơn vị: `u.ly_do_tu_choi`, `u.ghi_chu_huy`; nhánh đơn cha: `g.tu_choi_ly_do` khi thùng huỷ / đang bị
+  từ chối, ghi chú NULL). Các nơi khác dùng `allRowsSql` (baoCaoNghen, viecGiaiTrinhCong) chọn cột riêng nên không ảnh hưởng.
+- FE `screens/quanly/TraCuu.tsx` `taiExcel`: thêm cột "Lý do huỷ / từ chối", "Ghi chú huỷ" sau "Hướng xử lý". Bảng trên màn chưa thêm cột (chỉ file tải).
