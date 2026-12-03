@@ -103,6 +103,8 @@ const CATALOG: CatalogItem[] = [
   { hash: "/bao-cao-bo", label: "Báo cáo BO theo tháng", short: "Báo cáo", icon: "📊", group: "", desc: "Số ca, thời gian xử lý, tỷ lệ SLA của từng nhân viên Kho / Admin BH / NV / Kế toán", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
   // 25/11/2026: BC KPIs nhan vien (Kho / Admin BH / NV) theo thang - bam "Tai so lieu" moi tinh, tai Excel.
   { hash: "/bao-cao-kpi", label: "BC KPIs", short: "KPIs", icon: "🎯", group: "", desc: "KPI tháng: Kho gửi hàng trả đúng hạn, Admin BH xử lý dưới 24h, NV sửa chữa dưới 24h — tải Excel", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
+  // 03/12/2026 (v1.192): BC KPIs thang - ban chot (tinh khi tai lan dau, luu lai, chi tinh lai khi bam), Excel 5 sheet.
+  { hash: "/bao-cao-kpi-thang", label: "BC KPIs tháng", short: "KPIs tháng", icon: "📅", group: "", desc: "Tải báo cáo KPIs tháng tính sẵn (bản chốt): Kho xuất + tồn tại mốc chốt, tốc độ Admin / NV / Kho, data chi tiết — Excel 5 sheet", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
   { hash: "/logic", label: "Logic hệ thống", short: "Logic", icon: "📘", group: "", desc: "Luồng quy trình, logic tự động, lịch chạy — tài liệu cho BO", show: (u) => !isPureKtv(u) },
   { hash: "/quan-tri", label: "Quản trị & danh mục", short: "Quản trị", icon: "⚙️", group: "", desc: "Linh kiện, người dùng, KTV, khu vực, cài đặt", show: (u) => u.la_admin_bh || u.la_qtri },
 ];

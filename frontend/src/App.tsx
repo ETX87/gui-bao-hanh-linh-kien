@@ -4,6 +4,7 @@ import { LogicHeThongScreen } from "./screens/shared/LogicHeThong";
 import { TraXacScreen } from "./screens/xac/TraXacScreen";
 import { BaoCaoBoScreen } from "./screens/shared/BaoCaoBo";
 import { BaoCaoKpiScreen } from "./screens/shared/BaoCaoKpi";
+import { BaoCaoKpiThangScreen } from "./screens/shared/BaoCaoKpiThang";
 import { BaoCaoNghenScreen } from "./screens/shared/BaoCaoNghen";
 import { GiaiTrinhHost } from "./screens/shared/QuanTriBuoc";
 import { useAuth } from "./auth/AuthContext";
@@ -53,6 +54,7 @@ function Routed({ user }: { user: AppUser }) {
   if (path === "/bao-cao-bo" && (user.la_admin_bh || user.la_view || user.la_qtri)) return <BaoCaoBoScreen />;
   // 25/11/2026: BC KPIs nhan vien theo thang (chi tinh khi bam Tai so lieu).
   if (path === "/bao-cao-kpi" && (user.la_admin_bh || user.la_view || user.la_qtri)) return <BaoCaoKpiScreen />;
+  if (path === "/bao-cao-kpi-thang" && (user.la_admin_bh || user.la_view || user.la_qtri)) return <BaoCaoKpiThangScreen />;
   if (path === "/bao-cao-nghen" && (user.la_admin_bh || user.la_view || user.la_giam_sat || user.la_qtri)) return <BaoCaoNghenScreen user={user} />;
 
   // 31/10/2026: 4 man chung dung cho moi vai tro (tab theo giai doan, tu mo dung tab viec cua vai tro).

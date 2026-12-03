@@ -185,6 +185,20 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 | Admin BH xử lý | MIN(Kho nhận thùng + 2h, Admin xác nhận nhận thùng) (đơn không thùng: lúc tạo đơn) → lần đầu đơn vị rời tay Admin (sang trạng thái khác `cho_phan_loai` / `admin_can_xem_lai` / `cho_bo_sung_tt`) | người thao tác lần đó | Trừ giờ chờ KTV bổ sung; quá 24h mà có giải trình bên ngoại cảnh ở bước Admin → "Không xét"; SL xử lý = mọi đơn vị xong trong tháng |
 | NV sửa chữa | Vào `cho_chan_doan` → nộp kết quả (`cho_admin_xac_nhan` / `san_sang_gom_phieu_tra` / `admin_can_xem_lai`), mỗi lượt giao 1 dòng | NV được giao (`nguoi_sua_chua`) | Đơn B2B chưa có trên hệ thống |
 
+## BC KPIs tháng — bản chốt (v1.192)
+
+`#/bao-cao-kpi-thang` (Admin hệ thống / Admin BH / View) — `routes/baoCaoKpiThang.ts`, `lib/baoCaoKpiThang.ts`, Excel ở FE `screens/shared/kpiThang.ts`.
+
+- **Mốc chốt**: tải tháng đang chạy → 00:00 ngày tải; tháng đã qua → 00:00 ngày 1 tháng sau (= 24:00 ngày cuối tháng); tháng tương lai bị chặn.
+  Mọi sự kiện từ mốc chốt trở đi coi như chưa xảy ra (trạng thái, ngày, KPI dựng lại từ `logs_bh`).
+- **Bản chốt**: lần tải đầu của tháng → tính + lưu (`bao_cao_kpi_thang` meta; `bao_cao_kpi_thang_phan` JSON gzip base64 cắt ≤ 1,5 MB/phần). Tải sau dùng bản lưu.
+  Chỉ "↻ Tính lại" (`POST /tinh {tinh_lai:true}`) mới tính lại, ghi đè. Không cron.
+- **Tập dữ liệu** (1 dòng = 1 đơn vị linh kiện; đơn chưa tách = 1 dòng SL khai): *Kho xuất* = đơn vị của phiếu trả có lần `da_gui` ĐẦU TIÊN trong [ngày 1, mốc);
+  *Tồn* = đã về Kho (Kho nhận / Admin nhận / tạo) trước mốc, tại mốc chưa xuất / huỷ / từ chối / chuyển kho / kết thúc không gửi. Thùng còn trên xe chưa tính.
+- **KPI** (giờ SLA bỏ Chủ nhật, ngưỡng 24h, như BC KPIs v1.158): Admin BH (MIN(Kho nhận + 2h, Admin nhận) → lần đầu rời tay Admin, trừ chờ KTV, ngoại cảnh = Không xét);
+  NV (lượt đầu giao → nộp); Kho (KT duyệt gần nhất → gửi đầu). Đang chờ tại mốc = cột riêng, không vào tỷ lệ. AppSheet chỉ đếm.
+- **Tồn**: số ngày lịch từ về Kho → mốc, 5 mức (<1 · 1–3 · 3–7 · 7–30 · >30 ngày); bộ phận đang giữ suy từ giai đoạn tại mốc (Admin BH / KTV bổ sung / NV / Kế toán / Kho).
+
 ## 9. Tài liệu liên quan
 
 `CLAUDE.md`, `DEPLOY.md`, `DESIGN_SYSTEM.md`, `SRS_tong_hop.md`, `nhat_ky_lam_viec.md`, thư mục `du an sua chua bao hanh/` (kế hoạch, phân tích,
