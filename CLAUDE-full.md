@@ -7986,3 +7986,13 @@ Nguyên văn: "thiếu tô màu và làm đẹp báo cáo"
   `loc_only` → `LOC.ly_do = x.ly_do_huy`); `GroupRow.lyDo` cho chế độ nhóm — `GroupedDonView` chỉ hiện cột khi có dòng truyền `lyDo` (khác undefined).
 - BE `traCuu.ts`: `lyDoFilter()` riêng (không qua `eqFilters`) vì lý do thùng có thể chứa dấu phẩy: tách theo "," + khớp cả chuỗi nguyên; `__none__` = trống.
   Sắp xếp `lydo`. Đã bỏ ý ban đầu lọc gõ chữ (không bỏ dấu được và trái luật "bộ lọc mặc định chọn nhiều").
+
+## BC KPIs tháng — hiện sẵn bản chốt + so SLA Admin với Báo cáo BO (03/12/2026) — v1.197
+
+Nguyên văn: "1. báo cáo kpis này đã tính rồi sao không hiện sẵn mà mỗi lần lại phải ấn chạy lại là sao? 2. Theo như báo cáo thì tỷ lệ SLA của các admin đều đạt trên 90% sang file kpis lại thấp như vậy"
+- FE `BaoCaoKpiThang.tsx`: `daChonMacDinh` — lần đầu tải danh sách, tháng đang chọn chưa có bản chốt thì nhảy sang `ds[0]` (bản mới nhất);
+  `BangKpi` + `dongTheoMien` hiện bảng Admin (miền × người, có Không xét), NV (theo người), Kho (miền × người gửi) từ bản chốt. `kpiThang.ts` export `mienKey`, `nhomTheo`.
+- Lệch SLA Admin: `lib/baoCaoBo.ts` = từng việc riêng (`ad_noi_bo`, `ad_xac_nhan_sl`, `ad_phan_loai`, `ad_hoan_tat`…, mốc bắt đầu = lúc vào trạng thái chờ của việc đó,
+  bỏ dòng AppSheet, tháng = lúc làm xong); `lib/baoCaoKpiThang.ts` / `baoCaoKpi.ts` = 1 khoảng gộp MIN(Kho nhận + 2h, Admin nhận) → rời tay Admin.
+  Chưa đổi — chờ người dùng chọn (mở).
+

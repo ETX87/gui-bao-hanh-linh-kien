@@ -4,8 +4,8 @@ import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import {
-  BO_PHAN, MUC_TUOI, demAd, demKho, demNv, mocLabel, moDong, taiExcelKpiThang, thangLabel, tongSl, vnDt,
-  type BanChot, type Dem, type MetaBanChot,
+  BO_PHAN, MUC_TUOI, demAd, demKho, demNv, mienKey, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
+  type BanChot, type Dem, type DongThang, type MetaBanChot,
 } from "./kpiThang";
 
 // 03/12/2026 (v1.192) - BC KPIs THANG (ban chot). Nguyen van: "tạo 1 menu bc kpis tháng tải về báo cáo KPis tính toán sẵn chia theo
@@ -56,6 +56,61 @@ function TheKpi({ label, t, don }: { label: string; t: Dem; don: string }) {
   );
 }
 
+// Bang KPI tren man (giong sheet Excel): dong nhom (mien) dam + dong nguoi thut vao + dong TONG.
+function BangKpi({ dong, cotNguoi, datL, quaL, coKx }: { dong: { label: string; t: Dem; cap: 0 | 1 | 2 }[]; cotNguoi: string; datL: string; quaL: string; coKx?: boolean }) {
+  const so = (n: number) => (n ? n.toLocaleString("vi-VN") : "—");
+  return (
+    <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
+      <table className="tbl w-full whitespace-nowrap">
+        <thead>
+          <tr className="bg-[var(--surface-2)]">
+            <th className="text-left">{cotNguoi}</th>
+            <th className="text-right">{datL}</th>
+            <th className="text-right">{quaL}</th>
+            {coKx && <th className="text-right" title="Quá 24h nhưng có giải trình ngoại cảnh ở bước Admin">Không xét</th>}
+            <th className="text-right">Tổng xét</th>
+            <th className="text-right">Tỷ lệ đạt</th>
+            <th className="text-right">TB giờ</th>
+            <th className="text-right" title="Tại mốc chốt còn đang chờ, đã quá 24h (không tính vào tỷ lệ)">Đang chờ &gt;24h</th>
+            <th className="w-full" aria-hidden="true" />
+          </tr>
+        </thead>
+        <tbody>
+          {dong.map((d, i) => (
+            <tr key={i} className={`border-t border-[var(--line)] ${d.cap === 0 ? "bg-[var(--surface-2)] font-semibold" : d.cap === 2 ? "font-bold" : ""}`}>
+              <td className={d.cap === 1 ? "pl-6" : ""}>{d.label}</td>
+              <td className="text-right tabular-nums text-[var(--green-700)]">{so(d.t.dat)}</td>
+              <td className="text-right tabular-nums text-[var(--red-600)]">{so(d.t.qua)}</td>
+              {coKx && <td className="text-right tabular-nums text-[var(--ink-soft)]">{so(d.t.khong_xet)}</td>}
+              <td className="text-right tabular-nums">{so(d.t.xet)}</td>
+              <td className="text-right">
+                <TyLe v={d.t.ty_le} />
+              </td>
+              <td className="text-right tabular-nums">{d.t.tb_gio == null ? "—" : d.t.tb_gio.toLocaleString("vi-VN")}</td>
+              <td className={`text-right tabular-nums ${d.t.cho_qua ? "font-semibold text-[var(--red-600)]" : ""}`}>{so(d.t.cho_qua)}</td>
+              <td aria-hidden="true" />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const MIEN_TEN: Record<string, string> = { MB: "Miền Bắc", MN: "Miền Nam", Khac: "Chưa rõ miền" };
+function dongTheoMien(rows: DongThang[], dem: (r: DongThang[]) => Dem, nguoi: (d: DongThang) => string | null, trong: string) {
+  const out: { label: string; t: Dem; cap: 0 | 1 | 2 }[] = [];
+  for (const m of ["MB", "MN", "Khac"]) {
+    const ds = rows.filter((d) => mienKey(d.mien) === m);
+    if (!ds.length) continue;
+    out.push({ label: MIEN_TEN[m], t: dem(ds), cap: 0 });
+    const g = nhomTheo(ds, (d) => nguoi(d) ?? "");
+    for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: k ? displayName(k) : trong, t: dem(g.get(k)!), cap: 1 });
+  }
+  out.push({ label: "TỔNG", t: dem(rows), cap: 2 });
+  return out;
+}
+
 export function BaoCaoKpiThangScreen() {
   useUserNames();
   const opts = useMemo(thangOptions, []);
@@ -72,6 +127,13 @@ export function BaoCaoKpiThangScreen() {
       .catch((e) => setErr(errorMessage(e)));
   }, []);
   useEffect(taiDs, [taiDs]);
+  // v1.197: mo man -> tu chon thang co ban chot moi nhat (thang hien tai chua chot thi khong bat nguoi dung bam lai).
+  const [daChonMacDinh, setDaChonMacDinh] = useState(false);
+  useEffect(() => {
+    if (!ds || daChonMacDinh) return;
+    setDaChonMacDinh(true);
+    if (!ds.some((x) => x.thang === thang) && ds.length && opts.includes(ds[0].thang)) setThang(ds[0].thang);
+  }, [ds, daChonMacDinh, thang, opts]);
 
   const meta = ds?.find((x) => x.thang === thang) ?? null;
   const mocMoi = mocNeuTinhBayGio(thang);
@@ -179,6 +241,23 @@ export function BaoCaoKpiThangScreen() {
               </div>
             ))}
           </div>
+          <Card title="🛡 Tốc độ xử lý Admin BH — theo miền × người">
+            <BangKpi dong={dongTheoMien(rows.filter((d) => d.ad_kq), demAd, (d) => d.admin, "(Chưa xử lý — đang chờ Admin)")} cotNguoi="Miền / Admin BH" datL="Dưới 24h" quaL="Quá 24h" coKx />
+          </Card>
+          <Card title="🔧 NV sửa chữa — giao NV → nộp kết quả (lượt đầu)">
+            <BangKpi
+              dong={[
+                ...[...nhomTheo(rows.filter((d) => d.nv_kq), (d) => d.nv ?? "")].sort((a, b) => displayName(a[0]).localeCompare(displayName(b[0]), "vi")).map(([k, ds2]) => ({ label: k ? displayName(k) : "(Chưa rõ NV)", t: demNv(ds2), cap: 1 as const })),
+                { label: "TỔNG", t: demNv(rows.filter((d) => d.nv_kq)), cap: 2 as const },
+              ]}
+              cotNguoi="NV sửa chữa"
+              datL="Dưới 24h"
+              quaL="Quá 24h"
+            />
+          </Card>
+          <Card title="🏬 Kho — Kế toán duyệt → Kho gửi hàng">
+            <BangKpi dong={dongTheoMien(rows.filter((d) => d.kho_kq), demKho, (d) => d.kho_gui, "(Chưa gửi / không rõ người gửi)")} cotNguoi="Miền / Người gửi" datL="Đúng hạn" quaL="Quá hạn" />
+          </Card>
           <Card title={`📦 Tồn tại mốc chốt (${mocLabel(data.moc_chot)}) — bộ phận × số ngày từ lúc về Kho`}>
             <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
               <table className="tbl w-full whitespace-nowrap">

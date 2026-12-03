@@ -83,7 +83,7 @@ export function moDong(b: BanChot): DongThang[] {
 // ---------------- Hien thi ----------------
 export const MIEN_LABEL: Record<string, string> = { MB: "Miền Bắc", MN: "Miền Nam" };
 export const MIENS = ["MB", "MN"];
-const mienKey = (m: string | null) => (m === "MB" || m === "MN" ? m : "Khac");
+export const mienKey = (m: string | null) => (m === "MB" || m === "MN" ? m : "Khac");
 export const mienLabel = (m: string | null) => (m ? MIEN_LABEL[m] || m : "Chưa khai báo");
 export const MUC_TUOI = ["Dưới 1 ngày", "1–3 ngày", "3–7 ngày", "7–30 ngày", "Trên 30 ngày"];
 export const BO_PHAN = ["Admin BH", "KTV bổ sung", "NV sửa chữa", "Kế toán", "Kho"];
@@ -143,7 +143,7 @@ export const demNv = (rows: DongThang[]) => dem(rows, (d) => d.nv_kq, (d) => d.n
 export const demKho = (rows: DongThang[]) => dem(rows, (d) => d.kho_kq, (d) => d.kho_gio);
 export const tongSl = (rows: DongThang[]) => rows.reduce((s, d) => s + (d.sl || 1), 0);
 
-function nhomTheo<T extends string>(rows: DongThang[], key: (d: DongThang) => T): Map<T, DongThang[]> {
+export function nhomTheo<T extends string>(rows: DongThang[], key: (d: DongThang) => T): Map<T, DongThang[]> {
   const m = new Map<T, DongThang[]>();
   for (const d of rows) (m.get(key(d)) ?? m.set(key(d), []).get(key(d))!).push(d);
   return m;

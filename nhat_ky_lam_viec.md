@@ -20,6 +20,18 @@
   file Excel thêm 2 cột "Lý do huỷ / từ chối", "Ghi chú huỷ" sau cột Hướng xử lý (áp dụng mọi tab của màn Đơn bảo hành).
 - Kiểm thử: typecheck BE + FE.
 
+## 03/12/2026 — v1.197: BC KPIs tháng — mở màn hiện sẵn bản chốt + bảng KPI trên màn; giải thích lệch SLA Admin
+
+- Yêu cầu (nguyên văn): "1. báo cáo kpis này đã tính rồi sao không hiện sẵn mà mỗi lần lại phải ấn chạy lại là sao? 2. Theo như báo cáo thì tỷ lệ SLA của các admin đều đạt trên 90% sang file kpis lại thấp như vậy"
+- (1) Nguyên nhân: màn luôn mở ở tháng hiện tại (chưa có bản chốt) nên trông như phải tính lại; bảng theo người chỉ có trong Excel.
+  Đã làm: mở màn tự chọn tháng có bản chốt mới nhất (nếu tháng hiện tại chưa có); hiện sẵn 3 bảng Admin BH (miền × người), NV sửa chữa, Kho (miền × người gửi)
+  ngay trên màn từ bản chốt — không tính lại. Menu "BC KPIs" cũ (v1.158) vẫn tính mỗi lần bấm "Tải số liệu" theo yêu cầu cũ.
+- (2) Nguyên nhân (đọc code, chưa đối chiếu số thật): "Báo cáo BO" chấm SLA Admin theo TỪNG BƯỚC riêng (nhận thùng nội bộ, xác nhận SL, phân loại, hoàn tất —
+  mỗi bước ≤ 24h tính từ lúc vào bước đó, theo tháng làm xong), còn KPI tháng (giống BC KPIs v1.158) chấm 1 khoảng GỘP từ MIN(Kho nhận + 2h, Admin nhận thùng)
+  tới lúc linh kiện rời tay Admin (gồm cả nhận + xác nhận SL + phân loại) và tính trên tập linh kiện Kho xuất trong tháng + tồn (có ca Admin xử lý từ tháng trước).
+  Gộp nhiều bước vào 1 ngưỡng 24h nên tỷ lệ thấp hơn. **Mở**: chờ người dùng chọn cách chấm KPI Admin (đổi luật tính KPI = làn đầy đủ, chưa sửa).
+- Kiểm thử: typecheck + build; local: xoá bản chốt tháng 12 ở D1 local → mở màn tự chọn tháng 10, hiện bảng Admin / NV / Kho không cần bấm.
+
 ## 03/12/2026 — v1.194: BC KPIs tháng — làm đẹp file Excel
 
 - Yêu cầu (nguyên văn): "thiếu tô màu và làm đẹp báo cáo"
