@@ -7963,3 +7963,12 @@ Nguyên văn (trả lời câu hỏi mốc chốt v1.192): "Tính tới lúc b�
 - BE `mocChotCua`: trong tháng → `moc = nowVN()`; tháng cũ giữ `thangRange.den`. FE `mocLabel` nhận mốc không phải 00:00 → "HH:mm dd/mm/yyyy (lúc bấm tải)";
   `mocNeuTinhBayGio` = giờ hiện tại; cảnh báo "bản chốt đã cũ" tháng đang chạy chỉ khi bản lưu khác ngày; sheet Hướng dẫn sửa câu mốc chốt.
 
+## BC KPIs tháng — làm đẹp Excel (03/12/2026) — v1.194
+
+Nguyên văn: "thiếu tô màu và làm đẹp báo cáo"
+- File v1.193 mở bằng Excel 16 thật (COM, kiểm `Interior.Color`) vẫn có màu → bổ sung trình bày: ô KPI lớn (`tile` trong `sheetTongQuan`, gộp ô 3 dòng, chữ 24),
+  `dataBars` (conditionalFormatting dataBar, sau mergeCells), `gridlines: false` (`showGridLines="0"`), `print` (pageSetUpPr fitToPage, pageSetup ngang,
+  `_xlnm.Print_Titles`). Data chi tiết: `BP_TONE` tô cột gd / bo_phan, zebra `EEF5F1`.
+- Cách kiểm hình: Excel COM `Range.CopyPicture` → ChartObject → `Chart.Export` PNG từng sheet.
+- Mở: người dùng xem file bằng ứng dụng nào (Excel máy tính / điện thoại / trình xem trong Zalo…) — chưa hỏi.
+

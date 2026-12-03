@@ -28,6 +28,9 @@ export interface XSheet {
   autoFilter?: string; // vd "A3:AX500"
   tabColor?: string;
   rowStyle?: (r: number) => XStyle | undefined; // kieu mac dinh ca dong (o khong co kieu rieng)
+  gridlines?: boolean; // false = an luoi o (giao dien bao cao)
+  dataBars?: { ref: string; color: string }[]; // thanh du lieu trong o (dinh dang co dieu kien)
+  print?: { landscape?: boolean; fitWidth?: boolean; titleRows?: [number, number] }; // trang in: ngang, vua 1 trang ngang, lap dong tieu de (1-based)
 }
 
 const CRC = (() => {
@@ -163,10 +166,12 @@ class StyleBook {
 }
 
 function sheetXml(s: XSheet, book: StyleBook): string {
-  const pr = s.tabColor ? `<sheetPr><tabColor rgb="FF${s.tabColor}"/></sheetPr>` : "";
+  const fit = s.print?.fitWidth;
+  const pr = s.tabColor || fit ? `<sheetPr>${s.tabColor ? `<tabColor rgb="FF${s.tabColor}"/>` : ""}${fit ? '<pageSetUpPr fitToPage="1"/>' : ""}</sheetPr>` : "";
+  const gl = s.gridlines === false ? ' showGridLines="0"' : "";
   const fz = s.freeze && (s.freeze.row || s.freeze.col)
-    ? `<sheetViews><sheetView workbookViewId="0"><pane${s.freeze.col ? ` xSplit="${s.freeze.col}"` : ""}${s.freeze.row ? ` ySplit="${s.freeze.row}"` : ""} topLeftCell="${colName(s.freeze.col)}${s.freeze.row + 1}" activePane="${s.freeze.row && s.freeze.col ? "bottomRight" : s.freeze.row ? "bottomLeft" : "topRight"}" state="frozen"/></sheetView></sheetViews>`
-    : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+    ? `<sheetViews><sheetView${gl} workbookViewId="0"><pane${s.freeze.col ? ` xSplit="${s.freeze.col}"` : ""}${s.freeze.row ? ` ySplit="${s.freeze.row}"` : ""} topLeftCell="${colName(s.freeze.col)}${s.freeze.row + 1}" activePane="${s.freeze.row && s.freeze.col ? "bottomRight" : s.freeze.row ? "bottomLeft" : "topRight"}" state="frozen"/></sheetView></sheetViews>`
+    : `<sheetViews><sheetView${gl} workbookViewId="0"/></sheetViews>`;
   const cols = s.widths?.length ? `<cols>${s.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` : "";
   const parts: string[] = [];
   s.rows.forEach((r, ri) => {
@@ -188,7 +193,16 @@ function sheetXml(s: XSheet, book: StyleBook): string {
   });
   const af = s.autoFilter ? `<autoFilter ref="${s.autoFilter}"/>` : "";
   const mg = s.merges?.length ? `<mergeCells count="${s.merges.length}">${s.merges.map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : "";
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pr}${fz}${cols}<sheetData>${parts.join("")}</sheetData>${af}${mg}</worksheet>`;
+  const cf = (s.dataBars ?? [])
+    .map(
+      (d, i) =>
+        `<conditionalFormatting sqref="${d.ref}"><cfRule type="dataBar" priority="${i + 1}"><dataBar><cfvo type="num" val="0"/><cfvo type="max"/><color rgb="FF${d.color}"/></dataBar></cfRule></conditionalFormatting>`,
+    )
+    .join("");
+  const pg = s.print
+    ? `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9"${s.print.landscape ? ' orientation="landscape"' : ""}${fit ? ' fitToWidth="1" fitToHeight="0"' : ""}/>`
+    : "";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pr}${fz}${cols}<sheetData>${parts.join("")}</sheetData>${af}${mg}${cf}${pg}</worksheet>`;
 }
 
 export async function buildXlsxStyled(sheets: XSheet[]): Promise<Blob> {
@@ -196,10 +210,15 @@ export async function buildXlsxStyled(sheets: XSheet[]): Promise<Blob> {
   const sheetFiles = sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, xml: sheetXml(s, book) }));
   const defNames = sheets
     .map((s, i) => {
-      if (!s.autoFilter) return "";
-      const [a, b] = s.autoFilter.split(":");
-      const abs = (x: string) => x.replace(/^([A-Z]+)(\d+)$/, "$$$1$$$2");
-      return `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${esc(s.name)}'!${abs(a)}:${abs(b)}</definedName>`;
+      let out = "";
+      if (s.autoFilter) {
+        const [a, b] = s.autoFilter.split(":");
+        const abs = (x: string) => x.replace(/^([A-Z]+)(\d+)$/, "$$$1$$$2");
+        out += `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${esc(s.name)}'!${abs(a)}:${abs(b)}</definedName>`;
+      }
+      const t = s.print?.titleRows;
+      if (t) out += `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${esc(s.name)}'!$${t[0]}:$${t[1]}</definedName>`;
+      return out;
     })
     .join("");
   const files = [

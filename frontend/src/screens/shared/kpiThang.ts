@@ -225,9 +225,9 @@ export const COT_CHI_TIET: CotDef[] = [
   { nhom_cot: "Phân loại", key: "don", label: "Mã đơn", w: 16, kind: "text", get: (d) => d.don, mo_ta: "Mã đơn cha (1 dòng gửi bảo hành của KTV)." },
   { nhom_cot: "Phân loại", key: "thung", label: "Mã thùng", w: 14, kind: "text", get: (d) => d.thung, mo_ta: "Thùng KTV gửi về Kho (trống = đơn tạo trực tiếp, không qua thùng)." },
   { nhom_cot: "Phân loại", key: "nguon", label: "Nguồn", w: 10, kind: "text", get: (d) => (d.nguon === "appsheet" ? "AppSheet" : "App"), mo_ta: '"AppSheet" = dữ liệu nhập từ AppSheet trước 01/11/2026 — chỉ đếm, không tính giờ KPI.' },
-  { nhom_cot: "Phân loại", key: "mien", label: "Miền", w: 10, kind: "text", get: (d) => mienLabel(d.mien), mo_ta: "Miền của đơn (theo Kho nhận / đổi miền), trống thì lấy miền phiếu trả." },
+  { nhom_cot: "Phân loại", key: "mien", label: "Miền", w: 14, kind: "text", get: (d) => mienLabel(d.mien), mo_ta: "Miền của đơn (theo Kho nhận / đổi miền), trống thì lấy miền phiếu trả." },
   { nhom_cot: "Thông tin đơn", key: "ktv", label: "Người gửi (KTV)", w: 22, kind: "text", get: (d) => ten(d.ktv), mo_ta: "KTV / CTV / Trạm tạo thùng." },
-  { nhom_cot: "Thông tin đơn", key: "case_id", label: "Mã yêu cầu", w: 14, kind: "text", get: (d) => d.case_id, mo_ta: "Mã case CRM (DVBH) hoặc mã Lada." },
+  { nhom_cot: "Thông tin đơn", key: "case_id", label: "Mã yêu cầu", w: 18, kind: "text", get: (d) => d.case_id, mo_ta: "Mã case CRM (DVBH) hoặc mã Lada." },
   { nhom_cot: "Thông tin đơn", key: "loai_ma", label: "Loại mã", w: 8, kind: "text", get: (d) => (d.loai_ma === "lada" ? "Lada" : d.case_id ? "Case" : ""), mo_ta: "Case DVBH hay mã Lada." },
   { nhom_cot: "Thông tin đơn", key: "lk_a", label: "LK báo (A)", w: 14, kind: "text", get: (d) => d.lk_a, mo_ta: "Linh kiện KTV chọn khi tạo đơn." },
   { nhom_cot: "Thông tin đơn", key: "lk_b", label: "LK thực nhận (B)", w: 14, kind: "text", get: (d) => d.lk_b, mo_ta: "Linh kiện thực tế gửi về, Admin xác nhận (trống = giống A)." },
@@ -297,6 +297,58 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
     MN: rows.filter((d) => f(d) && mienKey(d.mien) === "MN"),
     all: rows.filter(f),
   });
+
+  // 0) O KPI lon (dashboard) - 3 o ty le + 4 o khoi luong
+  const tile = (cells: { span: [number, number]; label: string; value: number | null; kind: "pct" | "sl"; sub: string; tone: "dat" | "chu_y" | "qua" | "trung" }[]) => {
+    const TONE = {
+      dat: { dark: "1D8A3C", light: C.datFill, tx: C.datTx },
+      chu_y: { dark: "C26400", light: C.choFill, tx: C.choTx },
+      qua: { dark: "D70015", light: C.quaFill, tx: C.quaTx },
+      trung: { dark: C.head, light: C.sub, tx: C.title },
+    };
+    const r0 = out.length;
+    const rowL: XCell[] = Array(NC).fill(null);
+    const rowV: XCell[] = Array(NC).fill(null);
+    const rowS: XCell[] = Array(NC).fill(null);
+    for (const c of cells) {
+      const t = TONE[c.tone];
+      const bd: XStyle = { border: "thin", borderColor: "FFFFFF" };
+      for (let k = c.span[0]; k <= c.span[1]; k++) {
+        rowL[k] = { v: k === c.span[0] ? c.label : "", s: { ...bd, b: true, color: "FFFFFF", fill: t.dark, h: "center", v: "center" } };
+        rowV[k] = {
+          v: k === c.span[0] ? (c.value ?? "—") : "",
+          s: { ...bd, b: true, sz: 24, color: t.tx, fill: t.light, h: "center", v: "center", fmt: c.kind === "pct" ? "0.0%" : "#,##0" },
+        };
+        rowS[k] = { v: k === c.span[0] ? c.sub : "", s: { ...bd, sz: 9, color: C.xam, fill: t.light, h: "center", v: "center", wrap: true } };
+      }
+      for (const rr of [r0 + 1, r0 + 2, r0 + 3]) merges.push(`${colName(c.span[0])}${rr}:${colName(c.span[1])}${rr}`);
+    }
+    out.push(rowL, rowV, rowS);
+    heights[r0] = 20;
+    heights[r0 + 1] = 38;
+    heights[r0 + 2] = 26;
+  };
+  const toneTl = (v: number | null) => (v == null ? "trung" : v >= 0.95 ? "dat" : v >= 0.85 ? "chu_y" : "qua") as "dat" | "chu_y" | "qua" | "trung";
+  const subTl = (t: Dem, don: string) => `${t.dat.toLocaleString("vi-VN")}/${t.xet.toLocaleString("vi-VN")} ${don} đạt${t.cho_qua ? ` · ${t.cho_qua.toLocaleString("vi-VN")} đang chờ >24h` : ""}`;
+  const tAd = demAd(rows);
+  const tNv = demNv(rows);
+  const tKho = demKho(rows);
+  tile([
+    { span: [0, 2], label: "ADMIN BH XỬ LÝ DƯỚI 24H", value: tAd.ty_le, kind: "pct", sub: subTl(tAd, "linh kiện"), tone: toneTl(tAd.ty_le) },
+    { span: [3, 7], label: "NV SỬA CHỮA DƯỚI 24H", value: tNv.ty_le, kind: "pct", sub: subTl(tNv, "lượt"), tone: toneTl(tNv.ty_le) },
+    { span: [8, 11], label: "KHO GỬI ≤ 24H SAU KT DUYỆT", value: tKho.ty_le, kind: "pct", sub: subTl(tKho, "linh kiện"), tone: toneTl(tKho.ty_le) },
+  ]);
+  out.push([]);
+  const tonAll = rows.filter((d) => d.nhom === "ton");
+  const ton7 = tongSl(tonAll.filter((d) => (d.tuoi_ngay ?? 0) >= 7));
+  const ton30 = tongSl(tonAll.filter((d) => (d.tuoi_ngay ?? 0) >= 30));
+  tile([
+    { span: [0, 0], label: "KHO XUẤT TRONG THÁNG", value: tongSl(rows.filter((d) => d.nhom === "xuat")), kind: "sl", sub: "linh kiện", tone: "trung" },
+    { span: [1, 3], label: "TỒN TẠI MỐC CHỐT", value: tongSl(tonAll), kind: "sl", sub: "linh kiện chưa xuất", tone: "trung" },
+    { span: [4, 7], label: "TỒN TRÊN 7 NGÀY", value: ton7, kind: "sl", sub: "tính từ lúc về Kho", tone: ton7 ? "chu_y" : "dat" },
+    { span: [8, 11], label: "TỒN TRÊN 30 NGÀY", value: ton30, kind: "sl", sub: "cần xử lý dứt điểm", tone: ton30 ? "qua" : "dat" },
+  ]);
+  out.push([]);
 
   // 1) KPI chinh
   sec("1. KPI CHÍNH (tỷ lệ đạt = số đạt / (đạt + quá), không tính Không xét / AppSheet / đang chờ)");
@@ -370,7 +422,10 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
     ]);
   };
   const bpList = [...BO_PHAN, ...[...new Set(ton.map((d) => d.bo_phan))].filter((x) => !BO_PHAN.includes(x))];
+  const bars: { ref: string; color: string }[] = [];
+  const b3 = out.length + 1;
   for (const bp of bpList) bpRow(bp, ton.filter((d) => d.bo_phan === bp));
+  bars.push({ ref: `G${b3}:G${out.length}`, color: "F4A259" });
   bpRow("TỔNG", ton, true);
   out.push([]);
 
@@ -378,6 +433,7 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
   sec("4. TỒN TẠI MỐC CHỐT — THEO GIAI ĐOẠN (SL)");
   out.push(["Giai đoạn", "Bộ phận", "Miền Bắc", "Miền Nam", "Chưa rõ", "Tổng", "Trên 7 ngày", "Giờ TB ở bước"].map((v) => ({ v, s: S.th })));
   const gdMap = nhomTheo(ton, (d) => d.gd);
+  const b4 = out.length + 1;
   for (const [gd, ds] of [...gdMap].sort((a, b) => tongSl(b[1]) - tongSl(a[1]))) {
     const gio = ds.map((d) => d.o_buoc_gio).filter((x): x is number => x != null);
     const tren7 = tongSl(ds.filter((d) => (d.tuoi_ngay ?? 0) >= 7));
@@ -388,10 +444,11 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
       n1(gio.length ? Math.round((gio.reduce((s, x) => s + x, 0) / gio.length) * 10) / 10 : null),
     ]);
   }
+  if (out.length >= b4) bars.push({ ref: `F${b4}:F${out.length}`, color: "F4A259" });
   out.push([]);
   out.push([{ v: 'Màu: xanh lá = đạt (≥95%) · cam = cần chú ý (85–95%) / tồn 3–7 ngày · đỏ = không đạt (<85%) / tồn trên 7 ngày. Chi tiết cách tính xem sheet "Hướng dẫn".', s: S.note }]);
   merges.push(`A${out.length}:${colName(NC - 1)}${out.length}`);
-  return { name: "Tổng quan KPIs", rows: out, merges, heights, widths: [38, 11, 11, 11, 11, 11, 11, 11, 11, 11, 14, 12], tabColor: C.head, freeze: { row: 4, col: 0 } };
+  return { name: "Tổng quan KPIs", rows: out, merges, heights, widths: [38, 11, 11, 11, 11, 11, 11, 11, 11, 11, 14, 12], tabColor: C.head, freeze: { row: 4, col: 0 }, gridlines: false, dataBars: bars, print: { landscape: true, fitWidth: true } };
 }
 
 // ---------------- Sheet 2: Admin BH ----------------
@@ -420,11 +477,12 @@ function sheetAdmin(b: BanChot, rows: DongThang[]): XSheet {
     const g = nhomTheo(ds, (d) => d.admin ?? "");
     for (const k of [...g.keys()].sort(theoTen)) line(`    ${k ? displayName(k) : "(Chưa xử lý — đang chờ Admin)"}`, g.get(k)!);
   }
+  const adBar = `H${hdrRow + 1}:H${out.length}`;
   line("TỔNG", coAd, C.tong, true);
   out.push([]);
   out.push([{ v: "Admin BH: từ MIN(Kho nhận + 2 giờ, Admin xác nhận nhận thùng) tới lần đầu linh kiện rời tay Admin (giao NV / sẵn sàng trả / huỷ / chuyển kho), trừ giờ chờ KTV bổ sung. Quá 24h có giải trình ngoại cảnh ở bước Admin → Không xét. Đang chờ = tại mốc chốt Admin chưa xử lý xong (không tính vào tỷ lệ).", s: S.note }]);
   merges.push(`A${out.length}:L${out.length}`);
-  return { name: "Tốc độ Admin BH", rows: out, merges, heights: { 0: 26, [out.length - 1]: 42 }, widths: [40, 11, 11, 12, 12, 11, 12, 13, 9, 13, 13, 16], tabColor: "0071E3", freeze: { row: hdrRow, col: 1 } };
+  return { name: "Tốc độ Admin BH", rows: out, merges, heights: { 0: 26, [out.length - 1]: 42 }, widths: [40, 11, 11, 12, 12, 11, 12, 13, 9, 13, 13, 16], tabColor: "0071E3", freeze: { row: hdrRow, col: 1 }, gridlines: false, dataBars: out.length > hdrRow + 2 ? [{ ref: adBar, color: "5B9BD5" }] : [], print: { landscape: true, fitWidth: true, titleRows: [hdrRow, hdrRow] } };
 }
 
 // ---------------- Sheet 3: NV + Kho ----------------
@@ -448,7 +506,9 @@ function sheetNvKho(b: BanChot, rows: DongThang[]): XSheet {
     ]);
   };
   const g = nhomTheo(nvRows, (d) => d.nv ?? "");
+  const nvB = out.length + 1;
   for (const k of [...g.keys()].sort(theoTen)) nvLine(k ? displayName(k) : "(Chưa rõ NV)", g.get(k)!);
+  const nvBar = `D${nvB}:D${out.length}`;
   nvLine("TỔNG", nvRows, C.tong, true);
   out.push([]);
 
@@ -475,7 +535,7 @@ function sheetNvKho(b: BanChot, rows: DongThang[]): XSheet {
   out.push([]);
   out.push([{ v: "Giờ SLA tính liên tục, bỏ Chủ nhật; ngưỡng 24 giờ. Đang sửa / Chờ gửi = tình trạng tại mốc chốt, không tính vào tỷ lệ. Kho tính trên từng linh kiện của phiếu (phiếu nhiều linh kiện đếm nhiều lần) — cột Số phiếu xuất đếm phiếu.", s: S.note }]);
   merges.push(`A${out.length}:${colName(NC - 1)}${out.length}`);
-  return { name: "Tốc độ NV & Kho", rows: out, merges, heights: { 0: 26, [out.length - 1]: 30 }, widths: [36, 11, 11, 11, 12, 9, 12, 13, 13, 13, 18], tabColor: "AF52DE", freeze: { row: 4, col: 1 } };
+  return { name: "Tốc độ NV & Kho", rows: out, merges, heights: { 0: 26, [out.length - 1]: 30 }, widths: [36, 11, 11, 11, 12, 9, 12, 13, 13, 13, 18], tabColor: "AF52DE", freeze: { row: 4, col: 1 }, gridlines: false, dataBars: [{ ref: nvBar, color: "B07CD8" }], print: { landscape: true, fitWidth: true } };
 }
 
 // ---------------- Sheet 4: Data chi tiet ----------------
@@ -500,7 +560,15 @@ function sheetChiTiet(b: BanChot, rows: DongThang[]): XSheet {
   }
   out.push(g);
   out.push(COT_CHI_TIET.map((c) => ({ v: c.label, s: st(S.th, { fill: NHOM_FILL[c.nhom_cot] ?? C.head }) })));
-  const base = (zebra: boolean): XStyle => ({ border: "thin", borderColor: "D9D9D9", fill: zebra ? "F7FAF8" : undefined });
+  const base = (zebra: boolean): XStyle => ({ border: "thin", borderColor: "D0D7D3", fill: zebra ? "EEF5F1" : undefined });
+  const BP_TONE: Record<string, XStyle> = {
+    "Admin BH": { color: "0F5C8C", fill: "E8F1FC" },
+    "KTV bổ sung": { color: "8240A8", fill: "F5EBFC" },
+    "NV sửa chữa": { color: C.choTx, fill: C.choFill },
+    "Kế toán": { color: "8240A8", fill: "F5EBFC" },
+    Kho: { color: "14523E", fill: C.sub },
+    "Đã xuất kho": { color: C.datTx, fill: C.datFill },
+  };
   rows.forEach((d, ri) => {
     const z = ri % 2 === 1;
     out.push(
@@ -527,6 +595,8 @@ function sheetChiTiet(b: BanChot, rows: DongThang[]): XSheet {
             return { v, s: d.nhom === "ton" && idx >= 3 ? st(bs, { color: C.quaTx, fill: C.quaFill, b: true }) : d.nhom === "ton" && idx === 2 ? st(bs, { color: C.choTx, fill: C.choFill }) : bs };
           }
           default:
+            if (c.key === "bo_phan" || c.key === "gd") return { v, s: st(bs, { ...(BP_TONE[d.bo_phan] ?? {}), b: c.key === "bo_phan" }) };
+            if (c.key === "id") return { v, s: st(bs, { b: true }) };
             return { v, s: bs };
         }
       }),
@@ -537,10 +607,12 @@ function sheetChiTiet(b: BanChot, rows: DongThang[]): XSheet {
     rows: out,
     merges,
     widths: COT_CHI_TIET.map((c) => c.w),
-    heights: { 0: 22, 2: 32 },
+    heights: { 0: 22, 2: 44 },
     freeze: { row: 3, col: 2 },
     autoFilter: `A3:${colName(NC - 1)}${Math.max(3, rows.length + 3)}`,
     tabColor: "0F5C8C",
+    gridlines: false,
+    print: { landscape: true, titleRows: [3, 3] },
   };
 }
 
@@ -601,7 +673,7 @@ function sheetHuongDan(b: BanChot): XSheet {
     out.push([tx(c.nhom_cot, C.sub, { b: true, color: C.title }), tx(c.label, undefined, { b: true }), tx(c.mo_ta, undefined, { wrap: true }), tx("")]);
     cao(c.mo_ta, 92);
   }
-  return { name: "Hướng dẫn", rows: out, merges, widths: [18, 26, 70, 30], heights, tabColor: "86868B" };
+  return { name: "Hướng dẫn", rows: out, merges, widths: [18, 26, 70, 30], heights, tabColor: "86868B", gridlines: false, print: { fitWidth: true } };
 }
 
 export async function taiExcelKpiThang(b: BanChot): Promise<Blob> {

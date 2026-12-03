@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 03/12/2026 — v1.194: BC KPIs tháng — làm đẹp file Excel
+
+- Yêu cầu (nguyên văn): "thiếu tô màu và làm đẹp báo cáo"
+- Kiểm tra: mở file v1.193 bằng Excel thật trên máy — màu nền, viền, định dạng % vẫn có; có thể người dùng xem bằng trình xem không hỗ trợ đủ hoặc thấy chưa đủ đẹp
+  (mở: hỏi lại người dùng xem file bằng ứng dụng nào).
+- Đã làm: Tổng quan thêm 7 ô KPI lớn đầu trang (3 ô tỷ lệ Admin / NV / Kho tô xanh-cam-đỏ theo mức đạt, 4 ô Kho xuất / Tồn / Tồn >7 ngày / >30 ngày);
+  thanh dữ liệu (data bar) trong ô cột Tổng tồn, SL xử lý Admin, Tổng xét NV; ẩn lưới ô mọi sheet; Data chi tiết: sọc dòng đậm hơn, tô màu cột Giai đoạn / Bộ phận
+  theo bộ phận, mã linh kiện in đậm, nới cột Miền / Mã yêu cầu, dòng tiêu đề cao hơn; trang in ngang, vừa 1 trang ngang, lặp dòng tiêu đề.
+  Bộ ghi `lib/xlsxStyled.ts` thêm `gridlines`, `dataBars`, `print`.
+- Kiểm thử: typecheck + build; dựng file từ bản chốt local, mở bằng Excel 16 thật và chụp từng sheet (ô KPI, thanh dữ liệu, màu cột KPI hiện đúng).
+
 ## 03/12/2026 — v1.193: BC KPIs tháng — mốc chốt tháng đang chạy = đúng lúc bấm
 
 - Yêu cầu (nguyên văn, trả lời câu hỏi mở ở v1.192 "00:00 đầu ngày tải hay tới lúc bấm?"): "Tính tới lúc bấm"
