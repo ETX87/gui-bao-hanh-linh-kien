@@ -37,6 +37,12 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   → KTV xác nhận đã nhận (hoặc báo không nhận được); phiếu trả tự đóng sau 14 ngày.
 ```
 
+- **Nhắc đơn sót khỏi phiếu trả** (v1.199): khi KTV có phiếu trả đang mở (Nháp / Chờ KT duyệt / KT đã duyệt chưa gửi) cùng loại đối trừ mà vẫn còn đơn
+  "chờ tạo phiếu trả" → (1) danh sách đơn chờ có nút "＋ Thêm vào TR-…" ở dòng nhóm KTV (phiếu KT đã duyệt chỉ hiện nhãn "⚠ đã duyệt KT");
+  (2) chi tiết phiếu hiện cảnh báo vàng liệt kê mã case còn sót (Admin BH có nút thêm; KT / Kho thấy hướng dẫn đẩy ngược);
+  (3) Admin BH bấm "Gửi duyệt kế toán" thì hỏi: Thêm N đơn rồi gửi / Bỏ qua, gửi duyệt / Huỷ. Chỉ nhắc, không chặn. Khách lẻ / đối tác không nhắc.
+  Phiếu đã gửi thì không thêm được trên app.
+
 - **9 nhóm giai đoạn** (gom 21 giai đoạn chi tiết): Đơn nháp · Chờ tiếp nhận · Đã tiếp nhận · Đang sửa chữa · Chờ gửi trả · Đang gửi trả ·
   Đã kết thúc · Đã huỷ · Bị từ chối. Định nghĩa ở `NHOM_GD` (frontend `lib/constants.ts` = backend `routes/traCuu.ts`, sửa cùng lúc).
 - **Ưu tiên linh kiện đã đặt** (v1.150): chọn mã case khi thêm / sửa đơn → các linh kiện đã đặt cho case đó bên app Đặt linh kiện (trừ đơn

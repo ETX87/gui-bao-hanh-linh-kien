@@ -8007,3 +8007,16 @@ Nguyên văn: "Cách A" (chọn cách chấm KPI Admin BH theo từng bước nh
 - Menu: xoá mục `/bao-cao-kpi` ở `layout/routes.ts`, xoá `screens/shared/BaoCaoKpi.tsx`; `App.tsx` cho `/bao-cao-kpi` mở `BaoCaoKpiThangScreen`. `routes/baoCaoKpi.ts` + `lib/baoCaoKpi.ts` còn giữ.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` v1.198 (local tháng 10: 29/33 = 87,9% khớp Báo cáo BO).
 
+## Phiếu trả — nhắc đơn cùng KTV còn sót ngoài phiếu đang mở (03/12/2026) — v1.199
+
+- Nguyên văn NV: "a ơi cái ca bơm mã này SC2611120669 e đã lên đơn misa chung với đơn này TR-001153 rồi nhưng quên không add ca này vô phiếu, nên nó vẫn ở phần chờ lên đơn, a xem thêm ca này vô đơn TR-001153 trên app giúp em được không"
+  · chủ hệ thống: "có giải pháp gì nếu sau này lại bị không bạn?" → đề xuất Lớp A (hỏi khi Gửi duyệt) + Lớp B (nút ở danh sách chờ) + Lớp C (KT đối chiếu, chưa làm) → "Đồng ý, làm luôn".
+- Nguyên nhân gốc: lên đơn MISA và chọn đơn vào phiếu trên app là 2 việc tách rời; app không nhắc khi KTV còn đơn chờ cùng loại.
+- Đã chốt: "phiếu mở" = `nhap` / `cho_ke_toan_duyet` / `da_duyet_ke_toan` (`PHIEU_MO_STATES`, `routes/phieuTra.ts`), cùng `ktv_nhan` + `loai_doi_tru`.
+  Chỉ NHẮC, không chặn (có ca cố ý để phiếu sau). Khách lẻ / đối tác không nhắc (khách lẻ khác nhau không gộp). Phiếu KT đã duyệt: không thêm trực tiếp
+  (giữ luật sửa tới khi KT duyệt) — nhắc KT / Kho đẩy ngược. Phiếu đã gửi: app không thêm được (giữ nguyên).
+- API: `GET /phieu-tra/san-sang` thêm cột `phieu_mo` = "TR-xxx|trang_thai"; `GET /phieu-tra/:id/con-sot` (Admin BH / KT / Kho / qtri) → `{ don_vi: [{id, case_id, …}] }`.
+- FE: `adminbh/PhieuTra.tsx` (groupAction: nút "＋ Thêm vào TR-…" / nhãn "⚠ đã duyệt KT"), `shared/PhieuTraDetailModal.tsx` (Banner vàng + hộp hỏi khi Gửi duyệt).
+- Dữ liệu thật: TR-001153 = `da_gui`, DH-009202-1 (SC2611120669) cùng KTV + Đổi trả còn chờ — gắn tay **mở**, chờ chủ hệ thống.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.199.
+

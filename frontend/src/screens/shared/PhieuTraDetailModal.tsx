@@ -149,6 +149,9 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
   const [doiLk, setDoiLk] = useState<ReturnUnit | null>(null);
   const [dayNguoc, setDayNguoc] = useState<"kho" | "ke_toan" | null>(null);
   const [lyDoDayNguoc, setLyDoDayNguoc] = useState("");
+  // 03/12/2026 (v1.199): don cung KTV + cung loai doi tru con sot o "cho tao phieu tra" (vu SC2611120669 quen add vao TR-001153).
+  const [conSot, setConSot] = useState<ConSot[]>([]);
+  const [hoiSot, setHoiSot] = useState(false);
 
   const load = () =>
     api.get<DetailResponse>(`/phieu-tra/${traId}`).then((r) => {
@@ -156,6 +159,9 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
       setMaDonHang(r.phieu_tra.ma_don_hang || "");
       setMaMisa(r.phieu_tra.ma_misa || "");
       setMaVanDon(r.phieu_tra.ma_van_don || "");
+      if (!isPureKtv(user) && ["nhap", "cho_ke_toan_duyet", "da_duyet_ke_toan"].includes(r.phieu_tra.trang_thai))
+        api.get<{ don_vi: ConSot[] }>(`/phieu-tra/${traId}/con-sot`).then((x) => setConSot(x.don_vi)).catch(() => setConSot([]));
+      else setConSot([]);
     });
   useEffect(() => {
     load();
@@ -203,7 +209,21 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
 
   const luuMisaKT = () => run(async () => { await api.post(`/phieu-tra/${traId}/ma-misa`, { ma_misa: maMisa }); toast("Đã lưu mã MISA.", "ok"); });
   const saveCodes = () => run(async () => { await api.patch(`/phieu-tra/${traId}`, { ma_don_hang: maDonHang, ma_misa: maMisa, ma_van_don: maVanDon }); toast("Đã lưu mã.", "ok"); });
-  const guiDuyet = () => run(async () => { await api.patch(`/phieu-tra/${traId}`, { ma_don_hang: maDonHang, ma_misa: maMisa, ma_van_don: maVanDon }); await api.post(`/phieu-tra/${traId}/gui-duyet`); toast("Đã gửi duyệt kế toán.", "ok"); });
+  const guiDuyetThat = (themIds: string[]) =>
+    run(async () => {
+      await api.patch(`/phieu-tra/${traId}`, { ma_don_hang: maDonHang, ma_misa: maMisa, ma_van_don: maVanDon });
+      if (themIds.length) await api.post(`/phieu-tra/${traId}/don-vi`, { unit_ids: themIds });
+      await api.post(`/phieu-tra/${traId}/gui-duyet`);
+      setHoiSot(false);
+      toast(themIds.length ? `Đã thêm ${themIds.length} đơn và gửi duyệt kế toán.` : "Đã gửi duyệt kế toán.", "ok");
+    });
+  // Con don cung KTV chua len phieu -> hoi truoc khi gui duyet (nhac, khong chan).
+  const guiDuyet = () => (conSot.length ? setHoiSot(true) : guiDuyetThat([]));
+  const themConSot = () =>
+    run(async () => {
+      const r = await api.post<{ ok: number; loi: { id: string; error: string }[] }>(`/phieu-tra/${traId}/don-vi`, { unit_ids: conSot.map((u) => u.id) });
+      toast(`Đã thêm ${r.ok} đơn vào phiếu${r.loi.length ? ` · ${r.loi.length} đơn không thêm được` : ""}.`, r.loi.length ? "error" : "ok");
+    });
   const huyGuiDuyet = () => run(async () => { await api.post(`/phieu-tra/${traId}/huy-gui-duyet`); toast("Đã huỷ gửi duyệt.", "ok"); });
   const tachDonVi = (unitId: string) => {
     if (!confirm(`Bỏ đơn ${unitId} khỏi phiếu? Đơn sẽ quay lại danh sách chờ tạo phiếu trả.`)) return;
@@ -364,6 +384,22 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
             </>
           }
         >
+          {hoiSot && (
+            <div className="rounded-lg border border-[var(--amber-500)] bg-[var(--amber-100)] p-3 space-y-2">
+              <p className="text-sm font-semibold text-[var(--ink)]">
+                KTV này còn {conSot.length} đơn cùng loại đang chờ lên phiếu trả: {conSotText(conSot)}. Nếu đã lên chung đơn MISA thì thêm vào phiếu này trước khi gửi duyệt.
+              </p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Btn onClick={() => setHoiSot(false)}>Huỷ</Btn>
+                <Btn variant="secondary" disabled={busy} onClick={() => guiDuyetThat([])}>
+                  Bỏ qua, gửi duyệt
+                </Btn>
+                <Btn variant="primary" disabled={busy} onClick={() => guiDuyetThat(conSot.map((u) => u.id))}>
+                  ＋ Thêm {conSot.length} đơn rồi gửi duyệt
+                </Btn>
+              </div>
+            </div>
+          )}
           {dayNguoc && (
             <div className="rounded-lg border border-[var(--red-500)] bg-[var(--red-100)] p-3 space-y-2">
               <p className="text-sm font-semibold text-[var(--ink)]">
@@ -466,6 +502,25 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
           {t.ly_do_day_nguoc && isNhap && (
             <Banner tone="red">
               ↩ {t.day_nguoc_vai_tro === "kho" ? "Kho" : "Kế toán"} đẩy ngược phiếu (lên nhầm): {t.ly_do_day_nguoc} · <UserName email={t.day_nguoc_boi} /> · {fmtDate(t.day_nguoc_luc)}
+            </Banner>
+          )}
+          {conSot.length > 0 && !hoiSot && (
+            <Banner tone="amber">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="flex-1 min-w-[200px]">
+                  ⚠ KTV này còn {conSot.length} đơn cùng loại đang chờ lên phiếu trả: {conSotText(conSot)}.{" "}
+                  {canEdit
+                    ? "Đã lên chung đơn MISA thì thêm vào phiếu này."
+                    : t.trang_thai === "da_duyet_ke_toan"
+                      ? "Nếu đã lên chung đơn MISA: Kế toán / Kho bấm \"Huỷ duyệt / trả lại Admin BH\" để Admin BH thêm vào trước khi gửi hàng."
+                      : "Báo Admin BH thêm vào phiếu nếu đã lên chung đơn MISA."}
+                </span>
+                {canEdit && (
+                  <Btn size="sm" variant="primary" disabled={busy} onClick={themConSot}>
+                    ＋ Thêm {conSot.length} đơn vào phiếu
+                  </Btn>
+                )}
+              </span>
             </Banner>
           )}
           {t.ly_do_tu_choi_kt && <Banner tone={isNhap ? "red" : "amber"}>{isNhap ? "↩ Kế toán từ chối, trả lại Admin BH xử lý" : "Kế toán từ chối lần trước"}: {t.ly_do_tu_choi_kt}</Banner>}
@@ -604,6 +659,13 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
     </>
   );
 }
+
+interface ConSot {
+  id: string;
+  case_id: string | null;
+}
+const conSotText = (us: ConSot[]) =>
+  us.slice(0, 5).map((u) => (u.case_id ? `${u.case_id} (${u.id})` : u.id)).join(", ") + (us.length > 5 ? ` +${us.length - 5}` : "");
 
 // Them don vi san sang gom vao phieu (cung KTV nhan + cung loai doi tru) - 19/10/2026.
 function ThemDonModal({ traId, onClose, onDone }: { traId: string; onClose: () => void; onDone: () => void }) {

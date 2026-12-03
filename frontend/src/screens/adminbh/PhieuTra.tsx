@@ -97,6 +97,21 @@ export function AdminPhieuTraScreen({ user }: { user: AppUser }) {
     }
   };
 
+  // 03/12/2026 (v1.199): don con sot - cung KTV + cung loai doi tru da co phieu tra dang mo -> them thang vao phieu do.
+  const themVaoPhieu = async (traId: string, ids: string[]) => {
+    setBusy(true);
+    try {
+      const r = await api.post<{ ok: number; loi: { id: string; error: string }[] }>(`/phieu-tra/${traId}/don-vi`, { unit_ids: ids });
+      toast(`Đã thêm ${r.ok} đơn vào ${traId}${r.loi.length ? ` · ${r.loi.length} đơn không thêm được` : ""}.`, r.loi.length ? "error" : "ok");
+      afterChange();
+      setDetailId(traId);
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // "Tra xac cho doi tac" (chot 2026-09-08) - Admin go ten doi tac, sinh khoa ktv_nhan ao on dinh.
   const taoChoDoiTac = async () => {
     const ten = window.prompt("Tên đối tác nhận trả xác (vd: Công ty ABC):")?.trim();
@@ -175,10 +190,31 @@ export function AdminPhieuTraScreen({ user }: { user: AppUser }) {
               groupAction={(key, us) => {
                 const ids = us.filter((u) => selected.has(u.id)).map((u) => u.id);
                 const dung = ids.length ? ids : us.map((u) => u.id);
+                // Phieu dang mo cua KTV nay (moi loai doi tru 1 phieu) -> nut them thang / nhan can day nguoc.
+                const mo = new Map<string, { tt: string; ids: string[] }>();
+                for (const u of us) {
+                  if (!u.phieu_mo) continue;
+                  const [pid, tt] = u.phieu_mo.split("|");
+                  if (!mo.has(pid)) mo.set(pid, { tt, ids: [] });
+                  if (!ids.length || selected.has(u.id)) mo.get(pid)!.ids.push(u.id);
+                }
                 return (
+                  <>
+                  {[...mo.entries()].map(([pid, m]) =>
+                    m.tt === "da_duyet_ke_toan" ? (
+                      <span key={pid} title={`${pid} đã được Kế toán duyệt, chưa gửi. Nếu các đơn này đã lên chung đơn MISA: Kế toán / Kho trả phiếu về Admin BH rồi thêm vào.`}>
+                        <Badge tone="amber">⚠ {pid} đã duyệt KT</Badge>
+                      </span>
+                    ) : m.ids.length ? (
+                      <Btn key={pid} size="sm" variant="secondary" disabled={busy} onClick={() => themVaoPhieu(pid, m.ids)} title={`KTV này đang có phiếu ${pid} (${TRANG_THAI_PHIEU_TRA_LABELS[m.tt] || m.tt}) — thêm đơn vào phiếu đó thay vì tạo phiếu mới`}>
+                        ＋ Thêm vào {pid} ({m.ids.length})
+                      </Btn>
+                    ) : null,
+                  )}
                   <Btn size="sm" variant="primary" disabled={busy} onClick={() => taoPhieu(dung)} title={`Tạo phiếu trả cho ${key === KHACH_LE_KEY ? "Khách lẻ" : displayName(key)}`}>
                     Tạo phiếu ({dung.length}{ids.length ? " đã chọn" : " đơn"})
                   </Btn>
+                  </>
                 );
               }}
             />

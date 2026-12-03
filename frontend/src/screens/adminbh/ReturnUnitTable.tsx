@@ -15,6 +15,7 @@ import type { DonVi } from "../../lib/types";
 export interface ReturnUnit extends DonVi {
   ktv_key?: string;
   odoo_id?: number | null;
+  phieu_mo?: string | null; // "TR-xxx|trang_thai" - phieu tra dang mo cung KTV + loai doi tru (GET /san-sang, v1.199)
 }
 
 export function nguoiNhanLabel(key: string): ReactNode {

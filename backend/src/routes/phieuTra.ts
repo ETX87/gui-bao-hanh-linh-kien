@@ -62,13 +62,22 @@ const UNIT_COLS = `u.id, u.parent_id, u.so_thu_tu, u.trang_thai, u.loai_doi_tru,
   p.case_id, p.ma_lk, p.mo_ta_loi, p.mien, p.phieu_gui_id, p.odoo_id, p.nguon_tao, p.ten_khach_hang,
   (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang`;
 
+// 03/12/2026 (v1.199): phieu tra "dang mo" cung KTV + cung loai doi tru - de nhac Admin BH them don con sot
+// (vu SC2611120669: len don MISA chung voi TR-001153 nhung quen add vao phieu tren app). Khach le / doi tac
+// khong nhac (khach le khac nhau khong gop chung 1 phieu).
+const PHIEU_MO_STATES = ["nhap", "cho_ke_toan_duyet", "da_duyet_ke_toan"];
+const PHIEU_MO_SQL = `(SELECT t.id || '|' || t.trang_thai FROM phieu_tra_bh t
+   WHERE t.ktv_nhan = g.nguoi_tao AND t.loai_doi_tru = COALESCE(u.loai_doi_tru, 'doi_tra')
+     AND t.trang_thai IN (${PHIEU_MO_STATES.map((s) => `'${s}'`).join(",")})
+   ORDER BY CASE t.trang_thai WHEN 'nhap' THEN 0 WHEN 'cho_ke_toan_duyet' THEN 1 ELSE 2 END, t.created_at DESC LIMIT 1)`;
+
 // GET /api/phieu-tra/san-sang - don vi san sang gom (chua thuoc phieu tra nao). Loc/tim lam tren may
-// (hang doi bi chan boi buoc "xac nhan hoan tat" nen khong lon).
+// (hang doi bi chan boi buoc "xac nhan hoan tat" nen khong lon). phieu_mo = "TR-xxx|trang_thai" (xem tren).
 phieuTra.get("/san-sang", async (c) => {
   if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
   const ms = mienScope(c.get("user"), "p");
   const { results } = await c.env.DB.prepare(
-    `SELECT ${UNIT_COLS}, COALESCE(g.nguoi_tao, ?) as ktv_key
+    `SELECT ${UNIT_COLS}, COALESCE(g.nguoi_tao, ?) as ktv_key, ${PHIEU_MO_SQL} AS phieu_mo
      FROM phieu_sua_chua_bh_ct u
      JOIN phieu_sua_chua_bh p ON p.id = u.parent_id
      LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
@@ -412,6 +421,27 @@ phieuTra.get("/:id/co-the-them", async (c) => {
      ORDER BY ktv_key, u.updated_at`,
   )
     .bind(KHACH_LE_KEY, t.loai_doi_tru, ...(doiTac ? [] : [KHACH_LE_KEY, t.ktv_nhan]), ...ms.binds)
+    .all();
+  return c.json({ don_vi: results });
+});
+
+// GET /api/phieu-tra/:id/con-sot (03/12/2026, v1.199) - don cung KTV + cung loai doi tru con nam o "cho tao phieu
+// tra" trong khi phieu nay dang mo (nhap / cho KT duyet / KT da duyet chua gui) -> man chi tiet hien canh bao,
+// Admin BH bam "Gui duyet" thi hoi them luon. Khach le / doi tac: tra rong. Admin BH, Ke toan, Kho deu xem duoc.
+phieuTra.get("/:id/con-sot", async (c) => {
+  const u0 = c.get("user");
+  if (!(u0.la_admin_bh || u0.la_ke_toan || u0.la_kho || u0.la_qtri)) return c.json({ error: "FORBIDDEN" }, 403);
+  const id = c.req.param("id");
+  const t = await c.env.DB.prepare("SELECT ktv_nhan, loai_doi_tru, trang_thai FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ ktv_nhan: string; loai_doi_tru: string; trang_thai: string }>();
+  if (!t) return c.json({ error: "NOT_FOUND" }, 404);
+  if (!PHIEU_MO_STATES.includes(t.trang_thai) || t.ktv_nhan === KHACH_LE_KEY || t.ktv_nhan.startsWith(DOI_TAC_PREFIX)) return c.json({ don_vi: [] });
+  const { results } = await c.env.DB.prepare(
+    `SELECT u.id, u.updated_at, p.case_id, p.ma_lk, u.ma_lk_nhan, u.ma_lk_thuc_te
+     FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
+     WHERE u.trang_thai = 'san_sang_gom_phieu_tra' AND u.phieu_tra_id IS NULL AND COALESCE(u.loai_doi_tru, 'doi_tra') = ? AND g.nguoi_tao = ?
+     ORDER BY u.updated_at LIMIT 200`,
+  )
+    .bind(t.loai_doi_tru, t.ktv_nhan)
     .all();
   return c.json({ don_vi: results });
 });

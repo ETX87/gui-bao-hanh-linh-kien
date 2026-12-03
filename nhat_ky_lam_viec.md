@@ -3,6 +3,18 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 03/12/2026 — v1.199: Phiếu trả — nhắc đơn cùng KTV còn sót ngoài phiếu
+
+- Yêu cầu (nguyên văn, chuyển lời NV): "a ơi cái ca bơm mã này SC2611120669 e đã lên đơn misa chung với đơn này TR-001153 rồi nhưng quên không add ca này vô phiếu, nên nó vẫn ở phần chờ lên đơn, a xem thêm ca này vô đơn TR-001153 trên app giúp em được không" => "có giải pháp gì nếu sau này lại bị không bạn?" · "Đồng ý, làm luôn" (Lớp A + B).
+- Tra dữ liệu thật (chỉ đọc): TR-001153 đã ở trạng thái Đã gửi (18 đơn vị); ca SC2611120669 = đơn vị DH-009202-1, cùng KTV, cùng loại Đổi trả, vẫn chờ tạo phiếu trả.
+  Phiếu đã gửi nên app không thêm được — gắn tay vào TR-001153 là việc ghi D1 thật, **mở** (chờ chủ hệ thống quyết).
+- Đã làm: BE `GET /phieu-tra/san-sang` trả thêm `phieu_mo` (phiếu mở cùng KTV + loại đối trừ); `GET /phieu-tra/:id/con-sot` (Admin BH / KT / Kho) liệt kê đơn còn sót.
+  FE: nút "＋ Thêm vào TR-…" ở dòng nhóm KTV màn Đơn chờ tạo phiếu (phiếu KT đã duyệt → nhãn "⚠ đã duyệt KT"); cảnh báo vàng trong chi tiết phiếu trả
+  (Admin BH có nút thêm); bấm "Gửi duyệt kế toán" mà còn đơn sót → hỏi Thêm N đơn rồi gửi / Bỏ qua / Huỷ. Khách lẻ, đối tác không nhắc.
+- Kiểm thử: typecheck BE + FE, build; chạy local (dev-login): `san-sang` trả `phieu_mo` đúng; nút "Thêm vào TR-000102" hiện ở nhóm KTV; chi tiết TR-000102 hiện cảnh báo
+  4 đơn; Gửi duyệt hiện hộp hỏi; bấm "Thêm 4 đơn vào phiếu" → phiếu 5 đơn vị, nhật ký ghi, cảnh báo tắt; console không lỗi.
+- Việc còn dở: DH-009202-1 / TR-001153 (phiếu đã gửi) — chờ quyết định gắn tay hay tạo phiếu bổ sung.
+
 ## 03/12/2026 — v1.196: Đơn bảo hành — cột "Lý do huỷ / từ chối" trên bảng
 
 - Yêu cầu (nguyên văn, trả lời câu hỏi "Có cần thêm cột … vào bảng trên màn hình của tab Đơn huỷ / từ chối không?"): "Có, thêm cột"
