@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 03/12/2026 — v1.191: Báo cáo nhanh xác tồn chưa xử lý theo mốc tuổi × miền
+
+- Yêu cầu (nguyên văn): "1. Mục trả xác: thêm báo cáo nhanh số lượng xác tồn chưa xử lý (trả xác hoặc tiêu hủy thành công...) dưới 1 tháng,  trên 1 tháng, trên 2 tháng, lâu hơn 3 tháng, có thể ấn vào để xem ds chi tiết. phân theo miền và tổng"
+- Hiểu "chưa xử lý" theo luật đã chốt (v1.174): xác **chưa trả** = chờ gom + trong thùng nháp + chờ KT duyệt; đã trả (KT duyệt) hoặc có kết quả ngoài thùng
+  (tiêu huỷ, thất lạc, không có xác, trả ngoài, lưu kho) = đã xử lý. Tuổi = ngày lịch từ ngày phát sinh xác (không đổi).
+- Đã làm (tab "📊 Kiểm soát xác"): mốc cũ "1 – 3 tháng" tách thành "1 – 2 tháng" (30 – < 60 ngày) và "2 – 3 tháng" (60 – 90); thẻ số thành 5 ô (Tổng + 4 mốc);
+  thêm bảng Miền Bắc / Miền Nam / Chưa khai báo miền + dòng Tổng × 4 mốc + cột Tổng chưa xử lý; bấm ô → "Tất cả xác" lọc sẵn (tình trạng chưa trả + mốc + miền),
+  tải Excel ở đó. Cột "Mốc tồn" trong Excel theo 4 mốc. Link / bộ lọc cũ `moc=1_3t` tự đổi thành 2 mốc mới.
+- Kiểm thử: typecheck BE + FE, build. Chưa xem bằng tài khoản thật.
+
 ## 02/12/2026 — v1.190: Nhắc thùng trả xác chưa có mã EO — trên tab + popup khi vào app
 
 - Yêu cầu (nguyên văn, sau đề xuất nhắc riêng mã EO ở v1.189): "thêm vào tab + nhắc nhở popup khi vào app"

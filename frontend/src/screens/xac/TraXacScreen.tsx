@@ -134,7 +134,8 @@ const XAC_KEYS = [...XAC_DEFS.map((d) => d.key), "f_id", "f_case", "f_mota"];
 // 30/11/2026 (v1.174) "Kiểm soát xác / Đối chiếu tồn kho xác": danh sach TAT CA xac + tinh trang + moc ton (= BE routes/xac.ts TT_XAC / MOC_XAC).
 export const TT_XAC_LABEL: Record<string, string> = { cho_gom: "Chờ gom thùng", thung_nhap: "Trong thùng nháp", cho_kt: "Chờ KT duyệt", da_tra: "Đã trả xong", ngoai: "Đã xử lý khác" };
 const TT_XAC_TONE: Record<string, "amber" | "orange" | "blue" | "green" | "gray"> = { cho_gom: "amber", thung_nhap: "orange", cho_kt: "blue", da_tra: "green", ngoai: "gray" };
-export const MOC_XAC_LABEL: Record<string, string> = { duoi_1t: "Dưới 1 tháng", "1_3t": "1 – 3 tháng", tren_3t: "Trên 3 tháng" };
+export const MOC_XAC_LABEL: Record<string, string> = { duoi_1t: "Dưới 1 tháng", "1_2t": "1 – 2 tháng", "2_3t": "2 – 3 tháng", tren_3t: "Trên 3 tháng" };
+const mocCuaTuoi = (t: number) => (t < 30 ? "duoi_1t" : t < 60 ? "1_2t" : t <= 90 ? "2_3t" : "tren_3t"); // = BE MOC_XAC
 const TT_DEF: FilterDef = { key: "tt", label: "Tình trạng", kind: "map", labels: TT_XAC_LABEL };
 const MOC_DEF: FilterDef = { key: "moc", label: "Mốc tồn (xác chưa trả)", kind: "map", labels: MOC_XAC_LABEL, noneLabel: "Đã trả / xử lý khác" };
 const PS_DEF: FilterDef = { key: "ps", label: "Ngày phát sinh xác (từ → đến)", range: true };
@@ -238,7 +239,7 @@ function xacExportCols(nameOf: (m: string | null | undefined) => string, tatCa?:
         { header: "Tình trạng", value: (r) => TT_XAC_LABEL[r.tinh_trang || ""] || r.tinh_trang || "", width: 18 },
         { header: "Ngày phát sinh xác", value: (r) => (r.ngay_ps ? fmtDate(r.ngay_ps) : ""), width: 16 },
         { header: "Số ngày tồn", value: (r) => (chuaTra(r) ? (r.tuoi_ngay ?? "") : ""), width: 10 },
-        { header: "Mốc tồn", value: (r) => (!chuaTra(r) || r.tuoi_ngay == null ? "" : r.tuoi_ngay < 30 ? MOC_XAC_LABEL.duoi_1t : r.tuoi_ngay <= 90 ? MOC_XAC_LABEL["1_3t"] : MOC_XAC_LABEL.tren_3t), width: 14 },
+        { header: "Mốc tồn", value: (r) => (!chuaTra(r) || r.tuoi_ngay == null ? "" : MOC_XAC_LABEL[mocCuaTuoi(r.tuoi_ngay)]), width: 14 },
         { header: "Thùng trả xác", value: (r) => r.thung_xac_id, width: 14 },
         { header: "Mã EO", value: (r) => r.thung_eo, width: 14 },
         { header: "Gửi KT lúc", value: (r) => (r.thung_gui_kt ? fmtDate(r.thung_gui_kt) : ""), width: 16 },
@@ -1039,11 +1040,15 @@ function ThemXacModal({ thung, onClose, onDone }: { thung: ThungXac; onClose: ()
 // hãng, tốc độ kế toán duyệt xác tb (theo giờ làm việc). các số liệu đề có thể click vào để vào trực tiếp ds xác (filter theo danh sách đó), tải về
 // được theo ds filter để tiện đối soát". Backend: GET /api/tra-xac/kiem-soat; bam so -> tab "Tất cả xác" loc san (?tt= &moc= &doi_tac=).
 interface KiemSoatResp {
-  theo_tt: { tt: string; moc: string | null; n: number; sl: number }[];
+  theo_tt: { tt: string; moc: string | null; mien: string | null; n: number; sl: number }[];
   theo_doi_tac: { dt: string | null; chua_tra: number; cho_kt: number; da_tra: number; da_tra_30: number; tb_ngay_tra: number | null; lau_nhat: number | null }[];
   kt_duyet: { so_lan: number; tb_gio: number | null; lau_nhat_gio: number | null; so_lan_30: number; tb_gio_30: number | null; duyet: number; tra_lai: number };
 }
 const CHUA_TRA = "cho_gom,thung_nhap,cho_kt";
+const MOC_KEYS = ["duoi_1t", "1_2t", "2_3t", "tren_3t"] as const;
+const MOC_TONE: Record<string, "green" | "amber" | "orange" | "red"> = { duoi_1t: "green", "1_2t": "amber", "2_3t": "orange", tren_3t: "red" };
+const MOC_ICON: Record<string, string> = { duoi_1t: "🟢", "1_2t": "🟡", "2_3t": "🟠", tren_3t: "🔴" };
+const MIEN_ROWS: [string, string][] = [["MB", "Miền Bắc"], ["MN", "Miền Nam"], ["__none__", "Chưa khai báo miền"]];
 const boDau = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
 const fmtSo = (v: number | null | undefined, donVi: string) => (v == null ? "—" : `${String(v).replace(".", ",")} ${donVi}`);
 
@@ -1092,11 +1097,47 @@ function KiemSoatXac() {
   return (
     <div className="space-y-3">
       <Card className="p-3" title="♻️ Xác chưa trả đối tác">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           <StatCard label="Tổng xác chưa trả" value={chuaTra} tone="amber" icon="♻️" onClick={() => mo({ tt: CHUA_TRA })} />
-          <StatCard label="Dưới 1 tháng" value={moc("duoi_1t")} tone="green" icon="🟢" onClick={() => mo({ tt: CHUA_TRA, moc: "duoi_1t" })} />
-          <StatCard label="1 – 3 tháng" value={moc("1_3t")} tone="orange" icon="🟠" onClick={() => mo({ tt: CHUA_TRA, moc: "1_3t" })} />
-          <StatCard label="Trên 3 tháng" value={moc("tren_3t")} tone="red" icon="🔴" onClick={() => mo({ tt: CHUA_TRA, moc: "tren_3t" })} />
+          {MOC_KEYS.map((m) => (
+            <StatCard key={m} label={MOC_XAC_LABEL[m]} value={moc(m)} tone={MOC_TONE[m]} icon={MOC_ICON[m]} onClick={() => mo({ tt: CHUA_TRA, moc: m })} />
+          ))}
+        </div>
+        {/* v1.191: bao cao nhanh ton theo moc tuoi x mien + tong; bam o -> Tat ca xac loc san (tt chua tra + moc + mien). */}
+        <div className="mt-3 overflow-x-auto">
+          <table className="tbl w-full text-[13px]">
+            <thead>
+              <tr className="text-left text-[var(--ink-soft)] whitespace-nowrap">
+                <th>Miền</th>
+                {MOC_KEYS.map((m) => (
+                  <th key={m} className="text-right">{MOC_ICON[m]} {MOC_XAC_LABEL[m]}</th>
+                ))}
+                <th className="text-right">Tổng chưa xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MIEN_ROWS.map(([mv, ten]) => {
+                const cua = (r: KiemSoatResp["theo_tt"][number]) => (mv === "__none__" ? !r.mien : r.mien === mv);
+                const tong = dem((r) => cua(r) && !!r.moc);
+                return (
+                  <tr key={mv} className="whitespace-nowrap">
+                    <td className="font-semibold">{ten}</td>
+                    {MOC_KEYS.map((m) => (
+                      <td key={m} className="text-right"><SoLink n={dem((r) => cua(r) && r.moc === m)} q={{ tt: CHUA_TRA, moc: m, mien: mv }} tone={m === "tren_3t" ? "text-[var(--red-600)]" : undefined} /></td>
+                    ))}
+                    <td className="text-right"><SoLink n={tong} q={{ tt: CHUA_TRA, mien: mv }} /></td>
+                  </tr>
+                );
+              })}
+              <tr className="whitespace-nowrap border-t-2 border-[var(--line)] font-bold">
+                <td>Tổng</td>
+                {MOC_KEYS.map((m) => (
+                  <td key={m} className="text-right"><SoLink n={moc(m)} q={{ tt: CHUA_TRA, moc: m }} tone={m === "tren_3t" ? "text-[var(--red-600)]" : undefined} /></td>
+                ))}
+                <td className="text-right"><SoLink n={chuaTra} q={{ tt: CHUA_TRA }} /></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--ink-soft)]">
           <span>Trong đó: chờ gom thùng <SoLink n={tt("cho_gom")} q={{ tt: "cho_gom" }} /></span>
@@ -1196,7 +1237,8 @@ function XacTatCa({ user }: { user: AppUser }) {
   const init: Record<string, string> = {};
   for (const k of XAC_ALL_KEYS) {
     const v = query.get(k);
-    if (v) init[k] = v;
+    // v1.191: link / bo loc cu moc=1_3t -> 2 moc moi.
+    if (v) init[k] = k === "moc" ? v.replace("1_3t", "1_2t,2_3t") : v;
   }
   const khoa = JSON.stringify(init);
   const [openUnit, setOpenUnit] = useState<string | null>(null);

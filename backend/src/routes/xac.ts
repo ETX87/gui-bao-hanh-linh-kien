@@ -91,8 +91,9 @@ const XAC_ALL_FROM = `${xacFrom(XAC_ALL_U, XAC_ALL_D)} LEFT JOIN thung_xac_bh tx
 const TT_XAC = `(CASE WHEN x.thung_xac_id IS NULL THEN (CASE WHEN x.xac_tt IS NULL THEN 'cho_gom' ELSE 'ngoai' END)
   WHEN tx.trang_thai = 'da_duyet' THEN 'da_tra' WHEN tx.trang_thai = 'cho_ke_toan' THEN 'cho_kt' ELSE 'thung_nhap' END)`;
 const TUOI_XAC = "(julianday('now', '+7 hours') - julianday(x.ngay_ps))"; // so ngay lich tu khi phat sinh xac
-// Moc tuoi: duoi 1 thang (< 30 ngay) | 1 - 3 thang (30 - 90 ngay) | tren 3 thang (> 90 ngay); xac da tra / xu ly khac = NULL.
-const MOC_XAC = `(CASE WHEN ${TT_XAC} IN ('cho_gom','thung_nhap','cho_kt') THEN (CASE WHEN ${TUOI_XAC} < 30 THEN 'duoi_1t' WHEN ${TUOI_XAC} <= 90 THEN '1_3t' ELSE 'tren_3t' END) END)`;
+// Moc tuoi: duoi 1 thang (< 30 ngay) | 1 - 2 thang (30 - < 60) | 2 - 3 thang (60 - 90) | tren 3 thang (> 90 ngay); xac da tra / xu ly khac = NULL.
+// 03/12/2026 (v1.191): tach "1_3t" cu thanh 1_2t + 2_3t ("dưới 1 tháng, trên 1 tháng, trên 2 tháng, lâu hơn 3 tháng"); link cu moc=1_3t FE tu doi.
+const MOC_XAC = `(CASE WHEN ${TT_XAC} IN ('cho_gom','thung_nhap','cho_kt') THEN (CASE WHEN ${TUOI_XAC} < 30 THEN 'duoi_1t' WHEN ${TUOI_XAC} < 60 THEN '1_2t' WHEN ${TUOI_XAC} <= 90 THEN '2_3t' ELSE 'tren_3t' END) END)`;
 const LOC_ALL = { ...LOC_UNIT, tt: TT_XAC, moc: MOC_XAC, thung: "x.thung_xac_id" };
 const SORT_ALL: Record<string, string> = { ...SORT_UNIT, tt: TT_XAC, ps: "x.ngay_ps", tra: "tx.kt_luc", thung: "x.thung_xac_id" };
 
@@ -202,9 +203,10 @@ xac.get("/kiem-soat", async (c) => {
   const ms1 = mienScope(user, "t");
   const pvt = PV_SQL("t.doi_tac_id", pvXem);
   const [theoTt, theoDt, logs] = await Promise.all([
-    c.env.DB.prepare(`SELECT tt, moc, COUNT(*) AS n, SUM(sl) AS sl FROM (SELECT ${TT_XAC} AS tt, ${MOC_XAC} AS moc, x.so_luong AS sl ${where}) GROUP BY tt, moc`)
+    // v1.191: them mien (MB / MN / NULL = chua khai bao) cho bang "ton theo moc x mien".
+    c.env.DB.prepare(`SELECT tt, moc, mien, COUNT(*) AS n, SUM(sl) AS sl FROM (SELECT ${TT_XAC} AS tt, ${MOC_XAC} AS moc, NULLIF(x.mien, '') AS mien, x.so_luong AS sl ${where}) GROUP BY tt, moc, mien`)
       .bind(...binds)
-      .all<{ tt: string; moc: string | null; n: number; sl: number }>(),
+      .all<{ tt: string; moc: string | null; mien: string | null; n: number; sl: number }>(),
     // Theo hang / doi tac: chua tra, cho KT, da tra; TB so ngay (lich) tu phat sinh xac -> KT duyet thung; xac chua tra lau nhat.
     c.env.DB.prepare(
       `SELECT dt, SUM(tt IN ${CHUA}) AS chua_tra, SUM(tt = 'cho_kt') AS cho_kt, SUM(tt = 'da_tra') AS da_tra,

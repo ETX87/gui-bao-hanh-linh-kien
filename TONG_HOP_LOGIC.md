@@ -137,7 +137,7 @@ luật thùng mới vào thùng (có sẵn hoặc tạo mới), ghi kiện theo 
 **Kiểm soát xác / đối chiếu tồn kho xác** (v1.174, tab "📊 Kiểm soát xác" + "📋 Tất cả xác" — `GET /api/tra-xac/kiem-soat`, `/xac?nhom=tat_ca`):
 tình trạng xác = chờ gom (chưa thùng, chưa kết quả) · trong thùng nháp · chờ KT duyệt · đã trả (thùng KT duyệt) · xử lý khác (có kết quả ngoài thùng).
 "Chưa trả" = 3 trạng thái đầu; tuổi = số ngày lịch từ **ngày phát sinh xác** (đơn vị KTV gửi: Kho nhận thùng, không có thì lúc tạo đơn vị; xác sau sửa
-chữa: Admin xác nhận tiêu hao / Kho xuất LK); mốc < 30 ngày / 30 – 90 / > 90. Tốc độ trả theo đối tác = TB ngày phát sinh → KT duyệt thùng. Tốc độ KT
+chữa: Admin xác nhận tiêu hao / Kho xuất LK); mốc (v1.191) < 30 ngày / 30 – < 60 / 60 – 90 / > 90 (dưới 1 · 1 – 2 · 2 – 3 · trên 3 tháng; link cũ `moc=1_3t` tự đổi thành 2 mốc giữa). Bảng **tồn theo mốc × miền** (MB / MN / chưa khai báo + dòng Tổng) ở thẻ "Xác chưa trả đối tác": "chưa xử lý" = chưa trả (chờ gom + thùng nháp + chờ KT duyệt) — xác đã trả hoặc đã có kết quả ngoài (tiêu huỷ / thất lạc / không có xác / trả ngoài / lưu kho) là đã xử lý; bấm ô → Tất cả xác lọc `tt` + `moc` + `mien`. Tốc độ trả theo đối tác = TB ngày phát sinh → KT duyệt thùng. Tốc độ KT
 duyệt = TB **giờ làm việc** (bỏ Chủ nhật + chiều thứ 7 từ 12:00, `gioLamViecBetween`) mỗi lần gửi KT → KT duyệt / trả lại (bỏ "Huỷ gửi"). Phạm vi theo miền; vai trò Trả xác chỉ đối tác được gán.
 
 **Cảnh báo tồn trả xác** (v1.173, thẻ "Cảnh báo đơn tồn" — `lib/canhBao.ts`): "Xác tồn chưa vào thùng trả đối tác" (Admin BH, điều kiện = Xác chờ gom,

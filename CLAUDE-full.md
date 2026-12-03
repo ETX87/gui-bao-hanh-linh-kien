@@ -7936,3 +7936,11 @@ Nguyên văn: "thêm vào tab + nhắc nhở popup khi vào app" (chọn từ đ
   Menu `/tra-xac` countKeys thêm khoá này. `screens/xac/NhacMaEo.tsx` (theo mẫu `CanhBaoTon7Ngay`): sessionStorage `nhac_ma_eo_da_xem:<email>`,
   chỉ `la_admin_bh || la_tra_xac` (Admin hệ thống thuần không bị popup — dùng Chế độ test để xem), tối đa 8 dòng, mở `ThungXacDetailModal`.
 - Mở: push / eOffice cho thùng chưa EO.
+
+## Báo cáo nhanh xác tồn theo mốc tuổi × miền (03/12/2026) — v1.191
+
+Nguyên văn: "1. Mục trả xác: thêm báo cáo nhanh số lượng xác tồn chưa xử lý (trả xác hoặc tiêu hủy thành công...) dưới 1 tháng,  trên 1 tháng, trên 2 tháng, lâu hơn 3 tháng, có thể ấn vào để xem ds chi tiết. phân theo miền và tổng"
+- Chốt nghĩa "chưa xử lý" = `TT_XAC IN (cho_gom, thung_nhap, cho_kt)` (đúng luật v1.174); `ngoai` (tiêu huỷ…) + `da_tra` = đã xử lý.
+- BE `routes/xac.ts`: `MOC_XAC` 4 giá trị `duoi_1t` (< 30) · `1_2t` (< 60) · `2_3t` (≤ 90) · `tren_3t`; `/kiem-soat` `theo_tt` group thêm `mien` (NULL = chưa khai báo).
+- FE `KiemSoatXac`: `MOC_KEYS` / `MOC_TONE` / `MOC_ICON` / `MIEN_ROWS`, bảng mốc × miền, ô bấm `mo({ tt, moc, mien })` (`mien=__none__` = trống). `mocCuaTuoi` = bản sao FE của `MOC_XAC`
+  (Excel). `XacTatCa` đổi `moc=1_3t` → `1_2t,2_3t` (tương thích link cũ).
