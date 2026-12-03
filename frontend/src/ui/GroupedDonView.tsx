@@ -74,6 +74,8 @@ export interface GroupRow {
   ngayMua?: string | null;
   ngaySx?: string | null;
   moTa?: string | null;
+  // 03/12/2026: cot "Lý do huỷ / từ chối" - chi hien khi co dong truyen lyDo (khac undefined; null = o trong).
+  lyDo?: ReactNode;
   status?: ReactNode;
   sla?: ReactNode;
   actions?: ReactNode; // nut thao tac tren dong (tu chan click lan len dong)
@@ -278,6 +280,7 @@ export function GroupedDonView({
                         </div>
                         )}
                         {r.moTa && <p className="mt-1 truncate text-xs text-[var(--ink-body)]">{r.moTa}</p>}
+                        {r.lyDo ? <div className="mt-1 text-xs">{r.lyDo}</div> : null}
                         {r.actions && (
                           <div className="mt-1.5 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
                             {r.actions}
@@ -295,7 +298,8 @@ export function GroupedDonView({
     );
   }
 
-  const nCols = (hasSelect ? 1 : 0) + (xac ? 7 : 11) + (rows.some((r) => r.actions) ? 1 : 0);
+  const hasLyDo = !xac && rows.some((r) => r.lyDo !== undefined);
+  const nCols = (hasSelect ? 1 : 0) + (xac ? 7 : 11) + (hasLyDo ? 1 : 0) + (rows.some((r) => r.actions) ? 1 : 0);
   const hasActions = rows.some((r) => r.actions);
   return (
     <div>
@@ -325,6 +329,7 @@ export function GroupedDonView({
               <th>Ngày mua</th>
               <th>Ngày SX</th>
               <th>Mô tả lỗi</th>
+              {hasLyDo && <th>Lý do huỷ / từ chối</th>}
               <th>SLA</th>
                 </>
               )}
@@ -407,6 +412,11 @@ export function GroupedDonView({
                           <td className="max-w-[240px] truncate" title={r.moTa || undefined}>
                             <Dash v={r.moTa} />
                           </td>
+                          {hasLyDo && (
+                            <td>
+                              <Dash v={r.lyDo} />
+                            </td>
+                          )}
                           <td>
                             <Dash v={r.sla} />
                           </td>

@@ -7978,3 +7978,11 @@ Nguyên văn: "thiếu tô màu và làm đẹp báo cáo"
 - `allRowsSql` thêm 2 cột `ly_do_huy`, `ghi_chu_huy` (nhánh đơn vị: `u.ly_do_tu_choi`, `u.ghi_chu_huy`; nhánh đơn cha: `g.tu_choi_ly_do` khi thùng huỷ / đang bị
   từ chối, ghi chú NULL). Các nơi khác dùng `allRowsSql` (baoCaoNghen, viecGiaiTrinhCong) chọn cột riêng nên không ảnh hưởng.
 - FE `screens/quanly/TraCuu.tsx` `taiExcel`: thêm cột "Lý do huỷ / từ chối", "Ghi chú huỷ" sau "Hướng xử lý". Bảng trên màn chưa thêm cột (chỉ file tải).
+
+## Đơn bảo hành — cột "Lý do huỷ / từ chối" trên bảng (03/12/2026) — v1.196
+
+- Nguyên văn: "Có, thêm cột" (trả lời câu hỏi thêm cột lý do vào bảng tab Đơn huỷ / từ chối).
+- FE `TraCuu.tsx`: cột `lydo` (component `LyDoHuyCell`) chỉ ở `ketThuc` = `huy` / `hom_nay`; lọc `type: "multi"` `LY_DO_DEF` (key `ly_do`, giá trị lấy từ
+  `loc_only` → `LOC.ly_do = x.ly_do_huy`); `GroupRow.lyDo` cho chế độ nhóm — `GroupedDonView` chỉ hiện cột khi có dòng truyền `lyDo` (khác undefined).
+- BE `traCuu.ts`: `lyDoFilter()` riêng (không qua `eqFilters`) vì lý do thùng có thể chứa dấu phẩy: tách theo "," + khớp cả chuỗi nguyên; `__none__` = trống.
+  Sắp xếp `lydo`. Đã bỏ ý ban đầu lọc gõ chữ (không bỏ dấu được và trái luật "bộ lọc mặc định chọn nhiều").

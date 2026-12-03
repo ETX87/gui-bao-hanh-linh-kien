@@ -199,12 +199,14 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   NV (lượt đầu giao → nộp); Kho (KT duyệt gần nhất → gửi đầu). Đang chờ tại mốc = cột riêng, không vào tỷ lệ. AppSheet chỉ đếm.
 - **Tồn**: số ngày lịch từ về Kho → mốc, 5 mức (<1 · 1–3 · 3–7 · 7–30 · >30 ngày); bộ phận đang giữ suy từ giai đoạn tại mốc (Admin BH / KTV bổ sung / NV / Kế toán / Kho).
 
-## Màn Đơn bảo hành — tải Excel (v1.195)
+## Màn Đơn bảo hành — tải Excel + cột lý do huỷ (v1.195–v1.196)
 
 - Nút "⬇ Tải Excel" tải TOÀN BỘ danh sách đang lọc / sắp xếp của tab (mỗi lần 1000 dòng, tối đa 20.000).
 - Cột **Lý do huỷ / từ chối** + **Ghi chú huỷ**: đơn vị Admin BH chọn hướng "Huỷ đơn bảo hành" → lý do chọn từ danh mục + ghi chú tuỳ chọn
   (`phieu_sua_chua_bh_ct.ly_do_tu_choi`, `ghi_chu_huy`); đơn cha thuộc thùng bị huỷ / bị từ chối tiếp nhận → lý do huỷ / từ chối thùng
   (`phieu_gui_bh.tu_choi_ly_do`). Đơn không huỷ để trống.
+- Bảng trên màn (v1.196): tab **Đơn huỷ / từ chối** và **Đơn xong trong ngày** có cột "Lý do huỷ / từ chối" (lý do đậm đỏ, ghi chú huỷ dòng nhỏ dưới),
+  ở cả chế độ Danh sách lẫn Theo KTV / Theo linh kiện. Lọc chọn nhiều theo lý do (phía server, `?ly_do=`, có "Không có lý do"), sắp xếp theo lý do.
 
 ## 9. Tài liệu liên quan
 

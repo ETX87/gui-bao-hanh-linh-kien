@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { sqlQuaHanX } from "../lib/giaiTrinh";
 import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -6,7 +6,7 @@ import { loadUser } from "../middleware/loadUser";
 import { viewKhuVucEmailInSql } from "../lib/scope";
 import { parsePage } from "../lib/pagination";
 import { slaCutoffVn } from "../lib/sla";
-import { eqFilters, distinctOpts, timeFilter, slaFilter, joinF, textFilters, numFilters, sortParam } from "../lib/filters";
+import { NONE, eqFilters, distinctOpts, timeFilter, slaFilter, joinF, textFilters, numFilters, sortParam } from "../lib/filters";
 import { kwClause, tenOf, tenLkOf } from "../lib/search";
 import { GS_KTV_SUBQUERY } from "../lib/gs";
 import { mienScope } from "../lib/mien";
@@ -112,6 +112,20 @@ export function allRowsSql(scopeWhere: string, gd?: readonly string[]): string {
   return `(${units} UNION ALL ${parents}) x`;
 }
 
+// 03/12/2026: loc chon nhieu "Lý do huỷ / từ chối". Ly do thung la chu tu do (co the co dau phay) -> ngoai cac phan
+// tach theo "," con khop ca chuoi nguyen ven.
+function lyDoFilter(c: Context): { sql: string; binds: string[] } {
+  const raw = (c.req.query("ly_do") || "").trim();
+  if (!raw) return { sql: "", binds: [] };
+  const none = "(x.ly_do_huy IS NULL OR x.ly_do_huy = '')";
+  if (raw === NONE) return { sql: ` AND ${none}`, binds: [] };
+  const parts = raw.split(",").map((v) => v.trim()).filter(Boolean).slice(0, 60);
+  const vals = [...new Set([...parts.filter((v) => v !== NONE), ...(raw.includes(",") ? [raw] : [])])];
+  const cond = vals.length ? `x.ly_do_huy IN (${vals.map(() => "?").join(",")})` : "";
+  const coNone = parts.includes(NONE);
+  return { sql: cond ? (coNone ? ` AND (${cond} OR ${none})` : ` AND ${cond}`) : coNone ? ` AND ${none}` : "", binds: vals };
+}
+
 traCuu.get("/don-vi", async (c) => {
   const user = c.get("user");
   if (!(user.la_giam_sat || user.la_view || user.la_qtri || user.la_admin_bh)) return c.json({ error: "FORBIDDEN" }, 403);
@@ -169,7 +183,8 @@ traCuu.get("/don-vi", async (c) => {
     else if (btt === "trong_han") binds.push(...BUOC_DUNG, ...qh.binds);
   }
   // 21/10/2026: loc KTV gui / NV sua chua / huong xu ly / linh kien / mien.
-  const LOC = { ktv: "x.ktv", nv: "x.nguoi_sua_chua", huong_xu_ly: "x.huong_xu_ly", lk_a: "x.lk_a", lk_b: "x.lk_b", lk: "x.ma_lk", mien: "x.mien" };
+  const LOC = { ktv: "x.ktv", nv: "x.nguoi_sua_chua", huong_xu_ly: "x.huong_xu_ly", lk_a: "x.lk_a", lk_b: "x.lk_b", lk: "x.ma_lk", mien: "x.mien", ly_do: "x.ly_do_huy" };
+  const { ly_do: _lyDo, ...locEq } = LOC; // ly_do loc rieng (lyDoFilter)
   if (c.req.query("loc_only")) {
     if (ktGd) return c.json({ loc: await distinctOpts(c.env.DB, LOC, `FROM ${allRowsSql(scopeWhere, ktGd)} WHERE ${baseWhere}`, [...scopeBinds, ...scopeBinds, ...baseBinds]) });
     return c.json({ loc: await distinctOpts(c.env.DB, LOC, `FROM ${allRowsSql(scopeWhere)} WHERE 1=1`, [...scopeBinds, ...scopeBinds]) });
@@ -177,7 +192,8 @@ traCuu.get("/don-vi", async (c) => {
   // 01/11/2026: loc giai doan (frontend gui 1 giai doan hoac nhom "a,b,c" -> IN).
   // 13/11/2026 (bang kieu Excel): them loc chu / so theo tung cot.
   const f = joinF(
-    eqFilters(c, { ...LOC, giai_doan: "x.giai_doan" }),
+    eqFilters(c, { ...locEq, giai_doan: "x.giai_doan" }),
+    lyDoFilter(c),
     timeFilter(c, "x.created_at"),
     slaFilter(c, "x.buoc_tu"),
     textFilters(c, {
@@ -218,6 +234,7 @@ traCuu.get("/don-vi", async (c) => {
     nv: "COALESCE((SELECT us.ten FROM users us WHERE us.email = x.nguoi_sua_chua), x.nguoi_sua_chua, '')",
     huong: "COALESCE(x.huong_xu_ly,'')",
     mota: "COALESCE(x.mo_ta_loi,'')",
+    lydo: "COALESCE(x.ly_do_huy,'')",
     sl: "x.sl_dat",
     tao: "x.created_at",
     sla: "x.buoc_tu",

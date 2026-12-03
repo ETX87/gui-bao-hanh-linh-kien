@@ -93,9 +93,10 @@ function LechLkBadges({ r }: { r: TraCuuRow }) {
 const KTV_DEF: FilterDef = { key: "ktv", label: "KTV gửi", fmt: (v) => (v === KHACH_LE_KEY ? "Khách lẻ" : displayName(v)), noneLabel: "Khách lẻ" };
 const NV_DEF: FilterDef = { key: "nv", label: "NV sửa chữa", kind: "person", noneLabel: "Chưa gán" };
 const HUONG_DEF: FilterDef = { key: "huong_xu_ly", label: "Hướng xử lý", kind: "map", labels: HUONG_XU_LY_LABELS, noneLabel: "Chưa phân loại" };
+const LY_DO_DEF: FilterDef = { key: "ly_do", label: "Lý do huỷ / từ chối", noneLabel: "Không có lý do" };
 const MIEN_DEF: FilterDef = { key: "mien", label: "Miền", kind: "map", labels: { MB: "Miền Bắc", MN: "Miền Nam" }, noneLabel: "Chưa khai báo" };
 // Tham so loc gui len server (khop cac cot loc ben duoi).
-const FILTER_KEYS = ["f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "sl_tu", "sl_den", "khoang", "canh_bao"];
+const FILTER_KEYS = ["f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "ly_do", "sl_tu", "sl_den", "khoang", "canh_bao"];
 
 // 15/11/2026 (doi tac: "bộ lọc theo TỪNG BƯỚC ĐANG DỪNG"): loc theo buoc chi tiet + tinh trang SLA cua buoc.
 const BUOC_TT_DEF: FilterDef = {
@@ -121,6 +122,17 @@ function BuocCell({ r }: { r: TraCuuRow }) {
       <span className={`text-[11px] ${qua > 0 ? "font-bold text-[var(--red-700)]" : "text-[var(--ink-soft)]"}`}>
         {CHU_BUOC_LABEL[b.chu]} · {fmtGio(h)} / {b.sla}h{qua > 0 ? ` · quá ${fmtGio(qua)}` : ""}
       </span>
+    </span>
+  );
+}
+
+// 03/12/2026: ly do huy / tu choi (do dam) + ghi chu huy (dong nho ben duoi).
+function LyDoHuyCell({ r }: { r: TraCuuRow }) {
+  if (!r.ly_do_huy && !r.ghi_chu_huy) return <span className="text-[var(--ink-faint)]">—</span>;
+  return (
+    <span className="inline-flex flex-col leading-tight max-w-[260px]" title={[r.ly_do_huy, r.ghi_chu_huy && `Ghi chú: ${r.ghi_chu_huy}`].filter(Boolean).join(" — ")}>
+      <span className="text-xs font-semibold text-[var(--red-700)] truncate">{r.ly_do_huy || "—"}</span>
+      {r.ghi_chu_huy && <span className="text-[11px] text-[var(--ink-soft)] truncate">{r.ghi_chu_huy}</span>}
     </span>
   );
 }
@@ -227,6 +239,18 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
       sortKey: "huong",
       render: (r) => (r.huong_xu_ly ? HUONG_XU_LY_LABELS[r.huong_xu_ly] || r.huong_xu_ly : "—"),
     },
+    // 03/12/2026 ("Có, thêm cột"): tab Đơn huỷ / từ chối + Đơn xong trong ngày hiện lý do huỷ / từ chối (+ ghi chú huỷ dòng dưới).
+    ...(ketThuc === "huy" || ketThuc === "hom_nay"
+      ? [
+          {
+            key: "lydo",
+            header: "Lý do huỷ / từ chối",
+            filter: { type: "multi", def: LY_DO_DEF },
+            sortKey: "lydo",
+            render: (r: TraCuuRow) => <LyDoHuyCell r={r} />,
+          } as Column<TraCuuRow>,
+        ]
+      : []),
     { key: "nv", header: "NV sửa", filter: { type: "multi", def: NV_DEF }, sortKey: "nv", render: (r) => (r.nguoi_sua_chua ? <UserName email={r.nguoi_sua_chua} /> : "—") },
     { key: "mota", header: "Mô tả lỗi", filter: { type: "text", key: "f_mota", placeholder: "Từ trong mô tả…" }, sortKey: "mota", className: "max-w-[220px] truncate", render: (r) => r.mo_ta_loi },
     ...(ketThuc
@@ -309,6 +333,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
         ngayMua: r.ngay_mua,
         ngaySx: r.ngay_sx,
         moTa: r.mo_ta_loi,
+        ...(ketThuc === "huy" || ketThuc === "hom_nay" ? { lyDo: r.ly_do_huy || r.ghi_chu_huy ? <LyDoHuyCell r={r} /> : null } : {}),
         status: <NhomGdBadge gd={r.giai_doan} />,
         sla: ketThuc ? <span className="text-xs text-[var(--ink-soft)]">{fmtDate(r.buoc_tu || r.updated_at)}</span> : <SlaBadge since={r.buoc_tu || r.updated_at} gd={r.giai_doan} />,
         badge: r.loai === "parent" && r.so_luong > 1 ? <span className="text-xs text-[var(--ink-soft)]">×{r.so_luong}</span> : undefined,

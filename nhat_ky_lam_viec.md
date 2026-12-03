@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 03/12/2026 — v1.196: Đơn bảo hành — cột "Lý do huỷ / từ chối" trên bảng
+
+- Yêu cầu (nguyên văn, trả lời câu hỏi "Có cần thêm cột … vào bảng trên màn hình của tab Đơn huỷ / từ chối không?"): "Có, thêm cột"
+- Đã làm: tab Đơn huỷ / từ chối + Đơn xong trong ngày thêm cột "Lý do huỷ / từ chối" (lý do + ghi chú huỷ) ở chế độ Danh sách và nhóm Theo KTV /
+  Theo linh kiện (`GroupedDonView` thêm cột tuỳ chọn `lyDo`, có cả thẻ điện thoại); lọc chọn nhiều + sắp xếp phía server (`?ly_do=`, `sort=lydo`).
+  Lý do thùng là chữ tự do có thể chứa dấu phẩy → server khớp thêm cả chuỗi nguyên vẹn.
+- Kiểm thử: typecheck + build; chạy local (dev-login): API lọc 1 lý do / nhiều lý do / "Không có lý do" / danh sách giá trị lọc đúng; xem tab ở chế độ
+  Danh sách và Theo linh kiện thấy cột + ô lọc checkbox.
+
 ## 03/12/2026 — v1.195: Đơn bảo hành — file Excel thêm lý do huỷ / từ chối
 
 - Yêu cầu (nguyên văn, kèm ảnh tab "Đơn huỷ / từ chối"): "tải dữ liệu về thiếu lý do hủy/ lý do từ chối"
