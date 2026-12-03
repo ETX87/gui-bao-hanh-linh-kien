@@ -7,7 +7,7 @@
 
 - Yêu cầu (nguyên văn): "thiếu tô màu và làm đẹp báo cáo"
 - Kiểm tra: mở file v1.193 bằng Excel thật trên máy — màu nền, viền, định dạng % vẫn có; có thể người dùng xem bằng trình xem không hỗ trợ đủ hoặc thấy chưa đủ đẹp
-  (mở: hỏi lại người dùng xem file bằng ứng dụng nào).
+  (đã hỏi — người dùng trả lời: "Excel máy tính").
 - Đã làm: Tổng quan thêm 7 ô KPI lớn đầu trang (3 ô tỷ lệ Admin / NV / Kho tô xanh-cam-đỏ theo mức đạt, 4 ô Kho xuất / Tồn / Tồn >7 ngày / >30 ngày);
   thanh dữ liệu (data bar) trong ô cột Tổng tồn, SL xử lý Admin, Tổng xét NV; ẩn lưới ô mọi sheet; Data chi tiết: sọc dòng đậm hơn, tô màu cột Giai đoạn / Bộ phận
   theo bộ phận, mã linh kiện in đậm, nới cột Miền / Mã yêu cầu, dòng tiêu đề cao hơn; trang in ngang, vừa 1 trang ngang, lặp dòng tiêu đề.

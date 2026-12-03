@@ -7970,5 +7970,5 @@ Nguyên văn: "thiếu tô màu và làm đẹp báo cáo"
   `dataBars` (conditionalFormatting dataBar, sau mergeCells), `gridlines: false` (`showGridLines="0"`), `print` (pageSetUpPr fitToPage, pageSetup ngang,
   `_xlnm.Print_Titles`). Data chi tiết: `BP_TONE` tô cột gd / bo_phan, zebra `EEF5F1`.
 - Cách kiểm hình: Excel COM `Range.CopyPicture` → ChartObject → `Chart.Export` PNG từng sheet.
-- Mở: người dùng xem file bằng ứng dụng nào (Excel máy tính / điện thoại / trình xem trong Zalo…) — chưa hỏi.
+- Người dùng xem bằng: "Excel máy tính" (trả lời 03/12/2026). File thử mở bằng Excel 16 có màu → nghi tải nhầm menu "BC KPIs" cũ (Excel không tô màu) hoặc app PWA còn bản cũ trong bộ nhớ đệm.
 
