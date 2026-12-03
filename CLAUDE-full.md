@@ -8017,6 +8017,7 @@ Nguyên văn: "Cách A" (chọn cách chấm KPI Admin BH theo từng bước nh
   (giữ luật sửa tới khi KT duyệt) — nhắc KT / Kho đẩy ngược. Phiếu đã gửi: app không thêm được (giữ nguyên).
 - API: `GET /phieu-tra/san-sang` thêm cột `phieu_mo` = "TR-xxx|trang_thai"; `GET /phieu-tra/:id/con-sot` (Admin BH / KT / Kho / qtri) → `{ don_vi: [{id, case_id, …}] }`.
 - FE: `adminbh/PhieuTra.tsx` (groupAction: nút "＋ Thêm vào TR-…" / nhãn "⚠ đã duyệt KT"), `shared/PhieuTraDetailModal.tsx` (Banner vàng + hộp hỏi khi Gửi duyệt).
-- Dữ liệu thật: TR-001153 = `da_gui`, DH-009202-1 (SC2611120669) cùng KTV + Đổi trả còn chờ — gắn tay **mở**, chờ chủ hệ thống.
+- Dữ liệu thật: TR-001153 = `da_gui`, DH-009202-1 (SC2611120669) cùng KTV + Đổi trả còn chờ. Chủ hệ thống chốt "Gắn vào TR-001153" → đã UPDATE
+  `phieu_tra_id` (chặn bằng `phieu_tra_id IS NULL AND trang_thai='san_sang_gom_phieu_tra'`) + 2 log "Bổ sung đơn quên"; phiếu 18 → 19 đơn vị.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.199.
 

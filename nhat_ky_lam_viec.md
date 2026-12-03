@@ -13,7 +13,8 @@
   (Admin BH có nút thêm); bấm "Gửi duyệt kế toán" mà còn đơn sót → hỏi Thêm N đơn rồi gửi / Bỏ qua / Huỷ. Khách lẻ, đối tác không nhắc.
 - Kiểm thử: typecheck BE + FE, build; chạy local (dev-login): `san-sang` trả `phieu_mo` đúng; nút "Thêm vào TR-000102" hiện ở nhóm KTV; chi tiết TR-000102 hiện cảnh báo
   4 đơn; Gửi duyệt hiện hộp hỏi; bấm "Thêm 4 đơn vào phiếu" → phiếu 5 đơn vị, nhật ký ghi, cảnh báo tắt; console không lỗi.
-- Việc còn dở: DH-009202-1 / TR-001153 (phiếu đã gửi) — chờ quyết định gắn tay hay tạo phiếu bổ sung.
+- Xử lý dữ liệu (chủ hệ thống chốt nguyên văn: "Gắn vào TR-001153"): đã gắn DH-009202-1 (SC2611120669) vào TR-001153 trên D1 thật (có điều kiện chặn: chỉ khi
+  đơn chưa thuộc phiếu nào + còn chờ tạo phiếu), ghi 2 dòng nhật ký "Bổ sung đơn quên" (phiếu + đơn vị). Kiểm lại: TR-001153 có 19 đơn vị (trước 18).
 
 ## 03/12/2026 — v1.196: Đơn bảo hành — cột "Lý do huỷ / từ chối" trên bảng
 
