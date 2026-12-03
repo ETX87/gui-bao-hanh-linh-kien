@@ -7994,5 +7994,16 @@ Nguyên văn: "1. báo cáo kpis này đã tính rồi sao không hiện sẵn m
   `BangKpi` + `dongTheoMien` hiện bảng Admin (miền × người, có Không xét), NV (theo người), Kho (miền × người gửi) từ bản chốt. `kpiThang.ts` export `mienKey`, `nhomTheo`.
 - Lệch SLA Admin: `lib/baoCaoBo.ts` = từng việc riêng (`ad_noi_bo`, `ad_xac_nhan_sl`, `ad_phan_loai`, `ad_hoan_tat`…, mốc bắt đầu = lúc vào trạng thái chờ của việc đó,
   bỏ dòng AppSheet, tháng = lúc làm xong); `lib/baoCaoKpiThang.ts` / `baoCaoKpi.ts` = 1 khoảng gộp MIN(Kho nhận + 2h, Admin nhận) → rời tay Admin.
-  Chưa đổi — chờ người dùng chọn (mở).
+  Người dùng chọn "Cách A" → làm ở v1.198.
+
+## BC KPIs tháng — Admin theo từng việc, mốc SLA, bỏ menu BC KPIs cũ (03/12/2026) — v1.198
+
+Nguyên văn: "Cách A" (chọn cách chấm KPI Admin BH theo từng bước như Báo cáo BO) · "báo cáo thêm cột mốc sla đang so sánh" · "menu kpis và kpis tháng giống nhau, bỏ kpis"
+- BE `lib/baoCaoBo.ts`: tách `tinhCaBo(db, {tu, den})` (thu thập "ca" mọi vai trò) khỏi `tinhBaoCaoBo`; `Ca` thêm `tu` / `den`; export `Ca`, `TASK_BY_KEY`. Báo cáo BO không đổi số.
+- BE `lib/baoCaoKpiThang.ts`: `KPI_THANG_PHIEN_BAN = 2`; `admin_ca: CaAdmin[]` = ca vai trò admin của `tinhCaBo(r.tu, moc)` + miền (tra phieu_gui / phieu_sua_chua_bh /
+  đơn vị / phieu_tra / đề xuất→đơn vị) + `hanSla(tu)`; dòng đơn vị thêm `nv_tu`, `nv_han`, `kho_han`. `hanSla`: cộng 24h, nhảy qua trọn Chủ nhật (cùng luật `lib/sla.ts`).
+- FE `kpiThang.ts`: `moCaAd`, `demCa`, `VIEC_ADMIN` (nhãn + "tính từ → đến"), `MOC_SLA`; `sheetAdmin` mới (A/B/C/D, lọc ở D), `sheetAdminCu` cho bản chốt phiên bản 1;
+  Tổng quan dùng `demCa`; Data chi tiết bỏ `ad_gio` / `ad_kq`, thêm cột mốc SLA NV / Kho. `BaoCaoKpiThang.tsx`: `dongCaTheoMien`, bảng theo việc, cột Mốc SLA trong `BangKpi`.
+- Menu: xoá mục `/bao-cao-kpi` ở `layout/routes.ts`, xoá `screens/shared/BaoCaoKpi.tsx`; `App.tsx` cho `/bao-cao-kpi` mở `BaoCaoKpiThangScreen`. `routes/baoCaoKpi.ts` + `lib/baoCaoKpi.ts` còn giữ.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` v1.198 (local tháng 10: 29/33 = 87,9% khớp Báo cáo BO).
 

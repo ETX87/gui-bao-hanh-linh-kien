@@ -20,6 +20,21 @@
   file Excel thêm 2 cột "Lý do huỷ / từ chối", "Ghi chú huỷ" sau cột Hướng xử lý (áp dụng mọi tab của màn Đơn bảo hành).
 - Kiểm thử: typecheck BE + FE.
 
+## 03/12/2026 — v1.198: BC KPIs tháng — Admin BH chấm theo từng việc (như Báo cáo BO), cột mốc SLA, bỏ menu "BC KPIs" cũ
+
+- Yêu cầu (nguyên văn): "Cách A" (chọn cách chấm KPI Admin BH theo từng bước như Báo cáo BO) · "báo cáo thêm cột mốc sla đang so sánh" · "menu kpis và kpis tháng giống nhau, bỏ kpis"
+- Đã làm:
+  - KPI Admin BH trong BC KPIs tháng dùng ĐÚNG hàm của Báo cáo BO (`tinhCaBo`, tách ra từ `tinhBaoCaoBo`): mỗi việc Admin (nhận thùng nội bộ, xác nhận SL, phân loại,
+    xác nhận hoàn tất, duyệt đề xuất LK, lập phiếu trả gửi KT) làm xong trong [01 tháng, mốc chốt) ≤ 24h SLA = Đạt. Bản chốt mới lưu thêm `admin_ca`, phiên bản cách tính = 2;
+    bản chốt cũ (phiên bản 1) vẫn xem được, màn + Excel nhắc bấm "↻ Tính lại".
+  - Mốc SLA: hàm `hanSla` (bắt đầu + 24 giờ, bỏ trọn Chủ nhật). Excel sheet Tốc độ Admin BH viết lại: A miền × người (cột "Mốc SLA đang so"), B theo từng việc
+    ("Tính từ → đến"), C người × việc (% đạt), D chi tiết từng việc (bắt đầu tính, hoàn thành, hạn SLA, giờ SLA, kết quả, vượt mốc, có lọc). Data chi tiết: bỏ 2 cột Admin
+    khoảng gộp, thêm "NV: bắt đầu tính", "NV: hạn SLA (mốc so)", "Kho: hạn SLA (mốc so)". Màn: bảng Admin miền × người + bảng theo việc, cột Mốc SLA ở mọi bảng KPI.
+  - Bỏ menu "🎯 BC KPIs" (màn `BaoCaoKpi.tsx` xoá); link cũ `#/bao-cao-kpi` mở BC KPIs tháng. API `/api/bao-cao-kpi` cũ còn giữ (không còn màn gọi).
+- Kiểm thử: typecheck + build; local tháng 10: KPI tháng Admin 29/33 = 87,9% khớp Báo cáo BO 29/33 = 87,9%, từng người khớp; hạn SLA đúng luật bỏ Chủ nhật
+  (bắt đầu thứ 7 06:22 → hạn thứ 2 06:22; bắt đầu Chủ nhật → hạn 00:00 thứ 3); mở Excel bằng Excel 16 thật, chụp sheet Admin; link cũ mở đúng màn mới, menu chỉ còn "KPIs tháng".
+- Lưu ý: bản chốt tháng 11 trên app thật tạo bằng cách tính cũ → cần bấm "↻ Tính lại" một lần.
+
 ## 03/12/2026 — v1.197: BC KPIs tháng — mở màn hiện sẵn bản chốt + bảng KPI trên màn; giải thích lệch SLA Admin
 
 - Yêu cầu (nguyên văn): "1. báo cáo kpis này đã tính rồi sao không hiện sẵn mà mỗi lần lại phải ấn chạy lại là sao? 2. Theo như báo cáo thì tỷ lệ SLA của các admin đều đạt trên 90% sang file kpis lại thấp như vậy"
@@ -29,7 +44,7 @@
 - (2) Nguyên nhân (đọc code, chưa đối chiếu số thật): "Báo cáo BO" chấm SLA Admin theo TỪNG BƯỚC riêng (nhận thùng nội bộ, xác nhận SL, phân loại, hoàn tất —
   mỗi bước ≤ 24h tính từ lúc vào bước đó, theo tháng làm xong), còn KPI tháng (giống BC KPIs v1.158) chấm 1 khoảng GỘP từ MIN(Kho nhận + 2h, Admin nhận thùng)
   tới lúc linh kiện rời tay Admin (gồm cả nhận + xác nhận SL + phân loại) và tính trên tập linh kiện Kho xuất trong tháng + tồn (có ca Admin xử lý từ tháng trước).
-  Gộp nhiều bước vào 1 ngưỡng 24h nên tỷ lệ thấp hơn. **Mở**: chờ người dùng chọn cách chấm KPI Admin (đổi luật tính KPI = làn đầy đủ, chưa sửa).
+  Gộp nhiều bước vào 1 ngưỡng 24h nên tỷ lệ thấp hơn. Người dùng chọn "Cách A" — đã làm ở v1.198.
 - Kiểm thử: typecheck + build; local: xoá bản chốt tháng 12 ở D1 local → mở màn tự chọn tháng 10, hiện bảng Admin / NV / Kho không cần bấm.
 
 ## 03/12/2026 — v1.194: BC KPIs tháng — làm đẹp file Excel

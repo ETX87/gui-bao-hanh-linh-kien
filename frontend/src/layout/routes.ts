@@ -101,8 +101,7 @@ const CATALOG: CatalogItem[] = [
   { hash: "/lich-su", label: "Lịch sử Serial / Case", short: "Lịch sử", icon: "🔁", group: "", desc: "Tra lịch sử bảo hành theo Serial hoặc ID case", show: () => true },
   { hash: "/bao-cao-nghen", label: "Điểm nghẽn & trách nhiệm", short: "Điểm nghẽn", icon: "🚦", group: "", desc: "Đang kẹt ở bước nào, chậm do bên nào, ai giữ việc quá hạn, việc chưa giải trình, xu hướng 8 tuần", show: (u) => u.la_admin_bh || u.la_view || u.la_giam_sat || u.la_qtri },
   { hash: "/bao-cao-bo", label: "Báo cáo BO theo tháng", short: "Báo cáo", icon: "📊", group: "", desc: "Số ca, thời gian xử lý, tỷ lệ SLA của từng nhân viên Kho / Admin BH / NV / Kế toán", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
-  // 25/11/2026: BC KPIs nhan vien (Kho / Admin BH / NV) theo thang - bam "Tai so lieu" moi tinh, tai Excel.
-  { hash: "/bao-cao-kpi", label: "BC KPIs", short: "KPIs", icon: "🎯", group: "", desc: "KPI tháng: Kho gửi hàng trả đúng hạn, Admin BH xử lý dưới 24h, NV sửa chữa dưới 24h — tải Excel", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
+  // 03/12/2026 (v1.198): bo menu "BC KPIs" cu (v1.158) - nguyen van "menu kpis và kpis tháng giống nhau, bỏ kpis".
   // 03/12/2026 (v1.192): BC KPIs thang - ban chot (tinh khi tai lan dau, luu lai, chi tinh lai khi bam), Excel 5 sheet.
   { hash: "/bao-cao-kpi-thang", label: "BC KPIs tháng", short: "KPIs tháng", icon: "📅", group: "", desc: "Tải báo cáo KPIs tháng tính sẵn (bản chốt): Kho xuất + tồn tại mốc chốt, tốc độ Admin / NV / Kho, data chi tiết — Excel 5 sheet", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
   { hash: "/logic", label: "Logic hệ thống", short: "Logic", icon: "📘", group: "", desc: "Luồng quy trình, logic tự động, lịch chạy — tài liệu cho BO", show: (u) => !isPureKtv(u) },

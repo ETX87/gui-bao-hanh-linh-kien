@@ -173,7 +173,7 @@ theo vai trò (push + chuông), tự đóng phiếu trả 14 ngày, tự đánh 
 | ETX nhân sự | Tự duyệt / khoá tài khoản |
 | App Nhiệm vụ eOffice (Cổng nhiệm vụ `taskFeedNhan`, mã app `bao-hanh-quan-tri`, secret TASK_FEED_KEY) | Việc **quá SLA bước, chưa ai giải trình** (cùng luật màn "Cần giải trình"), gửi ảnh chụp đủ 30 phút / lần (`lib/viecGiaiTrinhCong.ts`). Người nhận: bước Kho / Admin BH / Kế toán → mọi tài khoản giữ vai đó cùng miền (chưa gán / Cả 2 miền thấy hết, đơn chưa khai báo miền hiện cho mọi miền); bước NV sửa → NV được giao (người kiêm Admin / Kho / KT nhận cả bước NV theo miền); bước KTV giữ quá SLA + thời gian chuyển GS → Giám sát khu vực của KTV. KTV và Admin hệ thống (chỉ cờ quản trị) không nhận. id việc = `GT-<mã thùng / đơn / phiếu trả>-<bước>`, link mở thẳng `/<mã>`, gấp (🔴) khi quá 3 × SLA. Ghi giải trình → gửi "xong" ngay. Cài đặt › "App Nhiệm vụ eOffice": xem trước, đẩy ngay |
 
-## BC KPIs nhân viên theo tháng (v1.158)
+## BC KPIs nhân viên theo tháng (v1.158) — ĐÃ BỎ MENU từ v1.198 (dùng BC KPIs tháng bên dưới; API cũ còn, không màn nào gọi)
 
 `#/bao-cao-kpi` (Admin hệ thống / Admin BH / View) — chỉ tính khi bấm "📥 Tải số liệu" (`GET /api/bao-cao-kpi?thang=YYYY-MM`, `lib/baoCaoKpi.ts`,
 không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật); tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
@@ -195,8 +195,11 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   Chỉ "↻ Tính lại" (`POST /tinh {tinh_lai:true}`) mới tính lại, ghi đè. Không cron.
 - **Tập dữ liệu** (1 dòng = 1 đơn vị linh kiện; đơn chưa tách = 1 dòng SL khai): *Kho xuất* = đơn vị của phiếu trả có lần `da_gui` ĐẦU TIÊN trong [ngày 1, mốc);
   *Tồn* = đã về Kho (Kho nhận / Admin nhận / tạo) trước mốc, tại mốc chưa xuất / huỷ / từ chối / chuyển kho / kết thúc không gửi. Thùng còn trên xe chưa tính.
-- **KPI** (giờ SLA bỏ Chủ nhật, ngưỡng 24h, như BC KPIs v1.158): Admin BH (MIN(Kho nhận + 2h, Admin nhận) → lần đầu rời tay Admin, trừ chờ KTV, ngoại cảnh = Không xét);
-  NV (lượt đầu giao → nộp); Kho (KT duyệt gần nhất → gửi đầu). Đang chờ tại mốc = cột riêng, không vào tỷ lệ. AppSheet chỉ đếm.
+- **KPI** (giờ SLA bỏ Chủ nhật, mốc 24h; Hạn SLA = bắt đầu + 24h bỏ Chủ nhật, có cột "mốc SLA đang so" trên màn + Excel):
+  **Admin BH theo TỪNG VIỆC, đúng hàm Báo cáo BO** (`tinhCaBo`, v1.198): nhận thùng nội bộ, xác nhận SL, phân loại, xác nhận hoàn tất, duyệt đề xuất LK, lập phiếu trả gửi KT —
+  mỗi việc làm xong trong [01 tháng, mốc chốt) ≤ 24h = Đạt, người chịu = người bấm xong; NV (lượt đầu giao → nộp); Kho (KT duyệt gần nhất → gửi đầu).
+  Đang chờ tại mốc = cột riêng, không vào tỷ lệ. AppSheet chỉ đếm. Bản chốt phiên bản 1 (trước v1.198, Admin khoảng gộp) → nhắc Tính lại.
+- **Màn**: mở là hiện bản chốt mới nhất + bảng Admin (miền × người, theo việc), NV, Kho, tồn — không tính lại. Menu "BC KPIs" cũ (v1.158) đã bỏ (v1.198), link cũ mở màn này.
 - **Tồn**: số ngày lịch từ về Kho → mốc, 5 mức (<1 · 1–3 · 3–7 · 7–30 · >30 ngày); bộ phận đang giữ suy từ giai đoạn tại mốc (Admin BH / KTV bổ sung / NV / Kế toán / Kho).
 
 ## Màn Đơn bảo hành — tải Excel + cột lý do huỷ (v1.195–v1.196)

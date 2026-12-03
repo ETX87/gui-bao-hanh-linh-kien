@@ -4,7 +4,7 @@ import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import {
-  BO_PHAN, MUC_TUOI, demAd, demKho, demNv, mienKey, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
+  BO_PHAN, MUC_TUOI, demAd, demCa, demKho, demNv, mienKey, moCaAd, MOC_SLA, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
   type BanChot, type Dem, type DongThang, type MetaBanChot,
 } from "./kpiThang";
 
@@ -65,6 +65,7 @@ function BangKpi({ dong, cotNguoi, datL, quaL, coKx }: { dong: { label: string; 
         <thead>
           <tr className="bg-[var(--surface-2)]">
             <th className="text-left">{cotNguoi}</th>
+            <th className="text-center" title="Mốc SLA đang so: mỗi việc / lượt phải xong trong 24 giờ SLA (đếm liên tục, bỏ Chủ nhật)">Mốc SLA</th>
             <th className="text-right">{datL}</th>
             <th className="text-right">{quaL}</th>
             {coKx && <th className="text-right" title="Quá 24h nhưng có giải trình ngoại cảnh ở bước Admin">Không xét</th>}
@@ -79,6 +80,7 @@ function BangKpi({ dong, cotNguoi, datL, quaL, coKx }: { dong: { label: string; 
           {dong.map((d, i) => (
             <tr key={i} className={`border-t border-[var(--line)] ${d.cap === 0 ? "bg-[var(--surface-2)] font-semibold" : d.cap === 2 ? "font-bold" : ""}`}>
               <td className={d.cap === 1 ? "pl-6" : ""}>{d.label}</td>
+              <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{MOC_SLA}</td>
               <td className="text-right tabular-nums text-[var(--green-700)]">{so(d.t.dat)}</td>
               <td className="text-right tabular-nums text-[var(--red-600)]">{so(d.t.qua)}</td>
               {coKx && <td className="text-right tabular-nums text-[var(--ink-soft)]">{so(d.t.khong_xet)}</td>}
@@ -108,6 +110,21 @@ function dongTheoMien(rows: DongThang[], dem: (r: DongThang[]) => Dem, nguoi: (d
     for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: k ? displayName(k) : trong, t: dem(g.get(k)!), cap: 1 });
   }
   out.push({ label: "TỔNG", t: dem(rows), cap: 2 });
+  return out;
+}
+
+// Admin theo tung viec (v1.198): mien x nguoi.
+function dongCaTheoMien(ca: CaAd[]) {
+  const out: { label: string; t: Dem; cap: 0 | 1 | 2 }[] = [];
+  for (const m of ["MB", "MN", "Khac"]) {
+    const ds = ca.filter((c) => mienKey(c.mien) === m);
+    if (!ds.length) continue;
+    out.push({ label: MIEN_TEN[m], t: demCa(ds), cap: 0 });
+    const g = new Map<string, CaAd[]>();
+    for (const c of ds) (g.get(c.nguoi) ?? g.set(c.nguoi, []).get(c.nguoi)!).push(c);
+    for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: displayName(k), t: demCa(g.get(k)!), cap: 1 });
+  }
+  out.push({ label: "TỔNG", t: demCa(ca), cap: 2 });
   return out;
 }
 
@@ -169,6 +186,7 @@ export function BaoCaoKpiThangScreen() {
   };
 
   const rows = useMemo(() => (data && data.thang === thang ? moDong(data) : null), [data, thang]);
+  const caAd = useMemo(() => (data && data.thang === thang ? moCaAd(data) : null), [data, thang]);
   const ton = rows?.filter((d) => d.nhom === "ton") ?? [];
 
   return (
@@ -224,7 +242,7 @@ export function BaoCaoKpiThangScreen() {
       {rows && data && (
         <>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <TheKpi label="🛡 Admin BH xử lý dưới 24h" t={demAd(rows)} don="linh kiện" />
+            <TheKpi label="🛡 Admin BH — mỗi việc ≤ 24h" t={caAd ? demCa(caAd) : demAd(rows)} don={caAd ? "việc" : "linh kiện"} />
             <TheKpi label="🔧 NV sửa chữa dưới 24h" t={demNv(rows)} don="lượt sửa" />
             <TheKpi label="🏬 Kho gửi ≤ 24h sau KT duyệt" t={demKho(rows)} don="linh kiện" />
           </div>
@@ -241,9 +259,60 @@ export function BaoCaoKpiThangScreen() {
               </div>
             ))}
           </div>
-          <Card title="🛡 Tốc độ xử lý Admin BH — theo miền × người">
-            <BangKpi dong={dongTheoMien(rows.filter((d) => d.ad_kq), demAd, (d) => d.admin, "(Chưa xử lý — đang chờ Admin)")} cotNguoi="Miền / Admin BH" datL="Dưới 24h" quaL="Quá 24h" coKx />
-          </Card>
+          {caAd ? (
+            <>
+              <Card title="🛡 Tốc độ xử lý Admin BH — theo miền × người (mỗi việc ≤ 24h, như Báo cáo BO)">
+                <BangKpi dong={dongCaTheoMien(caAd)} cotNguoi="Miền / Admin BH" datL="Đạt (≤ 24h)" quaL="Quá 24h" />
+              </Card>
+              <Card title="🧩 Admin BH — theo từng việc (mốc SLA đang so)">
+                <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
+                  <table className="tbl w-full whitespace-nowrap">
+                    <thead>
+                      <tr className="bg-[var(--surface-2)]">
+                        <th className="text-left">Việc</th>
+                        <th className="text-left">Tính từ → đến</th>
+                        <th className="text-center">Mốc SLA</th>
+                        <th className="text-right">Đạt</th>
+                        <th className="text-right">Quá 24h</th>
+                        <th className="text-right">Tổng việc</th>
+                        <th className="text-right">Tỷ lệ đạt</th>
+                        <th className="text-right">TB giờ</th>
+                        <th className="w-full" aria-hidden="true" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {VIEC_ADMIN.filter((v) => caAd.some((c) => c.task === v.key)).map((v) => {
+                        const t = demCa(caAd.filter((c) => c.task === v.key));
+                        return (
+                          <tr key={v.key} className="border-t border-[var(--line)]">
+                            <td className="font-semibold">{v.label}</td>
+                            <td className="text-xs text-[var(--ink-soft)]">{v.tu_den}</td>
+                            <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{MOC_SLA}</td>
+                            <td className="text-right tabular-nums text-[var(--green-700)]">{t.dat.toLocaleString("vi-VN")}</td>
+                            <td className="text-right tabular-nums text-[var(--red-600)]">{t.qua ? t.qua.toLocaleString("vi-VN") : "—"}</td>
+                            <td className="text-right tabular-nums">{t.xet.toLocaleString("vi-VN")}</td>
+                            <td className="text-right">
+                              <TyLe v={t.ty_le} />
+                            </td>
+                            <td className="text-right tabular-nums">{t.tb_gio == null ? "—" : t.tb_gio.toLocaleString("vi-VN")}</td>
+                            <td aria-hidden="true" />
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-1 text-[11px] text-[var(--ink-faint)]">Hạn SLA = mốc bắt đầu + 24 giờ (bỏ Chủ nhật). Chi tiết từng việc (bắt đầu, xong, hạn SLA, vượt bao nhiêu giờ) ở sheet "Tốc độ Admin BH" của file Excel.</p>
+              </Card>
+            </>
+          ) : (
+            <Card title="🛡 Tốc độ xử lý Admin BH — theo miền × người (bản chốt cũ)">
+              <p className="mb-2 rounded-xl bg-[var(--amber-50,#fff1dc)] px-3 py-2 text-[13px] text-[var(--amber-700)]">
+                Bản chốt này tạo trước khi đổi cách chấm (khoảng gộp nhận → rời tay Admin). Bấm <b>↻ Tính lại</b> để chấm Admin theo từng việc như Báo cáo BO.
+              </p>
+              <BangKpi dong={dongTheoMien(rows.filter((d) => d.ad_kq), demAd, (d) => d.admin, "(Chưa xử lý — đang chờ Admin)")} cotNguoi="Miền / Admin BH" datL="Dưới 24h" quaL="Quá 24h" coKx />
+            </Card>
+          )}
           <Card title="🔧 NV sửa chữa — giao NV → nộp kết quả (lượt đầu)">
             <BangKpi
               dong={[

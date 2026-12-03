@@ -1,5 +1,5 @@
 import { parseVn, slaHoursBetween } from "./sla";
-import { thangRange } from "./baoCaoBo";
+import { TASK_BY_KEY, thangRange, tinhCaBo } from "./baoCaoBo";
 import { nowVN } from "./vnTime";
 
 // 03/12/2026 (v1.192) - BC KPIs THANG (ban chot). Nguyen van yeu cau:
@@ -20,7 +20,10 @@ import { nowVN } from "./vnTime";
 //   Kho: Ke toan duyet (lan vao da_duyet_ke_toan gan nhat truoc khi gui) -> Kho gui lan dau.
 // Ket qua luu bang bao_cao_kpi_thang(_phan) (nen gzip), chi tinh khi bam tai lan dau / bam "Tinh lai" (routes/baoCaoKpiThang.ts).
 
-export const KPI_THANG_PHIEN_BAN = 1;
+// Phien ban 2 (v1.198, nguoi dung chon "Cách A"): KPI Admin BH cham theo TUNG BUOC dung y Bao cao BO (lib/baoCaoBo.ts tinhCaBo):
+// moi viec Admin (nhan thung noi bo, xac nhan SL, phan loai, xac nhan hoan tat, duyet de xuat LK, lap phieu tra gui KT) <= 24h tinh tu luc
+// viec sang tay Admin; tinh cac viec lam XONG trong [01 thang, moc chot). Ban chot phien ban 1 (khoang gop) -> man nhac Tinh lai.
+export const KPI_THANG_PHIEN_BAN = 2;
 export const KPI_THANG_NGUONG_GIO = 24;
 
 export type KqKpi = "dat" | "qua" | "khong_xet" | "appsheet" | "cho" | "cho_qua";
@@ -71,6 +74,9 @@ export interface DongThang {
   nv_luot: number;
   kho_gio: number | null;
   kho_kq: KqKpi | null;
+  nv_tu: string | null; // moc bat dau tinh SLA NV (luot dau / lan giao dang sua)
+  nv_han: string | null; // han SLA NV = nv_tu + 24h SLA
+  kho_han: string | null; // han SLA Kho = KT duyet + 24h SLA
   thang_xong: string | null; // YYYYMM Kho xuat
   tuan: number | null; // tuan ISO cua ngay Kho xuat
   ghi_chu: string | null;
@@ -79,8 +85,11 @@ export const COT_DONG: (keyof DongThang)[] = [
   "nhom", "id", "don", "thung", "nguon", "mien", "ktv", "case_id", "loai_ma", "lk_a", "lk_b", "lk_c", "sl", "loai_bh", "huong", "loai_doi_tru",
   "kq_nv", "admin", "nv", "kho_gui", "phieu_tra", "t_tao", "t_ktv_gui", "t_kho_nhan", "t_admin_nhan", "t_admin_xong", "t_giao_nv", "t_nv_xong",
   "t_san_sang", "t_len_phieu", "t_kt_duyet", "t_kho_xuat", "t_ktv_nhan", "t_gui_xac", "gd", "bo_phan", "o_buoc_gio", "tuoi_ngay", "muc_tuoi",
-  "ad_gio", "ad_kq", "nv_gio", "nv_kq", "nv_luot", "kho_gio", "kho_kq", "thang_xong", "tuan", "ghi_chu",
+  "ad_gio", "ad_kq", "nv_gio", "nv_kq", "nv_luot", "kho_gio", "kho_kq", "nv_tu", "nv_han", "kho_han", "thang_xong", "tuan", "ghi_chu",
 ];
+
+// 1 viec Admin BH (= 1 "ca" cua Bao cao BO): [task, nguoi, gio SLA, ma, appsheet 0/1, mien, bat dau tinh, luc xong, han SLA (moc 24h)]
+export type CaAdmin = [string, string, number, string, number, string | null, string | null, string | null, string | null];
 
 export interface BanChotThang {
   thang: string;
@@ -91,6 +100,7 @@ export interface BanChotThang {
   nguong_gio: number;
   cols: string[];
   data: unknown[][];
+  admin_ca?: CaAdmin[]; // phien ban >= 2
 }
 
 const HE_THONG = new Set(["hệ thống", "he thong", "system", ""]);
@@ -133,6 +143,24 @@ function gioSla(a: string | null, b: string | null): number | null {
   const y = parseVn(b);
   if (Number.isNaN(x) || Number.isNaN(y)) return null;
   return y <= x ? 0 : slaHoursBetween(x, y);
+}
+// Han SLA = moc bat dau + 24 gio SLA (dem lien tuc, bo tron Chu nhat - cung luat lib/sla.ts). v1.198 "báo cáo thêm cột mốc sla đang so sánh".
+export function hanSla(tu: string | null, gio = KPI_THANG_NGUONG_GIO): string | null {
+  if (!tu) return null;
+  let t = parseVn(tu);
+  if (Number.isNaN(t)) return null;
+  let con = gio * 3600_000;
+  while (con > 0) {
+    const ngay = Math.floor(t / 86400_000) * 86400_000;
+    if (new Date(ngay).getUTCDay() === 0) {
+      t = ngay + 86400_000;
+      continue;
+    }
+    const buoc = Math.min(con, ngay + 86400_000 - t);
+    t += buoc;
+    con -= buoc;
+  }
+  return new Date(t).toISOString().slice(0, 19).replace("T", " ");
 }
 function ngayLich(a: string | null, b: string | null): number | null {
   if (!a || !b) return null;
@@ -390,12 +418,15 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
     let nvGio: number | null = null;
     let nvKq: KqKpi | null = null;
     let nvNguoi: string | null = null;
+    let nvTu: string | null = null;
     if (gd === "cho_chan_doan") {
       const tu = giao?.thoi_gian ?? gdTu;
+      nvTu = tu;
       nvGio = gioSla(tu, moc);
       nvKq = giao?.appsheet === 1 ? "appsheet" : nvGio != null && nvGio > KPI_THANG_NGUONG_GIO ? "cho_qua" : "cho";
       nvNguoi = u.nguoi_sua_chua;
     } else if (nvXong && nvGiao) {
+      nvTu = nvGiao.thoi_gian;
       nvGio = gioSla(nvGiao.thoi_gian, nvXong.thoi_gian);
       nvKq = nvGiao.appsheet === 1 || nvXong.appsheet === 1 ? "appsheet" : nvGio != null && nvGio <= KPI_THANG_NGUONG_GIO ? "dat" : "qua";
       nvNguoi = nguoiThat(nvXong.nguoi) ?? u.nguoi_sua_chua;
@@ -478,6 +509,9 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
       nv_luot: luot,
       kho_gio: khoGio == null ? null : r1(khoGio),
       kho_kq: khoKq,
+      nv_tu: nvTu,
+      nv_han: hanSla(nvTu),
+      kho_han: khoKq ? hanSla(ktDuyet?.thoi_gian ?? null) : null,
       thang_xong: laXuat && xuat ? xuat.slice(0, 7).replace("-", "") : null,
       tuan: laXuat && xuat ? tuanIso(xuat) : null,
       ghi_chu: ghi.length ? ghi.join(" · ") : null,
@@ -500,10 +534,34 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
       bo_phan: "Admin BH", o_buoc_gio: adGio == null ? null : r1(adGio), tuoi_ngay: tuoi, muc_tuoi: mucTuoi(tuoi),
       ad_gio: adGio == null ? null : r1(adGio),
       ad_kq: p.appsheet === 1 ? "appsheet" : adGio == null ? null : adGio > KPI_THANG_NGUONG_GIO ? "cho_qua" : "cho",
-      nv_gio: null, nv_kq: null, nv_luot: 0, kho_gio: null, kho_kq: null, thang_xong: null, tuan: null,
+      nv_gio: null, nv_kq: null, nv_luot: 0, kho_gio: null, kho_kq: null, nv_tu: null, nv_han: null, kho_han: null, thang_xong: null, tuan: null,
       ghi_chu: "Đơn chưa tách linh kiện (Admin chưa xác nhận số lượng)",
     });
   }
+
+  // ---- KPI Admin BH theo tung buoc (dung so Bao cao BO) ----
+  const caBo = (await tinhCaBo(db, { tu: r.tu, den: moc })).filter((c) => TASK_BY_KEY.get(c.task)?.vai_tro === "admin");
+  const mienMa = new Map<string, string | null>();
+  const tra = async (sql: string, ids: string[]) => {
+    for (let i = 0; i < ids.length; i += 400) {
+      const { results } = await db.prepare(sql).bind(JSON.stringify(ids.slice(i, i + 400))).all<{ id: string; mien: string | null }>();
+      for (const x of results) mienMa.set(x.id, x.mien);
+    }
+  };
+  const idsCua = (tasks: string[]) => [...new Set(caBo.filter((c) => tasks.includes(c.task)).map((c) => c.id))];
+  await tra("SELECT id, mien FROM phieu_gui_bh WHERE id IN (SELECT value FROM json_each(?))", idsCua(["ad_noi_bo"]));
+  await tra("SELECT id, mien FROM phieu_sua_chua_bh WHERE id IN (SELECT value FROM json_each(?))", idsCua(["ad_xac_nhan_sl"]));
+  await tra(
+    "SELECT u.id, p.mien FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.id IN (SELECT value FROM json_each(?))",
+    idsCua(["ad_phan_loai", "ad_hoan_tat"]),
+  );
+  await tra("SELECT id, mien FROM phieu_tra_bh WHERE id IN (SELECT value FROM json_each(?))", idsCua(["ad_gui_kt"]));
+  await tra(
+    `SELECT d.id, p.mien FROM de_xuat_linh_kien_bh d LEFT JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id
+     LEFT JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE d.id IN (SELECT value FROM json_each(?))`,
+    idsCua(["ad_cap_lk"]),
+  ).catch(() => undefined);
+  const adminCa: CaAdmin[] = caBo.map((c) => [c.task, c.nguoi, r1(c.gio), c.id, c.appsheet ? 1 : 0, mienMa.get(c.id) ?? null, c.tu ?? null, c.den ?? null, hanSla(c.tu ?? null)]);
 
   rows.sort((a, b) => (a.nhom === b.nhom ? 0 : a.nhom === "xuat" ? -1 : 1) || (a.t_kho_xuat ?? a.t_kho_nhan ?? "").localeCompare(b.t_kho_xuat ?? b.t_kho_nhan ?? "") || a.id.localeCompare(b.id));
   return {
@@ -515,6 +573,7 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
     nguong_gio: KPI_THANG_NGUONG_GIO,
     cols: COT_DONG as string[],
     data: rows.map((d) => COT_DONG.map((k) => d[k])),
+    admin_ca: adminCa,
   };
 }
 

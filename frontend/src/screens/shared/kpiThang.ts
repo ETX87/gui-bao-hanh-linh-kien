@@ -53,6 +53,9 @@ export interface DongThang {
   nv_luot: number;
   kho_gio: number | null;
   kho_kq: Kq | null;
+  nv_tu?: string | null;
+  nv_han?: string | null;
+  kho_han?: string | null;
   thang_xong: string | null;
   tuan: number | null;
   ghi_chu: string | null;
@@ -66,6 +69,7 @@ export interface BanChot {
   nguong_gio: number;
   cols: string[];
   data: unknown[][];
+  admin_ca?: (string | number | null)[][]; // phien ban >= 2: KPI Admin theo tung viec (= Bao cao BO)
 }
 export interface MetaBanChot {
   thang: string;
@@ -141,6 +145,54 @@ function dem(rows: DongThang[], kq: (d: DongThang) => Kq | null, gio: (d: DongTh
 export const demAd = (rows: DongThang[]) => dem(rows, (d) => d.ad_kq, (d) => d.ad_gio);
 export const demNv = (rows: DongThang[]) => dem(rows, (d) => d.nv_kq, (d) => d.nv_gio);
 export const demKho = (rows: DongThang[]) => dem(rows, (d) => d.kho_kq, (d) => d.kho_gio);
+// ---- KPI Admin BH theo tung viec (v1.198, "Cách A" - dung so Bao cao BO) ----
+export interface CaAd {
+  task: string;
+  nguoi: string;
+  gio: number;
+  id: string;
+  appsheet: boolean;
+  mien: string | null;
+  tu: string | null;
+  den: string | null;
+  han: string | null;
+}
+export function moCaAd(b: BanChot): CaAd[] | null {
+  if (!b.admin_ca) return null;
+  return b.admin_ca.map((a) => ({
+    task: String(a[0]), nguoi: String(a[1]), gio: Number(a[2]), id: String(a[3]), appsheet: a[4] === 1,
+    mien: (a[5] as string | null) ?? null, tu: (a[6] as string | null) ?? null, den: (a[7] as string | null) ?? null, han: (a[8] as string | null) ?? null,
+  }));
+}
+export function demCa(list: CaAd[]): Dem & { lau_gio: number | null } {
+  let dat = 0;
+  let qua = 0;
+  let appsheet = 0;
+  let sum = 0;
+  let lau: number | null = null;
+  for (const c of list) {
+    if (c.appsheet) {
+      appsheet++;
+      continue;
+    }
+    if (c.gio <= 24) dat++;
+    else qua++;
+    sum += c.gio;
+    lau = lau == null || c.gio > lau ? c.gio : lau;
+  }
+  const xet = dat + qua;
+  return { dat, qua, khong_xet: 0, appsheet, cho: 0, cho_qua: 0, xet, xong: xet + appsheet, ty_le: xet ? dat / xet : null, tb_gio: xet ? Math.round((sum / xet) * 10) / 10 : null, lau_gio: lau };
+}
+export const MOC_SLA = "≤ 24h";
+export const VIEC_ADMIN: { key: string; label: string; don_vi: string; tu_den: string }[] = [
+  { key: "ad_noi_bo", label: "Tiếp nhận thùng nội bộ từ Kho", don_vi: "thùng", tu_den: "Kho nhận thùng → Admin xác nhận đã nhận" },
+  { key: "ad_xac_nhan_sl", label: "Xác nhận số lượng", don_vi: "đơn", tu_den: "Admin nhận thùng → xác nhận SL (tách linh kiện)" },
+  { key: "ad_phan_loai", label: "Phân loại đơn", don_vi: "linh kiện", tu_den: "Vào Chờ phân loại / Admin cần xem lại → Admin chuyển bước" },
+  { key: "ad_hoan_tat", label: "Xác nhận hoàn tất", don_vi: "linh kiện", tu_den: "NV nộp kết quả → Admin xác nhận hoàn tất / giao lại NV" },
+  { key: "ad_cap_lk", label: "Duyệt đề xuất linh kiện", don_vi: "phiếu", tu_den: "Tạo đề xuất → Admin duyệt / từ chối" },
+  { key: "ad_gui_kt", label: "Lập phiếu trả, gửi Kế toán", don_vi: "phiếu", tu_den: "Phiếu trả nháp → gửi Kế toán duyệt" },
+];
+export const VIEC_LABEL: Record<string, string> = Object.fromEntries(VIEC_ADMIN.map((v) => [v.key, v.label]));
 export const tongSl = (rows: DongThang[]) => rows.reduce((s, d) => s + (d.sl || 1), 0);
 
 export function nhomTheo<T extends string>(rows: DongThang[], key: (d: DongThang) => T): Map<T, DongThang[]> {
@@ -259,11 +311,12 @@ export const COT_CHI_TIET: CotDef[] = [
   { nhom_cot: "Tồn & tốc độ", key: "o_buoc_gio", label: "Giờ ở bước hiện tại", w: 11, kind: "dec", get: (d) => d.o_buoc_gio, mo_ta: "Số giờ SLA (bỏ Chủ nhật) linh kiện đã nằm ở bước hiện tại tới mốc chốt (chỉ dòng Tồn)." },
   { nhom_cot: "Tồn & tốc độ", key: "tuoi_ngay", label: "Số ngày (về Kho →)", w: 11, kind: "dec", get: (d) => d.tuoi_ngay, mo_ta: "Ngày lịch từ lúc về Kho (Kho nhận, không có thì Admin nhận / tạo) tới Kho xuất (dòng Kho xuất) hoặc tới mốc chốt (dòng Tồn)." },
   { nhom_cot: "Tồn & tốc độ", key: "muc_tuoi", label: "Mức tuổi", w: 13, kind: "tuoi", get: (d) => d.muc_tuoi, mo_ta: "Nhóm số ngày: Dưới 1 ngày / 1–3 / 3–7 / 7–30 / Trên 30 ngày." },
-  { nhom_cot: "KPI Admin BH", key: "ad_gio", label: "Giờ Admin", w: 10, kind: "dec", get: (d) => d.ad_gio, mo_ta: "Giờ SLA Admin: MIN(Kho nhận + 2h, Admin nhận thùng) → Admin xử lý xong (đang chờ: → mốc chốt), trừ giờ chờ KTV bổ sung." },
-  { nhom_cot: "KPI Admin BH", key: "ad_kq", label: "KQ Admin", w: 14, kind: "kq_ad", get: (d) => kqLabel(d.ad_kq, "ad"), mo_ta: "Dưới 24h / Quá 24h / Không xét (giải trình ngoại cảnh) / Đang chờ / Từ AppSheet." },
+  { nhom_cot: "KPI NV sửa chữa", key: "nv_tu", label: "NV: bắt đầu tính", w: 16, kind: "time", get: (d) => d.nv_tu ?? null, mo_ta: "Mốc bắt đầu tính SLA NV: lúc giao NV lượt đầu (đang sửa: lần giao gần nhất)." },
+  { nhom_cot: "KPI NV sửa chữa", key: "nv_han", label: "NV: hạn SLA (mốc so)", w: 16, kind: "time", get: (d) => d.nv_han ?? null, mo_ta: "Mốc SLA đang so = bắt đầu tính + 24 giờ SLA (bỏ Chủ nhật). Nộp kết quả trước mốc này = Dưới 24h." },
   { nhom_cot: "KPI NV sửa chữa", key: "nv_gio", label: "Giờ NV", w: 10, kind: "dec", get: (d) => d.nv_gio, mo_ta: "Giờ SLA lượt đầu: giao NV → NV nộp kết quả (đang sửa: lần giao gần nhất → mốc chốt)." },
   { nhom_cot: "KPI NV sửa chữa", key: "nv_kq", label: "KQ NV", w: 14, kind: "kq_nv", get: (d) => kqLabel(d.nv_kq, "nv"), mo_ta: "Dưới 24h / Quá 24h / Đang chờ / Từ AppSheet." },
   { nhom_cot: "KPI NV sửa chữa", key: "nv_luot", label: "Số lượt NV", w: 8, kind: "num", get: (d) => d.nv_luot || null, mo_ta: "Số lần giao NV trước mốc chốt (>1 = làm lại)." },
+  { nhom_cot: "KPI Kho", key: "kho_han", label: "Kho: hạn SLA (mốc so)", w: 16, kind: "time", get: (d) => d.kho_han ?? null, mo_ta: "Mốc SLA đang so = lúc Kế toán duyệt + 24 giờ SLA (bỏ Chủ nhật). Kho gửi trước mốc này = Đúng hạn." },
   { nhom_cot: "KPI Kho", key: "kho_gio", label: "Giờ Kho", w: 10, kind: "dec", get: (d) => d.kho_gio, mo_ta: "Giờ SLA: Kế toán duyệt → Kho gửi lần đầu (đang chờ: → mốc chốt)." },
   { nhom_cot: "KPI Kho", key: "kho_kq", label: "KQ Kho", w: 14, kind: "kq_kho", get: (d) => kqLabel(d.kho_kq, "kho"), mo_ta: "Đúng hạn (≤ 24h) / Quá hạn / Đang chờ / Từ AppSheet." },
   { nhom_cot: "Kỳ", key: "thang_xong", label: "Tháng xong", w: 10, kind: "text", get: (d) => d.thang_xong, mo_ta: "Tháng Kho xuất (YYYYMM)." },
@@ -330,11 +383,12 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
   };
   const toneTl = (v: number | null) => (v == null ? "trung" : v >= 0.95 ? "dat" : v >= 0.85 ? "chu_y" : "qua") as "dat" | "chu_y" | "qua" | "trung";
   const subTl = (t: Dem, don: string) => `${t.dat.toLocaleString("vi-VN")}/${t.xet.toLocaleString("vi-VN")} ${don} đạt${t.cho_qua ? ` · ${t.cho_qua.toLocaleString("vi-VN")} đang chờ >24h` : ""}`;
-  const tAd = demAd(rows);
+  const ca = moCaAd(b);
+  const tAd = ca ? demCa(ca) : demAd(rows);
   const tNv = demNv(rows);
   const tKho = demKho(rows);
   tile([
-    { span: [0, 2], label: "ADMIN BH XỬ LÝ DƯỚI 24H", value: tAd.ty_le, kind: "pct", sub: subTl(tAd, "linh kiện"), tone: toneTl(tAd.ty_le) },
+    { span: [0, 2], label: "ADMIN BH XỬ LÝ DƯỚI 24H", value: tAd.ty_le, kind: "pct", sub: ca ? `${tAd.dat.toLocaleString("vi-VN")}/${tAd.xet.toLocaleString("vi-VN")} việc đạt · mốc SLA ≤ 24h mỗi việc` : subTl(tAd, "linh kiện"), tone: toneTl(tAd.ty_le) },
     { span: [3, 7], label: "NV SỬA CHỮA DƯỚI 24H", value: tNv.ty_le, kind: "pct", sub: subTl(tNv, "lượt"), tone: toneTl(tNv.ty_le) },
     { span: [8, 11], label: "KHO GỬI ≤ 24H SAU KT DUYỆT", value: tKho.ty_le, kind: "pct", sub: subTl(tKho, "linh kiện"), tone: toneTl(tKho.ty_le) },
   ]);
@@ -355,7 +409,7 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
   const r1 = out.length;
   out.push([
     { v: "KPI", s: S.th }, { v: "Miền Bắc", s: S.th }, { v: "", s: S.th }, { v: "", s: S.th }, { v: "Miền Nam", s: S.th }, { v: "", s: S.th }, { v: "", s: S.th },
-    { v: "Tổng", s: S.th }, { v: "", s: S.th }, { v: "", s: S.th }, { v: "Đang chờ >24h tại mốc", s: S.th }, { v: "TB giờ xử lý", s: S.th },
+    { v: "Tổng", s: S.th }, { v: "", s: S.th }, { v: "", s: S.th }, { v: "Đang chờ >24h tại mốc", s: S.th }, { v: "TB giờ (mốc SLA ≤ 24h)", s: S.th },
   ]);
   out.push([
     { v: "", s: S.th }, ...["Đạt", "Tổng xét", "Tỷ lệ"].flatMap((x) => [{ v: x, s: S.th2 }]), ...["Đạt", "Tổng xét", "Tỷ lệ"].map((x) => ({ v: x, s: S.th2 })),
@@ -363,16 +417,16 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
   ]);
   merges.push(`A${r1 + 1}:A${r1 + 2}`, `B${r1 + 1}:D${r1 + 1}`, `E${r1 + 1}:G${r1 + 1}`, `H${r1 + 1}:J${r1 + 1}`, `K${r1 + 1}:K${r1 + 2}`, `L${r1 + 1}:L${r1 + 2}`);
   const all = theoMien(() => true);
-  const kpiRow = (label: string, f: (r: DongThang[]) => Dem) => {
-    const a = f(all.MB);
-    const m = f(all.MN);
-    const t = f(all.all);
+  const kpiRow = (label: string, f: (r: DongThang[]) => Dem, caF?: (m: string | null) => Dem) => {
+    const a = caF ? caF("MB") : f(all.MB);
+    const m = caF ? caF("MN") : f(all.MN);
+    const t = caF ? caF(null) : f(all.all);
     out.push([
       tx(label, undefined, { b: true }), n0(a.dat, C.mb), n0(a.xet, C.mb), pct(a.ty_le), n0(m.dat, C.mn), n0(m.xet, C.mn), pct(m.ty_le),
       n0(t.dat, C.tong, { b: true }), n0(t.xet, C.tong, { b: true }), pct(t.ty_le), n0(t.cho_qua, undefined, t.cho_qua ? { color: C.quaTx, b: true } : {}), n1(t.tb_gio),
     ]);
   };
-  kpiRow("Admin BH xử lý dưới 24h", demAd);
+  kpiRow(ca ? "Admin BH — mỗi việc ≤ 24h (như Báo cáo BO)" : "Admin BH xử lý dưới 24h", demAd, ca ? (m) => demCa(m ? ca.filter((c) => mienKey(c.mien) === m) : ca) : undefined);
   kpiRow("NV sửa chữa nộp kết quả dưới 24h", demNv);
   kpiRow("Kho gửi hàng trả ≤ 24h sau KT duyệt", demKho);
   out.push([]);
@@ -451,10 +505,143 @@ function sheetTongQuan(b: BanChot, rows: DongThang[]): XSheet {
   return { name: "Tổng quan KPIs", rows: out, merges, heights, widths: [38, 11, 11, 11, 11, 11, 11, 11, 11, 11, 14, 12], tabColor: C.head, freeze: { row: 4, col: 0 }, gridlines: false, dataBars: bars, print: { landscape: true, fitWidth: true } };
 }
 
-// ---------------- Sheet 2: Admin BH ----------------
+// ---------------- Sheet 2: Admin BH (theo tung viec, v1.198 "Cách A" = dung so Bao cao BO) ----------------
 function sheetAdmin(b: BanChot, rows: DongThang[]): XSheet {
+  const ca = moCaAd(b);
+  if (!ca) return sheetAdminCu(b, rows);
+  const NC = 12;
   const merges: string[] = [];
-  const out: XCell[][] = headerRows(b, `TỐC ĐỘ XỬ LÝ ADMIN BH — THÁNG ${thangLabel(b.thang)}`, 12, merges);
+  const out: XCell[][] = headerRows(b, `TỐC ĐỘ XỬ LÝ ADMIN BH — THÁNG ${thangLabel(b.thang)} (mỗi việc ≤ 24h, như Báo cáo BO)`, NC, merges);
+  const heights: Record<number, number> = { 0: 26 };
+  const bars: { ref: string; color: string }[] = [];
+  const sec = (t: string) => {
+    merges.push(`A${out.length + 1}:${colName(NC - 1)}${out.length + 1}`);
+    heights[out.length] = 20;
+    out.push([{ v: t, s: S.sec }, ...Array(NC - 1).fill({ v: "", s: S.sec })]);
+  };
+  const soLine = (t: ReturnType<typeof demCa>, fill?: string, bold = false): XCell[] => {
+    const pq = t.xet ? t.qua / t.xet : null;
+    return [
+      n0(t.dat, fill, { b: bold, color: C.datTx }),
+      n0(t.qua, fill, { b: bold, color: t.qua ? C.quaTx : undefined }),
+      n0(t.xet, fill, { b: true }),
+      pct(t.ty_le, undefined, bold),
+      { v: pq, s: st(S.num, { fmt: "0.0%", fill, color: pq ? C.quaTx : C.xam }) },
+      n1(t.tb_gio, fill),
+      n1(t.lau_gio, fill),
+      n0(t.appsheet, fill, { color: C.xam }),
+    ];
+  };
+  const moc = (fill?: string) => tx(MOC_SLA, fill, { h: "center", color: C.title, b: true });
+
+  // A) Mien x nguoi
+  sec("A. THEO MIỀN × NGƯỜI — tỷ lệ việc làm xong trong mốc SLA");
+  out.push(["Miền / Admin BH", "Mốc SLA đang so", "Đạt (≤ 24h)", "Quá 24h", "Tổng việc", "% Đạt", "% Quá", "TB giờ", "Lâu nhất (giờ)", "Từ AppSheet", "", ""].map((v) => ({ v, s: S.th })));
+  const aStart = out.length + 1;
+  for (const m of [...MIENS, "Khac"]) {
+    const ds = ca.filter((c) => mienKey(c.mien) === m);
+    if (!ds.length) continue;
+    const fill = m === "MB" ? C.mb : m === "MN" ? C.mn : C.xamFill;
+    out.push([tx(m === "Khac" ? "Chưa rõ miền" : mienLabel(m), fill, { b: true }), moc(fill), ...soLine(demCa(ds), fill, true)]);
+    const g = new Map<string, CaAd[]>();
+    for (const c of ds) (g.get(c.nguoi) ?? g.set(c.nguoi, []).get(c.nguoi)!).push(c);
+    for (const k of [...g.keys()].sort(theoTen)) out.push([tx(`    ${displayName(k)}`), moc(), ...soLine(demCa(g.get(k)!))]);
+  }
+  if (out.length >= aStart) bars.push({ ref: `E${aStart}:E${out.length}`, color: "5B9BD5" });
+  out.push([tx("TỔNG", C.tong, { b: true }), moc(C.tong), ...soLine(demCa(ca), C.tong, true)]);
+  out.push([]);
+
+  // B) Theo viec
+  sec("B. THEO TỪNG VIỆC — mốc bắt đầu / kết thúc đang so với SLA 24h");
+  out.push(["Việc của Admin BH", "Tính từ → đến", "Mốc SLA đang so", "Đạt (≤ 24h)", "Quá 24h", "Tổng việc", "% Đạt", "TB giờ", "Lâu nhất (giờ)", "Từ AppSheet", "Đơn vị", ""].map((v) => ({ v, s: S.th })));
+  for (const v of VIEC_ADMIN) {
+    const ds = ca.filter((c) => c.task === v.key);
+    if (!ds.length) continue;
+    const t = demCa(ds);
+    out.push([
+      tx(v.label, undefined, { b: true }),
+      tx(v.tu_den, undefined, { wrap: true, color: C.xam }),
+      moc(),
+      n0(t.dat, undefined, { color: C.datTx }),
+      n0(t.qua, undefined, { color: t.qua ? C.quaTx : undefined }),
+      n0(t.xet, undefined, { b: true }),
+      pct(t.ty_le),
+      n1(t.tb_gio),
+      n1(t.lau_gio),
+      n0(t.appsheet, undefined, { color: C.xam }),
+      tx(v.don_vi),
+    ]);
+    heights[out.length - 1] = 28;
+  }
+  out.push([]);
+
+  // C) Nguoi x viec (% dat)
+  const coViec = VIEC_ADMIN.filter((v) => ca.some((c) => c.task === v.key));
+  sec("C. NGƯỜI × VIỆC — % đạt mốc SLA 24h (số việc trong ngoặc)");
+  out.push([{ v: "Admin BH", s: S.th }, ...coViec.map((v) => ({ v: v.label, s: S.th })), { v: "Tất cả việc", s: S.th }]);
+  heights[out.length - 1] = 30;
+  const gN = new Map<string, CaAd[]>();
+  for (const c of ca) (gN.get(c.nguoi) ?? gN.set(c.nguoi, []).get(c.nguoi)!).push(c);
+  const oTyLe = (ds: CaAd[], bold = false): XCell => {
+    const t = demCa(ds);
+    if (!t.xet) return tx(t.appsheet ? `AppSheet (${t.appsheet})` : "—", undefined, { h: "center", color: C.xam });
+    const v = t.ty_le ?? 0;
+    const tone = v >= 0.95 ? [C.datTx, C.datFill] : v >= 0.85 ? [C.choTx, C.choFill] : [C.quaTx, C.quaFill];
+    return { v: `${(v * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}% (${t.xet})`, s: st(S.tdC, { color: tone[0], fill: tone[1], b: bold }) };
+  };
+  for (const k of [...gN.keys()].sort(theoTen)) {
+    const ds = gN.get(k)!;
+    out.push([tx(displayName(k)), ...coViec.map((v) => oTyLe(ds.filter((c) => c.task === v.key))), oTyLe(ds, true)]);
+  }
+  out.push([tx("TỔNG", C.tong, { b: true }), ...coViec.map((v) => oTyLe(ca.filter((c) => c.task === v.key), true)), oTyLe(ca, true)]);
+  out.push([]);
+
+  // D) Chi tiet tung viec
+  sec("D. CHI TIẾT TỪNG VIỆC — mốc bắt đầu tính, lúc xong, hạn SLA (mốc 24h, bỏ Chủ nhật)");
+  out.push(["Việc", "Admin BH", "Miền", "Mã", "Bắt đầu tính", "Hoàn thành", "Hạn SLA (mốc so)", "Giờ SLA", "Mốc SLA", "Kết quả", "Vượt mốc (giờ)", ""].map((v) => ({ v, s: S.th })));
+  const dHdr = out.length;
+  const thuTu = (k: string) => VIEC_ADMIN.findIndex((v) => v.key === k);
+  const sorted = [...ca].sort((a, z) => thuTu(a.task) - thuTu(z.task) || (a.tu ?? "").localeCompare(z.tu ?? ""));
+  sorted.forEach((c, i) => {
+    const z: XStyle = { border: "thin", borderColor: "D0D7D3", fill: i % 2 ? "EEF5F1" : undefined };
+    const kq: Kq = c.appsheet ? "appsheet" : c.gio <= 24 ? "dat" : "qua";
+    out.push([
+      { v: VIEC_LABEL[c.task] ?? c.task, s: z },
+      { v: displayName(c.nguoi), s: z },
+      { v: mienLabel(c.mien), s: z },
+      { v: c.id, s: st(z, { b: true }) },
+      { v: excelDate(c.tu), s: st(z, { fmt: "dd/mm/yyyy hh:mm", h: "center" }) },
+      { v: excelDate(c.den), s: st(z, { fmt: "dd/mm/yyyy hh:mm", h: "center" }) },
+      { v: excelDate(c.han), s: st(z, { fmt: "dd/mm/yyyy hh:mm", h: "center", b: true, color: C.title }) },
+      { v: c.appsheet ? null : c.gio, s: st(z, { fmt: "0.0", h: "right" }) },
+      { v: MOC_SLA, s: st(z, { h: "center" }) },
+      { v: c.appsheet ? "Từ AppSheet" : c.gio <= 24 ? "Đạt" : "Quá 24h", s: st(z, KQ_STYLE[kq]) },
+      { v: !c.appsheet && c.gio > 24 ? Math.round((c.gio - 24) * 10) / 10 : null, s: st(z, { fmt: "0.0", h: "right", color: C.quaTx, b: true }) },
+    ]);
+  });
+  out.push([]);
+  out.push([{ v: "Cách chấm (như Báo cáo BO theo tháng): mỗi việc của Admin BH làm xong trong tháng (trước mốc chốt) là 1 dòng; giờ SLA tính từ lúc việc sang tay Admin tới lúc Admin làm xong, đếm liên tục, bỏ Chủ nhật. Đạt = ≤ 24 giờ (hoàn thành trước Hạn SLA). Dữ liệu nhập từ AppSheet chỉ đếm, không tính giờ.", s: S.note }]);
+  merges.push(`A${out.length}:${colName(NC - 1)}${out.length}`);
+  heights[out.length - 1] = 30;
+  return {
+    name: "Tốc độ Admin BH",
+    rows: out,
+    merges,
+    heights,
+    widths: [34, 30, 14, 16, 16, 16, 18, 11, 11, 12, 12, 6],
+    tabColor: "0071E3",
+    freeze: { row: 4, col: 1 },
+    gridlines: false,
+    dataBars: bars,
+    autoFilter: sorted.length ? `A${dHdr}:K${dHdr + sorted.length}` : undefined,
+    print: { landscape: true, fitWidth: true },
+  };
+}
+
+// Ban chot phien ban 1 (truoc v1.198): Admin cham theo khoang gop.
+function sheetAdminCu(b: BanChot, rows: DongThang[]): XSheet {
+  const merges: string[] = [];
+  const out: XCell[][] = headerRows(b, `TỐC ĐỘ XỬ LÝ ADMIN BH — THÁNG ${thangLabel(b.thang)} — BẢN CHỐT CŨ (khoảng gộp), bấm Tính lại để chấm theo từng việc`, 12, merges);
   const hdr = ["Miền / Admin BH", "Dưới 24h", "Quá 24h", "% Dưới 24h", "% Quá 24h", "Không xét", "Từ AppSheet", "SL xử lý xong", "TB giờ", "Đang chờ tại mốc", "Đang chờ >24h", "Ghi chú"];
   out.push(hdr.map((v) => ({ v, s: S.th })));
   const hdrRow = out.length;
@@ -647,7 +834,8 @@ function sheetHuongDan(b: BanChot): XSheet {
   para("AppSheet", "Dữ liệu nhập từ AppSheet trước 01/11/2026: chỉ đếm, không tính giờ KPI (cột KQ = \"Từ AppSheet\").");
   out.push([]);
   sec("3. CÁCH TÍNH KPI (giờ SLA liên tục, bỏ Chủ nhật; ngưỡng 24 giờ)");
-  para("Admin BH", "Từ MIN(Kho nhận thùng + 2 giờ, Admin xác nhận nhận thùng) tới lần đầu linh kiện rời tay Admin (giao NV / sẵn sàng trả / huỷ / chuyển kho), trừ thời gian chờ KTV bổ sung. ≤ 24h = Dưới 24h; > 24h = Quá 24h; quá 24h mà có giải trình lý do ngoại cảnh ở bước Admin (Không có linh kiện, Hết hàng…) = Không xét. Người chịu KPI = người thao tác lần đó.");
+  para("Admin BH", "Chấm THEO TỪNG VIỆC, đúng cách của Báo cáo BO theo tháng: tiếp nhận thùng nội bộ (Kho nhận → Admin nhận), xác nhận số lượng (Admin nhận → tách linh kiện), phân loại (vào Chờ phân loại → chuyển bước), xác nhận hoàn tất (NV nộp → Admin xác nhận), duyệt đề xuất linh kiện, lập phiếu trả gửi Kế toán. Mỗi việc làm xong trong tháng (trước mốc chốt) là 1 lần chấm; ≤ 24 giờ SLA = Đạt. Người chịu = người bấm xong việc. Sheet Tốc độ Admin BH có chi tiết từng việc với mốc bắt đầu, lúc xong, hạn SLA.");
+  para("Mốc SLA", "Mọi KPI so với mốc 24 giờ SLA: Hạn SLA = mốc bắt đầu tính + 24 giờ, đếm liên tục nhưng bỏ trọn Chủ nhật. Làm xong trước Hạn SLA = Đạt. Các cột hạn SLA (mốc so) cho biết mốc đang so của từng dòng.");
   para("NV sửa chữa", "Lượt đầu: từ lúc giao NV tới lúc NV nộp kết quả. Đang sửa tại mốc chốt = Đang chờ (tính từ lần giao gần nhất). Số lượt > 1 = làm lại.");
   para("Kho", "Từ lần Kế toán duyệt gần nhất tới lúc Kho bấm Gửi hàng lần đầu. ≤ 24h = Đúng hạn. Phiếu đã duyệt mà tại mốc chốt Kho chưa gửi = Đang chờ.");
   para("Tỷ lệ đạt", "= Đạt / (Đạt + Quá). Không xét, Từ AppSheet và Đang chờ không vào tỷ lệ, có cột riêng.");

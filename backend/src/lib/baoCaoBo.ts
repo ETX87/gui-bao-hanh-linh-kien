@@ -105,7 +105,7 @@ export const TASKS: TaskDef[] = [
     don_vi: "phiếu",
   },
 ];
-const TASK_BY_KEY = new Map(TASKS.map((t) => [t.key, t]));
+export const TASK_BY_KEY = new Map(TASKS.map((t) => [t.key, t]));
 
 // Viec doc tu nhat ky chuyen trang thai: (entity, trang thai roi khoi) -> viec, chi tinh khi chuyen sang 1 trong `den`.
 const LOG_TASKS: Record<string, { task: string; den: string[] }> = {
@@ -129,12 +129,14 @@ const LOG_TASKS: Record<string, { task: string; den: string[] }> = {
   "phieu_tra:khieu_nai_van_chuyen": { task: "kho_khieu_nai", den: ["*"] },
 };
 
-interface Ca {
+export interface Ca {
   task: string;
   nguoi: string;
   gio: number;
   id: string;
   appsheet: boolean; // viec bat dau cho tu du lieu nhap AppSheet -> chi dem, khong tinh thoi gian
+  tu?: string; // luc viec sang tay (bat dau tinh SLA) - v1.198 cho BC KPIs thang hien moc SLA
+  den?: string; // luc lam xong
 }
 
 export interface ThongKe {
@@ -225,12 +227,9 @@ function lui(vn: string, days: number): string {
     .replace("T", " ");
 }
 
-export async function tinhBaoCaoBo(
-  db: D1Database,
-  thang: string,
-): Promise<{ thang: string; nhom: NhomVaiTro[] } | null> {
-  const r = thangRange(thang);
-  if (!r) return null;
+// 03/12/2026 (v1.198): tach phan thu thap "ca" ra ham rieng de BC KPIs thang dung chung - KPI Admin BH cham theo TUNG BUOC
+// dung y Bao cao BO (nguoi dung chon "Cách A"). r = [tu, den) gio VN (BC KPIs thang: den = moc chot).
+export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }): Promise<Ca[]> {
   const cas: Ca[] = [];
   const add = (
     task: string,
@@ -251,6 +250,8 @@ export async function tinhBaoCaoBo(
       gio: slaHoursBetween(a, b),
       id,
       appsheet,
+      tu: from,
+      den: to,
     });
   };
 
@@ -417,6 +418,16 @@ export async function tinhBaoCaoBo(
   for (const x of nvAs)
     add("nv_sua", x.nguoi, x.created_at, x.created_at, x.id, true);
 
+  return cas;
+}
+
+export async function tinhBaoCaoBo(
+  db: D1Database,
+  thang: string,
+): Promise<{ thang: string; nhom: NhomVaiTro[] } | null> {
+  const r = thangRange(thang);
+  if (!r) return null;
+  const cas = await tinhCaBo(db, r);
   // Gom theo vai tro -> nguoi -> viec.
   const nhom: NhomVaiTro[] = (Object.keys(VAI_TRO_BO_LABEL) as VaiTroBo[]).map(
     (vt) => {
