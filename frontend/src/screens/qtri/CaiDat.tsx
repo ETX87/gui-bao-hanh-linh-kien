@@ -641,9 +641,13 @@ function BuocSlaCard() {
   const [khung, setKhung] = useState<string[]>([]);
   const [gs, setGs] = useState("");
   const [tuHuy, setTuHuy] = useState("");
+  const [tuDong, setTuDong] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    api.get<{ tu_huy_ngay?: number }>("/buoc").then((r) => setTuHuy(String(r.tu_huy_ngay ?? 10))).catch(() => undefined);
+    api.get<{ tu_huy_ngay?: number; tu_dong_ca_ngay?: number }>("/buoc").then((r) => {
+      setTuHuy(String(r.tu_huy_ngay ?? 10));
+      setTuDong(String(r.tu_dong_ca_ngay ?? 30));
+    }).catch(() => undefined);
   }, []);
   useEffect(() => {
     setSla(Object.fromEntries(buoc.map((b) => [b.gd, String(b.sla)])));
@@ -667,6 +671,7 @@ function BuocSlaCard() {
         len_gs: Number(gs),
         khung_gio: kg,
         ...(tuHuy.trim() ? { tu_huy_ngay: Number(tuHuy) } : {}),
+        ...(tuDong.trim() ? { tu_dong_ca_ngay: Number(tuDong) } : {}),
       });
       await loadBuoc(true);
       toast("Đã lưu SLA từng bước.", "ok");
@@ -704,6 +709,10 @@ function BuocSlaCard() {
         <div className="flex items-center gap-2 text-sm">
           <span className="flex-1">Thùng KTV đã gửi quá bao nhiêu <b>ngày lịch</b> mà Kho chưa tiếp nhận thì <b>tự huỷ</b> (lý do “Không có hàng về kho”, KTV gửi lại được). 0 = tắt</span>
           <Input type="number" min={0} max={365} value={tuHuy} onChange={(e) => setTuHuy(e.target.value)} className="!w-20 !py-1 text-right" />
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="flex-1">Đơn chờ NV sửa chữa đã <b>đủ linh kiện</b> quá bao nhiêu <b>ngày lịch</b> mà NV chưa nộp kết quả thì <b>tự đóng</b> (“Đã bàn giao máy — kết thúc luôn”). 0 = tắt</span>
+          <Input type="number" min={0} max={365} value={tuDong} onChange={(e) => setTuDong(e.target.value)} className="!w-20 !py-1 text-right" />
         </div>
         <div className="mt-3 border-t border-[var(--line)] pt-2">
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">

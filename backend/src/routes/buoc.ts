@@ -32,13 +32,14 @@ buoc.get("/", async (c) => {
     khung_gio_mac_dinh: KHUNG_GIO_MAC_DINH,
     ngay_lv: NGAY_LV,
     tu_huy_ngay: ch.tu_huy_ngay,
+    tu_dong_ca_ngay: ch.tu_dong_ca_ngay,
   });
 });
 
 buoc.put("/cau-hinh", async (c) => {
   const user = c.get("user");
   if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
-  type Body = { sla?: Record<string, number>; canh?: Record<string, number | null>; len_gs?: number; khung_gio?: unknown; tu_huy_ngay?: number };
+  type Body = { sla?: Record<string, number>; canh?: Record<string, number | null>; len_gs?: number; khung_gio?: unknown; tu_huy_ngay?: number; tu_dong_ca_ngay?: number };
   const body = await c.req.json<Body>().catch(() => ({}) as Body);
   const cur = await cauHinhBuoc(c.env.DB);
   const sla = { ...cur.sla };
@@ -78,7 +79,13 @@ buoc.put("/cau-hinh", async (c) => {
     if (!Number.isInteger(n) || n < 0 || n > 365) return c.json({ error: "INVALID_TU_HUY_NGAY", message: "Số ngày tự huỷ phải là số nguyên 0–365 (0 = tắt)." }, 400);
     tu_huy_ngay = n;
   }
-  await luuCauHinhBuoc(c.env.DB, { sla, canh, len_gs, khung_gio, tu_huy_ngay });
+  let tu_dong_ca_ngay = cur.tu_dong_ca_ngay;
+  if (body.tu_dong_ca_ngay !== undefined) {
+    const n = Number(body.tu_dong_ca_ngay);
+    if (!Number.isInteger(n) || n < 0 || n > 365) return c.json({ error: "INVALID_TU_DONG_CA_NGAY", message: "Số ngày tự đóng phải là số nguyên 0–365 (0 = tắt)." }, 400);
+    tu_dong_ca_ngay = n;
+  }
+  await luuCauHinhBuoc(c.env.DB, { sla, canh, len_gs, khung_gio, tu_huy_ngay, tu_dong_ca_ngay });
   return c.json({ ok: true });
 });
 

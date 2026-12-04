@@ -6,7 +6,7 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { nowVN } from "../lib/vnTime";
 import { addLog } from "../lib/logs";
-import { quaHanBuoc } from "../lib/buoc";
+import { cauHinhBuoc, quaHanBuoc } from "../lib/buoc";
 import { LBL, KHACH_LE_KEY, KET_QUA_NV_VALUES, KET_QUA_NV_TO_CU, type KetQuaNv } from "../lib/constants";
 import { eqFilters, distinctOpts, timeFilter, slaFilter, joinF, textFilters, sortParam } from "../lib/filters";
 import { kwClause, tenOf, tenLkOf } from "../lib/search";
@@ -172,7 +172,7 @@ nvSuaChua.post("/don-vi/:id/chan-doan", async (c) => {
 
 // 10/11/2026: NV da ban giao may truc tiep -> ket thuc toan bo luong: don vi hoan tat + 1 phieu tra rieng o
 // trang thai ket thuc "ktv_da_nhan" (giai doan "Hoàn tất", bao dvbh hoan_tat). Khong qua Kho / Ke toan, khong bao khovan.
-async function banGiaoKetThuc(db: D1Database, unitId: string, actor: string, ghiChu: string | null): Promise<string | null> {
+export async function banGiaoKetThuc(db: D1Database, unitId: string, actor: string, ghiChu: string | null): Promise<string | null> {
   const u = await db
     .prepare(`SELECT u.loai_doi_tru, u.phieu_tra_id, g.nguoi_tao AS ktv FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE u.id = ?`)
     .bind(unitId)
@@ -228,3 +228,59 @@ async function dayThangSangKho(env: Env, unitId: string, actor: string): Promise
 }
 
 export default nvSuaChua;
+
+// TU DONG DONG CA SUA CHUA (04/12/2026, v1.205). Nguyen van: "đơn chờ sửa chữa sau khi có đủ hàng quá 30 ngày tự đóng auto". Chot: dong theo
+// "Đã bàn giao máy — kết thúc luôn" (banGiaoKetThuc: tinh da sua xong + da ban giao, KHONG tao phieu tra gui Kho); moc 30 ngay = lan cap linh kien
+// cuoi da xong (MAX updated_at cac de xuat con hieu luc - updated_at chi doi khi trang thai doi that), don khong co de xuat -> luc giao NV.
+// Don con de xuat luong cu chua xuat (cho_cap / cho_ke_toan / da_cap chua Kho xuat) -> bo qua. Lan cap qua app Dat LK chua xac nhan da nhan ->
+// tu xac nhan (nhu NV dong don); Kho chua gui hang (chua du hang) -> khong xac nhan duoc -> bo qua, lan sau thu lai.
+// So ngay: Cai dat > SLA tung buoc (tu_dong_ca_ngay, mac dinh 30, 0 = tat). Moi luot toi da `toiDa` don vi (goi app Dat LK).
+export async function tuDongDongCaNv(env: Env, toiDa = 15): Promise<number> {
+  const db = env.DB;
+  const ngay = (await cauHinhBuoc(db)).tu_dong_ca_ngay;
+  if (!ngay) return 0;
+  const moc = new Date(Date.now() + 7 * 3600_000 - ngay * 86400_000).toISOString().slice(0, 19).replace("T", " ");
+  const { results } = await db
+    .prepare(
+      `SELECT x.id, x.moc FROM (
+         SELECT u.id, COALESCE(
+           (SELECT MAX(COALESCE(d.kho_xuat_luc, d.updated_at)) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai NOT IN ('huy', 'tu_choi')),
+           (SELECT MAX(l.thoi_gian) FROM logs_bh l WHERE l.entity_type = 'phieu_sc_ct' AND l.entity_id = u.id AND l.den_trang_thai = 'cho_chan_doan'),
+           u.updated_at) AS moc
+         FROM phieu_sua_chua_bh_ct u
+         WHERE u.trang_thai = 'cho_chan_doan' AND COALESCE(u.nguoi_sua_chua, '') <> '' AND u.phieu_tra_id IS NULL
+           AND NOT EXISTS (SELECT 1 FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.nguon IS NULL
+             AND (d.trang_thai IN ('cho_cap', 'cho_ke_toan') OR (d.trang_thai = 'da_cap' AND COALESCE(d.kho_tt, 'cho_in') <> 'da_xuat')))
+       ) x WHERE x.moc < ? ORDER BY x.moc LIMIT ?`,
+    )
+    .bind(moc, toiDa)
+    .all<{ id: string; moc: string }>();
+  const ACTOR = "Hệ thống";
+  let n = 0;
+  for (const r of results) {
+    try {
+      const chuaNhan = await dxChuaNhan(db, r.id);
+      if (chuaNhan.length) {
+        const kq = await xacNhanDaNhan(env, chuaNhan, r.id, "cho_chan_doan", ACTOR, true);
+        if (kq.loi.length) continue; // Kho chua gui het linh kien - chua du hang
+      }
+      const now = nowVN();
+      const ghiChu = `Tự đóng: đủ linh kiện từ ${r.moc.slice(8, 10)}/${r.moc.slice(5, 7)}/${r.moc.slice(0, 4)}, quá ${ngay} ngày NV chưa nộp kết quả`;
+      const up = await db
+        .prepare("UPDATE phieu_sua_chua_bh_ct SET ket_qua_nv = 'da_sua_xong', ket_qua_chan_doan = ?, ghi_chu_nv = COALESCE(ghi_chu_nv, ?), trang_thai = 'cho_admin_xac_nhan', updated_at = ? WHERE id = ? AND trang_thai = 'cho_chan_doan'")
+        .bind(KET_QUA_NV_TO_CU["da_sua_xong"] ?? null, ghiChu, now, r.id)
+        .run();
+      if (!up.meta.changes) continue;
+      await db.prepare("UPDATE de_xuat_linh_kien_bh SET trang_thai = 'huy', ly_do_tu_choi = 'Tự huỷ khi hệ thống tự đóng đơn sửa chữa', nguoi_xu_ly = ?, xu_ly_luc = ?, updated_at = ? WHERE unit_id = ? AND trang_thai = 'cho_cap'")
+        .bind(ACTOR, now, now, r.id)
+        .run();
+      await addLog(db, "phieu_sc_ct", r.id, "cho_chan_doan", "cho_admin_xac_nhan", ACTOR, `🔒 ${ghiChu} — đóng theo "Đã bàn giao máy (kết thúc luôn)"`);
+      await banGiaoKetThuc(db, r.id, ACTOR, ghiChu);
+      n++;
+    } catch (e) {
+      console.error("[tuDongDongCaNv]", r.id, e instanceof Error ? e.message : e);
+    }
+  }
+  return n;
+}
+

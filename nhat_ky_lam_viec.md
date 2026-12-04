@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 04/12/2026 — v1.205: Tự đóng đơn chờ NV sửa chữa đã đủ linh kiện quá 30 ngày
+
+- Yêu cầu (nguyên văn): "đơn chờ sửa chữa sau khi có đủ hàng quá 30 ngày tự đóng auto".
+- Đã hỏi + chốt: đóng theo "Đã bàn giao máy — kết thúc luôn" (không tạo phiếu trả gửi Kho); mốc = lần cấp linh kiện cuối đã xong, đơn không có đề xuất LK tính từ lúc giao NV.
+- Đã làm: cron 15 phút `tuDongDongCaNv` (`routes/nvSuaChua.ts`, tối đa 15 đơn / lượt): đơn vị "Chờ NV sửa" đã giao NV, không còn đề xuất luồng cũ chưa xuất, mốc (lần đề xuất
+  LK cuối đổi trạng thái / Kho xuất, hoặc lúc giao NV) quá **30 ngày lịch** → tự xác nhận đã nhận các lần cấp qua app Đặt LK (Kho chưa gửi = chưa đủ hàng → bỏ qua, thử lại
+  sau) → kết quả "Đã sửa xong" + "Đã bàn giao máy (kết thúc luôn)", nhật ký "🔒 Tự đóng: đủ linh kiện từ dd/mm/yyyy, quá 30 ngày NV chưa nộp kết quả". Số ngày ở Cài đặt ›
+  SLA từng bước (0 = tắt).
+- Kiểm thử: typecheck BE + FE, build. Chưa chạy trên dữ liệu thật.
+- Lưu ý: hiện 128 đơn vị ở bước NV (nhiều đơn từ tháng 4 / tháng 9) — sau deploy cron đóng dần 15 đơn / 15 phút các đơn đủ điều kiện.
+
 ## 04/12/2026 — v1.204: Vai trò "QL NV sửa chữa" (theo miền)
 
 - Yêu cầu (nguyên văn): "Thêm vai trò QL NV sửa chữa. có quyền như NV sửa chữa nhưng được xem toàn bộ đơn của tất cả các nv sửa chữa theo từng khu vực được setup" + "Ví dụ: NV A là QL sửa chữa => phân MB sẽ thấy tất cả đơn của NV sửa chữa MB có thể vào tạo linh kiện, đóng ca... như nv sửa chữa" + "phân quyền đang có trong settings rồi" (ảnh ô Miền: Chưa gán (thấy tất cả) / Miền Bắc / Miền Nam / Cả 2 miền).

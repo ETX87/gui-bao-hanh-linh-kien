@@ -149,8 +149,10 @@ export interface BuocCauHinh {
   len_gs: number;
   khung_gio: KhungGio;
   tu_huy_ngay: number; // v1.202: thung gui qua N ngay lich Kho chua nhan -> tu huy (0 = tat)
+  tu_dong_ca_ngay: number; // v1.205: don cho NV sua da du linh kien qua N ngay lich -> tu dong (0 = tat)
 }
 export const TU_HUY_NGAY_MAC_DINH = 10;
+export const TU_DONG_CA_NGAY_MAC_DINH = 30;
 export function canhMacDinh(b: BuocDef, sla: number): number {
   if (b.canh && b.canh < sla) return b.canh;
   return sla > CANH_TRUOC ? sla - CANH_TRUOC : Math.round(sla * 0.75 * 10) / 10;
@@ -185,7 +187,9 @@ export async function cauHinhBuoc(db: D1Database): Promise<BuocCauHinh> {
   datKhungGio(khung_gio);
   const th = ghi.tu_huy_ngay;
   const tu_huy_ngay = typeof th === "number" && th >= 0 && th <= 365 ? th : TU_HUY_NGAY_MAC_DINH;
-  const v = { sla, canh, len_gs, khung_gio, tu_huy_ngay };
+  const tdc = ghi.tu_dong_ca_ngay;
+  const tu_dong_ca_ngay = typeof tdc === "number" && tdc >= 0 && tdc <= 365 ? tdc : TU_DONG_CA_NGAY_MAC_DINH;
+  const v = { sla, canh, len_gs, khung_gio, tu_huy_ngay, tu_dong_ca_ngay };
   cache = { at: Date.now(), v };
   return v;
 }

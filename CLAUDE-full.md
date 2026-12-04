@@ -8106,3 +8106,17 @@ Nguyên văn: "Thêm vai trò QL NV sửa chữa. có quyền như NV sửa ch�
   `LinhKienCuaToi` chọn NV.
 - Kiểm thử: typecheck, build, migration local + câu SQL phạm vi.
 
+## Tự đóng đơn chờ NV sửa chữa đủ hàng quá 30 ngày (04/12/2026) — v1.205
+
+Nguyên văn: "đơn chờ sửa chữa sau khi có đủ hàng quá 30 ngày tự đóng auto".
+
+Đã hỏi, chốt: "Đã bàn giao máy — kết thúc luôn (Khuyến nghị)"; mốc "Lần cấp linh kiện cuối đã xong (Khuyến nghị)" — đơn không có đề xuất tính từ lúc giao NV.
+
+Đã làm:
+- `routes/nvSuaChua.ts`: export `banGiaoKetThuc`; `tuDongDongCaNv(env, 15)` — mốc = COALESCE(MAX(COALESCE(kho_xuat_luc, updated_at)) đề xuất không huỷ / từ chối, MAX log
+  `den = cho_chan_doan`, `u.updated_at`) < now − `tu_dong_ca_ngay`; loại đơn có đề xuất luồng cũ `cho_cap` / `cho_ke_toan` / `da_cap` chưa `da_xuat`; `dxChuaNhan` → `xacNhanDaNhan(tuDong)`,
+  lỗi (Kho chưa gửi) → bỏ qua; UPDATE CAS `trang_thai = 'cho_chan_doan'` → `ket_qua_nv = da_sua_xong`, huỷ đề xuất `cho_cap`, log, `banGiaoKetThuc(…, "Hệ thống", ghi chú)`.
+- `lib/buoc.ts` / `routes/buoc.ts`: `tu_dong_ca_ngay` (mặc định 30, 0–365); `index.ts` scheduled; `CaiDat.tsx` ô "tự đóng sau … ngày lịch".
+- Không áp cảnh báo "linh kiện báo thiếu đã về chưa dùng" (v1.165) khi tự đóng.
+- Kiểm thử: typecheck, build.
+

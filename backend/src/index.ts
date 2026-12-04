@@ -46,6 +46,7 @@ import { dongBoTaiKhoan } from "./lib/taiKhoan";
 import tuChoiThungRoutes from "./routes/tuChoiThung";
 import khachHangRoutes from "./routes/khachHang";
 import { tuHuyThungKhongVe, tuHuyThungQuaHan } from "./lib/tuChoiThung";
+import { tuDongDongCaNv } from "./routes/nvSuaChua";
 import { tuDongXacNhanNhanHang } from "./lib/tuDongNhanHang";
 import { maybeRunUserKhuVucSync } from "./lib/userKhuVucSync";
 import { backfillCaseSnapshots, verifyPendingCases, refreshSnapshotsThieuNsx } from "./lib/caseSnapshot";
@@ -173,6 +174,8 @@ export default {
     // 13/11/2026: thung bi tu choi, KTV qua 7 ngay khong phan hoi -> tu huy.
     ctx.waitUntil(tuHuyThungQuaHan(env).then(() => undefined).catch((e) => console.error("[tuHuyThung]", e instanceof Error ? e.message : e)));
     // v1.202: thung gui qua N ngay (Cai dat, mac dinh 10) Kho chua nhan -> tu huy "Không có hàng về kho".
+    // v1.205: don cho NV sua da du linh kien qua N ngay (Cai dat, mac dinh 30) -> tu dong "Đã bàn giao máy (kết thúc luôn)".
+    ctx.waitUntil(tuDongDongCaNv(env).then((n) => { if (n) console.log("[tuDongDongCaNv]", n); }).catch((e) => console.error("[tuDongDongCaNv]", e instanceof Error ? e.message : e)));
     ctx.waitUntil(tuHuyThungKhongVe(env).then((n) => { if (n) console.log("[tuHuyKhongVe]", n); }).catch((e) => console.error("[tuHuyKhongVe]", e instanceof Error ? e.message : e)));
     // 25/11/2026 (v1.160): xac don truoc 01/11/2026 phan loai muon -> tu danh dau "da xu ly ngoai" (luat chot 13/11).
     ctx.waitUntil(danhDauXacDonCu(env.DB, nowVN()).then(() => undefined).catch((e) => console.error("[xacDonCu]", e instanceof Error ? e.message : e)));
