@@ -1,6 +1,8 @@
 import type { Env } from "../types";
 import { nowVN } from "./vnTime";
 import { addLog } from "./logs";
+import { cauHinhBuoc } from "./buoc";
+import { sendPushToUser } from "./webPush";
 
 // 13/11/2026 - Admin BH tu choi tiep nhan thung tu Kho (xem CLAUDE.md muc "Admin BH từ chối thùng").
 // Luong: Admin tu choi (ly do) -> 'cho_kho' -> Kho dong y (ly do) -> 'cho_ktv' (han 7 ngay) -> KTV dong y / qua han -> huy thung.
@@ -74,7 +76,8 @@ async function huyThungCore(db: D1Database, guiId: string, nguoi: string, lyDo: 
 
 // 23/11/2026: mo lai thung da huy (huy nham) -> ve dung trang thai truoc khi huy (lay tu nhat ky), don cha ve "cho xac nhan SL",
 // gan lai don Odoo da go (neu don Odoo do chua gan don khac, chua bi "Huy don loi").
-export async function moLaiThung(db: D1Database, guiId: string, nguoi: string, lyDo: string): Promise<{ ok: boolean; error?: string; odoo_gan_lai?: number }> {
+// v1.202: veNhap = KTV "Gửi lại" thung bi huy vi khong ve Kho -> ve NHAP (KTV sua van chuyen roi bam "Xác nhận đã gửi xe" nhu thuong, moc gui tinh lai).
+export async function moLaiThung(db: D1Database, guiId: string, nguoi: string, lyDo: string, veNhap = false): Promise<{ ok: boolean; error?: string; odoo_gan_lai?: number; bo_qua?: string[] }> {
   const g = await db.prepare("SELECT trang_thai FROM phieu_gui_bh WHERE id = ?").bind(guiId).first<{ trang_thai: string }>();
   if (!g) return { ok: false, error: "NOT_FOUND" };
   if (g.trang_thai !== "da_huy") return { ok: false, error: "WRONG_STATE" };
@@ -82,7 +85,8 @@ export async function moLaiThung(db: D1Database, guiId: string, nguoi: string, l
     .prepare("SELECT tu_trang_thai FROM logs_bh WHERE entity_type = 'phieu_gui' AND entity_id = ? AND den_trang_thai = 'da_huy' ORDER BY id DESC LIMIT 1")
     .bind(guiId)
     .first<{ tu_trang_thai: string | null }>();
-  const ve = lg?.tu_trang_thai === "da_gui" ? "da_gui" : "da_tiep_nhan";
+  if (veNhap && lg?.tu_trang_thai !== "da_gui") return { ok: false, error: "KHONG_GUI_LAI_DUOC" };
+  const ve = veNhap ? "nhap" : lg?.tu_trang_thai === "da_gui" ? "da_gui" : "da_tiep_nhan";
   const now = nowVN();
   const { results: dons } = await db
     .prepare("SELECT id, ghi_chu FROM phieu_sua_chua_bh WHERE phieu_gui_id = ? AND trang_thai_cha = 'huy_thung'")
@@ -92,6 +96,7 @@ export async function moLaiThung(db: D1Database, guiId: string, nguoi: string, l
     db.prepare("UPDATE phieu_gui_bh SET trang_thai = ?, tu_choi_tt = NULL, tu_choi_han = NULL, updated_at = ? WHERE id = ? AND trang_thai = 'da_huy'").bind(ve, now, guiId),
   ];
   let ganLai = 0;
+  const boQua: string[] = [];
   const reOdoo = /(?:\s*\|\s*)?Đơn Odoo cũ: (\d+) \(gỡ khi huỷ thùng ([A-Za-z0-9-]+)\)/;
   for (const d of dons) {
     const m = (d.ghi_chu || "").match(reOdoo);
@@ -101,6 +106,11 @@ export async function moLaiThung(db: D1Database, guiId: string, nguoi: string, l
       const id = Number(m[1]);
       const ban = await db.prepare("SELECT 1 AS x FROM phieu_sua_chua_bh WHERE odoo_id = ? LIMIT 1").bind(id).first();
       const huy = await db.prepare("SELECT khong_gui_luc FROM don_bh_odoo WHERE odoo_id = ?").bind(id).first<{ khong_gui_luc: string | null }>();
+      // v1.202: gui lai (veNhap) ma don Odoo nay da nam o don / thung khac (KTV da gui lai bang thung moi) -> KHONG hoi sinh don cha nay (tranh trung).
+      if (veNhap && ban) {
+        boQua.push(d.id);
+        continue;
+      }
       if (!ban && huy && !huy.khong_gui_luc) {
         odoo = id;
         ganLai++;
@@ -117,10 +127,11 @@ export async function moLaiThung(db: D1Database, guiId: string, nguoi: string, l
   }
   const res = await db.batch(stmts);
   if (!res[0]?.meta?.changes) return { ok: false, error: "WRONG_STATE" };
-  const veLabel = ve === "da_gui" ? "đang gửi về Kho" : "Kho đã nhận, chờ Admin tiếp nhận";
-  await addLog(db, "phieu_gui", guiId, "da_huy", ve, nguoi, `↺ Mở lại thùng đã huỷ (về: ${veLabel}): ${lyDo}`);
-  await ghiTraoDoi(db, guiId, nguoi, `↺ Thùng được mở lại (về: ${veLabel}): ${lyDo}`);
-  return { ok: true, odoo_gan_lai: ganLai };
+  const veLabel = ve === "nhap" ? "thùng nháp — KTV xác nhận gửi lại" : ve === "da_gui" ? "đang gửi về Kho" : "Kho đã nhận, chờ Admin tiếp nhận";
+  const bq = boQua.length ? ` — giữ huỷ ${boQua.length} đơn đã gửi bằng thùng khác (${boQua.join(", ")})` : "";
+  await addLog(db, "phieu_gui", guiId, "da_huy", ve, nguoi, `↺ Mở lại thùng đã huỷ (về: ${veLabel}): ${lyDo}${bq}`);
+  await ghiTraoDoi(db, guiId, nguoi, `↺ Thùng được mở lại (về: ${veLabel}): ${lyDo}${bq}`);
+  return { ok: true, odoo_gan_lai: ganLai, bo_qua: boQua };
 }
 
 // Cron: KTV khong phan hoi sau 7 ngay -> coi nhu khong y kien -> huy thung.
@@ -134,3 +145,36 @@ export async function tuHuyThungQuaHan(env: Env): Promise<number> {
   }
   return n;
 }
+
+// TU HUY THUNG KHONG VE KHO (04/12/2026, v1.202). Nguyen van: "Thùng ấn gửi quá 10 ngày auto bị hủy với lý do (không có hàng về kho) - KTV có
+// thể tìm thấy thùng bị hủy và gửi lại nếu cần". Thung 'da_gui' (khong dang tu choi, Kho chua nhan) co moc gui (lan cuoi vao da_gui, khong co
+// thi updated_at) qua N ngay LICH (Cai dat > SLA tung buoc, mac dinh 10; 0 = tat) -> huyThungDangGui (don cha 'huy_thung', go don Odoo ve
+// "Chua gui"), bao KTV (push + trao doi thung). KTV mo thung da huy -> "↻ Gửi lại" (routes/tuChoiThung.ts /gui-lai -> moLaiThung veNhap).
+export const LY_DO_KHONG_VE = "Không có hàng về kho";
+export async function tuHuyThungKhongVe(env: Env, toiDa = 50): Promise<number> {
+  const ngay = (await cauHinhBuoc(env.DB)).tu_huy_ngay;
+  if (!ngay) return 0;
+  const moc = congNgay(nowVN(), -ngay);
+  const { results } = await env.DB
+    .prepare(
+      `SELECT g.id, g.nguoi_tao, x.gui FROM (
+         SELECT g.id, COALESCE((SELECT MAX(l.thoi_gian) FROM logs_bh l WHERE l.entity_type = 'phieu_gui' AND l.entity_id = g.id AND l.den_trang_thai = 'da_gui'), g.updated_at) AS gui
+         FROM phieu_gui_bh g WHERE g.trang_thai = 'da_gui' AND g.tu_choi_tt IS NULL AND g.thoi_gian_nhan_kho IS NULL
+       ) x JOIN phieu_gui_bh g ON g.id = x.id WHERE x.gui < ? ORDER BY x.gui LIMIT ?`,
+    )
+    .bind(moc, toiDa)
+    .all<{ id: string; nguoi_tao: string; gui: string }>();
+  let n = 0;
+  for (const r of results) {
+    const lyDo = `${LY_DO_KHONG_VE} — gửi ${r.gui.slice(8, 10)}/${r.gui.slice(5, 7)}, quá ${ngay} ngày Kho chưa tiếp nhận (hệ thống tự huỷ). KTV mở thùng bấm "Gửi lại" nếu hàng vẫn đang gửi.`;
+    if (!(await huyThungDangGui(env.DB, r.id, "Hệ thống", lyDo))) continue;
+    n++;
+    await sendPushToUser(env, r.nguoi_tao, {
+      title: `🗑 Thùng ${r.id} đã bị huỷ`,
+      body: `${LY_DO_KHONG_VE}: gửi quá ${ngay} ngày Kho chưa tiếp nhận. Mở thùng bấm "Gửi lại" nếu hàng vẫn đang trên đường.`,
+      url: `/${r.id}`,
+    }).catch(() => 0);
+  }
+  return n;
+}
+

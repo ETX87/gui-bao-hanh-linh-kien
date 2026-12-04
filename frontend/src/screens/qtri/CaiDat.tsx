@@ -640,7 +640,11 @@ function BuocSlaCard() {
   const [canh, setCanh] = useState<Record<string, string>>({});
   const [khung, setKhung] = useState<string[]>([]);
   const [gs, setGs] = useState("");
+  const [tuHuy, setTuHuy] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api.get<{ tu_huy_ngay?: number }>("/buoc").then((r) => setTuHuy(String(r.tu_huy_ngay ?? 10))).catch(() => undefined);
+  }, []);
   useEffect(() => {
     setSla(Object.fromEntries(buoc.map((b) => [b.gd, String(b.sla)])));
     setCanh(Object.fromEntries(buoc.map((b) => [b.gd, b.canh != null ? String(b.canh) : ""])));
@@ -662,6 +666,7 @@ function BuocSlaCard() {
         canh: Object.fromEntries(Object.entries(canh).map(([k, v]) => [k, v.trim() ? Number(v) : null])),
         len_gs: Number(gs),
         khung_gio: kg,
+        ...(tuHuy.trim() ? { tu_huy_ngay: Number(tuHuy) } : {}),
       });
       await loadBuoc(true);
       toast("Đã lưu SLA từng bước.", "ok");
@@ -695,6 +700,10 @@ function BuocSlaCard() {
         <div className="mt-2 flex items-center gap-2 border-t border-[var(--line)] pt-2 text-sm">
           <span className="flex-1">Bước của KTV quá SLA thêm bao nhiêu giờ làm việc mà KTV chưa giải trình thì chuyển <b>Giám sát (TNGS)</b> giải trình</span>
           <Input type="number" min={0} max={720} value={gs} onChange={(e) => setGs(e.target.value)} className="!w-20 !py-1 text-right" />
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="flex-1">Thùng KTV đã gửi quá bao nhiêu <b>ngày lịch</b> mà Kho chưa tiếp nhận thì <b>tự huỷ</b> (lý do “Không có hàng về kho”, KTV gửi lại được). 0 = tắt</span>
+          <Input type="number" min={0} max={365} value={tuHuy} onChange={(e) => setTuHuy(e.target.value)} className="!w-20 !py-1 text-right" />
         </div>
         <div className="mt-3 border-t border-[var(--line)] pt-2">
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">

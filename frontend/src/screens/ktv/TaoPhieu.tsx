@@ -126,7 +126,7 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
 
   const soDonOf = (r: PhieuGui) => (r as PhieuGui & { so_don?: number }).so_don ?? 0;
   const buocTiep = (r: PhieuGui) =>
-    r.trang_thai !== "nhap" ? (r.trang_thai === "da_gui" ? `Chờ Kho nhận · đã gửi ${fmtTon(r.updated_at)}` : "Kho đã nhận — xem ở Đơn của tôi") : soDonOf(r) === 0 ? "Thêm đơn vào thùng" : "Còn 1 bước: xác nhận đã gửi xe";
+    r.trang_thai === "da_huy" ? (r.thoi_gian_nhan_kho ? "Thùng đã huỷ" : "Đã huỷ (không về Kho) — mở thùng bấm ↻ Gửi lại nếu cần") : r.trang_thai !== "nhap" ? (r.trang_thai === "da_gui" ? `Chờ Kho nhận · đã gửi ${fmtTon(r.updated_at)}` : "Kho đã nhận — xem ở Đơn của tôi") : soDonOf(r) === 0 ? "Thêm đơn vào thùng" : "Còn 1 bước: xác nhận đã gửi xe";
   const cols: Column<PhieuGui>[] = [
     { key: "id", header: "ID", render: (r) => <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span> },
     { key: "st", header: "Trạng thái", render: (r) => (isSelfKtv ? <StageBadge stage={ktvGuiStage(r.trang_thai)} /> : <StatusBadge kind="gui" value={r.trang_thai} />) },

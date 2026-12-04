@@ -287,6 +287,19 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
     });
   const laChuThung = !!user && (user.email === g.nguoi_tao || user.email === g.nguoi_tao_ho || user.la_qtri);
   const coTheNhanKho = !!user && (user.la_kho || user.la_qtri);
+  // v1.202: thung bi huy khi CHUA ve Kho (tu huy "Không có hàng về kho" sau 10 ngay / Admin, Kho huy) -> chu thung hoac Admin BH / Kho bam "Gửi lại":
+  // thung ve NHAP de sua van chuyen roi xac nhan gui lai nhu thuong (moc gui tinh lai tu luc gui moi).
+  const guiLaiDuoc = g.trang_thai === "da_huy" && !g.thoi_gian_nhan_kho && !!user && (laChuThung || user.la_admin_bh || user.la_kho);
+  const guiLai = () => {
+    if (!window.confirm(`Gửi lại thùng ${g.id}? Thùng về trạng thái nháp — kiểm tra / sửa thông tin vận chuyển rồi bấm "Xác nhận đã gửi xe".`)) return;
+    run(async () => {
+      const r = await api.post<{ bo_qua?: string[] }>(`/tu-choi-thung/${g.id}/gui-lai`, { ly_do: "KTV gửi lại thùng" });
+      toast(
+        `Thùng ${g.id} đã về nháp — sửa vận chuyển rồi bấm "Xác nhận đã gửi xe".${r.bo_qua?.length ? ` ${r.bo_qua.length} đơn đã gửi bằng thùng khác nên giữ huỷ (${r.bo_qua.join(", ")}).` : ""}`,
+        "ok",
+      );
+    });
+  };
   const coTheNhanAdmin = !!user && (user.la_admin_bh || user.la_qtri);
   const nhanThungNhap = () =>
     run(async () => {
@@ -560,6 +573,13 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
               )}
               <Btn variant="primary" disabled={busy || data.don_cha.length === 0} onClick={xacNhanGui}>
                 {giaoTrucTiep ? "Xác nhận đã giao hàng" : "Xác nhận đã gửi xe"}
+              </Btn>
+            </>
+          ) : guiLaiDuoc ? (
+            <>
+              {actions}
+              <Btn variant="primary" disabled={busy} onClick={guiLai} title="Thùng bị huỷ khi chưa về Kho — đưa về nháp để gửi lại">
+                ↻ Gửi lại
               </Btn>
             </>
           ) : (

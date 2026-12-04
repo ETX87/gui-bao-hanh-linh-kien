@@ -3,6 +3,22 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 04/12/2026 — v1.202: Tự huỷ thùng gửi quá 10 ngày Kho chưa nhận + KTV gửi lại thùng đã huỷ
+
+- Yêu cầu (nguyên văn): "2. Thùng ấn gửi quá 10 ngày auto bị hủy với lý do (không có hàng về kho) - KTV có thể tìm thấy thùng bị hủy và gửi lại nếu cần" (kèm ảnh màn Kho "Chờ tiếp nhận (39)", 21 thùng tồn trên 3 ngày, lâu nhất 28 ngày).
+- Đã làm:
+  - Cron 15 phút `tuHuyThungKhongVe` (`lib/tuChoiThung.ts`): thùng "đang gửi về Kho" (không đang từ chối, Kho chưa nhận) có mốc gửi (lần cuối vào `da_gui`) quá
+    **10 ngày lịch** → huỷ bằng hàm huỷ thùng đang gửi có sẵn, lý do "Không có hàng về kho — gửi dd/mm, quá 10 ngày Kho chưa tiếp nhận (hệ thống tự huỷ)…";
+    đơn cha → `huy_thung`, đơn Odoo về "Chưa gửi"; push + trao đổi thùng báo KTV. Mỗi lượt tối đa 50 thùng. Số ngày sửa ở Cài đặt › SLA từng bước (0 = tắt).
+  - KTV (chủ thùng / người tạo hộ) hoặc Admin BH / Kho: chi tiết thùng đã huỷ khi chưa về Kho → nút **"↻ Gửi lại"** (`POST /api/tu-choi-thung/:id/gui-lai`) → thùng
+    về **nháp**, đơn cha về chờ xác nhận SL, gắn lại đơn Odoo nếu chưa nằm ở thùng khác; đơn đã gửi bằng thùng khác thì giữ huỷ (tránh trùng). KTV sửa vận chuyển rồi
+    "Xác nhận đã gửi xe" như thường (mốc gửi tính lại). Danh sách thùng KTV: dòng "Bước tiếp" ghi "Đã huỷ (không về Kho) — mở thùng bấm ↻ Gửi lại".
+- Trả lời câu hỏi kèm (nguyên văn): "3. đơn tồn lâu do sửa chữa chậm hiện tại bị quá sla đang yêu cầu ai giải trình" → bước 6 "NV sửa chữa" (chủ bước NV, giải trình
+  loại BO): **NV sửa chữa được giao đơn** giải trình (ghi lý do chậm khi nộp kết quả hoặc bấm Giải trình); lý do được chọn bên chịu: NV / Admin BH / Kho / Ngoại cảnh;
+  việc quá SLA đẩy sang App Nhiệm vụ cho NV đó (người kiêm Admin / Kho / Kế toán nhận cả bước NV theo miền). Không đổi mã.
+- Kiểm thử: typecheck BE + FE, build. Chưa chạy trên dữ liệu thật.
+- Lưu ý khi deploy: lượt cron đầu tiên sẽ huỷ mọi thùng đang gửi đã quá 10 ngày (ảnh: nhiều thùng 24–28 ngày) — gửi lại / mở lại được.
+
 ## 04/12/2026 — v1.201: BC KPIs tháng chấm theo giờ làm việc + SLA từng bước (từ tháng 12)
 
 - Yêu cầu (nguyên văn): "Đổi KPI tháng luôn" (trả lời câu hỏi sau v1.200: "Có đổi BC KPIs tháng sang SLA giờ làm việc từng bước không?").

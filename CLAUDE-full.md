@@ -8062,3 +8062,19 @@ Nguyên văn: "Đổi KPI tháng luôn" (sau v1.200 hỏi "Có đổi BC KPIs th
 - Không tự tính lại bản chốt (luật cũ: chỉ tính khi người bấm).
 - Kiểm thử: typecheck BE + FE, build.
 
+## Tự huỷ thùng không về Kho + KTV gửi lại (04/12/2026) — v1.202
+
+Nguyên văn: "2. Thùng ấn gửi quá 10 ngày auto bị hủy với lý do (không có hàng về kho) - KTV có thể tìm thấy thùng bị hủy và gửi lại nếu cần" (kèm ảnh màn Kho "Chờ tiếp nhận (39)", 21 thùng tồn trên 3 ngày, lâu nhất 28 ngày).
+
+Đã làm:
+- `lib/tuChoiThung.ts`: `LY_DO_KHONG_VE`, `tuHuyThungKhongVe(env)` — `cauHinhBuoc().tu_huy_ngay` (mặc định 10, 0 = tắt; `routes/buoc.ts` GET/PUT `tu_huy_ngay`
+  0–365), chọn `phieu_gui_bh` `da_gui` + `tu_choi_tt IS NULL` + `thoi_gian_nhan_kho IS NULL`, mốc gửi = MAX log `den_trang_thai = 'da_gui'` hoặc `updated_at`,
+  < now − N ngày lịch, 50 / lượt → `huyThungDangGui(…, "Hệ thống", lý do)` + `sendPushToUser` KTV. Gọi ở `scheduled` (index.ts) cạnh `tuHuyThungQuaHan`.
+- `moLaiThung(db, id, nguoi, lyDo, veNhap)`: `veNhap` chỉ khi lần huỷ cuối từ `da_gui` (`KHONG_GUI_LAI_DUOC`), về `nhap`; đơn có đơn Odoo cũ đã nằm ở đơn khác → giữ
+  `huy_thung` (`bo_qua`).
+- `routes/tuChoiThung.ts` `POST /:id/gui-lai`: chủ thùng / người tạo hộ hoặc Admin BH / Kho (đúng miền); thùng `da_huy` và `thoi_gian_nhan_kho` rỗng.
+- FE: `PhieuGuiDetailModal` nút "↻ Gửi lại" (footer, `guiLaiDuoc`); `TaoPhieu` dòng Bước tiếp cho `da_huy`; `CaiDat` ô "tự huỷ sau … ngày lịch".
+- Hỏi kèm "3. đơn tồn lâu do sửa chữa chậm … đang yêu cầu ai giải trình": trả lời theo mã hiện có (`BUOC` cho_chan_doan chủ `nv`, giải trình `bo`; `BEN_THEO_CHU.nv`;
+  `viecGiaiTrinhCong` → NV được giao) — không đổi mã.
+- Kiểm thử: typecheck, build.
+

@@ -146,6 +146,23 @@ tuChoi.post("/:id/mo-lai", async (c) => {
   return c.json(r);
 });
 
+// v1.202: POST /api/tu-choi-thung/:id/gui-lai {ly_do?} - KTV (chu thung / nguoi tao ho) hoac Admin BH / Kho gui lai thung bi huy khi CHUA ve Kho
+// (huy tu dong "Không có hàng về kho" / Admin, Kho huy thung dang gui) -> thung ve NHAP, KTV sua van chuyen roi xac nhan gui lai.
+tuChoi.post("/:id/gui-lai", async (c) => {
+  const user = c.get("user");
+  const id = c.req.param("id");
+  const g = await c.env.DB.prepare("SELECT id, nguoi_tao, nguoi_tao_ho, trang_thai, thoi_gian_nhan_kho, mien FROM phieu_gui_bh WHERE id = ?").bind(id)
+    .first<{ id: string; nguoi_tao: string; nguoi_tao_ho: string | null; trang_thai: string; thoi_gian_nhan_kho: string | null; mien: string | null }>();
+  if (!g) return c.json({ error: "NOT_FOUND" }, 404);
+  const chu = g.nguoi_tao === user.email || g.nguoi_tao_ho === user.email;
+  if (!chu && !((isAdmin(user) || isKho(user)) && mienAllowed(user, g.mien))) return c.json({ error: "FORBIDDEN" }, 403);
+  if (g.trang_thai !== "da_huy" || g.thoi_gian_nhan_kho) return c.json({ error: "KHONG_GUI_LAI_DUOC", message: "Chỉ gửi lại được thùng bị huỷ khi chưa về Kho." }, 400);
+  const { lyDo } = await lyDoOf(c);
+  const r = await moLaiThung(c.env.DB, id, user.email, lyDo || "KTV gửi lại thùng", true);
+  if (!r.ok) return c.json({ error: r.error, message: r.error === "KHONG_GUI_LAI_DUOC" ? "Thùng này bị huỷ sau khi Kho đã nhận — không gửi lại được, liên hệ Admin BH." : undefined }, 400);
+  return c.json(r);
+});
+
 // POST /api/tu-choi-thung/:id/kho {dong_y, ly_do} - Kho phan hoi (ly do bat buoc).
 tuChoi.post("/:id/kho", async (c) => {
   const user = c.get("user");
