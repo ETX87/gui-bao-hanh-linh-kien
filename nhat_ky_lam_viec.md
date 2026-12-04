@@ -3,6 +3,18 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 04/12/2026 — v1.203: Báo cáo BO — không bỏ sót việc của đơn vào bước trước khoảng nhật ký 60 ngày (+ trả lời "không thấy NV sửa chữa")
+
+- Yêu cầu (nguyên văn): "sao trong báo cáo BO tháng 11 +12 tôi ko thấy nv sửa chữa nào".
+- Tra D1 thật (chỉ đọc, được đồng ý): báo cáo đang lưu tháng 11 có NV = **1 ca** (fotohuongthanh — Admin nộp hộ DH-005938-1), tháng 12 = **0**. Đúng với dữ liệu:
+  cả tháng 11 chỉ 1 lần chuyển "Chờ NV sửa → Chờ Admin xác nhận", tháng 12 không có. Hiện **128 đơn vị đang ở bước NV** (nvk.joseph86: 90, cũ nhất 15/09;
+  fotohuongthanh: 38, cũ nhất 24/04). ~50 đơn có kết quả NV trong tháng 11 là đơn nhập AppSheet được Admin "Xác nhận hoàn tất" hàng loạt (không qua NV nộp).
+  9 đơn bị Admin lùi từ "Chờ NV sửa" về "Chờ phân loại". → Nguyên nhân chính: NV chưa nộp kết quả trên app, không phải báo cáo lọc mất.
+- Lỗi phát hiện kèm (máy đếm sai luật): `tinhCaBo` chỉ lấy mốc bắt đầu của đơn vị TẠO trong 60 ngày trước tháng → đơn vị vào bước trước khoảng đó mà làm xong trong
+  tháng bị bỏ qua (tháng 11: 6 việc phân loại). Đã sửa: lấy mọi đơn vị; dòng nhật ký đầu tiên trong tháng của đơn cũ → tìm lần vào trạng thái đó gần nhất (ngoài khoảng
+  60 ngày), không có thì lấy lúc tạo đơn vị.
+- Kiểm thử: typecheck; truy vấn đếm số việc bị bỏ sót (tháng 11: 6, tháng 12: 0). Bản báo cáo đã lưu trong ngày: bấm "Tính lại" để thấy số mới.
+
 ## 04/12/2026 — v1.202: Tự huỷ thùng gửi quá 10 ngày Kho chưa nhận + KTV gửi lại thùng đã huỷ
 
 - Yêu cầu (nguyên văn): "2. Thùng ấn gửi quá 10 ngày auto bị hủy với lý do (không có hàng về kho) - KTV có thể tìm thấy thùng bị hủy và gửi lại nếu cần" (kèm ảnh màn Kho "Chờ tiếp nhận (39)", 21 thùng tồn trên 3 ngày, lâu nhất 28 ngày).

@@ -8078,3 +8078,14 @@ Nguyên văn: "2. Thùng ấn gửi quá 10 ngày auto bị hủy với lý do (
   `viecGiaiTrinhCong` → NV được giao) — không đổi mã.
 - Kiểm thử: typecheck, build.
 
+## Báo cáo BO — "không thấy NV sửa chữa" (04/12/2026) — v1.203
+
+Nguyên văn: "sao trong báo cáo BO tháng 11 +12 tôi ko thấy nv sửa chữa nào".
+
+- Tra D1 thật (SELECT, người dùng đồng ý): cache `bao_cao_bo:2026-11` NV = 1 ca (fotohuongthanh), `bao_cao_bo:v2:2026-12` NV = 0 — khớp nhật ký (tháng 11 chỉ 1 log
+  `cho_chan_doan → cho_admin_xac_nhan`, tháng 12 không có). 128 đơn vị `cho_chan_doan` (nvk.joseph86 90 từ 15/09, fotohuongthanh 38 từ 24/04). Kết luận: NV chưa nộp kết quả
+  trên app; báo cáo không lọc mất.
+- Lỗi kèm: `lib/baoCaoBo.ts tinhCaBo` — `unitStart` chỉ gồm đơn vị tạo trong [đầu tháng − 60 ngày, cuối tháng) → đơn cũ không có `state` ở dòng nhật ký đầu tiên → bỏ việc.
+  Sửa: `unitStart` lấy mọi đơn vị tạo trước cuối tháng; đơn tạo trước cửa sổ → `canMoc`, ở dòng đầu tiên trong tháng có `LOG_TASKS[phieu_sc_ct:tu]` thì `mocTruoc` =
+  MAX(thoi_gian) log `den = tu` trước dòng đó, không có = `created_at`. Tháng 11: +6 việc phân loại; BC KPIs tháng (dùng chung `tinhCaBo`) cũng nhận số mới khi Tính lại.
+

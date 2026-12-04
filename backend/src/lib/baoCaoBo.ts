@@ -305,14 +305,24 @@ export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }, l
       appsheet: number;
     }>();
   // Don vi khong co dong nhat ky luc tao -> vao "cho_phan_loai" luc created_at.
+  // v1.203 (04/12/2026 - "sao trong báo cáo BO tháng 11 +12 tôi ko thấy nv sửa chữa nào"): lay MOI don vi (khong chi don tao trong cua so 60 ngay) de
+  // don vao buoc truoc cua so (VD giao NV tu thang 9, don nhap AppSheet tao thang thang o "cho NV") van co moc bat dau - truoc day bi bo qua (mat ca NV).
   const { results: units } = await db
     .prepare(
       `SELECT u.id, u.created_at, CASE WHEN p.ghi_chu LIKE '%AppSheet ID%' THEN 1 ELSE 0 END AS appsheet
-       FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.created_at >= ? AND u.created_at < ?`,
+       FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.created_at < ?`,
     )
-    .bind(tu, r.den)
+    .bind(r.den)
     .all<{ id: string; created_at: string; appsheet: number }>();
   const unitStart = new Map(units.map((x) => [x.id, x]));
+  // Moc vao trang thai `tt` truoc luc `luc`: dong nhat ky gan nhat co den = tt (ngoai cua so), khong co thi luc tao don vi.
+  const mocTruoc = async (id: string, tt: string, luc: string, us: { created_at: string; appsheet: number }) => {
+    const row = await db
+      .prepare("SELECT MAX(thoi_gian) AS t FROM logs_bh WHERE entity_type = 'phieu_sc_ct' AND entity_id = ? AND den_trang_thai = ? AND thoi_gian < ?")
+      .bind(id, tt, luc)
+      .first<{ t: string | null }>();
+    return { since: row?.t ?? us.created_at, as: us.appsheet === 1 };
+  };
   // 13/11/2026: viec "Sua chua / nop ket qua" tinh cho NV DUOC GIAO (nguoi_sua_chua), ke ca khi Admin BH bam
   // "Nop ket qua ho NV" - nguoi sua that la NV, Admin chi bam thay.
   const { results: nvGiao } = await db
@@ -326,6 +336,7 @@ export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }, l
   let state: string | null = null;
   let since: string | null = null;
   let sinceAs = false;
+  let canMoc = false; // don vi vao trang thai hien tai TRUOC cua so nhat ky -> tim moc khi gap dong dau tien
   for (const l of logs) {
     const k = `${l.entity_type}:${l.entity_id}`;
     if (k !== cur) {
@@ -333,16 +344,25 @@ export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }, l
       state = null;
       since = null;
       sinceAs = false;
+      canMoc = false;
       const us =
         l.entity_type === "phieu_sc_ct"
           ? unitStart.get(l.entity_id)
           : undefined;
-      if (us) {
+      if (us && us.created_at >= tu) {
         state = "cho_phan_loai";
         since = us.created_at;
         sinceAs = us.appsheet === 1;
-      }
+      } else if (us) canMoc = true;
     }
+    if (canMoc && !state && l.tu && l.thoi_gian >= r.tu && LOG_TASKS[`${l.entity_type}:${l.tu}`]) {
+      const us = unitStart.get(l.entity_id)!;
+      const m = await mocTruoc(l.entity_id, l.tu, l.thoi_gian, us);
+      state = l.tu;
+      since = m.since;
+      sinceAs = m.as;
+    }
+    canMoc = false;
     if (state && since && l.tu === state && !l.appsheet) {
       const def: { task: string; den: string[] } | undefined =
         LOG_TASKS[`${l.entity_type}:${state}`];

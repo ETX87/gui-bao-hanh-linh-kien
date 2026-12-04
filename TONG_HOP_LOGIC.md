@@ -189,7 +189,7 @@ theo vai trò (push + chuông), tự đóng phiếu trả 14 ngày, tự đánh 
 ## BC KPIs nhân viên theo tháng (v1.158) — ĐÃ BỎ MENU từ v1.198 (dùng BC KPIs tháng bên dưới; API cũ còn, không màn nào gọi)
 
 `#/bao-cao-kpi` (Admin hệ thống / Admin BH / View) — chỉ tính khi bấm "📥 Tải số liệu" (`GET /api/bao-cao-kpi?thang=YYYY-MM`, `lib/baoCaoKpi.ts`,
-không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật) cho tháng trước 12/2026 — BC KPIs tháng từ 12/2026 theo giờ làm việc + SLA bước (xem mục KPI); Báo cáo BO từ tháng 12/2026: giờ làm việc, mỗi việc so SLA bước của nó; tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
+không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật) cho tháng trước 12/2026 — BC KPIs tháng từ 12/2026 theo giờ làm việc + SLA bước (xem mục KPI); Báo cáo BO từ tháng 12/2026: giờ làm việc, mỗi việc so SLA bước của nó; mốc bắt đầu của đơn vào bước trước khoảng nhật ký 60 ngày = lần vào trạng thái gần nhất (hoặc lúc tạo đơn vị, v1.203); tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
 chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hiện tại, không vào tỷ lệ.
 
 | KPI | Từ → đến | Người chịu | Ghi chú |
