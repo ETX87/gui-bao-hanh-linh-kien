@@ -8021,3 +8021,30 @@ Nguyên văn: "Cách A" (chọn cách chấm KPI Admin BH theo từng bước nh
   `phieu_tra_id` (chặn bằng `phieu_tra_id IS NULL AND trang_thai='san_sang_gom_phieu_tra'`) + 2 log "Bổ sung đơn quên"; phiếu 18 → 19 đơn vị.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.199.
 
+## SLA từng bước theo giờ làm việc (04/12/2026) — v1.200
+
+Nguyên văn: "SLA từ tháng 12h sửa lại theo từng mốc. tính theo giờ làm việc (8h làm việc - cảnh báo 2h cuối) - các mốc này có thể settings" + bảng mốc (Kho · Tiếp nhận thùng KTV gửi (thùng): 7*8h (tối đa 7 ngày - 5 ngày hiện cảnh báo) · Kho · Gửi trả phiếu đã duyệt 8h · Kho · Đánh giá KTV báo không nhận hàng 8h · Admin BH: (không thời gian nằm ở sang nv sửa chữa) — Tiếp nhận thùng nội bộ từ Kho 4h làm việc · Xác nhận số lượng 4h · Phân loại đơn 4h · Lập phiếu trả, gửi Kế toán 4h · Kế toán · Duyệt phiếu trả 8h) + "tháng 12".
+
+Đã hỏi, chốt: khung giờ "T2–T6 8:00–12:00 + 13:00–17:00, T7 sáng (Khuyến nghị)"; bước ngoài bảng "Giữ số ngày, đổi ra giờ làm việc (Khuyến nghị)".
+Hiểu "Admin BH: (không thời gian nằm ở sang nv sửa chữa)" = SLA Admin không gồm thời gian đơn nằm ở NV sửa chữa — đúng sẵn vì mỗi bước tính từ lúc vào bước đó.
+
+Đã làm:
+- `lib/sla.ts`: `KhungGio` (index 0 = CN, ca = [phút đầu, phút cuối]), `KHUNG_GIO_MAC_DINH`, `NGAY_LV = 8`, `SLA_LV_TU = 2026-12-01`, `datKhungGio` / `chuanKhungGio`,
+  `gioSlaBetween`, `congGioSla`; `hoursSince` + `slaCutoffVn` (lùi qua các ca) chuyển sang giờ LV; `slaHoursBetween` giữ luật cũ cho báo cáo tháng trước.
+  `isOverdue` mặc định `NGAY_LV`. `gioLamViecBetween` (v1.175, bỏ CN + chiều T7) giữ nguyên cho cảnh báo thùng xác.
+- `lib/buoc.ts`: mốc mặc định mới, `canh` (Kho tiếp nhận 40), `CANH_TRUOC = 2`, `canhMacDinh`, cấu hình thêm `canh` + `khung_gio` + `phien: 2` (bản lưu không có
+  `phien: 2` → bỏ SLA đã lưu). `cauHinhBuoc` gọi `datKhungGio`; `index.ts` gọi `cauHinhBuoc` ở middleware `/api/*` và đầu `scheduled` (cache 60s).
+- `routes/buoc.ts`: GET trả `canh`, `canh_mac_dinh`, `khung_gio(_mac_dinh)`, `ngay_lv`; PUT nhận `canh` (null = mặc định, phải < SLA) + `khung_gio`
+  (`INVALID_KHUNG_GIO`); đổi SLA mà mốc cảnh báo đang là mặc định → tính lại mặc định.
+- `lib/canhBao.ts`: `StageDef.gd` (14 giai đoạn gắn bước) → ngưỡng SLA / 3×SLA + `sap_han`, `nguong_sap`; TB giai đoạn dùng `gioSlaBetween`.
+- Ngưỡng cố định 24 / 48 / 72 → `NGAY_LV` × 1 / 2 / 3: `lib/filters.ts` (slaFilter, TON_MUC), `routes/adminBH.ts` (cham), `routes/kho.ts` (thung-ton),
+  `routes/deXuat.ts`, `routes/traCuu.ts`; fallback `?? 24` trong giaiTrinh / viecGiaiTrinhCong / baoCaoNghen; `fmtGio` "x ngày LV".
+- `lib/baoCaoBo.ts`: `TASK_GD`, `slaViecBo` (tháng ≥ 12/2026: giờ LV + SLA bước; việc cấp / xuất LK = 8h); `Ca.sla`, `thongKe` so `c.sla`; `sla_gio` từng việc,
+  `gio_lam_viec`; `tinhCaBo(db, r, "cu")` cho BC KPIs tháng (giữ luật cũ). Route khoá bộ nhớ `bao_cao_bo:v2:` cho tháng ≥ 12.
+- FE: `lib/buoc.ts` (`canh`, `khungGio`, `NGAY_LV`, `canhGio`, `fmtGio` ngày LV), `lib/format.ts` (đồng hồ giờ LV, `slaLevel` ok / warn = qua mốc cảnh báo /
+  critical = quá SLA, `fmtTon` ngày LV), `SlaBadge` tooltip, `CaiDat.tsx` BuocSlaCard (cột Cảnh báo + khung giờ 7 ngày dạng "08:00-12:00, 13:00-17:00"),
+  `BaoCaoBo.tsx` (giải thích + "SLA ≤ xh LV"), KTV / ReturnUnitTable ngưỡng `NGAY_LV`.
+- Lưu ý: 56h LV từ 8:00 T2 → hết hạn 12:00 T3 tuần sau (T7 chỉ 4h) — "7 ngày làm việc", không phải 7 ngày lịch.
+- Kiểm thử: typecheck, build, chạy `tsx` các ca giờ (xem nhật ký).
+- Mở: BC KPIs tháng chưa đổi; cảnh báo thùng xác 16h/32h giữ đồng hồ v1.175.
+

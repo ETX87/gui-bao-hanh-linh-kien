@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import type { AppUser, Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
-import { BUOC, BUOC_DUNG, BUOC_KTV, BUOC_MAP, cauHinhBuoc, luuCauHinhBuoc, sqlQuaHan } from "../lib/buoc";
+import { BUOC, BUOC_DUNG, BUOC_KTV, BUOC_MAP, canhMacDinh, cauHinhBuoc, luuCauHinhBuoc, sqlQuaHan } from "../lib/buoc";
+import { chuanKhungGio, KHUNG_GIO_MAC_DINH, NGAY_LV } from "../lib/sla";
 import { BEN_THEO_CHU, GT_ID, GT_TYPE, SQL_TAM_DUNG, buocCuaBo, buocHienTai, scopeBuoc, soGioQua, sqlDaGiaiTrinh, sqlQuaHanX, trangThaiBuoc } from "../lib/giaiTrinh";
 import { allRowsSql } from "./traCuu";
 import { isGsOfKtv } from "../lib/gs";
@@ -23,20 +24,45 @@ buoc.use("*", verifySessionMiddleware, loadUser);
 
 buoc.get("/", async (c) => {
   const ch = await cauHinhBuoc(c.env.DB);
-  return c.json({ buoc: BUOC.map((b) => ({ ...b, sla_mac_dinh: b.sla, sla: ch.sla[b.gd] ?? b.sla })), len_gs: ch.len_gs });
+  return c.json({
+    buoc: BUOC.map((b) => ({ ...b, sla_mac_dinh: b.sla, canh_mac_dinh: canhMacDinh(b, b.sla), sla: ch.sla[b.gd] ?? b.sla, canh: ch.canh[b.gd] ?? null })),
+    len_gs: ch.len_gs,
+    khung_gio: ch.khung_gio,
+    khung_gio_mac_dinh: KHUNG_GIO_MAC_DINH,
+    ngay_lv: NGAY_LV,
+  });
 });
 
 buoc.put("/cau-hinh", async (c) => {
   const user = c.get("user");
   if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
-  const body = await c.req.json<{ sla?: Record<string, number>; len_gs?: number }>().catch(() => ({}) as { sla?: Record<string, number>; len_gs?: number });
+  type Body = { sla?: Record<string, number>; canh?: Record<string, number | null>; len_gs?: number; khung_gio?: unknown };
+  const body = await c.req.json<Body>().catch(() => ({}) as Body);
   const cur = await cauHinhBuoc(c.env.DB);
   const sla = { ...cur.sla };
+  const canh = { ...cur.canh };
   for (const [k, v] of Object.entries(body.sla || {})) {
     if (!BUOC_MAP[k] || BUOC_MAP[k].ket_thuc) continue;
     const n = Number(v);
     if (!Number.isFinite(n) || n <= 0 || n > 720) return c.json({ error: "INVALID_SLA" }, 400);
     sla[k] = Math.round(n * 10) / 10;
+  }
+  // v1.200: moc canh bao "sap het han" (gio LV da dung, < SLA). null / rong = mac dinh (SLA - 2h).
+  for (const b of BUOC) {
+    if (b.ket_thuc) continue;
+    const v = body.canh?.[b.gd];
+    if (v === null || (v === undefined && (!(canh[b.gd] < sla[b.gd]) || canh[b.gd] === canhMacDinh(b, cur.sla[b.gd])))) canh[b.gd] = canhMacDinh(b, sla[b.gd]);
+    else if (v !== undefined) {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n <= 0 || n >= sla[b.gd]) return c.json({ error: "INVALID_CANH_BAO", message: `${b.ten}: mốc cảnh báo phải > 0 và nhỏ hơn SLA` }, 400);
+      canh[b.gd] = Math.round(n * 10) / 10;
+    }
+  }
+  let khung_gio = cur.khung_gio;
+  if (body.khung_gio !== undefined) {
+    const k = chuanKhungGio(body.khung_gio);
+    if (!k) return c.json({ error: "INVALID_KHUNG_GIO", message: "Khung giờ làm việc không hợp lệ (giờ kết thúc phải sau giờ bắt đầu, các ca không chồng nhau, ít nhất 1 ca)." }, 400);
+    khung_gio = k;
   }
   let len_gs = cur.len_gs;
   if (body.len_gs !== undefined) {
@@ -44,7 +70,7 @@ buoc.put("/cau-hinh", async (c) => {
     if (!Number.isFinite(n) || n < 0 || n > 720) return c.json({ error: "INVALID_SLA" }, 400);
     len_gs = n;
   }
-  await luuCauHinhBuoc(c.env.DB, { sla, len_gs });
+  await luuCauHinhBuoc(c.env.DB, { sla, canh, len_gs, khung_gio });
   return c.json({ ok: true });
 });
 

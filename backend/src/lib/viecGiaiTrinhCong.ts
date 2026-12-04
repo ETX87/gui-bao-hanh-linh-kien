@@ -2,7 +2,7 @@ import type { Env } from "../types";
 import { BUOC, BUOC_KTV, BUOC_MAP, cauHinhBuoc } from "./buoc";
 import { GT_ID, GT_TYPE, sqlDaGiaiTrinh, sqlQuaHanX } from "./giaiTrinh";
 import { allRowsSql } from "../routes/traCuu";
-import { hoursSince, parseVn } from "./sla";
+import { hoursSince, NGAY_LV, parseVn } from "./sla";
 import { nowVN } from "./vnTime";
 import { guiAnhChupDu, type KetQuaCong, type ViecCong } from "./congNhiemVu";
 
@@ -23,8 +23,9 @@ type U = { email: string; mien: string | null; la_kho: number; la_admin_bh: numb
 
 function fmtGio(h: number): string {
   const g = Math.max(0, Math.round(h));
-  if (g < 24) return `${g} giờ`;
-  return `${Math.floor(g / 24)} ngày${g % 24 ? ` ${g % 24} giờ` : ""}`;
+  // v1.200: gio SLA = gio lam viec, 1 ngay = NGAY_LV gio.
+  if (g < NGAY_LV) return `${g} giờ`;
+  return `${Math.floor(g / NGAY_LV)} ngày LV${g % NGAY_LV ? ` ${g % NGAY_LV} giờ` : ""}`;
 }
 
 async function layRows(db: D1Database, gds: string[], extra: number): Promise<Row[]> {
@@ -73,7 +74,7 @@ export async function dungViecGiaiTrinh(env: Env): Promise<{ email: string; item
     const list = ds.get(email);
     if (!list) return;
     const b = BUOC_MAP[r.gd];
-    const sla = ch.sla[r.gd] ?? b?.sla ?? 24;
+    const sla = ch.sla[r.gd] ?? b?.sla ?? NGAY_LV;
     const qua = hoursSince(r.tu) - sla - extra;
     const ktvTen = r.ktv ? ten.get(r.ktv.toLowerCase()) || r.ktv : null;
     const phan = [

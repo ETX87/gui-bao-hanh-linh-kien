@@ -24,6 +24,7 @@ interface CongViec extends ThongKe {
   task: string;
   label: string;
   don_vi: string;
+  sla_gio?: number | null; // v1.200: SLA cua viec (gio lam viec tu 12/2026)
 }
 interface DongNguoi extends ThongKe {
   nguoi: string;
@@ -180,6 +181,7 @@ export function BaoCaoBoScreen() {
   const [data, setData] = useState<Nhom[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tinhLuc, setTinhLuc] = useState<string | null>(null);
+  const [gioLv, setGioLv] = useState(false);
   const [lan, setLan] = useState(0); // >0: bam "Tinh lai" -> ?lam_moi=1
   const [mo, setMo] = useState<Set<string>>(new Set());
   const [cheDo, setCheDo] = useState<CheDo>(() =>
@@ -193,12 +195,13 @@ export function BaoCaoBoScreen() {
     setData(null);
     setErr(null);
     api
-      .get<{ nhom: Nhom[]; tinh_luc?: string }>(
+      .get<{ nhom: Nhom[]; tinh_luc?: string; gio_lam_viec?: boolean }>(
         `/bao-cao-bo?thang=${thang}${lan ? "&lam_moi=1" : ""}`,
       )
       .then((r) => {
         if (huy) return;
         setData(r.nhom);
+        setGioLv(!!r.gio_lam_viec);
         setTinhLuc(r.tinh_luc ?? null);
       })
       .catch((e) => !huy && setErr(errorMessage(e)));
@@ -393,8 +396,16 @@ export function BaoCaoBoScreen() {
       <p className="mb-2 text-xs text-[var(--ink-soft)]">
         1 ca = 1 việc 1 người làm xong trong tháng (theo lúc bấm xong; việc sửa
         chữa tính cho NV được giao). Thời gian xử lý tính từ lúc việc sang tay
-        vai trò đó tới lúc làm xong, theo giờ SLA (không tính Chủ nhật). Trong
-        SLA = xong trong 24 giờ. Ca bắt đầu chờ từ dữ liệu nhập AppSheet chỉ đếm
+        vai trò đó tới lúc làm xong.{" "}
+        {gioLv ? (
+          <>
+            Từ 12/2026 tính theo <b>giờ làm việc</b> (khung giờ ở Cài đặt › SLA từng bước); Trong SLA = xong trong SLA riêng của từng việc
+            (ghi cạnh tên việc, VD Phân loại ≤ 4h).
+          </>
+        ) : (
+          <>Theo giờ SLA cũ (liên tục, không tính Chủ nhật); Trong SLA = xong trong 24 giờ.</>
+        )}{" "}
+        Ca bắt đầu chờ từ dữ liệu nhập AppSheet chỉ đếm
         ở cột "Từ AppSheet", không tính thời gian / SLA. Bấm dòng để mở / gộp
         chi tiết.
         {tinhLuc && (
@@ -485,7 +496,7 @@ export function BaoCaoBoScreen() {
                                     <td className="!pl-14 text-[var(--ink-soft)]">
                                       {c.label}{" "}
                                       <span className="text-[11px]">
-                                        ({c.don_vi})
+                                        ({c.don_vi}{gioLv && c.sla_gio ? ` · SLA ≤ ${c.sla_gio}h LV` : ""})
                                       </span>
                                     </td>
                                     <Cells t={c} coAs={coAs} />

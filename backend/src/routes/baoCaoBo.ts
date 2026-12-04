@@ -23,7 +23,8 @@ baoCaoBo.get("/", async (c) => {
     return c.json({ error: "FORBIDDEN" }, 403);
   const thang = c.req.query("thang") || nowVN().slice(0, 7);
   if (!thangRange(thang)) return c.json({ error: "INVALID_THANG" }, 400);
-  const key = `bao_cao_bo:${thang}`;
+  // v1.200: thang tu 12/2026 tinh theo gio lam viec + SLA tung viec -> khoa bo nho rieng (bo ban da tinh theo luat cu trong ngay).
+  const key = thang >= "2026-12" ? `bao_cao_bo:v2:${thang}` : `bao_cao_bo:${thang}`;
   const now = nowVN();
   const row = await c.env.DB.prepare(
     "SELECT value, updated_at FROM sync_state WHERE key = ?",

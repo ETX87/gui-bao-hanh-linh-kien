@@ -1,6 +1,5 @@
-import { slaGio } from "./buoc";
-// Tien ich dinh dang dung chung - SLA 24h (port dung isOverdue()/slaBadge() cua prototype, 3 muc
-// khan cap da chot: <=24h xanh la, 24-72h vang, >72h do dac + icon).
+import { canhGio, khungGio, NGAY_LV, slaGio } from "./buoc";
+// Tien ich dinh dang dung chung - badge SLA theo buoc (v1.200: gio lam viec; xanh trong han, vang 2h cuoi, do qua SLA).
 //
 // MUI GIO (sua 08/09/2026, Phat hien 1 vong ra soat UX): moi cot thoi gian trong D1 duoc backend ghi
 // bang nowVN() = gio VN dang "YYYY-MM-DD HH:MM:SS" KHONG co hau to Z. Ban cu o day them "Z" (ep parse
@@ -17,45 +16,44 @@ function parseVnWallClock(iso: string): number {
   return new Date(iso.replace(" ", "T").replace(/Z$/i, "") + "Z").getTime();
 }
 
-// QUY TAC (chot 04/10/2026, "24h liên tục bỏ qua chủ nhật"): dong ho lien tuc nhung TRU moi khoang roi
-// vao Chu nhat (00:00-24:00 gio VN). Thuat toan GIONG HET backend/src/lib/sla.ts - sua 1 ben phai sua 2.
+// QUY TAC (v1.200, tu 12/2026 - "SLA từ tháng 12 sửa lại theo từng mốc. tính theo giờ làm việc (8h làm việc - cảnh báo 2h cuối)"):
+// gio SLA = GIO LAM VIEC - chi dem thoi gian trong khung gio hanh chinh (lib/buoc.ts khungGio, tai tu GET /api/buoc; mac dinh T2-T6
+// 08:00-12:00 + 13:00-17:00, T7 08:00-12:00, CN nghi). Thuat toan GIONG HET backend/src/lib/sla.ts gioSlaBetween - sua 1 ben phai sua 2.
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-function sundayOverlapMs(a: number, b: number): number {
-  if (b <= a) return 0;
-  let total = 0;
-  let d = Math.floor(a / DAY) * DAY;
-  const dow = new Date(d).getUTCDay();
-  if (dow !== 0) d += (7 - dow) * DAY;
-  else if (d < a) {
-    total += Math.min(b, d + DAY) - a;
-    d += 7 * DAY;
+export function gioSlaBetween(fromMs: number, toMs: number): number {
+  if (toMs <= fromMs) return 0;
+  const k = khungGio();
+  let tong = 0;
+  for (let d = Math.floor(fromMs / DAY) * DAY; d < toMs; d += DAY) {
+    for (const [a, b] of k[new Date(d).getUTCDay()]) {
+      const st = Math.max(fromMs, d + a * 60_000);
+      const e = Math.min(toMs, d + b * 60_000);
+      if (e > st) tong += e - st;
+    }
   }
-  for (; d < b; d += 7 * DAY) total += Math.min(b, d + DAY) - Math.max(a, d);
-  return total;
+  return tong / HOUR;
 }
 
 export function hoursSince(iso: string | null | undefined): number {
   if (!iso) return 0;
   const then = parseVnWallClock(iso);
   if (Number.isNaN(then)) return 0;
-  const now = Date.now() + VN_OFFSET_MS;
-  if (now <= then) return (now - then) / HOUR;
-  return (now - then - sundayOverlapMs(then, now)) / HOUR;
+  return gioSlaBetween(then, Date.now() + VN_OFFSET_MS);
 }
 
-// 15/11/2026: SLA RIENG tung buoc (lib/buoc.ts). Khong truyen gd -> 24h nhu cu.
+// SLA RIENG tung buoc (lib/buoc.ts). Khong truyen gd -> 1 ngay lam viec.
 export function isOverdue(iso: string | null | undefined, gd?: string | null): boolean {
   return hoursSince(iso) > slaGio(gd);
 }
 
+// v1.200: 3 muc - ok (xanh) / warn = SAP HET HAN (qua moc canh bao, mac dinh 2h cuoi; vang) / critical = QUA SLA (do).
 export type SlaLevel = "ok" | "warn" | "critical";
 
 export function slaLevel(iso: string | null | undefined, gd?: string | null): SlaLevel {
   const h = hoursSince(iso);
-  const sla = slaGio(gd);
-  if (h > sla * 3) return "critical";
-  if (h > sla) return "warn";
+  if (h > slaGio(gd)) return "critical";
+  if (h > canhGio(gd)) return "warn";
   return "ok";
 }
 
@@ -64,14 +62,14 @@ export function fmtHours(iso: string | null | undefined): string {
   return `${h}h`;
 }
 
-// 18/11/2026: thoi gian ton de doc ("5 giờ", "2 ngày 3 giờ") - gio SLA bo Chu nhat (giong hoursSince).
+// Thoi gian ton de doc ("5 giờ", "2 ngày LV 3 giờ") - gio lam viec, 1 ngay = NGAY_LV gio (v1.200).
 export function fmtTon(iso: string | null | undefined): string {
   const h = Math.max(0, Math.floor(hoursSince(iso)));
   if (h < 1) return "dưới 1 giờ";
-  if (h < 24) return `${h} giờ`;
-  const d = Math.floor(h / 24);
-  const r = h % 24;
-  return r ? `${d} ngày ${r} giờ` : `${d} ngày`;
+  if (h < NGAY_LV) return `${h} giờ`;
+  const d = Math.floor(h / NGAY_LV);
+  const r = h % NGAY_LV;
+  return r ? `${d} ngày LV ${r} giờ` : `${d} ngày LV`;
 }
 
 export function fmtDate(iso: string | null | undefined): string {

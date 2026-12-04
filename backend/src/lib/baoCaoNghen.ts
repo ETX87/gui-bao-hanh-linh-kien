@@ -2,7 +2,7 @@ import type { AppUser } from "../types";
 import { BUOC_DUNG, BUOC_KTV, BUOC_MAP, cauHinhBuoc, gdTuTrangThai, sqlQuaHan } from "./buoc";
 import { GT_ID, GT_TYPE, SQL_TAM_DUNG, scopeBuoc, sqlDaGiaiTrinh, sqlQuaHanX } from "./giaiTrinh";
 import { allRowsSql } from "../routes/traCuu";
-import { hoursSince, parseVn, slaHoursBetween } from "./sla";
+import { gioSlaBetween, hoursSince, NGAY_LV, parseVn } from "./sla";
 
 // 15/11/2026 - Bao cao "Diem nghen & trach nhiem" (yeu cau: "phân tích các vấn đề để đưa ra được 1 báo cáo tập trung đúng
 // vào nội dung và quản lý cần quan tâm"; chot huong "Điểm nghẽn & trách nhiệm"). 1 trang tra loi 5 cau hoi:
@@ -87,7 +87,7 @@ export async function tinhBaoCaoNghen(db: D1Database, user: AppUser, tu: string,
     }
   }
   const buoc = [...buocAgg.values()]
-    .map((b) => ({ ...b, lau_nhat_gio: b.tu_som ? Math.round(hoursSince(b.tu_som)) : 0, sla: ch.sla[b.gd] ?? BUOC_MAP[b.gd]?.sla ?? 24 }))
+    .map((b) => ({ ...b, lau_nhat_gio: b.tu_som ? Math.round(hoursSince(b.tu_som)) : 0, sla: ch.sla[b.gd] ?? BUOC_MAP[b.gd]?.sla ?? NGAY_LV }))
     .sort((a, b) => b.qua_han - a.qua_han || b.tong - a.tong);
   const tongDung = buoc.reduce((s, b) => s + b.tong, 0);
   const tongQua = buoc.reduce((s, b) => s + b.qua_han, 0);
@@ -127,7 +127,7 @@ export async function tinhBaoCaoNghen(db: D1Database, user: AppUser, tu: string,
     .bind(...sc.binds, ...sc.binds, ...BUOC_DUNG, ...qh.binds)
     .all<{ gt_type: string; gt_id: string; gd: string; tu: string; so_don: number; ktv: string | null; nv: string | null; case_id: string | null; mien: string | null; don_id: string }>();
   const quaHanChuaGt = chuaGt.map((r) => {
-    const sla = ch.sla[r.gd] ?? BUOC_MAP[r.gd]?.sla ?? 24;
+    const sla = ch.sla[r.gd] ?? BUOC_MAP[r.gd]?.sla ?? NGAY_LV;
     return { ...r, dung_gio: Math.round(hoursSince(r.tu)), qua_gio: Math.max(0, Math.round(hoursSince(r.tu) - sla)) };
   });
 
@@ -193,7 +193,7 @@ export async function tinhBaoCaoNghen(db: D1Database, user: AppUser, tu: string,
     )
     .bind(tuCua + " 00:00:00", denHet, ...sc.binds)
     .all<{ bd: string; kt: string }>();
-  const caGio = (r: { bd: string; kt: string }) => Math.max(0, slaHoursBetween(parseVn(r.bd), parseVn(r.kt)));
+  const caGio = (r: { bd: string; kt: string }) => Math.max(0, gioSlaBetween(parseVn(r.bd), parseVn(r.kt)));
   const xongKy = xong.filter((r) => r.kt >= tu + " 00:00:00");
   const tbCa = xongKy.length ? Math.round(xongKy.reduce((s, r) => s + caGio(r), 0) / xongKy.length) : null;
 

@@ -1,3 +1,4 @@
+import { NGAY_LV } from "../../lib/buoc";
 import { CanGiaiTrinh } from "../shared/QuanTriBuoc";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../lib/api";
@@ -101,7 +102,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
           ))}
           {nhap.filter((g) => !g.kho_tc_luc).map((g) => {
             const soDon = (g as PhieuGui & { so_don?: number }).so_don ?? 0;
-            const cu = hoursSince(g.created_at) > 24;
+            const cu = hoursSince(g.created_at) > NGAY_LV;
             return (
               <div key={g.id} className="rounded-xl border border-[var(--amber-200)] bg-[var(--surface)] p-3 shadow-card">
                 <p className="text-[15px] font-bold text-[var(--ink)]">📦 Thùng chưa gửi · {soDon} đơn</p>

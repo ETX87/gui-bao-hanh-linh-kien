@@ -8,7 +8,7 @@ import { nowVN } from "../lib/vnTime";
 import { nextSequentialId } from "../lib/idCounter";
 import { addLog } from "../lib/logs";
 import { gsListOfKtv } from "../lib/gs";
-import { slaCutoffVn } from "../lib/sla";
+import { NGAY_LV, slaCutoffVn } from "../lib/sla";
 import { quaHanBuoc } from "../lib/buoc";
 import { LBL, HUONG_CAN_NV, coXac, HUONG_TAO_PHIEU_TRA, KHACH_LE_KEY, type HuongXuLy, type LoaiBaoHanh, type LoaiDoiTru } from "../lib/constants";
 import { parsePage } from "../lib/pagination";
@@ -213,10 +213,10 @@ function locBangThongNhat(c: { req: { query(k: string): string | undefined }; ge
   const cham = q("cham");
   if (cham === "qua_han" || cham === "dung_han") {
     parts.push(`${slaCol} ${cham === "qua_han" ? "<" : ">="} ?`);
-    binds.push(slaCutoffVn(24));
+    binds.push(slaCutoffVn(NGAY_LV));
   } else if (cham === "nguy_hiem") {
     parts.push(`${slaCol} < ?`);
-    binds.push(slaCutoffVn(72));
+    binds.push(slaCutoffVn(3 * NGAY_LV));
   }
   const huong = list("huong");
   if (huong.length) {

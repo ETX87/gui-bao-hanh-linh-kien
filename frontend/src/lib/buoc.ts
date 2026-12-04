@@ -10,8 +10,10 @@ export interface BuocDef {
   so: string;
   ten: string;
   chu: ChuBuoc;
-  sla: number;
+  sla: number; // gio LAM VIEC (tu 12/2026)
   sla_mac_dinh: number;
+  canh: number | null; // moc canh bao "sap het han" (gio LV da dung)
+  canh_mac_dinh: number;
   giai_trinh: "ktv" | "bo" | "khong";
   viec: string;
   tu_pass: string[];
@@ -34,18 +36,31 @@ export const VAI_GT_LABEL: Record<string, string> = { ktv: "KTV", gs: "Giám sá
 
 let BUOC_LIST: BuocDef[] = [];
 let SLA: Record<string, number> = {};
-let LEN_GS = 24;
+let CANH: Record<string, number> = {};
+let LEN_GS = 8;
+/** v1.200: khung gio lam viec [thu 0=CN..6][ca][phut bat dau, phut ket thuc] - format.ts dem gio SLA theo khung nay. */
+export type KhungGio = [number, number][][];
+const CA_HC: [number, number][] = [[480, 720], [780, 1020]];
+export const KHUNG_GIO_MAC_DINH: KhungGio = [[], CA_HC, CA_HC, CA_HC, CA_HC, CA_HC, [[480, 720]]];
+/** 1 "ngay" SLA = 8 gio lam viec (giong backend lib/sla.ts NGAY_LV). */
+export const NGAY_LV = 8;
+let KHUNG: KhungGio = KHUNG_GIO_MAC_DINH;
+export function khungGio(): KhungGio {
+  return KHUNG;
+}
 let loaded: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 export function loadBuoc(force = false): Promise<void> {
   if (loaded && !force) return loaded;
   loaded = api
-    .get<{ buoc: BuocDef[]; len_gs: number }>("/buoc")
+    .get<{ buoc: BuocDef[]; len_gs: number; khung_gio?: KhungGio }>("/buoc")
     .then((r) => {
       BUOC_LIST = r.buoc;
       SLA = Object.fromEntries(r.buoc.map((b) => [b.gd, b.sla]));
+      CANH = Object.fromEntries(r.buoc.filter((b) => b.canh != null).map((b) => [b.gd, b.canh as number]));
       LEN_GS = r.len_gs;
+      if (r.khung_gio?.length === 7) KHUNG = r.khung_gio;
       listeners.forEach((f) => f());
     })
     .catch(() => {
@@ -54,10 +69,16 @@ export function loadBuoc(force = false): Promise<void> {
   return loaded;
 }
 
-/** SLA (gio) cua buoc; chua tai xong / buoc la -> 24. */
+/** SLA (gio lam viec) cua buoc; chua tai xong / buoc la -> 1 ngay LV. */
 export function slaGio(gd?: string | null): number {
-  if (!gd) return 24;
-  return SLA[gd] || 24;
+  if (!gd) return NGAY_LV;
+  return SLA[gd] || NGAY_LV;
+}
+/** Moc canh bao "sap het han" (gio LV da dung) - mac dinh SLA - 2h. */
+export function canhGio(gd?: string | null): number {
+  const sla = slaGio(gd);
+  const c = gd ? CANH[gd] : undefined;
+  return c && c < sla ? c : sla > 2 ? sla - 2 : sla * 0.75;
 }
 export function buocOf(gd?: string | null): BuocDef | undefined {
   return gd ? BUOC_LIST.find((b) => b.gd === gd) : undefined;
@@ -89,9 +110,10 @@ export function fmtGio(h: number): string {
     const p = Math.round((a - g) * 60);
     return p ? `${g} giờ ${p} phút` : `${g} giờ`;
   }
-  const d = Math.floor(a / 24);
-  const g = Math.round(a - d * 24);
-  return g ? `${d} ngày ${g} giờ` : `${d} ngày`;
+  // v1.200: gio SLA = gio lam viec -> 1 ngay = NGAY_LV gio ("ngày LV").
+  const d = Math.floor(a / NGAY_LV);
+  const g = Math.round(a - d * NGAY_LV);
+  return g ? `${d} ngày LV ${g} giờ` : `${d} ngày LV`;
 }
 
 // 16/11/2026: ly do cham hop le theo chu buoc (giong het backend lib/giaiTrinh.ts BEN_THEO_CHU). Ly do chua gan ben -> luon hien.

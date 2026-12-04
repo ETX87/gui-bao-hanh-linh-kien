@@ -6,7 +6,7 @@
 //   - "x"             -> = x
 // Tra ve doan " AND ..." + binds de noi vao cuoi WHERE (binds dat theo dung thu tu doan sql).
 import type { Context } from "hono";
-import { slaCutoffVn } from "./sla";
+import { NGAY_LV, slaCutoffVn } from "./sla";
 import { nowVN } from "./vnTime";
 import { normVi } from "./timKiem";
 
@@ -118,18 +118,19 @@ export function timeFilter(c: Context, expr: string, param = "khoang"): { sql: s
 }
 
 // 31/10/2026: loc CANH BAO SLA theo moc bat dau cho (gio SLA bo Chu nhat, cung thuat toan badge SLA).
-// ?canh_bao= trong_han (<24h) | qua_han (>24h) | nguy_hiem (>72h) | qua_han_24_72.
+// ?canh_bao= trong_han (<1 ngay) | qua_han (>1 ngay) | nguy_hiem (>3 ngay) | qua_han_24_72 - v1.200: 1 ngay = NGAY_LV gio lam viec.
 export function slaFilter(c: Context, sinceExpr: string, param = "canh_bao"): { sql: string; binds: string[] } {
   const v = (c.req.query(param) || "").trim();
-  if (v === "trong_han") return { sql: ` AND ${sinceExpr} >= ?`, binds: [slaCutoffVn(24)] };
-  if (v === "qua_han") return { sql: ` AND ${sinceExpr} < ?`, binds: [slaCutoffVn(24)] };
-  if (v === "nguy_hiem") return { sql: ` AND ${sinceExpr} < ?`, binds: [slaCutoffVn(72)] };
-  if (v === "qua_han_24_72") return { sql: ` AND ${sinceExpr} < ? AND ${sinceExpr} >= ?`, binds: [slaCutoffVn(24), slaCutoffVn(72)] };
+  if (v === "trong_han") return { sql: ` AND ${sinceExpr} >= ?`, binds: [slaCutoffVn(NGAY_LV)] };
+  if (v === "qua_han") return { sql: ` AND ${sinceExpr} < ?`, binds: [slaCutoffVn(NGAY_LV)] };
+  if (v === "nguy_hiem") return { sql: ` AND ${sinceExpr} < ?`, binds: [slaCutoffVn(3 * NGAY_LV)] };
+  if (v === "qua_han_24_72") return { sql: ` AND ${sinceExpr} < ? AND ${sinceExpr} >= ?`, binds: [slaCutoffVn(NGAY_LV), slaCutoffVn(3 * NGAY_LV)] };
   return { sql: "", binds: [] };
 }
 
 // 18/11/2026: loc theo THOI GIAN TON (gio SLA bo Chu nhat) cho danh sach thung: ?ton=lt1|d1_2|d2_3|gt3.
-export const TON_MUC: Record<string, [number, number | null]> = { lt1: [0, 24], d1_2: [24, 48], d2_3: [48, 72], gt3: [72, null] };
+// v1.200: 1 ngay = NGAY_LV gio lam viec.
+export const TON_MUC: Record<string, [number, number | null]> = { lt1: [0, NGAY_LV], d1_2: [NGAY_LV, 2 * NGAY_LV], d2_3: [2 * NGAY_LV, 3 * NGAY_LV], gt3: [3 * NGAY_LV, null] };
 export function tonFilter(c: Context, sinceExpr: string, param = "ton"): { sql: string; binds: string[] } {
   const m = TON_MUC[(c.req.query(param) || "").trim()];
   if (!m) return { sql: "", binds: [] };

@@ -5,7 +5,7 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { viewKhuVucEmailInSql } from "../lib/scope";
 import { parsePage } from "../lib/pagination";
-import { slaCutoffVn } from "../lib/sla";
+import { NGAY_LV, slaCutoffVn } from "../lib/sla";
 import { NONE, eqFilters, distinctOpts, timeFilter, slaFilter, joinF, textFilters, numFilters, sortParam } from "../lib/filters";
 import { kwClause, tenOf, tenLkOf } from "../lib/search";
 import { GS_KTV_SUBQUERY } from "../lib/gs";
@@ -301,7 +301,7 @@ traCuu.get("/ktv-menu", async (c) => {
        SUM(CASE WHEN x.updated_at < ? THEN 1 ELSE 0 END) AS qua_han
      FROM ${allRowsSql(scopeWhere, tatCa ? undefined : gd)} WHERE ${gdWhere}${extra}
      GROUP BY COALESCE(x.ktv, '') ORDER BY so_don DESC`
-  ).bind(slaCutoffVn(24), ...binds).all();
+  ).bind(slaCutoffVn(NGAY_LV), ...binds).all();
   return c.json({ ktv: results });
 });
 

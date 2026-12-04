@@ -1,6 +1,6 @@
 import type { AppUser } from "../types";
 import { nowVN } from "./vnTime";
-import { hoursSince } from "./sla";
+import { hoursSince, NGAY_LV } from "./sla";
 import { BUOC, BUOC_DUNG, BUOC_MAP, cauHinhBuoc, gdTuTrangThai, type BuocCauHinh } from "./buoc";
 import { slaCutoffVn } from "./sla";
 import { GS_KTV_SUBQUERY } from "./gs";
@@ -85,7 +85,7 @@ export async function buocHienTai(db: D1Database, type: string, id: string): Pro
 
 export async function soGioQua(db: D1Database, gd: string, tu: string): Promise<number> {
   const ch = await cauHinhBuoc(db);
-  return Math.round((hoursSince(tu) - (ch.sla[gd] ?? 24)) * 10) / 10;
+  return Math.round((hoursSince(tu) - (ch.sla[gd] ?? NGAY_LV)) * 10) / 10;
 }
 
 // ---- 16/11/2026: tam dung / gia han dong ho + bat buoc giai trinh o buoc KTV giu (doi chieu yeu cau doi tac) ----

@@ -31,7 +31,7 @@ export function SlaBadge({ since, entityType, entityId, clickable, gd, ton }: { 
 
   const badge = (
     <span
-      title={overdue ? `Đã quá SLA bước (${sla}h)` : `Trong hạn SLA bước (${sla}h)`}
+      title={overdue ? `Đã quá SLA bước (${sla} giờ làm việc)` : level === "warn" ? `Sắp hết hạn SLA bước (${sla} giờ làm việc)` : `Trong hạn SLA bước (${sla} giờ làm việc)`}
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${cls} ${canClick ? "cursor-pointer hover:opacity-80" : ""}`}
       onClick={canClick ? (e) => { e.stopPropagation(); setOpen(true); } : undefined}
     >

@@ -81,10 +81,14 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   thêm vào thùng) — hiện popup "cần xử lý gấp" (`GET /api/odoo-don/canh-bao-7-ngay`). Đơn **hãng khác** (hãng không phải Karofi / Livotec / Korihome;
   hãng Admin chốt, chưa chốt theo case CRM; chưa rõ hãng thì không gắn cờ) tô đỏ, lên đầu. Link: danh sách đơn Odoo tick sẵn đơn quá hạn; mở thẳng thùng nháp.
 - **Thời gian tồn của thùng** (v1.146): thanh "⏱ Tồn N thùng" trên danh sách thùng đang về Kho (Kho, Admin BH) và thùng Kho đã nhận
-  chờ Admin nhận nội bộ: 4 mức Dưới 1 ngày / 1–2 / 2–3 / Trên 3 ngày (giờ bỏ Chủ nhật, `GET /api/kho/thung-ton`), bấm mức để lọc
+  chờ Admin nhận nội bộ: 4 mức Dưới 1 ngày / 1–2 / 2–3 / Trên 3 ngày (ngày làm việc 8h, `GET /api/kho/thung-ton`), bấm mức để lọc
   (`?ton=`, `tonFilter`), kèm thùng tồn lâu nhất. Danh sách xếp thùng cũ nhất lên đầu; huy hiệu ghi "Tồn x ngày y giờ" màu theo SLA
-  bước (bước 2 = 48h). KTV thấy "Chờ Kho nhận · đã gửi x ngày" (đỏ khi quá SLA). Mốc: thùng đang về = lúc KTV gửi; chờ Admin = lúc Kho nhận.
-- SLA tính bỏ Chủ nhật; bấm số giờ SLA để ghi lý do chậm.
+  bước (bước 2 = 56h LV). KTV thấy "Chờ Kho nhận · đã gửi x ngày" (đỏ khi quá SLA). Mốc: thùng đang về = lúc KTV gửi; chờ Admin = lúc Kho nhận.
+- **SLA = giờ làm việc** (từ 12/2026, v1.200): chỉ đếm trong khung giờ cài đặt (mặc định T2–T6 8:00–12:00 + 13:00–17:00, T7 8:00–12:00, CN nghỉ;
+  1 ngày = 8h). Mốc mặc định (giờ LV): KTV đóng thùng 8 · Kho tiếp nhận 56 (cảnh báo 40) · Admin tiếp nhận nội bộ 4 · từ chối thùng 8 · xác nhận SL 4 ·
+  phân loại 4 · KTV bổ sung 8 · NV sửa 16 · Admin xác nhận hoàn tất 8 · lập phiếu trả (chờ gộp / nháp) 4 · Kế toán duyệt 8 · Kho gửi trả 8 · KTV nhận 24 ·
+  Kho đánh giá khiếu nại 8 · chuyển Giám sát 8. Cảnh báo "sắp hết hạn" (vàng) = 2h cuối, quá SLA (đỏ) = cổng lý do chậm + giải trình. Sửa ở Cài đặt ›
+  SLA từng bước (SLA, mốc cảnh báo, khung giờ). Lọc "quá hạn / nguy hiểm / tồn 1–3 ngày" = 8 / 24 / 8–16–24h LV. Bấm số giờ SLA để ghi lý do chậm.
 - Giải trình bước quá SLA (hộp "📝 Giải trình"): chọn lý do chậm + **phân loại lỗi** bắt buộc (Lỗi nội bộ / Lỗi đối tác / Lỗi của tôi / Khác).
   Khác "Lỗi của tôi" thì bắt buộc **bằng chứng**: mô tả chữ hoặc ảnh (ảnh lưu Google Drive, D1 chỉ lưu link). Lý do chậm chọn ở cổng SLA
   (tự ghi giải trình vai BO) không có phân loại lỗi.
@@ -182,7 +186,7 @@ theo vai trò (push + chuông), tự đóng phiếu trả 14 ngày, tự đánh 
 ## BC KPIs nhân viên theo tháng (v1.158) — ĐÃ BỎ MENU từ v1.198 (dùng BC KPIs tháng bên dưới; API cũ còn, không màn nào gọi)
 
 `#/bao-cao-kpi` (Admin hệ thống / Admin BH / View) — chỉ tính khi bấm "📥 Tải số liệu" (`GET /api/bao-cao-kpi?thang=YYYY-MM`, `lib/baoCaoKpi.ts`,
-không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật); tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
+không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật — BC KPIs giữ luật cũ, kể cả tháng 12); Báo cáo BO từ tháng 12/2026: giờ làm việc, mỗi việc so SLA bước của nó; tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
 chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hiện tại, không vào tỷ lệ.
 
 | KPI | Từ → đến | Người chịu | Ghi chú |

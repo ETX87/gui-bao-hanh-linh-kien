@@ -37,7 +37,7 @@ Deploy / migrate remote: wrangler từng tự suy nhầm tài khoản → đặt
    (+ `SRS_tong_hop.md` nếu yêu cầu đổi) và thêm mục chi tiết vào `CLAUDE-full.md`.
 4. Ghi yêu cầu người dùng bằng **nguyên văn**; câu hỏi chưa được trả lời ghi là "mở", không tự suy rồi ghi như đã chốt; 2 tài liệu mâu thuẫn → ghi rõ bên nào đúng.
 5. **Không đẩy bí mật lên repo** (`api key.txt`, `.dev.vars`, `secrets.md` trong `.gitignore`); không ghi tài khoản / mật khẩu / khoá / lỗ hổng vào tài liệu.
-6. **Giờ Việt Nam (+7)** — dùng `backend/src/lib/vnTime.ts` / `frontend/src/lib/format.ts`, không tự cộng hậu tố `Z`. SLA bước tính bỏ Chủ nhật (`lib/sla.ts`).
+6. **Giờ Việt Nam (+7)** — dùng `backend/src/lib/vnTime.ts` / `frontend/src/lib/format.ts`, không tự cộng hậu tố `Z`. SLA bước tính **giờ làm việc** từ 12/2026 (khung giờ ở Cài đặt, `lib/sla.ts` = FE `lib/format.ts`).
 7. Logic có **bản sao FE ↔ BE (↔ app Đặt LK)** — đổi 1 nơi đổi cả các nơi: nhóm giai đoạn `NHOM_GD` (FE `lib/constants.ts` = BE `routes/traCuu.ts`),
    loại cấp LK `loaiDeXuatSuaChua()` (BE + FE + `linh-kien-app`).
 8. Cấp linh kiện sửa chữa / Kế toán / Kho xử lý hoàn toàn ở app Đặt linh kiện (`../linh-kien-app`); đơn tạo ở hệ nào chỉ sửa ở hệ đó, khi Kế toán chưa xử lý.

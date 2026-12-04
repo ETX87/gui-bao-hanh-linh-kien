@@ -1,4 +1,5 @@
-import { parseVn, slaHoursBetween } from "./sla";
+import { gioSlaBetween, NGAY_LV, parseVn, SLA_LV_TU, slaHoursBetween } from "./sla";
+import { cauHinhBuoc } from "./buoc";
 
 // Bao cao ket qua lam viec cua tung vai tro BO theo thang (13/11/2026, yeu cau "báo cáo tổng quát về kết
 // quả làm việc của từng vai trò BO theo tháng (SL ca đã xử lý, thời gian xử lý trung bình, ca nhanh nhất,
@@ -107,6 +108,29 @@ export const TASKS: TaskDef[] = [
 ];
 export const TASK_BY_KEY = new Map(TASKS.map((t) => [t.key, t]));
 
+// v1.200 (04/12/2026) - "SLA từ tháng 12 sửa lại theo từng mốc. tính theo giờ làm việc": tu thang 12/2026 moi viec so voi SLA cua BUOC tuong ung
+// (lib/buoc.ts, gio lam viec, Cai dat sua duoc); viec khong gan buoc (cap / xuat linh kien) = 1 ngay lam viec (NGAY_LV). Thang truoc giu luat cu
+// (gio lien tuc bo Chu nhat, <= 24h).
+export const TASK_GD: Record<string, string> = {
+  kho_tiep_nhan: "thung_dang_gui",
+  kho_gui_tra: "tra_da_duyet_ke_toan",
+  kho_khieu_nai: "tra_khieu_nai_van_chuyen",
+  ad_noi_bo: "thung_cho_admin_nhan",
+  ad_xac_nhan_sl: "cho_xac_nhan_so_luong",
+  ad_phan_loai: "cho_phan_loai",
+  ad_hoan_tat: "cho_admin_xac_nhan",
+  ad_gui_kt: "tra_nhap",
+  nv_sua: "cho_chan_doan",
+  kt_duyet: "tra_cho_ke_toan_duyet",
+};
+/** SLA (gio) cua tung viec theo luat cua khoang bao cao: { moi: gio lam viec?, sla: task -> gio }. */
+export async function slaViecBo(db: D1Database, tu: string, ep?: "cu"): Promise<{ moi: boolean; sla: Record<string, number> }> {
+  const moi = ep !== "cu" && tu >= SLA_LV_TU;
+  if (!moi) return { moi, sla: Object.fromEntries(TASKS.map((t) => [t.key, 24])) };
+  const ch = await cauHinhBuoc(db);
+  return { moi, sla: Object.fromEntries(TASKS.map((t) => [t.key, (TASK_GD[t.key] && ch.sla[TASK_GD[t.key]]) || NGAY_LV])) };
+}
+
 // Viec doc tu nhat ky chuyen trang thai: (entity, trang thai roi khoi) -> viec, chi tinh khi chuyen sang 1 trong `den`.
 const LOG_TASKS: Record<string, { task: string; den: string[] }> = {
   "phieu_gui:da_gui": { task: "kho_tiep_nhan", den: ["da_tiep_nhan"] },
@@ -135,6 +159,7 @@ export interface Ca {
   gio: number;
   id: string;
   appsheet: boolean; // viec bat dau cho tu du lieu nhap AppSheet -> chi dem, khong tinh thoi gian
+  sla?: number; // v1.200: SLA (gio) cua viec theo luat cua thang bao cao
   tu?: string; // luc viec sang tay (bat dau tinh SLA) - v1.198 cho BC KPIs thang hien moc SLA
   den?: string; // luc lam xong
 }
@@ -148,6 +173,7 @@ export interface ThongKe {
   lau_id: string | null;
   trong_sla: number;
   ty_le_sla: number | null; // %
+  sla_gio?: number | null; // v1.200: SLA cua viec (chi o dong cong viec)
   ca_appsheet: number; // ca bat dau cho tu du lieu AppSheet (ngay goc), khong tinh vao thoi gian / SLA
 }
 
@@ -186,7 +212,7 @@ function thongKe(all: Ca[]): ThongKe {
     sum += c.gio;
     if (c.gio < min.gio) min = c;
     if (c.gio > max.gio) max = c;
-    if (c.gio <= 24) sla++;
+    if (c.gio <= (c.sla ?? 24)) sla++;
   }
   const r = (x: number) => Math.round(x * 10) / 10;
   return {
@@ -229,8 +255,9 @@ function lui(vn: string, days: number): string {
 
 // 03/12/2026 (v1.198): tach phan thu thap "ca" ra ham rieng de BC KPIs thang dung chung - KPI Admin BH cham theo TUNG BUOC
 // dung y Bao cao BO (nguoi dung chon "Cách A"). r = [tu, den) gio VN (BC KPIs thang: den = moc chot).
-export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }): Promise<Ca[]> {
+export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }, luat?: "cu"): Promise<Ca[]> {
   const cas: Ca[] = [];
+  const lu = await slaViecBo(db, r.tu, luat);
   const add = (
     task: string,
     nguoi: string | null,
@@ -247,7 +274,8 @@ export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }): 
     cas.push({
       task,
       nguoi: nguoi.trim(),
-      gio: slaHoursBetween(a, b),
+      gio: lu.moi ? gioSlaBetween(a, b) : slaHoursBetween(a, b),
+      sla: lu.sla[task] ?? 24,
       id,
       appsheet,
       tu: from,
@@ -424,9 +452,10 @@ export async function tinhCaBo(db: D1Database, r: { tu: string; den: string }): 
 export async function tinhBaoCaoBo(
   db: D1Database,
   thang: string,
-): Promise<{ thang: string; nhom: NhomVaiTro[] } | null> {
+): Promise<{ thang: string; nhom: NhomVaiTro[]; gio_lam_viec: boolean } | null> {
   const r = thangRange(thang);
   if (!r) return null;
+  const lu = await slaViecBo(db, r.tu);
   const cas = await tinhCaBo(db, r);
   // Gom theo vai tro -> nguoi -> viec.
   const nhom: NhomVaiTro[] = (Object.keys(VAI_TRO_BO_LABEL) as VaiTroBo[]).map(
@@ -447,6 +476,7 @@ export async function tinhBaoCaoBo(
               label: t.label,
               don_vi: t.don_vi,
               ...thongKe(l.filter((c) => c.task === t.key)),
+              sla_gio: lu.sla[t.key] ?? null,
             }))
             .filter((t) => t.so_ca + t.ca_appsheet > 0),
         }))
@@ -460,5 +490,5 @@ export async function tinhBaoCaoBo(
       };
     },
   );
-  return { thang, nhom };
+  return { thang, nhom, gio_lam_viec: lu.moi };
 }

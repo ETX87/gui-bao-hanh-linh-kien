@@ -7,7 +7,7 @@ import { addLog } from "../lib/logs";
 import { quaHanBuoc } from "../lib/buoc";
 import { parsePage } from "../lib/pagination";
 import { eqFilters, distinctOpts, timeFilter, slaFilter, joinF, tonFilter } from "../lib/filters";
-import { slaCutoffVn } from "../lib/sla";
+import { NGAY_LV, slaCutoffVn } from "../lib/sla";
 import { kwClause, tenOf, tkThungOf } from "../lib/search";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { sendPushToUser } from "../lib/webPush";
@@ -79,7 +79,7 @@ kho.get("/thung-ton", async (c) => {
   const moc = tt === "da_gui" ? "updated_at" : "thoi_gian_nhan_kho";
   const where = (tt === "da_gui" ? "trang_thai = 'da_gui'" : "trang_thai = 'da_tiep_nhan' AND admin_tiep_nhan = 0 AND tu_choi_tt IS NULL") + mienScope(user, "phieu_gui_bh").sql;
   const mb = mienScope(user, "phieu_gui_bh").binds;
-  const [c24, c48, c72] = [slaCutoffVn(24), slaCutoffVn(48), slaCutoffVn(72)];
+  const [c24, c48, c72] = [slaCutoffVn(NGAY_LV), slaCutoffVn(2 * NGAY_LV), slaCutoffVn(3 * NGAY_LV)];
   const [r, cu] = await Promise.all([
     c.env.DB.prepare(
       `SELECT COUNT(*) AS tong, SUM(CASE WHEN ${moc} >= ? THEN 1 ELSE 0 END) AS lt1,

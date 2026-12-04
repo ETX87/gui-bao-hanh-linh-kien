@@ -59,6 +59,7 @@ import { chuyenThieuHangSangDat } from "./lib/thbSangDat";
 import { layCuaSoThongTin } from "./lib/cuaSoThongTin";
 import { danhDauXacDonCu } from "./lib/xac";
 import { nowVN } from "./lib/vnTime";
+import { cauHinhBuoc } from "./lib/buoc";
 
 // He doc lap "Sua chua bao hanh" (Worker "suachua"). Giai doan 3: mount toan bo route nghiep vu (KTV/
 // Kho/Admin BH/NV sua chua/Ke toan/Giam sat/View), port dung tu prototype-html/index.html - xem
@@ -72,6 +73,8 @@ const app = new Hono<{ Bindings: Env }>();
 app.get("/api/cua-so", async (c) => c.json(await layCuaSoThongTin(c.env.CUA_SO_KHOA)));
 
 app.use("/api/*", async (c, next) => {
+  // v1.200: nap khung gio lam viec (cau hinh SLA buoc, cache 60s) truoc moi tinh toan SLA - lib/sla.ts hoursSince / slaCutoffVn doc dong bo.
+  await cauHinhBuoc(c.env.DB).catch(() => undefined);
   await next();
   if (c.req.method !== "GET" && layVaXoaCoYeuCauMoi()) {
     c.executionCtx.waitUntil(guiThieuHangCho(c.env).then(() => undefined).catch((e) => console.error("[thieuHang gui]", e instanceof Error ? e.message : e)));
@@ -135,6 +138,7 @@ export default {
   // Cron 15 phut (wrangler.jsonc triggers) - keo don bao hanh Odoo tu dvbh + day trang thai gui sua
   // nguoc ve dvbh (lib/odooSync.ts, CLAUDE.md muc "Keo don bao hanh Odoo").
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    await cauHinhBuoc(env.DB).catch(() => undefined); // v1.200: khung gio lam viec cho SLA
     ctx.waitUntil(runOdooSync(env).then(() => undefined));
     // 15/11/2026: tu 12h, day ban tong hop viec ton cho nguoi da bat thong bao (moi lan 25 nguoi).
     ctx.waitUntil(maybeRunDigest(env).then(() => undefined).catch((e) => console.error("[thongBao]", e instanceof Error ? e.message : e)));

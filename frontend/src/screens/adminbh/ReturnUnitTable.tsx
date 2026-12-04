@@ -1,3 +1,4 @@
+import { NGAY_LV } from "../../lib/buoc";
 import { useMemo, type ReactNode } from "react";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { Badge, Input, Select } from "../../ui/primitives";
@@ -46,7 +47,7 @@ export function useFilteredUnits(units: ReturnUnit[], loc: UnitLoc) {
       if (loc.nguon === "khach_le" && u.ktv_key !== KHACH_LE_KEY) return false;
       if (loc.nguon === "ktv" && u.ktv_key === KHACH_LE_KEY) return false;
       if (loc.mien === "none" ? u.mien : loc.mien && u.mien !== loc.mien) return false;
-      if (loc.cho === "qua_han" && hoursSince(u.updated_at) <= 24) return false;
+      if (loc.cho === "qua_han" && hoursSince(u.updated_at) <= NGAY_LV) return false;
       if (words.length) {
         const hay = normalizeVi(
           [u.id, u.case_id, u.case_khach_hang, u.ten_khach_hang, u.mo_ta_loi, u.ma_lk, u.ma_lk_nhan, u.ma_lk_thuc_te, nameOf(u.ma_lk_thuc_te || u.ma_lk_nhan || u.ma_lk), nameOf(u.ma_lk_nhan || u.ma_lk), u.ktv_key, u.ktv_key ? displayName(u.ktv_key) : "", u.phieu_gui_id]

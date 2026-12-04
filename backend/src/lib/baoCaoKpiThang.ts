@@ -540,7 +540,8 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
   }
 
   // ---- KPI Admin BH theo tung buoc (dung so Bao cao BO) ----
-  const caBo = (await tinhCaBo(db, { tu: r.tu, den: moc })).filter((c) => TASK_BY_KEY.get(c.task)?.vai_tro === "admin");
+  // v1.200: BC KPIs thang GIU luat cu (gio lien tuc bo CN, <= 24h) - doi sang SLA gio lam viec tung buoc la viec rieng (KPI / thuong), chua chot.
+  const caBo = (await tinhCaBo(db, { tu: r.tu, den: moc }, "cu")).filter((c) => TASK_BY_KEY.get(c.task)?.vai_tro === "admin");
   const mienMa = new Map<string, string | null>();
   const tra = async (sql: string, ids: string[]) => {
     for (let i = 0; i < ids.length; i += 400) {

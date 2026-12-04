@@ -1,3 +1,4 @@
+import { NGAY_LV } from "../../lib/buoc";
 import { useState } from "react";
 import { api, errorMessage } from "../../lib/api";
 import { useToast } from "../../ui/Toast";
@@ -107,7 +108,7 @@ export function KtvDonCard({ don, onOpen, onBoSung, onOpenThung, onOpenTra }: { 
   const { nameOf } = useLkName();
   const stage = ktvDonStage(don.gui_trang_thai, don.don_vi);
   const boSung = don.don_vi.find((u) => u.trang_thai === "cho_bo_sung_tt");
-  const quaHan = boSung && hoursSince(boSung.updated_at) > 24;
+  const quaHan = boSung && hoursSince(boSung.updated_at) > NGAY_LV;
   const nDv = don.don_vi.length;
   const veList = phieuTraDangVe(don);
   const dangVe = veList.reduce((t, x) => t + x.n, 0);

@@ -3,6 +3,27 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 04/12/2026 — v1.200: SLA từng bước tính theo giờ làm việc (từ tháng 12) + mốc cảnh báo + cài đặt khung giờ
+
+- Yêu cầu (nguyên văn): "SLA từ tháng 12h sửa lại theo từng mốc. tính theo giờ làm việc (8h làm việc - cảnh báo 2h cuối) - các mốc này có thể settings" + bảng mốc (Kho · Tiếp nhận thùng KTV gửi (thùng): 7*8h (tối đa 7 ngày - 5 ngày hiện cảnh báo) · Kho · Gửi trả phiếu đã duyệt 8h · Kho · Đánh giá KTV báo không nhận hàng 8h · Admin BH: (không thời gian nằm ở sang nv sửa chữa) — Tiếp nhận thùng nội bộ từ Kho 4h làm việc · Xác nhận số lượng 4h · Phân loại đơn 4h · Lập phiếu trả, gửi Kế toán 4h · Kế toán · Duyệt phiếu trả 8h) + "tháng 12".
+- Đã hỏi + chốt: khung giờ "T2–T6 8:00–12:00 + 13:00–17:00, T7 sáng"; bước không có trong bảng "Giữ số ngày, đổi ra giờ làm việc" (24h → 8h, 48h → 16h, 72h → 24h).
+- Đã làm:
+  - Đồng hồ SLA chung (`lib/sla.ts` + bản sao FE `lib/format.ts`) = **giờ làm việc**: chỉ đếm trong khung giờ cài đặt; `hoursSince`, `slaCutoffVn`, `gioSlaBetween`,
+    `congGioSla`. Khung giờ nạp từ cấu hình bước (middleware `/api/*` + đầu cron).
+  - Mốc mới (giờ LV): Kho tiếp nhận 56 (cảnh báo ở 40 = hết ngày thứ 5), Kho gửi trả 8, Kho đánh giá khiếu nại 8, Admin tiếp nhận nội bộ / xác nhận SL / phân loại /
+    lập phiếu trả (chờ gộp + nháp) 4, Kế toán duyệt 8; KTV đóng thùng 8, từ chối thùng 8, KTV bổ sung 8, NV sửa 16, Admin xác nhận hoàn tất 8, KTV nhận hàng 24;
+    chuyển Giám sát 8. Cảnh báo "sắp hết hạn" = 2 giờ cuối (cài riêng từng bước).
+  - Cấu hình cũ lưu trước v1.200 (giờ liên tục) bị bỏ qua — dùng mặc định mới (`phien: 2`).
+  - Cài đặt › "SLA từng bước (giờ làm việc)": thêm cột Cảnh báo + khung giờ làm việc từng thứ (nút ↺ Khung mặc định).
+  - Badge SLA: xanh trong hạn · **vàng = 2 giờ cuối** · đỏ = quá SLA (trước: vàng = quá SLA, đỏ = quá 3×). "Tồn x ngày" = ngày làm việc (8h).
+  - Cảnh báo đơn tồn: giai đoạn trùng bước dùng SLA bước (quá hạn > SLA, nguy hiểm > 3×SLA) + đếm "sắp hạn"; giai đoạn khác 8h / 24h LV.
+  - Lọc cố định "quá hạn / nguy hiểm / tồn 1–2–3 ngày" đổi sang 8 / 16 / 24h LV.
+  - Báo cáo BO: tháng từ 12/2026 tính giờ LV + mỗi việc so SLA riêng của bước (hiện "SLA ≤ 4h LV" cạnh tên việc); tháng trước giữ luật cũ.
+- Kiểm thử: typecheck BE + FE, build; chạy thử thuật toán (T6 8–17h = 8h, nghỉ trưa không tính, T6 16h → T2 9h = 6h, đêm = 0, hạn 4h từ T6 15h = T7 10h,
+  mốc cắt SQL khớp `hoursSince` với 1/4/8/16/56h). Chưa xem trên dữ liệu thật / trình duyệt.
+- Còn mở: **BC KPIs tháng** vẫn luật cũ (24h liên tục bỏ CN) — đổi sang SLA giờ làm việc từng bước là việc riêng (KPI / thưởng), chờ chốt.
+  Cảnh báo thùng trả xác (16h / 32h, v1.175) giữ đồng hồ cũ "bỏ CN + chiều T7".
+
 ## 03/12/2026 — v1.199: Phiếu trả — nhắc đơn cùng KTV còn sót ngoài phiếu
 
 - Yêu cầu (nguyên văn, chuyển lời NV): "a ơi cái ca bơm mã này SC2611120669 e đã lên đơn misa chung với đơn này TR-001153 rồi nhưng quên không add ca này vô phiếu, nên nó vẫn ở phần chờ lên đơn, a xem thêm ca này vô đơn TR-001153 trên app giúp em được không" => "có giải pháp gì nếu sau này lại bị không bạn?" · "Đồng ý, làm luôn" (Lớp A + B).

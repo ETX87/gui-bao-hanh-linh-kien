@@ -9,7 +9,7 @@ import type { SettingItem } from "../../lib/types";
 import { refreshLinhKien } from "../../hooks/useLinhKien";
 import { OdooImportExportModal } from "../shared/OdooImportExportModal";
 import { UserName } from "../../hooks/useUserNames";
-import { BEN_LABEL, CHU_BUOC_LABEL, loadBuoc, useBuoc } from "../../lib/buoc";
+import { BEN_LABEL, CHU_BUOC_LABEL, KHUNG_GIO_MAC_DINH, khungGio, loadBuoc, NGAY_LV, useBuoc } from "../../lib/buoc";
 
 // "Cai dat he thong" (qtri) - gop 2 danh muc "Ly do cham"/"Ly do huy" ve 1 trang.
 // Phat hien 15 vong ra soat UX: them SUA (doi ten) + XOA (truoc day chi bat/tat + them, go nham la
@@ -612,20 +612,57 @@ function CongNhiemVuCard() {
 }
 
 // 15/11/2026 (doi tac: quan tri theo buoc): SLA rieng tung buoc + so gio chuyen Giam sat giai trinh thay KTV.
+// v1.200 (04/12/2026 - "SLA từ tháng 12 sửa lại theo từng mốc. tính theo giờ làm việc (8h làm việc - cảnh báo 2h cuối) - các mốc này có thể
+// settings"): SLA tinh bang GIO LAM VIEC + moc canh bao "sap het han" tung buoc + khung gio lam viec trong tuan.
+const THU = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const phut = (v: string) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v.trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+};
+// Moi ngay toi da 2 ca: "08:00-12:00, 13:00-17:00"; de trong = nghi.
+const khungText = (ca: [number, number][]) => ca.map(([a, b]) => `${hhmm(a)}-${hhmm(b)}`).join(", ");
+function docKhung(t: string): [number, number][] | null {
+  if (!t.trim()) return [];
+  const out: [number, number][] = [];
+  for (const p of t.split(",")) {
+    const [a, b] = p.split("-").map(phut);
+    if (Number.isNaN(a) || Number.isNaN(b) || b <= a) return null;
+    out.push([a, b]);
+  }
+  return out;
+}
+
 function BuocSlaCard() {
   const toast = useToast();
   const { buoc, lenGs } = useBuoc();
   const [sla, setSla] = useState<Record<string, string>>({});
+  const [canh, setCanh] = useState<Record<string, string>>({});
+  const [khung, setKhung] = useState<string[]>([]);
   const [gs, setGs] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setSla(Object.fromEntries(buoc.map((b) => [b.gd, String(b.sla)])));
+    setCanh(Object.fromEntries(buoc.map((b) => [b.gd, b.canh != null ? String(b.canh) : ""])));
+    setKhung(khungGio().map(khungText));
     setGs(String(lenGs));
   }, [buoc, lenGs]);
+  const gioTuan = khung.reduce((t, x) => t + (docKhung(x) ?? []).reduce((s, [a, b]) => s + (b - a) / 60, 0), 0);
   const luu = async () => {
+    const kg = khung.map(docKhung);
+    const sai = kg.findIndex((x) => !x);
+    if (sai >= 0) {
+      toast(`${THU[sai]}: khung giờ chưa đúng dạng "08:00-12:00, 13:00-17:00".`, "error");
+      return;
+    }
     setBusy(true);
     try {
-      await api.put("/buoc/cau-hinh", { sla: Object.fromEntries(Object.entries(sla).map(([k, v]) => [k, Number(v)])), len_gs: Number(gs) });
+      await api.put("/buoc/cau-hinh", {
+        sla: Object.fromEntries(Object.entries(sla).map(([k, v]) => [k, Number(v)])),
+        canh: Object.fromEntries(Object.entries(canh).map(([k, v]) => [k, v.trim() ? Number(v) : null])),
+        len_gs: Number(gs),
+        khung_gio: kg,
+      });
       await loadBuoc(true);
       toast("Đã lưu SLA từng bước.", "ok");
     } catch (e) {
@@ -635,18 +672,45 @@ function BuocSlaCard() {
     }
   };
   return (
-    <Card title="🧭 SLA từng bước (giờ, không tính Chủ nhật)" actions={<Btn size="sm" variant="primary" disabled={busy} onClick={luu}>{busy ? "Đang lưu…" : "Lưu"}</Btn>}>
+    <Card title="🧭 SLA từng bước (giờ làm việc)" actions={<Btn size="sm" variant="primary" disabled={busy} onClick={luu}>{busy ? "Đang lưu…" : "Lưu"}</Btn>}>
       <div className="space-y-1">
+        <p className="mb-2 text-xs text-[var(--ink-soft)]">
+          Từ 12/2026 SLA chỉ đếm <b>giờ làm việc</b> theo khung giờ bên dưới (1 ngày = {NGAY_LV} giờ). <b>Cảnh báo</b> = đã dùng bao nhiêu giờ thì hiện
+          “sắp hết hạn” (vàng) — để trống = 2 giờ cuối. Quá SLA = đỏ, bắt ghi lý do chậm / giải trình.
+        </p>
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
+          <span className="w-8" />
+          <span className="flex-1">Bước</span>
+          <span className="w-20 text-right">SLA (giờ)</span>
+          <span className="w-20 text-right">Cảnh báo</span>
+        </div>
         {buoc.filter((b) => !b.ket_thuc).map((b) => (
           <div key={b.gd} className="flex items-center gap-2 text-sm">
             <span className="w-8 text-xs font-bold text-[var(--ink-soft)]">{b.so}</span>
             <span className="min-w-0 flex-1 truncate" title={b.viec}>{b.ten} <span className="text-xs text-[var(--ink-soft)]">· {CHU_BUOC_LABEL[b.chu]}{b.giai_trinh === "ktv" ? " · KTV giải trình" : b.giai_trinh === "khong" ? " · tự xử lý" : ""}</span></span>
-            <Input type="number" min={1} max={720} value={sla[b.gd] ?? ""} onChange={(e) => setSla((m) => ({ ...m, [b.gd]: e.target.value }))} className="!w-20 !py-1 text-right" />
+            <Input type="number" min={1} max={720} value={sla[b.gd] ?? ""} onChange={(e) => setSla((m) => ({ ...m, [b.gd]: e.target.value }))} className="!w-20 !py-1 text-right" title={`Mặc định ${b.sla_mac_dinh} giờ làm việc`} />
+            <Input type="number" min={0.5} step={0.5} value={canh[b.gd] ?? ""} placeholder={String(b.canh_mac_dinh)} onChange={(e) => setCanh((m) => ({ ...m, [b.gd]: e.target.value }))} className="!w-20 !py-1 text-right" title="Đã dùng bao nhiêu giờ làm việc thì cảnh báo sắp hết hạn (để trống = 2 giờ cuối)" />
           </div>
         ))}
         <div className="mt-2 flex items-center gap-2 border-t border-[var(--line)] pt-2 text-sm">
-          <span className="flex-1">Bước của KTV quá SLA thêm bao nhiêu giờ mà KTV chưa giải trình thì chuyển <b>Giám sát (TNGS)</b> giải trình</span>
+          <span className="flex-1">Bước của KTV quá SLA thêm bao nhiêu giờ làm việc mà KTV chưa giải trình thì chuyển <b>Giám sát (TNGS)</b> giải trình</span>
           <Input type="number" min={0} max={720} value={gs} onChange={(e) => setGs(e.target.value)} className="!w-20 !py-1 text-right" />
+        </div>
+        <div className="mt-3 border-t border-[var(--line)] pt-2">
+          <div className="mb-1 flex items-center justify-between text-sm font-semibold">
+            <span>🕗 Khung giờ làm việc</span>
+            <span className="text-xs font-normal text-[var(--ink-soft)]">{Math.round(gioTuan * 10) / 10} giờ / tuần</span>
+          </div>
+          <p className="mb-1 text-xs text-[var(--ink-soft)]">Ghi dạng <b>08:00-12:00, 13:00-17:00</b>; để trống = ngày nghỉ. Ngoài các ca này đồng hồ SLA đứng yên.</p>
+          {THU.map((t, i) => ({ t, i })).slice(1).concat([{ t: THU[0], i: 0 }]).map(({ t, i }) => (
+            <div key={i} className="flex items-center gap-2 text-sm">
+              <span className="w-20">{t}</span>
+              <Input value={khung[i] ?? ""} placeholder="Nghỉ" onChange={(e) => setKhung((k) => k.map((x, j) => (j === i ? e.target.value : x)))} className="!py-1 flex-1" />
+            </div>
+          ))}
+          <div className="mt-1 text-right">
+            <Btn size="sm" variant="ghost" onClick={() => setKhung(KHUNG_GIO_MAC_DINH.map(khungText))}>↺ Khung mặc định</Btn>
+          </div>
         </div>
       </div>
     </Card>

@@ -1,5 +1,6 @@
 import type { AppUser } from "../types";
-import { gioLamViecBetween, gioLamViecSince, hoursSince, nowVnMs, parseVn, slaHoursBetween } from "./sla";
+import { gioLamViecBetween, gioLamViecSince, gioSlaBetween, hoursSince, NGAY_LV, nowVnMs, parseVn } from "./sla";
+import { cauHinhBuoc } from "./buoc";
 import { mienScope } from "./mien";
 import { viewKhuVucEmailInSql } from "./scope";
 import { GS_KTV_SUBQUERY } from "./gs";
@@ -31,7 +32,9 @@ interface StageDef {
   // Nguong rieng (gio): mac dinh qua han > 24h, nguy hiem > 72h gio SLA (bo Chu nhat). gioLich = tinh theo gio lich (ca Chu nhat).
   // gioLV (v1.175) = gio lam viec: bo Chu nhat + chieu thu 7 tu 12:00.
   nguong?: { qua: number; nguy: number; gioLich?: boolean; gioLV?: boolean };
-  khongTheoDoi?: boolean; // khong co cot KTV (VD thung tra xac) -> Giam sat / View khong xem giai doan nay
+  khongTheoDoi?: boolean;
+  // v1.200: giai doan trung 1 buoc (lib/buoc.ts) -> nguong theo SLA buoc (gio lam viec): qua han > SLA, nguy hiem > 3 x SLA, sap han > moc canh bao.
+  gd?: string; // khong co cot KTV (VD thung tra xac) -> Giam sat / View khong xem giai doan nay
 }
 
 const U_FROM = `phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id`;
@@ -39,6 +42,7 @@ const U_FROM = `phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.pare
 export const STAGES: StageDef[] = [
   {
     key: "ktv_nhap",
+    gd: "thung_nhap",
     label: "Thùng nháp đã có đơn nhưng chưa gửi",
     vai_tro: ["ktv"],
     don_vi: "thùng",
@@ -51,6 +55,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "kho_tiep_nhan",
+    gd: "thung_dang_gui",
     label: "Thùng KTV đã gửi, Kho chưa nhận",
     vai_tro: ["kho"],
     don_vi: "thùng",
@@ -62,6 +67,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "ban_giao",
+    gd: "thung_cho_admin_nhan",
     label: "Kho đã nhận, Admin bảo hành chưa tiếp nhận",
     vai_tro: ["kho", "admin"],
     don_vi: "thùng",
@@ -73,6 +79,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "xac_nhan_sl",
+    gd: "cho_xac_nhan_so_luong",
     label: "Đơn chờ Admin xác nhận số lượng",
     vai_tro: ["admin"],
     don_vi: "đơn",
@@ -84,6 +91,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "phan_loai",
+    gd: "cho_phan_loai",
     label: "Đơn chờ Admin phân loại",
     vai_tro: ["admin"],
     don_vi: "đơn",
@@ -95,6 +103,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "bo_sung",
+    gd: "cho_bo_sung_tt",
     label: "Đơn chờ KTV bổ sung thông tin",
     vai_tro: ["ktv", "admin"],
     don_vi: "đơn",
@@ -107,6 +116,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "chan_doan",
+    gd: "cho_chan_doan",
     label: "Đơn chờ NV sửa chữa chẩn đoán",
     vai_tro: ["nv", "admin"],
     don_vi: "đơn",
@@ -132,6 +142,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "xac_nhan_ht",
+    gd: "cho_admin_xac_nhan",
     label: "Đơn chờ Admin xác nhận hoàn tất",
     vai_tro: ["admin"],
     don_vi: "đơn",
@@ -143,6 +154,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "gom_phieu_tra",
+    gd: "san_sang_gom_phieu_tra",
     label: "Đơn xong, chưa gộp phiếu trả",
     vai_tro: ["admin"],
     don_vi: "đơn",
@@ -154,6 +166,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "phieu_tra_nhap",
+    gd: "tra_nhap",
     label: "Phiếu trả nháp chưa gửi duyệt",
     vai_tro: ["admin"],
     don_vi: "phiếu",
@@ -165,6 +178,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "ke_toan",
+    gd: "tra_cho_ke_toan_duyet",
     label: "Phiếu trả chờ Kế toán duyệt",
     vai_tro: ["ketoan"],
     don_vi: "phiếu",
@@ -240,6 +254,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "kho_dong_goi",
+    gd: "tra_da_duyet_ke_toan",
     label: "Phiếu đã duyệt, Kho chưa gửi trả",
     vai_tro: ["kho"],
     don_vi: "phiếu",
@@ -263,6 +278,7 @@ export const STAGES: StageDef[] = [
   },
   {
     key: "ktv_nhan",
+    gd: "tra_da_gui",
     label: "Hàng trả đã gửi, KTV chưa xác nhận nhận",
     vai_tro: ["ktv", "kho"],
     don_vi: "phiếu",
@@ -276,6 +292,7 @@ export const STAGES: StageDef[] = [
   {
     // 12/10/2026: KTV bao khong nhan duoc hang, Kho chua danh gia gui thanh cong / that bai.
     key: "kho_khieu_nai",
+    gd: "tra_khieu_nai_van_chuyen",
     label: "KTV báo không nhận được hàng, Kho chưa đánh giá",
     vai_tro: ["kho"],
     don_vi: "phiếu",
@@ -334,7 +351,9 @@ export interface CanhBaoRow {
   don_vi: string;
   pham_vi: string;
   so_luong: number;
-  qua_han: number; // > nguong_qua (mac dinh 24h SLA)
+  qua_han: number; // > nguong_qua (SLA buoc, gio lam viec - v1.200)
+  sap_han: number; // trong khoang canh bao cuoi (nguong_sap < gio <= nguong_qua)
+  nguong_sap: number | null;
   nguy_hiem: number; // > nguong_nguy (mac dinh 72h SLA)
   nguong_qua: number;
   nguong_nguy: number;
@@ -357,6 +376,7 @@ const PHAM_VI_LABEL: Record<Mode["kind"], string> = { all: "Toàn hệ thống",
 
 export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: CanhBaoRow[]; tb_cap_nhat: string | null }> {
   const tb = await docGiaiDoanTb(db);
+  const ch = await cauHinhBuoc(db);
   const out = await Promise.all(
     STAGES.map(async (s): Promise<CanhBaoRow | null> => {
       const m = modeFor(u, s);
@@ -366,11 +386,15 @@ export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: C
       let qua = 0;
       let nguy = 0;
       let max = 0;
-      const ng = s.nguong ?? { qua: 24, nguy: 72 };
+      const slaB = s.gd ? ch.sla[s.gd] : undefined;
+      const ng: { qua: number; nguy: number; sap?: number; gioLich?: boolean; gioLV?: boolean } =
+        s.nguong ?? (slaB ? { qua: slaB, nguy: 3 * slaB, sap: ch.canh[s.gd!] } : { qua: NGAY_LV, nguy: 3 * NGAY_LV });
+      let sap = 0;
       const now = nowVnMs();
       for (const r of results) {
         const h = ng.gioLich ? gioLich(r.since, now) : ng.gioLV ? gioLamViecSince(r.since) : hoursSince(r.since);
         if (h > ng.qua) qua++;
+        else if (ng.sap != null && h > ng.sap) sap++;
         if (h > ng.nguy) nguy++;
         if (h > max) max = h;
       }
@@ -385,6 +409,8 @@ export async function tinhCanhBao(db: D1Database, u: AppUser): Promise<{ rows: C
         pham_vi: PHAM_VI_LABEL[m.kind],
         so_luong: results.length,
         qua_han: qua,
+        sap_han: sap,
+        nguong_sap: ng.sap ?? null,
         nguy_hiem: nguy,
         nguong_qua: ng.qua,
         nguong_nguy: ng.nguy,
@@ -444,7 +470,7 @@ export async function computeGiaiDoanTb(db: D1Database): Promise<Record<string, 
     const a = parseVn(from);
     const b = parseVn(to);
     if (Number.isNaN(a) || Number.isNaN(b) || b < a) return;
-    const h = gioLV ? gioLamViecBetween(a, b) : slaHoursBetween(a, b);
+    const h = gioLV ? gioLamViecBetween(a, b) : gioSlaBetween(a, b);
     (acc[key] ??= { sum: 0, n: 0 }).sum += h;
     acc[key].n++;
   };

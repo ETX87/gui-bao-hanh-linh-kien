@@ -10,7 +10,7 @@ import { eqFilters, distinctOpts, timeFilter, slaFilter, joinF } from "../lib/fi
 import { kwClause, tenOf, tenLkOf } from "../lib/search";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { dayTruCongNo, dongBoTruCongNo, demTruCongNoCho } from "../lib/truCongNo";
-import { slaCutoffVn } from "../lib/sla";
+import { NGAY_LV, slaCutoffVn } from "../lib/sla";
 import { dayCapLkCho, demCapLkCho } from "../lib/capLkPush";
 import { dongBoDonSc, ghiMotDon, goiLinhKien, moTaLoi, type DonSc } from "../lib/donScLinhKien";
 import { dxChuaNhan, xacNhanDaNhan } from "../lib/daNhanLk";
@@ -166,7 +166,7 @@ deXuat.get("/ktv-menu", async (c) => {
      FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id
      LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE ${tw.sql}${ms.sql}
      GROUP BY COALESCE(g.nguoi_tao, '') ORDER BY so_don DESC`
-  ).bind(slaCutoffVn(24), ...tw.binds, ...ms.binds).all();
+  ).bind(slaCutoffVn(NGAY_LV), ...tw.binds, ...ms.binds).all();
   return c.json({ ktv: results });
 });
 
