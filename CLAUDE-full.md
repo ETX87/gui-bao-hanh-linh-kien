@@ -8048,3 +8048,17 @@ Hiểu "Admin BH: (không thời gian nằm ở sang nv sửa chữa)" = SLA Adm
 - Kiểm thử: typecheck, build, chạy `tsx` các ca giờ (xem nhật ký).
 - Mở: BC KPIs tháng chưa đổi; cảnh báo thùng xác 16h/32h giữ đồng hồ v1.175.
 
+## BC KPIs tháng theo giờ làm việc + SLA từng bước (04/12/2026) — v1.201
+
+Nguyên văn: "Đổi KPI tháng luôn" (sau v1.200 hỏi "Có đổi BC KPIs tháng sang SLA giờ làm việc từng bước không?").
+
+Đã làm:
+- `lib/baoCaoKpiThang.ts`: `KPI_THANG_PHIEN_BAN = 3`; `NguongKpi { gio_lv, ad, nv, kho, viec }` lưu vào bản chốt (`nguong`); `tinhKpiThang`: `lv = r.tu >= SLA_LV_TU`,
+  `gs` / `cg` (giờ làm việc / cộng 2 giờ làm việc) thay `gioSla` / `cong` trong thân hàm; ngưỡng NV = `sla.cho_chan_doan`, Kho = `sla.tra_da_duyet_ke_toan`,
+  Admin dòng = tổng 3 bước Admin đầu; `hanSla(tu, gio, lv)` dùng `congGioSla`; `CaAdmin[9]` = SLA việc (từ `tinhCaBo`, tự chọn luật theo tháng — bỏ `"cu"`).
+- FE `kpiThang.ts`: `datLuatKpi(b)` (gọi trong `moDong` / `moCaAd` / màn), `mocTxt` / `quaTxt` / `dongHoTxt`; `CaAd.sla`, `demCa` so `c.sla`; bỏ `MOC_SLA`; nhãn Excel
+  (Tổng quan, Tốc độ Admin BH, NV & Kho, Hướng dẫn) + mô tả cột Data trung tính / theo ngưỡng. `BaoCaoKpiThang.tsx`: `BangKpi` nhận `mocL`, thẻ KPI + bảng
+  theo ngưỡng, nhắc "↻ Tính lại" khi bản chốt tháng ≥ 12 chưa có `nguong.gio_lv`.
+- Không tự tính lại bản chốt (luật cũ: chỉ tính khi người bấm).
+- Kiểm thử: typecheck BE + FE, build.
+

@@ -1,5 +1,6 @@
-import { parseVn, slaHoursBetween } from "./sla";
-import { TASK_BY_KEY, thangRange, tinhCaBo } from "./baoCaoBo";
+import { congGioSla, gioSlaBetween, parseVn, SLA_LV_TU, slaHoursBetween } from "./sla";
+import { slaViecBo, TASK_BY_KEY, thangRange, tinhCaBo } from "./baoCaoBo";
+import { cauHinhBuoc } from "./buoc";
 import { nowVN } from "./vnTime";
 
 // 03/12/2026 (v1.192) - BC KPIs THANG (ban chot). Nguyen van yeu cau:
@@ -23,8 +24,18 @@ import { nowVN } from "./vnTime";
 // Phien ban 2 (v1.198, nguoi dung chon "Cách A"): KPI Admin BH cham theo TUNG BUOC dung y Bao cao BO (lib/baoCaoBo.ts tinhCaBo):
 // moi viec Admin (nhan thung noi bo, xac nhan SL, phan loai, xac nhan hoan tat, duyet de xuat LK, lap phieu tra gui KT) <= 24h tinh tu luc
 // viec sang tay Admin; tinh cac viec lam XONG trong [01 thang, moc chot). Ban chot phien ban 1 (khoang gop) -> man nhac Tinh lai.
-export const KPI_THANG_PHIEN_BAN = 2;
+// Phien ban 3 (v1.201, 04/12/2026 - "Đổi KPI tháng luôn" sau v1.200 SLA gio lam viec): thang tu 12/2026 tinh GIO LAM VIEC (lib/sla.ts) va so voi
+// SLA BUOC (lib/buoc.ts, Cai dat): NV = SLA "NV sửa chữa", Kho = SLA "Kho in phiếu, đóng gói & gửi trả", Admin tung viec = SLA buoc cua viec (= Bao cao BO),
+// cot Admin tren dong (khoang gop) = tong SLA tiep nhan noi bo + xac nhan SL + phan loai; "Kho nhan + 2h" = 2 gio lam viec. Thang truoc 12/2026 giu luat cu.
+export const KPI_THANG_PHIEN_BAN = 3;
 export const KPI_THANG_NGUONG_GIO = 24;
+export interface NguongKpi {
+  gio_lv: boolean; // true = gio lam viec (tu 12/2026)
+  ad: number; // nguong cot Admin tren dong (khoang gop)
+  nv: number;
+  kho: number;
+  viec: Record<string, number>; // SLA tung viec Admin (task -> gio)
+}
 
 export type KqKpi = "dat" | "qua" | "khong_xet" | "appsheet" | "cho" | "cho_qua";
 export interface DongThang {
@@ -88,8 +99,8 @@ export const COT_DONG: (keyof DongThang)[] = [
   "ad_gio", "ad_kq", "nv_gio", "nv_kq", "nv_luot", "kho_gio", "kho_kq", "nv_tu", "nv_han", "kho_han", "thang_xong", "tuan", "ghi_chu",
 ];
 
-// 1 viec Admin BH (= 1 "ca" cua Bao cao BO): [task, nguoi, gio SLA, ma, appsheet 0/1, mien, bat dau tinh, luc xong, han SLA (moc 24h)]
-export type CaAdmin = [string, string, number, string, number, string | null, string | null, string | null, string | null];
+// 1 viec Admin BH (= 1 "ca" cua Bao cao BO): [task, nguoi, gio SLA, ma, appsheet 0/1, mien, bat dau tinh, luc xong, han SLA, SLA (gio) cua viec - phien ban 3]
+export type CaAdmin = [string, string, number, string, number, string | null, string | null, string | null, string | null, number?];
 
 export interface BanChotThang {
   thang: string;
@@ -101,6 +112,7 @@ export interface BanChotThang {
   cols: string[];
   data: unknown[][];
   admin_ca?: CaAdmin[]; // phien ban >= 2
+  nguong?: NguongKpi; // phien ban >= 3
 }
 
 const HE_THONG = new Set(["hệ thống", "he thong", "system", ""]);
@@ -137,18 +149,20 @@ export function mocChotCua(thang: string, now = nowVN()): { moc: string; trong_t
 function cong(vn: string, gio: number): string {
   return new Date(parseVn(vn) + gio * 3600_000).toISOString().slice(0, 19).replace("T", " ");
 }
-function gioSla(a: string | null, b: string | null): number | null {
+function gioSla(a: string | null, b: string | null, lv = false): number | null {
   if (!a || !b) return null;
   const x = parseVn(a);
   const y = parseVn(b);
   if (Number.isNaN(x) || Number.isNaN(y)) return null;
-  return y <= x ? 0 : slaHoursBetween(x, y);
+  return y <= x ? 0 : lv ? gioSlaBetween(x, y) : slaHoursBetween(x, y);
 }
+const vnStr = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
 // Han SLA = moc bat dau + 24 gio SLA (dem lien tuc, bo tron Chu nhat - cung luat lib/sla.ts). v1.198 "báo cáo thêm cột mốc sla đang so sánh".
-export function hanSla(tu: string | null, gio = KPI_THANG_NGUONG_GIO): string | null {
+export function hanSla(tu: string | null, gio = KPI_THANG_NGUONG_GIO, lv = false): string | null {
   if (!tu) return null;
   let t = parseVn(tu);
   if (Number.isNaN(t)) return null;
+  if (lv) return vnStr(congGioSla(t, gio));
   let con = gio * 3600_000;
   while (con > 0) {
     const ngay = Math.floor(t / 86400_000) * 86400_000;
@@ -257,6 +271,21 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
   const mc = mocChotCua(thang);
   if (!r || !mc) return null;
   const moc = mc.moc;
+  // v1.201: luat theo thang (tu 12/2026 gio lam viec + SLA buoc).
+  const lv = r.tu >= SLA_LV_TU;
+  const chB = await cauHinhBuoc(db);
+  const sv = await slaViecBo(db, r.tu);
+  const NG: NguongKpi = lv
+    ? {
+        gio_lv: true,
+        ad: (chB.sla.thung_cho_admin_nhan ?? 4) + (chB.sla.cho_xac_nhan_so_luong ?? 4) + (chB.sla.cho_phan_loai ?? 4),
+        nv: chB.sla.cho_chan_doan ?? 16,
+        kho: chB.sla.tra_da_duyet_ke_toan ?? 8,
+        viec: sv.sla,
+      }
+    : { gio_lv: false, ad: KPI_THANG_NGUONG_GIO, nv: KPI_THANG_NGUONG_GIO, kho: KPI_THANG_NGUONG_GIO, viec: sv.sla };
+  const gs = (a: string | null, b: string | null) => gioSla(a, b, lv);
+  const cg = (vn: string, gio: number) => (lv ? vnStr(congGioSla(parseVn(vn), gio)) : cong(vn, gio));
 
   // ---- Phieu tra: lan Kho gui dau tien ----
   const { results: guiLog } = await db
@@ -355,7 +384,7 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
     let bsTu: string | null = null;
     for (const l of ls) {
       if (bsTu) {
-        boSung += gioSla(bsTu, l.thoi_gian) ?? 0;
+        boSung += gs(bsTu, l.thoi_gian) ?? 0;
         bsTu = null;
       }
       if (l.den === KTV_BO_SUNG) {
@@ -367,29 +396,29 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
         break;
       }
     }
-    if (bsTu && st === KTV_BO_SUNG) boSung += gioSla(bsTu, moc) ?? 0;
+    if (bsTu && st === KTV_BO_SUNG) boSung += gs(bsTu, moc) ?? 0;
     const fast = !end && all.length === 0 && u.created_at < moc && !AD_GIU.has(u.trang_thai) && u.trang_thai !== KTV_BO_SUNG && u.trang_thai !== "cho_xac_nhan_so_luong";
     const adXong = end?.thoi_gian ?? (fast ? u.created_at : null);
-    const adTuRaw = u.g_id ? (u.ad_nhan ? (u.kho_nhan && cong(u.kho_nhan, 2) < u.ad_nhan ? cong(u.kho_nhan, 2) : u.ad_nhan) : u.created_at) : u.p_created;
+    const adTuRaw = u.g_id ? (u.ad_nhan ? (u.kho_nhan && cg(u.kho_nhan, 2) < u.ad_nhan ? cg(u.kho_nhan, 2) : u.ad_nhan) : u.created_at) : u.p_created;
     const adTu = truoc(adTuRaw, moc);
     const asAd = u.appsheet === 1 || end?.appsheet === 1;
     let adGio: number | null = null;
     let adKq: KqKpi | null = null;
     const ghi: string[] = [];
     if (adXong && adTu) {
-      const g0 = gioSla(adTu, adXong);
+      const g0 = gs(adTu, adXong);
       adGio = g0 == null ? null : Math.max(0, g0 - boSung);
       const lyDo = gtMap.get(u.id) ?? gtMap.get(u.parent_id) ?? (u.g_id ? gtMap.get(u.g_id) : undefined);
       if (asAd) adKq = "appsheet";
-      else if (adGio != null && adGio <= KPI_THANG_NGUONG_GIO) adKq = "dat";
+      else if (adGio != null && adGio <= NG.ad) adKq = "dat";
       else if (lyDo) {
         adKq = "khong_xet";
         ghi.push(`Admin: giải trình ngoại cảnh "${lyDo}"`);
       } else adKq = "qua";
     } else if (adTu && AD_CHO.has(gd)) {
-      const g0 = gioSla(adTu, moc);
+      const g0 = gs(adTu, moc);
       adGio = g0 == null ? null : Math.max(0, g0 - boSung);
-      adKq = asAd ? "appsheet" : adGio != null && adGio > KPI_THANG_NGUONG_GIO ? "cho_qua" : "cho";
+      adKq = asAd ? "appsheet" : adGio != null && adGio > NG.ad ? "cho_qua" : "cho";
     }
     if (boSung > 0 && adKq && adKq !== "appsheet") ghi.push(`Trừ ${r1(boSung)} giờ chờ KTV bổ sung`);
     const adNguoi = nguoiThat(end?.nguoi) ?? u.ad_nguoi ?? end?.nguoi ?? null;
@@ -422,13 +451,13 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
     if (gd === "cho_chan_doan") {
       const tu = giao?.thoi_gian ?? gdTu;
       nvTu = tu;
-      nvGio = gioSla(tu, moc);
-      nvKq = giao?.appsheet === 1 ? "appsheet" : nvGio != null && nvGio > KPI_THANG_NGUONG_GIO ? "cho_qua" : "cho";
+      nvGio = gs(tu, moc);
+      nvKq = giao?.appsheet === 1 ? "appsheet" : nvGio != null && nvGio > NG.nv ? "cho_qua" : "cho";
       nvNguoi = u.nguoi_sua_chua;
     } else if (nvXong && nvGiao) {
       nvTu = nvGiao.thoi_gian;
-      nvGio = gioSla(nvGiao.thoi_gian, nvXong.thoi_gian);
-      nvKq = nvGiao.appsheet === 1 || nvXong.appsheet === 1 ? "appsheet" : nvGio != null && nvGio <= KPI_THANG_NGUONG_GIO ? "dat" : "qua";
+      nvGio = gs(nvGiao.thoi_gian, nvXong.thoi_gian);
+      nvKq = nvGiao.appsheet === 1 || nvXong.appsheet === 1 ? "appsheet" : nvGio != null && nvGio <= NG.nv ? "dat" : "qua";
       nvNguoi = nguoiThat(nvXong.nguoi) ?? u.nguoi_sua_chua;
       if (nvXong.den === "admin_can_xem_lai") ghi.push("NV báo không sửa được (trả Admin)");
     }
@@ -444,14 +473,14 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
     let khoGio: number | null = null;
     let khoKq: KqKpi | null = null;
     if (xuat && ktDuyet) {
-      khoGio = gioSla(ktDuyet.thoi_gian, xuat);
-      khoKq = ktDuyet.appsheet === 1 || khoLog?.appsheet === 1 ? "appsheet" : khoGio != null && khoGio <= KPI_THANG_NGUONG_GIO ? "dat" : "qua";
+      khoGio = gs(ktDuyet.thoi_gian, xuat);
+      khoKq = ktDuyet.appsheet === 1 || khoLog?.appsheet === 1 ? "appsheet" : khoGio != null && khoGio <= NG.kho ? "dat" : "qua";
     } else if (xuat) {
       khoKq = "appsheet";
       ghi.push("Kho: không có nhật ký Kế toán duyệt — không tính giờ");
     } else if (gd === "tra_da_duyet_ke_toan" && ktDuyet) {
-      khoGio = gioSla(ktDuyet.thoi_gian, moc);
-      khoKq = khoGio != null && khoGio > KPI_THANG_NGUONG_GIO ? "cho_qua" : "cho";
+      khoGio = gs(ktDuyet.thoi_gian, moc);
+      khoKq = khoGio != null && khoGio > NG.kho ? "cho_qua" : "cho";
     }
 
     const ktvNhan = pls.find((l) => l.den === "ktv_da_nhan")?.thoi_gian ?? null;
@@ -497,7 +526,7 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
       gd: laXuat ? "tra_da_gui" : gd,
       bo_phan: laXuat ? "Đã xuất kho" : (BO_PHAN_CUA_GD[gd] ?? "Khác"),
       o_buoc_gio: laXuat ? null : (() => {
-        const g = gioSla(gdTu ?? truoc(veKho, moc), moc);
+        const g = gs(gdTu ?? truoc(veKho, moc), moc);
         return g == null ? null : r1(g);
       })(),
       tuoi_ngay: tuoi,
@@ -510,8 +539,8 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
       kho_gio: khoGio == null ? null : r1(khoGio),
       kho_kq: khoKq,
       nv_tu: nvTu,
-      nv_han: hanSla(nvTu),
-      kho_han: khoKq ? hanSla(ktDuyet?.thoi_gian ?? null) : null,
+      nv_han: hanSla(nvTu, NG.nv, lv),
+      kho_han: khoKq ? hanSla(ktDuyet?.thoi_gian ?? null, NG.kho, lv) : null,
       thang_xong: laXuat && xuat ? xuat.slice(0, 7).replace("-", "") : null,
       tuan: laXuat && xuat ? tuanIso(xuat) : null,
       ghi_chu: ghi.length ? ghi.join(" · ") : null,
@@ -520,9 +549,9 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
 
   // Don cha chua tach don vi (Admin chua nhan / chua xac nhan SL) - 1 dong voi SL khai.
   for (const p of chaChuaTach) {
-    const adTuRaw = p.ad_nhan ? (cong(p.kho_nhan, 2) < p.ad_nhan ? cong(p.kho_nhan, 2) : p.ad_nhan) : p.kho_nhan;
+    const adTuRaw = p.ad_nhan ? (cg(p.kho_nhan, 2) < p.ad_nhan ? cg(p.kho_nhan, 2) : p.ad_nhan) : p.kho_nhan;
     const adTu = truoc(adTuRaw, moc);
-    const adGio = adTu ? gioSla(adTu, moc) : null;
+    const adGio = adTu ? gs(adTu, moc) : null;
     const gd = p.ad_nhan && p.ad_nhan < moc ? "cho_xac_nhan_so_luong" : "thung_cho_admin_nhan";
     const tuoi = ngayLich(p.kho_nhan, moc);
     rows.push({
@@ -533,15 +562,15 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
       t_nv_xong: null, t_san_sang: null, t_len_phieu: null, t_kt_duyet: null, t_kho_xuat: null, t_ktv_nhan: null, t_gui_xac: null, gd,
       bo_phan: "Admin BH", o_buoc_gio: adGio == null ? null : r1(adGio), tuoi_ngay: tuoi, muc_tuoi: mucTuoi(tuoi),
       ad_gio: adGio == null ? null : r1(adGio),
-      ad_kq: p.appsheet === 1 ? "appsheet" : adGio == null ? null : adGio > KPI_THANG_NGUONG_GIO ? "cho_qua" : "cho",
+      ad_kq: p.appsheet === 1 ? "appsheet" : adGio == null ? null : adGio > NG.ad ? "cho_qua" : "cho",
       nv_gio: null, nv_kq: null, nv_luot: 0, kho_gio: null, kho_kq: null, nv_tu: null, nv_han: null, kho_han: null, thang_xong: null, tuan: null,
       ghi_chu: "Đơn chưa tách linh kiện (Admin chưa xác nhận số lượng)",
     });
   }
 
   // ---- KPI Admin BH theo tung buoc (dung so Bao cao BO) ----
-  // v1.200: BC KPIs thang GIU luat cu (gio lien tuc bo CN, <= 24h) - doi sang SLA gio lam viec tung buoc la viec rieng (KPI / thuong), chua chot.
-  const caBo = (await tinhCaBo(db, { tu: r.tu, den: moc }, "cu")).filter((c) => TASK_BY_KEY.get(c.task)?.vai_tro === "admin");
+  // v1.201: tinhCaBo tu chon luat theo thang (tu 12/2026 gio lam viec + SLA tung viec).
+  const caBo = (await tinhCaBo(db, { tu: r.tu, den: moc })).filter((c) => TASK_BY_KEY.get(c.task)?.vai_tro === "admin");
   const mienMa = new Map<string, string | null>();
   const tra = async (sql: string, ids: string[]) => {
     for (let i = 0; i < ids.length; i += 400) {
@@ -562,7 +591,7 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
      LEFT JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE d.id IN (SELECT value FROM json_each(?))`,
     idsCua(["ad_cap_lk"]),
   ).catch(() => undefined);
-  const adminCa: CaAdmin[] = caBo.map((c) => [c.task, c.nguoi, r1(c.gio), c.id, c.appsheet ? 1 : 0, mienMa.get(c.id) ?? null, c.tu ?? null, c.den ?? null, hanSla(c.tu ?? null)]);
+  const adminCa: CaAdmin[] = caBo.map((c) => [c.task, c.nguoi, r1(c.gio), c.id, c.appsheet ? 1 : 0, mienMa.get(c.id) ?? null, c.tu ?? null, c.den ?? null, hanSla(c.tu ?? null, c.sla ?? NG.ad, lv), c.sla ?? 24]);
 
   rows.sort((a, b) => (a.nhom === b.nhom ? 0 : a.nhom === "xuat" ? -1 : 1) || (a.t_kho_xuat ?? a.t_kho_nhan ?? "").localeCompare(b.t_kho_xuat ?? b.t_kho_nhan ?? "") || a.id.localeCompare(b.id));
   return {
@@ -571,7 +600,8 @@ export async function tinhKpiThang(db: D1Database, thang: string, nguoi: string)
     tao_luc: nowVN(),
     tao_boi: nguoi,
     phien_ban: KPI_THANG_PHIEN_BAN,
-    nguong_gio: KPI_THANG_NGUONG_GIO,
+    nguong_gio: NG.nv,
+    nguong: NG,
     cols: COT_DONG as string[],
     data: rows.map((d) => COT_DONG.map((k) => d[k])),
     admin_ca: adminCa,

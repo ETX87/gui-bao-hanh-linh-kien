@@ -186,7 +186,7 @@ theo vai trò (push + chuông), tự đóng phiếu trả 14 ngày, tự đánh 
 ## BC KPIs nhân viên theo tháng (v1.158) — ĐÃ BỎ MENU từ v1.198 (dùng BC KPIs tháng bên dưới; API cũ còn, không màn nào gọi)
 
 `#/bao-cao-kpi` (Admin hệ thống / Admin BH / View) — chỉ tính khi bấm "📥 Tải số liệu" (`GET /api/bao-cao-kpi?thang=YYYY-MM`, `lib/baoCaoKpi.ts`,
-không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật — BC KPIs giữ luật cũ, kể cả tháng 12); Báo cáo BO từ tháng 12/2026: giờ làm việc, mỗi việc so SLA bước của nó; tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
+không cache, không cron), tải Excel 5 sheet. Ngưỡng 24 giờ SLA (liên tục, bỏ Chủ nhật) cho tháng trước 12/2026 — BC KPIs tháng từ 12/2026 theo giờ làm việc + SLA bước (xem mục KPI); Báo cáo BO từ tháng 12/2026: giờ làm việc, mỗi việc so SLA bước của nó; tháng theo lúc làm xong; dòng bắt đầu từ dữ liệu AppSheet
 chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hiện tại, không vào tỷ lệ.
 
 | KPI | Từ → đến | Người chịu | Ghi chú |
@@ -205,7 +205,9 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   Chỉ "↻ Tính lại" (`POST /tinh {tinh_lai:true}`) mới tính lại, ghi đè. Không cron.
 - **Tập dữ liệu** (1 dòng = 1 đơn vị linh kiện; đơn chưa tách = 1 dòng SL khai): *Kho xuất* = đơn vị của phiếu trả có lần `da_gui` ĐẦU TIÊN trong [ngày 1, mốc);
   *Tồn* = đã về Kho (Kho nhận / Admin nhận / tạo) trước mốc, tại mốc chưa xuất / huỷ / từ chối / chuyển kho / kết thúc không gửi. Thùng còn trên xe chưa tính.
-- **KPI** (giờ SLA bỏ Chủ nhật, mốc 24h; Hạn SLA = bắt đầu + 24h bỏ Chủ nhật, có cột "mốc SLA đang so" trên màn + Excel):
+- **KPI** — tháng từ 12/2026 (v1.201, bản chốt phiên bản 3): **giờ làm việc**, ngưỡng = SLA bước ở Cài đặt (Admin từng việc theo bước của việc; NV = SLA "NV sửa chữa";
+  Kho = SLA "Kho gửi trả"; cột Admin trên dòng = tổng SLA tiếp nhận nội bộ + xác nhận SL + phân loại; Hạn SLA = bắt đầu + SLA giờ làm việc; bản chốt lưu `nguong`).
+  Tháng trước 12/2026 (luật cũ) (giờ SLA bỏ Chủ nhật, mốc 24h; Hạn SLA = bắt đầu + 24h bỏ Chủ nhật, có cột "mốc SLA đang so" trên màn + Excel):
   **Admin BH theo TỪNG VIỆC, đúng hàm Báo cáo BO** (`tinhCaBo`, v1.198): nhận thùng nội bộ, xác nhận SL, phân loại, xác nhận hoàn tất, duyệt đề xuất LK, lập phiếu trả gửi KT —
   mỗi việc làm xong trong [01 tháng, mốc chốt) ≤ 24h = Đạt, người chịu = người bấm xong; NV (lượt đầu giao → nộp); Kho (KT duyệt gần nhất → gửi đầu).
   Đang chờ tại mốc = cột riêng, không vào tỷ lệ. AppSheet chỉ đếm. Bản chốt phiên bản 1 (trước v1.198, Admin khoảng gộp) → nhắc Tính lại.

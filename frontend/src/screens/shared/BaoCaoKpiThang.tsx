@@ -4,7 +4,7 @@ import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import {
-  BO_PHAN, MUC_TUOI, demAd, demCa, demKho, demNv, mienKey, moCaAd, MOC_SLA, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
+  BO_PHAN, MUC_TUOI, datLuatKpi, demAd, demCa, demKho, demNv, luatKpi, mienKey, moCaAd, mocTxt, quaTxt, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
   type BanChot, type Dem, type DongThang, type MetaBanChot,
 } from "./kpiThang";
 
@@ -50,14 +50,14 @@ function TheKpi({ label, t, don }: { label: string; t: Dem; don: string }) {
       </div>
       <div className="text-[11px] tabular-nums text-[var(--ink-faint)]">
         {t.dat.toLocaleString("vi-VN")}/{t.xet.toLocaleString("vi-VN")} {don}
-        {t.cho_qua > 0 && <span className="ml-1 font-semibold text-[var(--red-600)]">· {t.cho_qua} đang chờ quá 24h</span>}
+        {t.cho_qua > 0 && <span className="ml-1 font-semibold text-[var(--red-600)]">· {t.cho_qua} đang chờ quá hạn</span>}
       </div>
     </div>
   );
 }
 
 // Bang KPI tren man (giong sheet Excel): dong nhom (mien) dam + dong nguoi thut vao + dong TONG.
-function BangKpi({ dong, cotNguoi, datL, quaL, coKx }: { dong: { label: string; t: Dem; cap: 0 | 1 | 2 }[]; cotNguoi: string; datL: string; quaL: string; coKx?: boolean }) {
+function BangKpi({ dong, cotNguoi, datL, quaL, coKx, mocL }: { dong: { label: string; t: Dem; cap: 0 | 1 | 2 }[]; cotNguoi: string; datL: string; quaL: string; coKx?: boolean; mocL: string }) {
   const so = (n: number) => (n ? n.toLocaleString("vi-VN") : "—");
   return (
     <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
@@ -65,14 +65,14 @@ function BangKpi({ dong, cotNguoi, datL, quaL, coKx }: { dong: { label: string; 
         <thead>
           <tr className="bg-[var(--surface-2)]">
             <th className="text-left">{cotNguoi}</th>
-            <th className="text-center" title="Mốc SLA đang so: mỗi việc / lượt phải xong trong 24 giờ SLA (đếm liên tục, bỏ Chủ nhật)">Mốc SLA</th>
+            <th className="text-center" title="Mốc SLA đang so (từ 12/2026: SLA từng bước, giờ làm việc; trước đó 24 giờ liên tục bỏ Chủ nhật)">Mốc SLA</th>
             <th className="text-right">{datL}</th>
             <th className="text-right">{quaL}</th>
-            {coKx && <th className="text-right" title="Quá 24h nhưng có giải trình ngoại cảnh ở bước Admin">Không xét</th>}
+            {coKx && <th className="text-right" title="Quá hạn nhưng có giải trình ngoại cảnh ở bước Admin">Không xét</th>}
             <th className="text-right">Tổng xét</th>
             <th className="text-right">Tỷ lệ đạt</th>
             <th className="text-right">TB giờ</th>
-            <th className="text-right" title="Tại mốc chốt còn đang chờ, đã quá 24h (không tính vào tỷ lệ)">Đang chờ &gt;24h</th>
+            <th className="text-right" title="Tại mốc chốt còn đang chờ, đã quá hạn (không tính vào tỷ lệ)">Đang chờ quá hạn</th>
             <th className="w-full" aria-hidden="true" />
           </tr>
         </thead>
@@ -80,7 +80,7 @@ function BangKpi({ dong, cotNguoi, datL, quaL, coKx }: { dong: { label: string; 
           {dong.map((d, i) => (
             <tr key={i} className={`border-t border-[var(--line)] ${d.cap === 0 ? "bg-[var(--surface-2)] font-semibold" : d.cap === 2 ? "font-bold" : ""}`}>
               <td className={d.cap === 1 ? "pl-6" : ""}>{d.label}</td>
-              <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{MOC_SLA}</td>
+              <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{mocL}</td>
               <td className="text-right tabular-nums text-[var(--green-700)]">{so(d.t.dat)}</td>
               <td className="text-right tabular-nums text-[var(--red-600)]">{so(d.t.qua)}</td>
               {coKx && <td className="text-right tabular-nums text-[var(--ink-soft)]">{so(d.t.khong_xet)}</td>}
@@ -187,6 +187,7 @@ export function BaoCaoKpiThangScreen() {
 
   const rows = useMemo(() => (data && data.thang === thang ? moDong(data) : null), [data, thang]);
   const caAd = useMemo(() => (data && data.thang === thang ? moCaAd(data) : null), [data, thang]);
+  if (data) datLuatKpi(data); // v1.201: nhan nguong theo ban chot dang xem
   const ton = rows?.filter((d) => d.nhom === "ton") ?? [];
 
   return (
@@ -241,10 +242,15 @@ export function BaoCaoKpiThangScreen() {
 
       {rows && data && (
         <>
+          {data.thang >= "2026-12" && !data.nguong?.gio_lv && (
+            <p className="rounded-xl bg-[var(--amber-50,#fff1dc)] px-3 py-2 text-[13px] text-[var(--amber-700)]">
+              Bản chốt này tính theo luật cũ (24 giờ liên tục, bỏ Chủ nhật). Từ tháng 12/2026 KPI chấm theo <b>giờ làm việc + SLA từng bước</b> — bấm <b>↻ Tính lại</b> để cập nhật.
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <TheKpi label="🛡 Admin BH — mỗi việc ≤ 24h" t={caAd ? demCa(caAd) : demAd(rows)} don={caAd ? "việc" : "linh kiện"} />
-            <TheKpi label="🔧 NV sửa chữa dưới 24h" t={demNv(rows)} don="lượt sửa" />
-            <TheKpi label="🏬 Kho gửi ≤ 24h sau KT duyệt" t={demKho(rows)} don="linh kiện" />
+            <TheKpi label={caAd ? `🛡 Admin BH — mỗi việc ${mocTxt("viec")}` : `🛡 Admin BH ${mocTxt("ad")}`} t={caAd ? demCa(caAd) : demAd(rows)} don={caAd ? "việc" : "linh kiện"} />
+            <TheKpi label={`🔧 NV sửa chữa ${mocTxt("nv")}`} t={demNv(rows)} don="lượt sửa" />
+            <TheKpi label={`🏬 Kho gửi ${mocTxt("kho")} sau KT duyệt`} t={demKho(rows)} don="linh kiện" />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
@@ -261,8 +267,8 @@ export function BaoCaoKpiThangScreen() {
           </div>
           {caAd ? (
             <>
-              <Card title="🛡 Tốc độ xử lý Admin BH — theo miền × người (mỗi việc ≤ 24h, như Báo cáo BO)">
-                <BangKpi dong={dongCaTheoMien(caAd)} cotNguoi="Miền / Admin BH" datL="Đạt (≤ 24h)" quaL="Quá 24h" />
+              <Card title={`🛡 Tốc độ xử lý Admin BH — theo miền × người (mỗi việc ${mocTxt("viec")}, như Báo cáo BO)`}>
+                <BangKpi dong={dongCaTheoMien(caAd)} cotNguoi="Miền / Admin BH" datL={`Đạt (${mocTxt("viec")})`} quaL={quaTxt("viec")} mocL={mocTxt("viec")} />
               </Card>
               <Card title="🧩 Admin BH — theo từng việc (mốc SLA đang so)">
                 <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
@@ -273,7 +279,7 @@ export function BaoCaoKpiThangScreen() {
                         <th className="text-left">Tính từ → đến</th>
                         <th className="text-center">Mốc SLA</th>
                         <th className="text-right">Đạt</th>
-                        <th className="text-right">Quá 24h</th>
+                        <th className="text-right">Quá hạn</th>
                         <th className="text-right">Tổng việc</th>
                         <th className="text-right">Tỷ lệ đạt</th>
                         <th className="text-right">TB giờ</th>
@@ -287,7 +293,7 @@ export function BaoCaoKpiThangScreen() {
                           <tr key={v.key} className="border-t border-[var(--line)]">
                             <td className="font-semibold">{v.label}</td>
                             <td className="text-xs text-[var(--ink-soft)]">{v.tu_den}</td>
-                            <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{MOC_SLA}</td>
+                            <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{mocTxt("viec", v.key)}</td>
                             <td className="text-right tabular-nums text-[var(--green-700)]">{t.dat.toLocaleString("vi-VN")}</td>
                             <td className="text-right tabular-nums text-[var(--red-600)]">{t.qua ? t.qua.toLocaleString("vi-VN") : "—"}</td>
                             <td className="text-right tabular-nums">{t.xet.toLocaleString("vi-VN")}</td>
@@ -302,7 +308,7 @@ export function BaoCaoKpiThangScreen() {
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-1 text-[11px] text-[var(--ink-faint)]">Hạn SLA = mốc bắt đầu + 24 giờ (bỏ Chủ nhật). Chi tiết từng việc (bắt đầu, xong, hạn SLA, vượt bao nhiêu giờ) ở sheet "Tốc độ Admin BH" của file Excel.</p>
+                <p className="mt-1 text-[11px] text-[var(--ink-faint)]">Hạn SLA = mốc bắt đầu + SLA của việc ({luatKpi().lv ? "giờ làm việc" : "24 giờ, bỏ Chủ nhật"}). Chi tiết từng việc (bắt đầu, xong, hạn SLA, vượt bao nhiêu giờ) ở sheet "Tốc độ Admin BH" của file Excel.</p>
               </Card>
             </>
           ) : (
@@ -310,7 +316,7 @@ export function BaoCaoKpiThangScreen() {
               <p className="mb-2 rounded-xl bg-[var(--amber-50,#fff1dc)] px-3 py-2 text-[13px] text-[var(--amber-700)]">
                 Bản chốt này tạo trước khi đổi cách chấm (khoảng gộp nhận → rời tay Admin). Bấm <b>↻ Tính lại</b> để chấm Admin theo từng việc như Báo cáo BO.
               </p>
-              <BangKpi dong={dongTheoMien(rows.filter((d) => d.ad_kq), demAd, (d) => d.admin, "(Chưa xử lý — đang chờ Admin)")} cotNguoi="Miền / Admin BH" datL="Dưới 24h" quaL="Quá 24h" coKx />
+              <BangKpi dong={dongTheoMien(rows.filter((d) => d.ad_kq), demAd, (d) => d.admin, "(Chưa xử lý — đang chờ Admin)")} cotNguoi="Miền / Admin BH" datL={`Đạt (${mocTxt("ad")})`} quaL={quaTxt("ad")} mocL={mocTxt("ad")} coKx />
             </Card>
           )}
           <Card title="🔧 NV sửa chữa — giao NV → nộp kết quả (lượt đầu)">
@@ -320,12 +326,13 @@ export function BaoCaoKpiThangScreen() {
                 { label: "TỔNG", t: demNv(rows.filter((d) => d.nv_kq)), cap: 2 as const },
               ]}
               cotNguoi="NV sửa chữa"
-              datL="Dưới 24h"
-              quaL="Quá 24h"
+              datL={`Đạt (${mocTxt("nv")})`}
+              quaL={quaTxt("nv")}
+              mocL={mocTxt("nv")}
             />
           </Card>
           <Card title="🏬 Kho — Kế toán duyệt → Kho gửi hàng">
-            <BangKpi dong={dongTheoMien(rows.filter((d) => d.kho_kq), demKho, (d) => d.kho_gui, "(Chưa gửi / không rõ người gửi)")} cotNguoi="Miền / Người gửi" datL="Đúng hạn" quaL="Quá hạn" />
+            <BangKpi dong={dongTheoMien(rows.filter((d) => d.kho_kq), demKho, (d) => d.kho_gui, "(Chưa gửi / không rõ người gửi)")} cotNguoi="Miền / Người gửi" datL="Đúng hạn" quaL="Quá hạn" mocL={mocTxt("kho")} />
           </Card>
           <Card title={`📦 Tồn tại mốc chốt (${mocLabel(data.moc_chot)}) — bộ phận × số ngày từ lúc về Kho`}>
             <div className="overflow-x-auto rounded-xl border border-[var(--line)]">

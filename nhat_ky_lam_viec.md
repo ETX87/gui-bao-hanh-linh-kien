@@ -3,6 +3,18 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 04/12/2026 — v1.201: BC KPIs tháng chấm theo giờ làm việc + SLA từng bước (từ tháng 12)
+
+- Yêu cầu (nguyên văn): "Đổi KPI tháng luôn" (trả lời câu hỏi sau v1.200: "Có đổi BC KPIs tháng sang SLA giờ làm việc từng bước không?").
+- Đã làm:
+  - BE `lib/baoCaoKpiThang.ts` (phiên bản bản chốt 3): tháng từ 12/2026 đếm **giờ làm việc**; Admin từng việc so SLA bước của việc (= Báo cáo BO; tiếp nhận nội bộ /
+    xác nhận SL / phân loại / lập phiếu trả 4h, xác nhận hoàn tất 8h, duyệt đề xuất LK 8h); NV so SLA "NV sửa chữa" (16h); Kho so SLA "Kho gửi trả" (8h); cột Admin
+    trên dòng (khoảng gộp) = 4 + 4 + 4 = 12h; "Kho nhận + 2h" = 2 giờ làm việc; hạn SLA = cộng giờ làm việc. Bản chốt lưu thêm `nguong` + SLA từng việc.
+    Tháng trước 12/2026 giữ luật cũ (24h liên tục bỏ Chủ nhật).
+  - FE màn + Excel: nhãn theo ngưỡng của bản chốt đang xem ("≤ 16h LV", "Quá 8h LV", "≤ SLA từng việc"…; tháng cũ vẫn "≤ 24h"); bản chốt tháng 12 tính trước khi đổi
+    hiện nhắc bấm "↻ Tính lại".
+- Kiểm thử: typecheck BE + FE, build. Chưa tính lại bản chốt tháng 12 trên dữ liệu thật (cần người có quyền bấm Tính lại).
+
 ## 04/12/2026 — v1.200: SLA từng bước tính theo giờ làm việc (từ tháng 12) + mốc cảnh báo + cài đặt khung giờ
 
 - Yêu cầu (nguyên văn): "SLA từ tháng 12h sửa lại theo từng mốc. tính theo giờ làm việc (8h làm việc - cảnh báo 2h cuối) - các mốc này có thể settings" + bảng mốc (Kho · Tiếp nhận thùng KTV gửi (thùng): 7*8h (tối đa 7 ngày - 5 ngày hiện cảnh báo) · Kho · Gửi trả phiếu đã duyệt 8h · Kho · Đánh giá KTV báo không nhận hàng 8h · Admin BH: (không thời gian nằm ở sang nv sửa chữa) — Tiếp nhận thùng nội bộ từ Kho 4h làm việc · Xác nhận số lượng 4h · Phân loại đơn 4h · Lập phiếu trả, gửi Kế toán 4h · Kế toán · Duyệt phiếu trả 8h) + "tháng 12".
@@ -21,7 +33,7 @@
   - Báo cáo BO: tháng từ 12/2026 tính giờ LV + mỗi việc so SLA riêng của bước (hiện "SLA ≤ 4h LV" cạnh tên việc); tháng trước giữ luật cũ.
 - Kiểm thử: typecheck BE + FE, build; chạy thử thuật toán (T6 8–17h = 8h, nghỉ trưa không tính, T6 16h → T2 9h = 6h, đêm = 0, hạn 4h từ T6 15h = T7 10h,
   mốc cắt SQL khớp `hoursSince` với 1/4/8/16/56h). Chưa xem trên dữ liệu thật / trình duyệt.
-- Còn mở: **BC KPIs tháng** vẫn luật cũ (24h liên tục bỏ CN) — đổi sang SLA giờ làm việc từng bước là việc riêng (KPI / thưởng), chờ chốt.
+- Còn mở: ~~BC KPIs tháng vẫn luật cũ~~ → đã đổi ở v1.201.
   Cảnh báo thùng trả xác (16h / 32h, v1.175) giữ đồng hồ cũ "bỏ CN + chiều T7".
 
 ## 03/12/2026 — v1.199: Phiếu trả — nhắc đơn cùng KTV còn sót ngoài phiếu
