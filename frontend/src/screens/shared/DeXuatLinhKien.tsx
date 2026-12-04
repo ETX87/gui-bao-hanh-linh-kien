@@ -463,7 +463,9 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
   const isAdmin = user.la_admin_bh || user.la_qtri;
   const isKt = user.la_ke_toan || user.la_qtri;
   // 21/10/2026: Admin BH de xuat thay cho NV sua chua (don dang o buoc sua chua).
-  const canDeXuat = unitTrangThai === "cho_chan_doan" && ((user.la_nv_sua_chua && nguoiSuaChua === user.email) || isAdmin);
+  // v1.204: QL NV sua chua lam nhu NV tren don da giao NV (backend kiem mien).
+  const laQl = !!user.la_ql_nv && !!nguoiSuaChua;
+  const canDeXuat = unitTrangThai === "cho_chan_doan" && ((user.la_nv_sua_chua && nguoiSuaChua === user.email) || isAdmin || laQl);
   const thayNv = canDeXuat && nguoiSuaChua !== user.email;
   if (!list || (list.length === 0 && !canDeXuat)) return null;
   const choCap = list.filter((d) => d.trang_thai === "cho_cap");
@@ -484,7 +486,7 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
   };
   // 16/11/2026 (v1.140): NV xac nhan "Đã nhận" linh kien cap qua app Dat LK (bat buoc truoc khi dong don sua chua).
   const chuaNhan = list.filter((d) => d.trang_thai === "lien_ket" && !!d.lk_ddh_id && !["xong", "dong"].includes(d.lk_buoc ?? ""));
-  const duocNhan = isAdmin || nguoiSuaChua === user.email;
+  const duocNhan = isAdmin || nguoiSuaChua === user.email || laQl;
   const daNhan = async (ds: DeXuatLk[]) => {
     if (!window.confirm(`Xác nhận đã nhận đủ ${ds.map((d) => `${nameOf(d.ma_lk)} ×${d.so_luong}`).join(", ")}?`)) return;
     try {
@@ -497,7 +499,7 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
     }
   };
   // De xuat moi: nguoi tao / NV dang sua / Admin BH sua, huy (huy can ly do - gui sang app Dat linh kien).
-  const duocSua = (d: DeXuatLk) => isAdmin || d.nguoi_de_xuat === user.email || nguoiSuaChua === user.email;
+  const duocSua = (d: DeXuatLk) => isAdmin || d.nguoi_de_xuat === user.email || nguoiSuaChua === user.email || laQl;
   const huy = async (d: DeXuatLk) => {
     let lyDo: string | undefined;
     if (d.nguon) {

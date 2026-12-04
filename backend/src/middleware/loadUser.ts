@@ -20,12 +20,13 @@ interface UserRow {
   la_giam_sat: number;
   la_view: number;
   la_tra_xac: number;
+  la_ql_nv: number;
   la_qtri: number;
   mien: "MB" | "MN" | "ALL" | null;
 }
 
 const USER_COLUMNS =
-  "email, ten, trang_thai_duyet, bi_khoa, la_ktv_dvbh, la_ve_tinh, la_kho, la_admin_bh, la_nv_sua_chua, la_ke_toan, la_giam_sat, la_view, la_qtri, la_tra_xac, mien";
+  "email, ten, trang_thai_duyet, bi_khoa, la_ktv_dvbh, la_ve_tinh, la_kho, la_admin_bh, la_nv_sua_chua, la_ke_toan, la_giam_sat, la_view, la_qtri, la_tra_xac, la_ql_nv, mien";
 
 export async function loadUser(c: Context<{ Bindings: Env }>, next: Next) {
   const email = c.get("email");
@@ -96,11 +97,12 @@ function toAppUser(row: UserRow): AppUser {
     la_ve_tinh: !!row.la_ve_tinh,
     la_kho: !!row.la_kho,
     la_admin_bh: !!row.la_admin_bh,
-    la_nv_sua_chua: !!row.la_nv_sua_chua,
+    la_nv_sua_chua: !!row.la_nv_sua_chua || !!row.la_ql_nv, // v1.204: QL NV co moi quyen NV
     la_ke_toan: !!row.la_ke_toan,
     la_giam_sat: !!row.la_giam_sat,
     la_view: !!row.la_view,
     la_tra_xac: !!row.la_tra_xac,
+    la_ql_nv: !!row.la_ql_nv,
     la_qtri: !!row.la_qtri,
     mien: row.mien ?? null,
   };
@@ -129,6 +131,7 @@ export async function loadTargetUser(db: D1Database, email: string): Promise<App
     la_giam_sat: false,
     la_view: false,
     la_tra_xac: false,
+    la_ql_nv: false,
     la_qtri: false,
     mien: null,
   };

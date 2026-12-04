@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 04/12/2026 — v1.204: Vai trò "QL NV sửa chữa" (theo miền)
+
+- Yêu cầu (nguyên văn): "Thêm vai trò QL NV sửa chữa. có quyền như NV sửa chữa nhưng được xem toàn bộ đơn của tất cả các nv sửa chữa theo từng khu vực được setup" + "Ví dụ: NV A là QL sửa chữa => phân MB sẽ thấy tất cả đơn của NV sửa chữa MB có thể vào tạo linh kiện, đóng ca... như nv sửa chữa" + "phân quyền đang có trong settings rồi" (ảnh ô Miền: Chưa gán (thấy tất cả) / Miền Bắc / Miền Nam / Cả 2 miền).
+- Đã làm:
+  - Migration 0049: `users.la_ql_nv`. Tick ở Admin hệ thống › Người dùng (cột vai trò "QL NV sửa chữa"); phạm vi = ô **Miền** sẵn có của tài khoản.
+  - QL có mọi quyền NV sửa chữa (`loadUser` bật `la_nv_sua_chua`) + thấy và thao tác trên **mọi đơn vị đã giao NV thuộc miền mình** (Chưa gán / Cả 2 miền = mọi miền;
+    đơn chưa khai báo miền luôn thấy): danh sách "Việc của tôi" (thêm cột + lọc "NV được giao"), đếm menu, Tra cứu, Việc theo bước / Cần giải trình, Linh kiện NV
+    (chọn NV), chi tiết đơn vị; nộp kết quả / đóng ca hộ NV, đề xuất linh kiện hộ NV, sửa / huỷ đề xuất, xác nhận đã nhận LK. Nhật ký ghi "QL NV sửa chữa … hộ NV x";
+    đơn cấp LK bên app Đặt LK vẫn mang tên NV được giao. Việc quá SLA bước NV trong miền cũng đẩy App Nhiệm vụ cho QL. "Chế độ test" có vai trò QL NV sửa chữa.
+- Kiểm thử: typecheck BE + FE, build, migration local, câu lọc phạm vi chạy trên D1 local. Chưa thử với tài khoản QL thật.
+
 ## 04/12/2026 — v1.203: Báo cáo BO — không bỏ sót việc của đơn vào bước trước khoảng nhật ký 60 ngày (+ trả lời "không thấy NV sửa chữa")
 
 - Yêu cầu (nguyên văn): "sao trong báo cáo BO tháng 11 +12 tôi ko thấy nv sửa chữa nào".

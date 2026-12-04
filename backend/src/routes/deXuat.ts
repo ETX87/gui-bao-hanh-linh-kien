@@ -1,3 +1,4 @@
+import { qlNvDuoc } from "../lib/qlNv";
 import { Hono } from "hono";
 import type { Env, AppUser } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -72,7 +73,7 @@ interface DxRow {
 }
 
 async function unitOf(db: D1Database, unitId: string) {
-  return db.prepare("SELECT id, trang_thai, nguoi_sua_chua FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(unitId).first<{ id: string; trang_thai: string; nguoi_sua_chua: string | null }>();
+  return db.prepare("SELECT u.id, u.trang_thai, u.nguoi_sua_chua, p.mien FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.id = ?").bind(unitId).first<{ id: string; trang_thai: string; nguoi_sua_chua: string | null; mien: string | null }>();
 }
 
 // Hang doi Admin BH: de xuat theo trang thai (mac dinh cho_cap), gioi han theo mien cua nguoi xem.
@@ -194,7 +195,8 @@ deXuat.post("/don-vi/:unitId", async (c) => {
   if (!u) return c.json({ error: "NOT_FOUND" }, 404);
   if (u.trang_thai !== "cho_chan_doan") return c.json({ error: "WRONG_STATE" }, 400);
   const thayNv = u.nguoi_sua_chua !== user.email;
-  if (thayNv && !isAdmin(user)) return c.json({ error: "FORBIDDEN" }, 403);
+  const qlThay = thayNv && !isAdmin(user) && qlNvDuoc(user, u); // v1.204: QL NV sua chua tao thay NV trong mien
+  if (thayNv && !isAdmin(user) && !qlThay) return c.json({ error: "FORBIDDEN" }, 403);
   const body = await c.req.json<{ items?: { ma_lk?: string; so_luong?: number; ghi_chu?: string }[] }>().catch(() => ({}) as { items?: { ma_lk?: string; so_luong?: number; ghi_chu?: string }[] });
   const items = (body.items || []).filter((x) => x.ma_lk?.trim()).slice(0, 30);
   if (!items.length) return c.json({ error: "MISSING_LINH_KIEN" }, 400);
@@ -228,7 +230,7 @@ deXuat.post("/don-vi/:unitId", async (c) => {
     ketQua.push({ ma_lk: maLk, so_luong: sl, id, ddh: don.id, nhan: don.nhan });
   }
   if (ids.length) {
-    await addLog(c.env.DB, "phieu_sc_ct", unitId, u.trang_thai, u.trang_thai, user.email, `${thayNv ? `Admin BH tạo hộ NV${u.nguoi_sua_chua ? ` ${u.nguoi_sua_chua}` : ""}` : "NV tạo"} cấp linh kiện trên app Đặt linh kiện: ${ketQua.filter((x) => x.id).map((x) => `${x.ma_lk} ×${x.so_luong} (${x.id} → ${x.ddh})`).join(", ")}`);
+    await addLog(c.env.DB, "phieu_sc_ct", unitId, u.trang_thai, u.trang_thai, user.email, `${thayNv ? `${qlThay ? "QL NV sửa chữa" : "Admin BH"} tạo hộ NV${u.nguoi_sua_chua ? ` ${u.nguoi_sua_chua}` : ""}` : "NV tạo"} cấp linh kiện trên app Đặt linh kiện: ${ketQua.filter((x) => x.id).map((x) => `${x.ma_lk} ×${x.so_luong} (${x.id} → ${x.ddh})`).join(", ")}`);
   }
   if (!ids.length) return c.json({ error: "TAO_DON_LOI", message: ketQua.map((x) => `${x.ma_lk}: ${x.loi}`).join(" · "), ket_qua: ketQua }, 409);
   return c.json({ ok: true, ids, ket_qua: ketQua });
@@ -237,11 +239,12 @@ deXuat.post("/don-vi/:unitId", async (c) => {
 // Quyen sua / huy de xuat MOI (nguon khac NULL): nguoi tao de xuat, NV dang sua don vi, Admin BH.
 async function dxMoi(db: D1Database, id: string) {
   return db.prepare(
-    `SELECT d.*, u.nguoi_sua_chua, u.trang_thai AS unit_tt FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id WHERE d.id = ?`,
-  ).bind(id).first<DxRow & { nguon: string | null; lk_ddh_id: string | null; lk_lan: number; lk_ddh_cu: string | null; nguoi_de_xuat: string; nguoi_sua_chua: string | null; unit_tt: string; ghi_chu: string | null }>();
+    `SELECT d.*, u.nguoi_sua_chua, u.trang_thai AS unit_tt, p.mien FROM de_xuat_linh_kien_bh d JOIN phieu_sua_chua_bh_ct u ON u.id = d.unit_id
+     JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE d.id = ?`,
+  ).bind(id).first<DxRow & { nguon: string | null; lk_ddh_id: string | null; lk_lan: number; lk_ddh_cu: string | null; nguoi_de_xuat: string; nguoi_sua_chua: string | null; unit_tt: string; ghi_chu: string | null; mien: string | null }>();
 }
-const duocSuaDx = (user: AppUser, d: { nguoi_de_xuat: string; nguoi_sua_chua: string | null }) =>
-  isAdmin(user) || d.nguoi_de_xuat === user.email || d.nguoi_sua_chua === user.email;
+const duocSuaDx = (user: AppUser, d: { nguoi_de_xuat: string; nguoi_sua_chua: string | null; mien?: string | null }) =>
+  isAdmin(user) || d.nguoi_de_xuat === user.email || d.nguoi_sua_chua === user.email || qlNvDuoc(user, { nguoi_sua_chua: d.nguoi_sua_chua, mien: d.mien ?? null });
 
 // POST /de-xuat/:id/sua {ma_lk?, so_luong?, ghi_chu?} - "sửa lk, số lượng nếu cần trước khi kế toán duyệt xuất kho". Chi de xuat tao tu app nay
 // (don dat tren linh-kien-app sua ben do); doi ma LK / SL = ben kia huy don cu + tao don moi (danh gia lai ton kho / phieu).
@@ -287,7 +290,7 @@ deXuat.post("/don-vi/:unitId/da-nhan", async (c) => {
   const unitId = c.req.param("unitId");
   const u = await unitOf(c.env.DB, unitId);
   if (!u) return c.json({ error: "NOT_FOUND" }, 404);
-  if (u.nguoi_sua_chua !== user.email && !user.la_admin_bh && !user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
+  if (u.nguoi_sua_chua !== user.email && !user.la_admin_bh && !user.la_qtri && !qlNvDuoc(user, u)) return c.json({ error: "FORBIDDEN" }, 403);
   const b = await c.req.json<{ ids?: string[] }>().catch(() => ({}) as { ids?: string[] });
   let ds = await dxChuaNhan(c.env.DB, unitId);
   if (Array.isArray(b.ids) && b.ids.length) ds = ds.filter((d) => b.ids!.includes(d.id));
@@ -779,7 +782,7 @@ const NHOM_CUA_NV: Record<string, string> = {
 };
 deXuat.get("/cua-nv", async (c) => {
   const user = c.get("user");
-  const xemTatCa = isAdmin(user) || isKt(user) || user.la_giam_sat || user.la_view;
+  const xemTatCa = isAdmin(user) || isKt(user) || user.la_giam_sat || user.la_view || user.la_ql_nv; // v1.204: QL NV xem moi NV trong mien
   if (!xemTatCa && !user.la_nv_sua_chua) return c.json({ error: "FORBIDDEN" }, 403);
   const nv = xemTatCa ? (c.req.query("nv") || "").trim().toLowerCase() : user.email;
   const ms = xemTatCa ? mienScope(user, "p") : { sql: "", binds: [] as string[] };

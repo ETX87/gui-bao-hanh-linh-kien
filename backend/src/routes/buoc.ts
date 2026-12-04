@@ -1,3 +1,4 @@
+import { nvPhamVi } from "../lib/qlNv";
 import { Hono } from "hono";
 import type { AppUser, Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -90,8 +91,9 @@ export async function demDangDung(db: D1Database, user: AppUser): Promise<DangDu
   const eb: unknown[] = [];
   // NV thuan: chi don vi duoc giao cho minh.
   if (user.la_nv_sua_chua && !(user.la_qtri || user.la_admin_bh || user.la_kho || user.la_ke_toan || user.la_giam_sat || user.la_view)) {
-    extra = " AND x.nguoi_sua_chua = ?";
-    eb.push(user.email);
+    const pv = nvPhamVi(user, "x", "x"); // v1.204: QL NV -> moi don vi da giao NV trong mien
+    extra = pv.sql;
+    eb.push(...pv.binds);
   }
   const qh = sqlQuaHanX(ch, BUOC_DUNG);
   const { results } = await db.prepare(
@@ -121,7 +123,7 @@ export async function layCanGiaiTrinh(db: D1Database, user: AppUser): Promise<{ 
   const boGds = buocCuaBo(user);
   if (boGds.length) {
     const chiNv = user.la_nv_sua_chua && !(user.la_qtri || user.la_admin_bh || user.la_kho || user.la_ke_toan);
-    nhom.push({ vai: "bo", gds: boGds, extra: 0, scopeUser: user, extraSql: chiNv ? " AND x.nguoi_sua_chua = ?" : "", extraBinds: chiNv ? [user.email] : [] });
+    nhom.push({ vai: "bo", gds: boGds, extra: 0, scopeUser: user, extraSql: chiNv ? nvPhamVi(user, "x", "x").sql : "", extraBinds: chiNv ? nvPhamVi(user, "x", "x").binds : [] });
   }
   const out: CanGtItem[] = [];
   for (const n of nhom) {

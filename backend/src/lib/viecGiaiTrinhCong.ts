@@ -19,7 +19,7 @@ import { guiAnhChupDu, type KetQuaCong, type ViecCong } from "./congNhiemVu";
 export const idViecGt = (gtId: string, gd: string) => `GT-${gtId}-${gd}`;
 
 type Row = { gt_type: string; gt_id: string; gd: string; tu: string; so_don: number; ktv: string | null; mien: string | null; nv: string | null };
-type U = { email: string; mien: string | null; la_kho: number; la_admin_bh: number; la_nv_sua_chua: number; la_ke_toan: number; la_giam_sat: number };
+type U = { email: string; mien: string | null; la_kho: number; la_admin_bh: number; la_nv_sua_chua: number; la_ke_toan: number; la_giam_sat: number; la_ql_nv: number };
 
 function fmtGio(h: number): string {
   const g = Math.max(0, Math.round(h));
@@ -52,9 +52,9 @@ export async function dungViecGiaiTrinh(env: Env): Promise<{ email: string; item
 
   const { results: users } = await db
     .prepare(
-      `SELECT lower(email) AS email, mien, la_kho, la_admin_bh, la_nv_sua_chua, la_ke_toan, la_giam_sat FROM users
+      `SELECT lower(email) AS email, mien, la_kho, la_admin_bh, la_nv_sua_chua, la_ke_toan, la_giam_sat, la_ql_nv FROM users
        WHERE bi_khoa = 0 AND trang_thai_duyet = 'Da duyet'
-         AND (la_kho = 1 OR la_admin_bh = 1 OR la_nv_sua_chua = 1 OR la_ke_toan = 1 OR la_giam_sat = 1)`,
+         AND (la_kho = 1 OR la_admin_bh = 1 OR la_nv_sua_chua = 1 OR la_ke_toan = 1 OR la_giam_sat = 1 OR la_ql_nv = 1)`,
     )
     .all<U>();
   const { results: gsMap } = await db
@@ -99,9 +99,10 @@ export async function dungViecGiaiTrinh(env: Env): Promise<{ email: string; item
   for (const r of boRows) {
     const chu = BUOC_MAP[r.gd]?.chu;
     for (const u of users) {
-      const coVai = (chu === "kho" && u.la_kho) || (chu === "admin" && u.la_admin_bh) || (chu === "ketoan" && u.la_ke_toan) || (chu === "nv" && u.la_nv_sua_chua);
+      const coVai = (chu === "kho" && u.la_kho) || (chu === "admin" && u.la_admin_bh) || (chu === "ketoan" && u.la_ke_toan) || (chu === "nv" && (u.la_nv_sua_chua || u.la_ql_nv));
       if (!coVai) continue;
-      const laXuLy = u.la_admin_bh || u.la_kho || u.la_ke_toan;
+      // v1.204: QL NV sua chua nhan viec buoc NV cua moi NV trong mien (nhu nguoi kiem Admin / Kho / KT).
+      const laXuLy = u.la_admin_bh || u.la_kho || u.la_ke_toan || (chu === "nv" && u.la_ql_nv);
       if (chu === "nv" && !laXuLy && (r.nv || "").toLowerCase() !== u.email) continue; // NV thuan: chi don cua minh
       if (laXuLy && !coMien(u, r)) continue;
       them(u.email, r, 0, "bo");

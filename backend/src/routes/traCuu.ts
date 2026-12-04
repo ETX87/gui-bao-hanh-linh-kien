@@ -1,3 +1,4 @@
+import { nvPhamVi } from "../lib/qlNv";
 import { Hono, type Context } from "hono";
 import { sqlQuaHanX } from "../lib/giaiTrinh";
 import type { Env } from "../types";
@@ -276,6 +277,7 @@ traCuu.get("/ktv-menu", async (c) => {
   let scopeWhere = "1=1";
   let scopeBinds: unknown[] = [];
   let extra = "";
+  let extraBinds: unknown[] = [];
   if (user.la_qtri || user.la_admin_bh || user.la_kho || user.la_ke_toan) {
     const ms = mienScope(user, "p");
     scopeWhere = "1=1" + ms.sql;
@@ -285,7 +287,10 @@ traCuu.get("/ktv-menu", async (c) => {
     scopeWhere = sc.where;
     scopeBinds = sc.binds;
   } else if (user.la_nv_sua_chua) {
-    extra = " AND x.nguoi_sua_chua = ?";
+    // v1.204: QL NV sua chua -> moi don vi da giao NV trong mien.
+    const pv = nvPhamVi(user, "x", "x");
+    extra = pv.sql;
+    extraBinds = pv.binds;
   } else return c.json({ error: "FORBIDDEN" }, 403);
   // 05/11/2026 - "số lượng đếm sẽ phụ thuộc vào tab người dùng đang chọn": ?gd=a,b (giai doan cua tab dang mo),
   // ?gd=* = moi giai doan (tab "Moi giai doan"); khong truyen = cac giai doan dang cho xu ly nhu cu.
@@ -294,7 +299,7 @@ traCuu.get("/ktv-menu", async (c) => {
   const gdTab = tatCa ? [] : gdq.split(",").map((x) => x.trim()).filter((x) => /^[a-z_]{2,40}$/.test(x)).slice(0, 20);
   const gd = gdTab.length ? gdTab : [...DANG_CHO, "tra_khieu_nai_van_chuyen"];
   const binds: unknown[] = [...scopeBinds, ...scopeBinds, ...(tatCa ? [] : gd)];
-  if (extra) binds.push(user.email);
+  if (extra) binds.push(...extraBinds);
   const gdWhere = tatCa ? "1=1" : `x.giai_doan IN (${gd.map(() => "?").join(",")})`;
   const { results } = await c.env.DB.prepare(
     `SELECT COALESCE(x.ktv, '') AS ktv, COUNT(DISTINCT x.parent_id) AS so_don, COUNT(*) AS so_dong,

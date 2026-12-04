@@ -18,6 +18,8 @@ export interface AppUser {
   la_qtri: boolean;
   // 16/11/2026 (v1.142): vai tro "Tra xac" + doi tac duoc xu ly (doi_tac_ids chi tra o GET /users).
   la_tra_xac?: boolean;
+  // 04/12/2026 (v1.204): "QL NV sửa chữa" - quyen NV + xem / lam tren don cua moi NV trong mien (backend lib/qlNv.ts).
+  la_ql_nv?: boolean;
   doi_tac_ids?: number[];
   // 11/10/2026: mien phu trach cua nguoi xu ly - MB / MN / ALL (ca 2) / null (chua gan = thay tat ca).
   mien?: "MB" | "MN" | "ALL" | null;

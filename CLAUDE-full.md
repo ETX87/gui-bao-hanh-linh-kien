@@ -8089,3 +8089,20 @@ Nguyên văn: "sao trong báo cáo BO tháng 11 +12 tôi ko thấy nv sửa ch�
   Sửa: `unitStart` lấy mọi đơn vị tạo trước cuối tháng; đơn tạo trước cửa sổ → `canMoc`, ở dòng đầu tiên trong tháng có `LOG_TASKS[phieu_sc_ct:tu]` thì `mocTruoc` =
   MAX(thoi_gian) log `den = tu` trước dòng đó, không có = `created_at`. Tháng 11: +6 việc phân loại; BC KPIs tháng (dùng chung `tinhCaBo`) cũng nhận số mới khi Tính lại.
 
+## Vai trò "QL NV sửa chữa" (04/12/2026) — v1.204
+
+Nguyên văn: "Thêm vai trò QL NV sửa chữa. có quyền như NV sửa chữa nhưng được xem toàn bộ đơn của tất cả các nv sửa chữa theo từng khu vực được setup" + "Ví dụ: NV A là QL sửa chữa => phân MB sẽ thấy tất cả đơn của NV sửa chữa MB có thể vào tạo linh kiện, đóng ca... như nv sửa chữa" + "phân quyền đang có trong settings rồi" (ảnh ô Miền: Chưa gán (thấy tất cả) / Miền Bắc / Miền Nam / Cả 2 miền).
+
+Đã chốt: khu vực = ô Miền sẵn có của tài khoản (người dùng xác nhận "phân quyền đang có trong settings rồi"); QL thao tác như NV trên đơn của NV khác trong miền.
+
+Đã làm:
+- `migrations/0049_ql_nv_sua_chua.sql` (`users.la_ql_nv`); `types.ts` / `loadUser.ts` (`la_nv_sua_chua = la_nv_sua_chua || la_ql_nv`); `routes/users.ts` ROLE_FLAGS; `viewAs.ts` vai trò
+  `ql_nv`; `auth.ts` view-as options; `taiKhoan.ts` (có QL = không tự gán KTV).
+- `lib/qlNv.ts`: `nvPhamVi(user, u, p)` (QL: `nguoi_sua_chua` khác rỗng + `mienScope(p)`; NV: `= email`), `qlNvDuoc(user, {nguoi_sua_chua, mien})`, `nvMienCua`.
+- Áp: `routes/nvSuaChua.ts` (viec-cua-toi + lọc `nv`, chan-doan cho QL cùng miền, nhật ký "QL NV sửa chữa nộp kết quả hộ NV"), `routes/deXuat.ts` (`unitOf` / `dxMoi` có
+  `p.mien`; tạo hộ, `duocSuaDx`, da-nhan, `/cua-nv` xem tất cả trong miền), `routes/traCuu.ts` ktv-menu, `routes/buoc.ts` (đếm + cần giải trình), `lib/workload.ts`,
+  `lib/viecGiaiTrinhCong.ts` (QL nhận bước NV theo miền), `routes/adminBH.ts` GET /don-vi/:id.
+- FE: `NguoiDung` / `TopBar` / `TestMode` thêm vai trò; `ViecCuaToi` cột + lọc "NV được giao"; `DeXuatLinhKien` (`laQl`), `UnitDetailModal` nút "Nộp kết quả hộ NV",
+  `LinhKienCuaToi` chọn NV.
+- Kiểm thử: typecheck, build, migration local + câu SQL phạm vi.
+

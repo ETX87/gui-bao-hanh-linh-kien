@@ -1,3 +1,4 @@
+import { nvPhamVi, qlNvDuoc } from "../lib/qlNv";
 import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { Hono } from "hono";
 import type { Env } from "../types";
@@ -40,8 +41,11 @@ nvSuaChua.get("/viec-cua-toi", async (c) => {
     "(SELECT s.data FROM case_lookup_snapshot s WHERE s.case_id = p.case_id)"], ["p.tim_kiem"]);
   // 21/10/2026: loc KTV gui / linh kien / huong xu ly / bao hanh.
   const LOC = { ktv: "(SELECT g.nguoi_tao FROM phieu_gui_bh g WHERE g.id = p.phieu_gui_id)", lk_a: "p.ma_lk", lk_b: "COALESCE(u.ma_lk_nhan, p.ma_lk)", lk: "COALESCE(u.ma_lk_thuc_te, u.ma_lk_nhan, p.ma_lk)", huong_xu_ly: "u.huong_xu_ly", loai_bao_hanh: "u.loai_bao_hanh" };
+  // v1.204: QL NV sua chua -> moi don vi da giao NV trong mien (lib/qlNv.ts); NV thuong -> don vi giao cho minh. Them bo loc NV duoc giao.
+  const pv = nvPhamVi(user);
+  if (user.la_ql_nv) (LOC as Record<string, string>).nv = "u.nguoi_sua_chua";
   if (c.req.query("loc_only")) {
-    return c.json({ loc: await distinctOpts(c.env.DB, LOC, "FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.trang_thai = 'cho_chan_doan' AND u.nguoi_sua_chua = ?", [user.email]) });
+    return c.json({ loc: await distinctOpts(c.env.DB, LOC, `FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.trang_thai = 'cho_chan_doan'${pv.sql}`, pv.binds) });
   }
   const f = joinF(eqFilters(c, LOC), timeFilter(c, "p.created_at"), slaFilter(c, "u.updated_at"), textFilters(c, { f_id: "u.id", f_mota: { expr: "p.mo_ta_loi", normExpr: "p.tim_kiem" } }));
   const spNv = sortParam(c, { id: "u.id", lk: `COALESCE(${tenLkOf("COALESCE(u.ma_lk_nhan, p.ma_lk)")}, p.ma_lk, '')`, huong: "COALESCE(u.huong_xu_ly,'')", sla: "u.updated_at", mota: "COALESCE(p.mo_ta_loi,'')", tao: "p.created_at", lbh: "COALESCE(u.loai_bao_hanh,'')" });
@@ -53,11 +57,11 @@ nvSuaChua.get("/viec-cua-toi", async (c) => {
          (SELECT COUNT(*) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai IN ('cho_cap', 'cho_ke_toan')) AS so_dx_cho_cap,
          (SELECT COUNT(*) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai = 'da_cap') AS so_dx_da_cap
        FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id
-       WHERE u.trang_thai = 'cho_chan_doan' AND u.nguoi_sua_chua = ?${kw.sql} ORDER BY ${spNv ? `${spNv.expr} ${spNv.dir}, u.id` : "u.updated_at"} LIMIT ? OFFSET ?`,
+       WHERE u.trang_thai = 'cho_chan_doan'${pv.sql}${kw.sql} ORDER BY ${spNv ? `${spNv.expr} ${spNv.dir}, u.id` : "u.updated_at"} LIMIT ? OFFSET ?`,
     )
-      .bind(user.email, ...kw.binds, limit, offset)
+      .bind(...pv.binds, ...kw.binds, limit, offset)
       .all(),
-    c.env.DB.prepare(`SELECT COUNT(*) as cnt FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.trang_thai = 'cho_chan_doan' AND u.nguoi_sua_chua = ?${kw.sql}`).bind(user.email, ...kw.binds).first<{ cnt: number }>(),
+    c.env.DB.prepare(`SELECT COUNT(*) as cnt FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.trang_thai = 'cho_chan_doan'${pv.sql}${kw.sql}`).bind(...pv.binds, ...kw.binds).first<{ cnt: number }>(),
   ]);
   return c.json({ don_vi: results, total: totalRow?.cnt ?? 0 });
 });
@@ -84,11 +88,12 @@ nvSuaChua.post("/don-vi/:id/chan-doan", async (c) => {
   const laAdmin = user.la_admin_bh || user.la_qtri;
   if (!requireNv(c) && !laAdmin) return c.json({ error: "FORBIDDEN" }, 403);
   const id = c.req.param("id");
-  const u = await c.env.DB.prepare("SELECT trang_thai, updated_at, nguoi_sua_chua FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(id).first<{ trang_thai: string; updated_at: string; nguoi_sua_chua: string | null }>();
+  const u = await c.env.DB.prepare("SELECT u.trang_thai, u.updated_at, u.nguoi_sua_chua, p.mien FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.id = ?").bind(id).first<{ trang_thai: string; updated_at: string; nguoi_sua_chua: string | null; mien: string | null }>();
   if (!u) return c.json({ error: "NOT_FOUND" }, 404);
   if (u.trang_thai !== "cho_chan_doan") return c.json({ error: "WRONG_STATE" }, 400);
   const hoNv = u.nguoi_sua_chua !== user.email;
-  if (hoNv && !laAdmin) return c.json({ error: "FORBIDDEN" }, 403);
+  const laQl = hoNv && qlNvDuoc(user, u); // v1.204: QL NV sua chua nop / dong ca thay NV trong mien
+  if (hoNv && !laAdmin && !laQl) return c.json({ error: "FORBIDDEN" }, 403);
 
   const body = await c.req.json<ChanDoanBody>().catch(() => ({}) as ChanDoanBody);
   if (body.ban_giao) body.ket_qua_chan_doan = "da_sua_xong";
@@ -144,7 +149,7 @@ nvSuaChua.post("/don-vi/:id/chan-doan", async (c) => {
   for (const url of anhLoi) statements.push(c.env.DB.prepare("INSERT INTO phieu_sua_chua_bh_ct_anh (unit_id, loai, anh_url) VALUES (?, 'loi_thuc_te', ?)").bind(id, url));
   if (statements.length) await c.env.DB.batch(statements);
 
-  await addLog(c.env.DB, "phieu_sc_ct", id, "cho_chan_doan", "cho_admin_xac_nhan", user.email, (hoNv ? `Admin BH nộp kết quả hộ NV ${u.nguoi_sua_chua || "(chưa gán)"}: ` : "NV nộp kết quả: ") + (LBL[body.ket_qua_chan_doan] || body.ket_qua_chan_doan) + (ghiChu ? ` | Ghi chú: ${ghiChu}` : "") + (huy.meta.changes ? ` | Tự huỷ ${huy.meta.changes} đề xuất linh kiện chưa cấp` : "") + (body.ly_do_cham ? ` | Lý do chậm: ${body.ly_do_cham}` : ""));
+  await addLog(c.env.DB, "phieu_sc_ct", id, "cho_chan_doan", "cho_admin_xac_nhan", user.email, (hoNv ? `${laQl && !laAdmin ? "QL NV sửa chữa" : "Admin BH"} nộp kết quả hộ NV ${u.nguoi_sua_chua || "(chưa gán)"}: ` : "NV nộp kết quả: ") + (LBL[body.ket_qua_chan_doan] || body.ket_qua_chan_doan) + (ghiChu ? ` | Ghi chú: ${ghiChu}` : "") + (huy.meta.changes ? ` | Tự huỷ ${huy.meta.changes} đề xuất linh kiện chưa cấp` : "") + (body.ly_do_cham ? ` | Lý do chậm: ${body.ly_do_cham}` : ""));
   if (lkVe.length) {
     await addLog(c.env.DB, "phieu_sc_ct", id, "cho_admin_xac_nhan", "cho_admin_xac_nhan", user.email,
       `⚠ Không dùng linh kiện báo thiếu ĐÃ VỀ: ${lkVe.map((x) => `${x.ten_lk ?? x.ma_lk} × ${x.so_luong}${x.ticket_id ? ` (${x.ticket_id})` : ""}`).join(", ")} — Lý do không sử dụng: ${lyDoKhongDung}`);

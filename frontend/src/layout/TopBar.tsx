@@ -19,6 +19,7 @@ const ROLE_LABELS: Array<{ flag: keyof AppUser; label: string }> = [
   { flag: "la_kho", label: "Kho" },
   { flag: "la_admin_bh", label: "Admin bảo hành" },
   { flag: "la_nv_sua_chua", label: "NV sửa chữa" },
+  { flag: "la_ql_nv", label: "QL NV sửa chữa" },
   { flag: "la_ke_toan", label: "Kế toán" },
   { flag: "la_giam_sat", label: "Giám sát" },
   { flag: "la_view", label: "View" },

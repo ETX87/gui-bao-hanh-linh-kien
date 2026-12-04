@@ -1,3 +1,4 @@
+import { nvPhamVi } from "./qlNv";
 import { DX_XAC_NHAN_SQL, DOI_TAC_ID_SQL } from "./doiTac";
 import type { AppUser } from "../types";
 import { mienScope } from "./mien";
@@ -279,12 +280,13 @@ export async function demWorkload(db: D1Database, user: AppUser): Promise<Counts
   // ---- NV sua chua (hoac qtri) ----
   if (user.la_nv_sua_chua || user.la_qtri) {
     jobs.push(
-      one(`SELECT COUNT(*) as cnt FROM phieu_sua_chua_bh_ct WHERE trang_thai = 'cho_chan_doan' AND nguoi_sua_chua = ?`, user.email).then((r) => {
+      // v1.204: QL NV sua chua dem moi don vi da giao NV trong mien.
+      one(`SELECT COUNT(*) as cnt FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.trang_thai = 'cho_chan_doan'${nvPhamVi(user).sql}`, ...nvPhamVi(user).binds).then((r) => {
         counts.nv_cho_chan_doan = r?.cnt ?? 0;
       }),
       one(
-        `SELECT COUNT(DISTINCT t.unit_id) as cnt FROM thieu_hang_bh t JOIN phieu_sua_chua_bh_ct u ON u.id = t.unit_id WHERE u.nguoi_sua_chua = ? AND ${HANG_VE_CHO_DX_SQL()}`,
-        user.email,
+        `SELECT COUNT(DISTINCT t.unit_id) as cnt FROM thieu_hang_bh t JOIN phieu_sua_chua_bh_ct u ON u.id = t.unit_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE 1=1${nvPhamVi(user).sql} AND ${HANG_VE_CHO_DX_SQL()}`,
+        ...nvPhamVi(user).binds,
       ).then((r) => {
         counts.nv_hang_ve_cho_dx = r?.cnt ?? 0;
       }),

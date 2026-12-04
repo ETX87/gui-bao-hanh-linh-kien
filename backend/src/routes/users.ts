@@ -13,7 +13,7 @@ import { parsePage } from "../lib/pagination";
 const users = new Hono<{ Bindings: Env }>();
 users.use("*", verifySessionMiddleware, loadUser);
 
-const ROLE_FLAGS = ["la_ktv_dvbh", "la_ve_tinh", "la_kho", "la_admin_bh", "la_nv_sua_chua", "la_ke_toan", "la_giam_sat", "la_view", "la_qtri", "la_tra_xac"] as const;
+const ROLE_FLAGS = ["la_ktv_dvbh", "la_ve_tinh", "la_kho", "la_admin_bh", "la_nv_sua_chua", "la_ke_toan", "la_giam_sat", "la_view", "la_qtri", "la_tra_xac", "la_ql_nv"] as const;
 type RoleFlag = (typeof ROLE_FLAGS)[number];
 function isRoleFlag(v: unknown): v is RoleFlag {
   return typeof v === "string" && (ROLE_FLAGS as readonly string[]).includes(v);

@@ -84,6 +84,8 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   chờ Admin nhận nội bộ: 4 mức Dưới 1 ngày / 1–2 / 2–3 / Trên 3 ngày (ngày làm việc 8h, `GET /api/kho/thung-ton`), bấm mức để lọc
   (`?ton=`, `tonFilter`), kèm thùng tồn lâu nhất. Danh sách xếp thùng cũ nhất lên đầu; huy hiệu ghi "Tồn x ngày y giờ" màu theo SLA
   bước (bước 2 = 56h LV). KTV thấy "Chờ Kho nhận · đã gửi x ngày" (đỏ khi quá SLA). Mốc: thùng đang về = lúc KTV gửi; chờ Admin = lúc Kho nhận.
+- **QL NV sửa chữa** (`la_ql_nv`, v1.204): mọi quyền NV sửa chữa + xem / thao tác (nộp kết quả, đóng ca, đề xuất / sửa / huỷ LK, đã nhận LK) trên mọi đơn vị đã giao
+  NV thuộc **miền** của tài khoản (ô Miền ở Người dùng; chưa gán / cả 2 = mọi miền); nhận việc giải trình bước NV trong miền. Phạm vi: `lib/qlNv.ts` (`nvPhamVi`, `qlNvDuoc`).
 - **Tự huỷ thùng không về Kho** (v1.202): thùng đang gửi (Kho chưa nhận, không đang từ chối) quá 10 ngày lịch kể từ lần gửi cuối → cron huỷ, lý do "Không có hàng
   về kho" (đơn cha `huy_thung`, đơn Odoo về Chưa gửi, báo KTV). Số ngày ở Cài đặt › SLA từng bước (0 = tắt). Thùng huỷ khi chưa về Kho: KTV chủ thùng / người tạo hộ /
   Admin BH / Kho bấm "↻ Gửi lại" → thùng về nháp (đơn đã gửi bằng thùng khác giữ huỷ), KTV xác nhận gửi lại như thường.

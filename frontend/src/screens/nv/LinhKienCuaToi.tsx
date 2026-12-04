@@ -44,7 +44,7 @@ function KpiO({ label, value, tone, hint, onClick, on }: { label: string; value:
 export function LinhKienCuaToiScreen({ user }: { user: AppUser }) {
   useUserNames();
   const { nameOf } = useLkName();
-  const xemTatCa = !!(user.la_admin_bh || user.la_ke_toan || user.la_qtri || user.la_giam_sat || user.la_view);
+  const xemTatCa = !!(user.la_admin_bh || user.la_ke_toan || user.la_qtri || user.la_giam_sat || user.la_view || user.la_ql_nv); // v1.204: + QL NV sua chua (moi NV trong mien)
   const [nv, setNv] = useState<string>(xemTatCa ? "" : user.email);
   const [nhom, setNhom] = useState("");
   const [q, setQ] = useState("");

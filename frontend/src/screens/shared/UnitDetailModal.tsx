@@ -231,7 +231,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   if (u.trang_thai === "cho_chan_doan") {
     if (user.la_nv_sua_chua && u.nguoi_sua_chua === user.email) buttons.push({ label: "🔧 Nộp kết quả sửa chữa", onClick: () => setSub("chan-doan"), variant: "primary" });
     // 10/11/2026: Admin BH / qtri nop ket qua HO NV (giong "Đề xuất hộ NV").
-    else if (user.la_admin_bh || user.la_qtri) buttons.push({ label: "🔧 Nộp kết quả hộ NV", onClick: () => setSub("chan-doan"), variant: "primary" });
+    else if (user.la_admin_bh || user.la_qtri || (user.la_ql_nv && !!u.nguoi_sua_chua)) buttons.push({ label: "🔧 Nộp kết quả hộ NV", onClick: () => setSub("chan-doan"), variant: "primary" }); // v1.204: + QL NV sua chua
   }
 
   const daPhanLoai = !!(u.loai_bao_hanh || u.huong_xu_ly);

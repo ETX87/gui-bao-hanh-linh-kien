@@ -1,3 +1,4 @@
+import { qlNvDuoc } from "../lib/qlNv";
 import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { Hono } from "hono";
 import { normCaseId } from "../lib/caseNgay";
@@ -479,6 +480,11 @@ adminBH.get("/don-vi/:id", async (c) => {
   // 08/11/2026 - "danh sách đơn bảo hành trong phiếu, cho phép người dùng click vào để mở UI chi tiết": KTV so huu / tao ho
   // thung chua don, hoac KTV nhan phieu tra chua don vi, cung xem duoc (chi xem; bao cao sai / thu hoi van an).
   let laKtvXem = false;
+  // v1.204: QL NV sua chua xem don vi da giao NV cung mien.
+  if (!allowed && c.get("user").la_ql_nv && uRow.nguoi_sua_chua) {
+    const mienP = (p as { mien?: string | null } | null)?.mien ?? null;
+    allowed = qlNvDuoc(user, { nguoi_sua_chua: uRow.nguoi_sua_chua, mien: mienP });
+  }
   if (!allowed) {
     const own = await c.env.DB.prepare(
       `SELECT 1 AS ok FROM phieu_gui_bh g WHERE g.id = ? AND (LOWER(g.nguoi_tao) = LOWER(?) OR LOWER(COALESCE(g.nguoi_tao_ho, '')) = LOWER(?))

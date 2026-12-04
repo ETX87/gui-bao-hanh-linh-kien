@@ -45,7 +45,7 @@ Deploy / migrate remote: wrangler từng tự suy nhầm tài khoản → đặt
 
 ## Vai trò (tóm tắt — chi tiết `TONG_HOP_LOGIC.md` §2)
 
-KTV / CTV / Trạm (`la_ktv_dvbh`, `la_ve_tinh`), Kho (`la_kho` + miền), Admin BH (`la_admin_bh` + miền), NV sửa chữa (`la_nv_sua_chua`),
+KTV / CTV / Trạm (`la_ktv_dvbh`, `la_ve_tinh`), Kho (`la_kho` + miền), Admin BH (`la_admin_bh` + miền), NV sửa chữa (`la_nv_sua_chua`), QL NV sửa chữa (`la_ql_nv` + miền — quyền NV trên mọi đơn NV trong miền, `lib/qlNv.ts`),
 Kế toán (`la_ke_toan`), Trả xác, Giám sát (chính / phụ theo khu vực), View, Admin hệ thống (`la_qtri` — vượt mọi cổng vai trò, có "Chế độ test" xem như người khác).
 
 ## Bản đồ mã

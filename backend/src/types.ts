@@ -24,6 +24,8 @@ export interface AppUser {
   la_qtri: boolean;
   // 16/11/2026 (v1.142): vai tro "Tra xac" - menu Tra xac, gom thung / ket qua xac voi xac cua doi tac duoc gan (user_doi_tac_bh).
   la_tra_xac: boolean;
+  // 04/12/2026 (v1.204): "QL NV sửa chữa" - moi quyen NV sua chua (loadUser bat san la_nv_sua_chua) + xem / lam tren don vi cua moi NV trong mien (lib/qlNv.ts).
+  la_ql_nv: boolean;
   // 11/10/2026: mien cua nguoi xu ly - "MB" | "MN" | "ALL" (ca 2) | null (chua gan = thay tat ca).
   mien: "MB" | "MN" | "ALL" | null;
 }
