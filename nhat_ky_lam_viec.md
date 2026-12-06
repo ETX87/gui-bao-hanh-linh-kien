@@ -21,6 +21,7 @@
   - Luồng bước trong chi tiết đơn + `ui/LuongNgang` đổi sang dạng đường nối mốc tròn (xong xanh lá, đang xử lý cam nháy, quá SLA đỏ, bỏ qua viền đứt).
 - Kiểm thử: typecheck + build; chạy local (dev-login, D1 local) 16 màn ở 1440px: không lỗi console, không tràn ngang; thử tick 2 đơn → thanh việc đổi "Phân loại hàng loạt (2)" + nút phụ / ⋯;
   ô tìm thanh trên lọc bảng (25 / 105, chip "Ô tìm") + tìm nhanh mở chi tiết đơn; 390px: thanh đáy sát đáy (bottom = innerHeight), lưới icon, KTV thuần (Chế độ test) có 4 lối tắt + "📦 Gửi hàng".
+- Đã lên bản thật 06:51 06/12/2026 (giờ VN) · v1.206 · commit 766f0ea · Worker version 246a0fd7.
 - Còn lại / chưa làm: chưa so ảnh tự động với demo (công cụ `so_anh.py`); ảnh trong các file hướng dẫn KTV / Admin là giao diện cũ, cần chụp lại; bộ lọc ô chọn cũ (`FilterSelect`) vẫn chọn 1 giá trị như trước.
 
 ## 04/12/2026 — v1.205: Tự đóng đơn chờ NV sửa chữa đã đủ linh kiện quá 30 ngày
