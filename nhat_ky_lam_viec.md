@@ -20,6 +20,7 @@
 - Ghi nhận (chưa sửa, ngoài phạm vi giao diện): ở Chế độ test "xem như vai trò KTV", danh sách thùng hiện cả thùng của KTV khác nhưng mở chi tiết bị 403 và popup quay vòng mãi
   (không báo lỗi). Chỉ ảnh hưởng chế độ test của Admin hệ thống.
 - Kiểm thử: typecheck; so khung 3 cỡ màn; chụp 31 ảnh (0 lỗi khung); xem trực quan bộ hướng dẫn HTML.
+- Đã lên bản thật 16:16 06/12/2026 (giờ VN) · v1.210 · commit 9a57f47 · Worker version 4a806d18.
 
 ## 06/12/2026 — v1.209: Đợt C bản đánh giá giao diện — gom cột 1 thành 7 nhóm + Trang chủ, bảng báo cáo, Logic, mã ID
 
