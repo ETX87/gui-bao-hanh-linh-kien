@@ -42,7 +42,8 @@ const MODES: { key: DonViewMode; label: string; short: string }[] = [
 // modes: che do duoc hien (mac dinh 3 che do cu; man Tra xac them "sc" = nhom theo ma case).
 export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"] }: { value: DonViewMode; onChange: (m: DonViewMode) => void; modes?: DonViewMode[] }) {
   return (
-    <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-0.5" role="tablist" aria-label="Chế độ xem">
+    // v1.207 giao dien Apple: segmented control iOS (ranh xam, muc chon nen trang + bong nho).
+    <div className="seg" role="tablist" aria-label="Chế độ xem">
       {MODES.filter((m) => modes.includes(m.key)).map((m) => (
         <button
           key={m.key}
@@ -50,7 +51,7 @@ export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"] }
           role="tab"
           aria-selected={value === m.key}
           onClick={() => onChange(m.key)}
-          className={`focus-ring rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${value === m.key ? "bg-[var(--surface)] text-[var(--accent)] shadow-card" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"}`}
+          className={value === m.key ? "on" : ""}
         >
           <span className="hidden sm:inline">{m.label}</span>
           <span className="sm:hidden">{m.short}</span>
@@ -304,9 +305,9 @@ export function GroupedDonView({
   return (
     <div>
       {toolbar}
-      <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
-        <table className="tbl w-full whitespace-nowrap">
-          <thead className="bg-[var(--surface-2)] text-left text-[var(--ink-soft)]">
+      <div className="tw tw-app">
+        <table className="tbl">
+          <thead>
             <tr>
               {hasSelect && <th className="w-8" />}
               <th>ID đơn</th>

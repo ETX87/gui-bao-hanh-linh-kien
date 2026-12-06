@@ -3,6 +3,7 @@ import { api, errorMessage } from "../../lib/api";
 import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { buildXlsx, downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Bao cao ket qua lam viec tung vai tro BO theo thang (13/11/2026). Du lieu: GET /api/bao-cao-bo (lib/baoCaoBo.ts).
 // 13/11/2026 ("format chung cho cả table báo cáo. cho phép gộp lại theo phòng ban, tách ra theo nhân viên"):
@@ -379,14 +380,12 @@ export function BaoCaoBoScreen() {
           >
             {mo.size ? "▸ Thu gọn" : "▾ Mở hết"}
           </Btn>
-          <Btn
-            size="sm"
-            onClick={() => setLan((x) => x + 1)}
-            disabled={!data}
-            title="Tính lại ngay từ dữ liệu mới nhất (bình thường báo cáo tự tính 1 lần mỗi ngày)"
-          >
-            🔄 Tính lại
-          </Btn>
+          {/* v1.207: Tinh lai (tac dong) -> thanh viec day co dinh */}
+          <ThanhViec
+            buoc="Báo cáo BO theo tháng"
+            moTa="Báo cáo tự tính 1 lần mỗi ngày — bấm Tính lại để lấy dữ liệu mới nhất"
+            chinh={{ label: "🔄 Tính lại", onClick: () => setLan((x) => x + 1), tat: !data, title: "Tính lại ngay từ dữ liệu mới nhất (bình thường báo cáo tự tính 1 lần mỗi ngày)" }}
+          />
           <Btn size="sm" onClick={taiXlsx} disabled={!data}>
             ⬇ Tải Excel
           </Btn>

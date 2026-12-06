@@ -121,7 +121,7 @@ export function UnitFilterBar({ value, onChange, units, right }: { value: UnitLo
         <div className="flex flex-wrap items-center justify-end gap-2 mt-1.5">
           {right}
           {n > 0 && (
-            <button type="button" className="text-xs font-semibold text-[var(--link)] hover:underline" onClick={() => onChange(EMPTY_LOC)}>
+            <button type="button" className="text-xs font-semibold text-[var(--link)]" onClick={() => onChange(EMPTY_LOC)}>
               ✕ Xoá lọc ({n})
             </button>
           )}

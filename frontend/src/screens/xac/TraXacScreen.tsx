@@ -445,18 +445,8 @@ function XacChoGom({ user, onChanged }: { user: AppUser; onChanged: () => void }
   return (
     <Card className="p-3">
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">♻️ Xác chờ gom thùng</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">♻️ Xác chờ gom thùng</h3>
         <span className="text-xs text-[var(--ink-soft)]">Xác KTV gửi về (đơn Đổi mới, "Trả đối tác") + xác linh kiện thay khi sửa chữa (linh kiện cấp đã xuất) — chưa vào thùng trả xác.</span>
-        {isA && (
-          <Btn size="sm" variant="secondary" className="ml-auto" onClick={() => setImpBbbg(true)} title="Đối chiếu biên bản bàn giao lập tay (mã case + mã hàng) với xác trong app rồi đưa các xác khớp vào thùng trả xác">
-            ⬆ Import BBBG
-          </Btn>
-        )}
-        {quanTri(user) && (
-          <Btn size="sm" variant="secondary" className={isA ? "" : "ml-auto"} onClick={() => setImp(true)} title="Ghi kết quả / đưa vào thùng cho nhiều xác bằng file Excel">
-            ⬆ Import kết quả
-          </Btn>
-        )}
       </div>
       {imp && <ImportXacModal listPath={pathRef.current} onClose={() => setImp(false)} onDone={() => { setImp(false); done(); }} />}
       {impBbbg && <ImportBbbgModal onClose={() => setImpBbbg(false)} onDone={(tid) => { setImpBbbg(false); done(); setOpenThung(tid); }} />}
@@ -466,7 +456,7 @@ function XacChoGom({ user, onChanged }: { user: AppUser; onChanged: () => void }
         vaiTro={isA ? "Admin BH" : undefined}
         buocXanh={sel.size > 0}
         moTa={sel.size > 0 ? `Đã chọn ${sel.size} xác` : isA ? "Tick chọn xác để gom vào thùng trả nhà máy hoặc ghi kết quả" : "Chỉ xem"}
-        chinh={isA && sel.size > 0 ? { label: `＋ Tạo thùng trả xác (${sel.size})`, onClick: () => setTao(true), tat: busy } : null}
+        chinh={isA && sel.size > 0 ? { label: `＋ Tạo thùng trả xác (${sel.size})`, onClick: () => setTao(true), tat: busy } : isA ? { label: "⬆ Import BBBG", onClick: () => setImpBbbg(true), title: "Đối chiếu biên bản bàn giao lập tay (mã case + mã hàng) với xác trong app rồi đưa các xác khớp vào thùng trả xác" } : null}
         phu={
           isA && sel.size > 0
             ? [
@@ -476,8 +466,12 @@ function XacChoGom({ user, onChanged }: { user: AppUser; onChanged: () => void }
                 { label: "∅ Không có xác", onClick: () => !busy && setNgoai("khong_co") },
                 { label: "Đã trả ngoài hệ thống", onClick: () => !busy && setNgoai("ngoai") },
                 { label: "Bỏ chọn", onClick: () => setSel(new Set()) },
+                { label: "⬆ Import BBBG", onClick: () => setImpBbbg(true) },
+                ...(quanTri(user) ? [{ label: "⬆ Import kết quả", onClick: () => setImp(true) }] : []),
               ]
-            : []
+            : quanTri(user)
+              ? [{ label: "⬆ Import kết quả", onClick: () => setImp(true), title: "Ghi kết quả / đưa vào thùng cho nhiều xác bằng file Excel" }]
+              : []
         }
       />
       <XacBrowser
@@ -626,7 +620,7 @@ function ThungList({ user, tt, traLai, title, empty, onChanged }: { user: AppUse
   const [open, setOpen] = useState<string | null>(null);
   return (
     <Card className="p-3">
-      <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-2">{title}</h3>
+      <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-2">{title}</h3>
       <ExcelToolbar
         flt={flt}
         cols={cols.map((c) => ({ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey }))}
@@ -663,7 +657,7 @@ function XacNgoai({ user, onChanged }: { user: AppUser; onChanged: () => void })
   };
   return (
     <Card className="p-3">
-      <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-1">Xác đã xử lý khác (không qua thùng)</h3>
+      <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-1">Xác đã xử lý khác (không qua thùng)</h3>
       <p className="text-xs text-[var(--ink-soft)] mb-2">Xác đã tiêu huỷ / thất lạc / không có xác / đã trả ngoài hệ thống — gồm cả xác của đơn tạo trước 01/11/2026 (thời AppSheet).</p>
       <XacBrowser
         base={base}
@@ -1092,7 +1086,7 @@ function KiemSoatXac() {
   );
   const SoLink = ({ n, q, tone }: { n: number; q: Record<string, string>; tone?: string }) =>
     n ? (
-      <button type="button" className={`font-semibold tabular-nums hover:underline ${tone || "text-[var(--link)]"}`} onClick={() => mo(q)}>
+      <button type="button" className={`font-semibold tabular-nums ${tone || "text-[var(--link)]"}`} onClick={() => mo(q)}>
         {n}
       </button>
     ) : (
@@ -1173,7 +1167,7 @@ function KiemSoatXac() {
             <div className="rounded-[14px] bg-[var(--surface-2)] p-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-soft)]">Lâu nhất</p>
               <p className={`mt-1 text-[24px] font-bold leading-none tabular-nums ${(d.kt_duyet.lau_nhat_gio ?? 0) > 16 ? "text-[var(--red-600)]" : "text-[var(--ink)]"}`}>{fmtSo(d.kt_duyet.lau_nhat_gio, "giờ")}</p>
-              <button type="button" className="mt-1 text-xs font-semibold text-[var(--link)] hover:underline" onClick={() => nav("/tra-xac?tab=da_duyet")}>Xem thùng đã duyệt ›</button>
+              <button type="button" className="mt-1 text-xs font-semibold text-[var(--link)]" onClick={() => nav("/tra-xac?tab=da_duyet")}>Xem thùng đã duyệt ›</button>
             </div>
           </div>
           <p className="mt-2 text-[11px] text-[var(--ink-faint)]">Mỗi lần Admin gửi Kế toán → Kế toán duyệt hoặc trả lại; tính giờ làm việc — không tính Chủ nhật và chiều thứ 7 (từ 12:00). Cảnh báo khi quá 16h.</p>
@@ -1249,7 +1243,7 @@ function XacTatCa({ user }: { user: AppUser }) {
   const reloadRef = useRef<(() => void) | null>(null);
   return (
     <Card className="p-3">
-      <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-1">📋 Tất cả xác — đối chiếu tồn kho xác</h3>
+      <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-1">📋 Tất cả xác — đối chiếu tồn kho xác</h3>
       <p className="text-xs text-[var(--ink-soft)] mb-2">
         Mọi xác linh kiện: chờ gom, trong thùng nháp, chờ Kế toán duyệt, đã trả xong, đã xử lý khác. Lọc trên tiêu đề cột rồi bấm “Tải Excel” để lấy đúng danh sách đang lọc đem đối soát.
       </p>

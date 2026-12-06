@@ -16,6 +16,7 @@ import { useClientPage } from "../../hooks/useClientPage";
 import type { AppUser, PhieuTra } from "../../lib/types";
 import { displayName } from "../../hooks/useUserNames";
 import { ReturnUnitTable, UnitFilterBar, useFilteredUnits, nguoiNhanLabel, EMPTY_LOC, type ReturnUnit, type UnitLoc } from "./ReturnUnitTable";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Man "Tao & quan ly phieu tra bao hanh" (Admin BH).
 // Thiet ke lai 19/10/2026 (nguyen van: "o danh sach don cho tra: hien danh sach theo dang list KTV (x123)
@@ -140,40 +141,33 @@ export function AdminPhieuTraScreen({ user }: { user: AppUser }) {
     <div className="space-y-3">
       <Card className="p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">
+          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
             Đơn chờ tạo phiếu trả ({filtered.length}
             {filtered.length !== all.length ? `/${all.length}` : ""} đơn · {groups.length} người nhận)
           </h3>
-          {all.length > 0 && (
-            <Btn variant="secondary" disabled={busy} onClick={autoGom}>
-              ⚡ Tự động gộp tất cả
-            </Btn>
-          )}
+
         </div>
         <UnitFilterBar value={loc} onChange={(v) => { setLoc(v); groupPg.setPage(0); }} units={all} />
 
-        {/* Thanh thao tac: chon / tao phieu */}
-        <div className={`flex flex-wrap items-center gap-2 mb-2 rounded-lg px-2.5 py-1.5 ${selected.size ? "bg-[var(--brand-50)] border border-[var(--brand-200)]" : ""}`}>
-          <Btn size="sm" variant="ghost" disabled={!filtered.length} onClick={() => toggleMany(filtered.map((u) => u.id), true)}>
-            ☑ Chọn tất cả đang lọc ({filtered.length})
-          </Btn>
-          {selected.size > 0 && (
-            <>
-              <span className="text-sm font-semibold text-[var(--ink)]">
-                Đã chọn {selected.size} đơn · {soKtv} người nhận → {soPhieu} phiếu
-              </span>
-              <Btn size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-                Bỏ chọn
-              </Btn>
-              <span className="ml-auto flex gap-1.5">
-                {/* 13/11/2026: tra xac cho doi tac chuyen sang module rieng "Trả xác linh kiện" (#/tra-xac). */}
-                <Btn size="sm" variant="primary" disabled={busy} onClick={() => taoPhieu([...selected])}>
-                  ＋ Tạo phiếu trả ({selected.size})
-                </Btn>
-              </span>
-            </>
-          )}
-        </div>
+        {/* v1.207: chon / tao phieu / tu dong gop -> thanh viec day co dinh (skill khung-giao-dien-3t). Nut "Tạo phiếu" tung nhom KTV giu tren nhom. */}
+        <ThanhViec
+          buoc={selected.size > 0 ? `Chờ tạo phiếu · ${selected.size} đã chọn` : "Chờ tạo phiếu trả"}
+          vaiTro="Admin BH"
+          buocXanh={selected.size > 0}
+          moTa={selected.size > 0 ? `${selected.size} đơn · ${soKtv} người nhận → ${soPhieu} phiếu` : `${filtered.length} đơn · ${groups.length} người nhận — tick đơn hoặc bấm "Tạo phiếu" ở từng nhóm`}
+          chinh={
+            selected.size > 0
+              ? { label: `＋ Tạo phiếu trả (${selected.size})`, onClick: () => taoPhieu([...selected]), tat: busy }
+              : all.length > 0
+                ? { label: "⚡ Tự động gộp tất cả", onClick: autoGom, tat: busy }
+                : null
+          }
+          phu={[
+            ...(filtered.length ? [{ label: `☑ Chọn tất cả đang lọc (${filtered.length})`, onClick: () => toggleMany(filtered.map((u) => u.id), true) }] : []),
+            ...(selected.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []),
+            ...(selected.size > 0 && all.length > 0 ? [{ label: "⚡ Tự động gộp tất cả", onClick: () => !busy && autoGom() }] : []),
+          ]}
+        />
 
         {sanSang === null ? (
           <Spinner />

@@ -3,6 +3,7 @@ import { api, errorMessage } from "../../lib/api";
 import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
+import { ThanhViec } from "../../components/ThanhViec";
 import {
   BO_PHAN, MUC_TUOI, datLuatKpi, demAd, demCa, demKho, demNv, luatKpi, mienKey, moCaAd, mocTxt, quaTxt, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
   type BanChot, type Dem, type DongThang, type MetaBanChot,
@@ -204,12 +205,13 @@ export function BaoCaoKpiThangScreen() {
                 </option>
               ))}
             </Select>
-            <Btn variant="primary" size="sm" onClick={() => chay(false)} disabled={!!dang}>
-              {dang === "tai" ? (meta ? "Đang tải…" : "Đang tính…") : "⬇ Tải báo cáo Excel"}
-            </Btn>
-            <Btn size="sm" onClick={() => chay(true)} disabled={!!dang || !meta} title={meta ? "Tính lại theo mốc chốt hiện tại, ghi đè bản cũ" : "Chưa có bản chốt"}>
-              {dang === "tinh" ? "Đang tính lại…" : "↻ Tính lại"}
-            </Btn>
+            {/* v1.207: Tai / Tinh lai (tac dong) -> thanh viec day co dinh */}
+            <ThanhViec
+              buoc={`BC KPIs tháng ${thangLabel(thang)}`}
+              moTa={dang === "tai" ? (meta ? "Đang tải…" : "Đang tính…") : dang === "tinh" ? "Đang tính lại…" : meta ? "Có bản chốt — tải ngay, hoặc Tính lại theo mốc hiện tại" : "Chưa có bản chốt — bấm Tải để tính lần đầu"}
+              chinh={{ label: "⬇ Tải báo cáo Excel", onClick: () => chay(false), tat: !!dang }}
+              phu={meta ? [{ label: "↻ Tính lại", onClick: () => !dang && chay(true), title: "Tính lại theo mốc chốt hiện tại, ghi đè bản cũ" }] : []}
+            />
           </div>
         }
       >

@@ -44,7 +44,7 @@ import { PhieuGuiDetailModal } from "../ktv/PhieuGuiDetailModal";
 import type { AppUser, DonCha, DonVi, GhiChuLog, LogRow } from "../../lib/types";
 import { UserName } from "../../hooks/useUserNames";
 import { ThongTinBhKv } from "./ThongTinBh";
-import { Kv, SectionTitle, Section, SummaryBox, CopyBtn, DETAIL_MAX_W } from "../../ui/DetailParts";
+import { Kv, SectionTitle, Section, SummaryBox, CopyBtn, DETAIL_MAX_W, useMoChiTiet, NutXemChiTiet } from "../../ui/DetailParts";
 
 interface PhieuGuiTomTat {
   id: string;
@@ -143,6 +143,8 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   const toast = useToast();
   const [curId, setCurId] = useState(unitId);
   const [data, setData] = useState<DetailResponse | null>(null);
+  // v1.207: popup chi tiet mac dinh chi hien luong ngang + tom tat + canh bao; "▾ Xem chi tiết" xo cac muc + nhat ky (may nho lua chon).
+  const [moCt, doiMoCt] = useMoChiTiet();
   const { nameOf: lkName, phanLoaiOf, soThangOf } = useLkName();
   const [sub, setSub] = useState<SubModal>(null);
   const [quick, setQuick] = useState<QuickKey>(null);
@@ -344,7 +346,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
       <span className="inline-flex flex-wrap items-center gap-x-1">
         <UserName email={ktvEmail} />
         {ktv_info?.sdt && (
-          <a href={`tel:${ktv_info.sdt}`} className="text-[var(--link)] hover:underline">
+          <a href={`tel:${ktv_info.sdt}`} className="text-[var(--link)] font-semibold">
             · {ktv_info.sdt}
           </a>
         )}
@@ -439,10 +441,11 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
             {buocNay && !buocNay.ket_thuc && buocNay.giai_trinh !== "khong" && quaGio > 0 && (
               <Btn size="sm" variant="secondary" onClick={() => setGiaiTrinh(true)}>📝 Giải trình</Btn>
             )}
+            <NutXemChiTiet mo={moCt} onClick={doiMoCt} className="ml-auto" />
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_440px]">
+        <div className={`grid gap-4 ${moCt ? "lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_440px]" : ""}`}>
           <div className="space-y-3 min-w-0">
             {/* Tom tat san pham & loi */}
             <SummaryBox>
@@ -462,7 +465,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
                 <span>Thực tế gửi về: <b className="text-[var(--ink-body)]">{lkName(lkB)}</b>{!u.ma_lk_nhan && <span className="text-[var(--ink-faint)]"> (theo KTV)</span>}</span>
                 <span>Đổi mới: <b className="text-[var(--ink-body)]">{lkC ? lkName(lkC) : "—"}</b></span>
                 {canSuaLk && (
-                  <button type="button" className="text-[var(--link)] font-semibold hover:underline" onClick={() => setSuaLk(true)}>
+                  <button type="button" className="text-[var(--link)] font-semibold" onClick={() => setSuaLk(true)}>
                     ✎ Sửa linh kiện
                   </button>
                 )}
@@ -508,6 +511,8 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
               <p className="rounded-lg bg-[var(--red-100)] text-[var(--red-700)] text-xs font-bold px-3 py-2">⚠ Kho báo sự cố khi tiếp nhận thùng {pg.id}: {pg.su_co_ly_do || "—"}</p>
             )}
 
+            {moCt && (
+            <>
             {/* Lien ket - xem nhanh tai cho */}
             <Section title="🔗 Liên kết">
               <div className="flex flex-wrap gap-1.5">
@@ -743,10 +748,13 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
                 </div>
               </Section>
             )}
+            </>
+            )}
           </div>
 
-          {/* Nhat ky gop + trao doi: cot phai (desktop), xuong duoi (mobile) */}
-          <aside className="min-w-0 lg:border-l lg:border-[var(--line)] lg:pl-4 flex flex-col">
+          {/* Nhat ky gop + trao doi: cot phai (desktop), xuong duoi (mobile) - v1.207: trong phan "Xem chi tiết" */}
+          {moCt && (
+          <aside className="min-w-0 flex flex-col lg:rounded-2xl lg:bg-white lg:p-4 lg:shadow-card lg:self-start">
             <SectionTitle className="mb-1.5">🕘 Nhật ký & trao đổi</SectionTitle>
             <LogTimeline
               className="lg:max-h-[calc(95vh-260px)]"
@@ -779,6 +787,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
               }
             />
           </aside>
+          )}
         </div>
       </Modal>
 

@@ -118,7 +118,7 @@ export function DoiTacCard() {
               <tr key={d.id} className={`border-t border-[var(--line)] ${d.bat_tat ? "" : "opacity-50"}`}>
                 <td className="max-w-[260px] truncate">
                   {d.ten}
-                  <button type="button" onClick={() => doiTen(d)} className="ml-1 text-xs text-[var(--link)] hover:underline">
+                  <button type="button" onClick={() => doiTen(d)} className="ml-1 text-xs text-[var(--link)] font-semibold">
                     ✎
                   </button>
                 </td>
@@ -182,7 +182,7 @@ export function DoiTacTraXacBtn({ email, ids, onDone }: { email: string; ids: nu
           setChon(ids);
           setMo(true);
         }}
-        className="text-xs text-[var(--link)] hover:underline max-w-[220px] truncate"
+        className="text-xs text-[var(--link)] max-w-[220px] truncate font-semibold"
         title={ten.join(", ") || "Chưa gán đối tác — vai trò Trả xác chưa thấy xác nào"}
       >
         {ids.length ? `♻️ ${ten.length ? ten.join(", ") : `${ids.length} đối tác`}` : <Badge tone="amber">♻️ Chưa gán đối tác</Badge>}

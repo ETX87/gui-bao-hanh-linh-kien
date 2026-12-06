@@ -252,7 +252,7 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
     {tab === "thung" && (
     <Card className="p-3">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">📦 {hoMode ? "Phiếu bảo hành tôi đã tạo hộ" : isSelfKtv ? "Thùng của tôi" : "Phiếu gửi hàng của tôi"} ({total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">📦 {hoMode ? "Phiếu bảo hành tôi đã tạo hộ" : isSelfKtv ? "Thùng của tôi" : "Phiếu gửi hàng của tôi"} ({total})</h3>
         {/* v1.206: tao thung / phieu moi -> thanh viec day co dinh */}
         <ThanhViec
           buoc={isSelfKtv ? "Gửi hàng · Thùng của tôi" : hoMode ? "Tạo hộ phiếu bảo hành" : "Phiếu gửi hàng"}

@@ -3,6 +3,27 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 06/12/2026 — v1.207: Rà soát toàn bộ ~100 màn hình → chuyển hoàn toàn sang giao diện skill Apple
+
+- Yêu cầu (nguyên văn): "rà soát lại 100 màn hình giao diện => chuyển đổi hoàn toàn sang giao diện skill apple".
+- Kiểm kê: 97 file màn + 29 component dùng chung; đếm mẫu kiểu cũ còn sót (khung viền xám, tiêu đề thẻ cũ, link gạch chân, nút tác động trong trang, ô lọc chọn 1).
+- Đã làm (chỉ đổi vỏ / chỗ đặt nút, không đổi API / logic):
+  - **Bộ lọc chọn nhiều**: ô lọc theo dữ liệu (KTV, linh kiện, người, trạng thái…) ở mọi thanh lọc đổi sang ô tick chọn nhiều (`ui/ChonNhieuLoc.tsx`: tìm không dấu, Chọn tất cả /
+    Bỏ chọn, viền xanh + × khi đang lọc, tóm tắt "A +2"); gửi "a,b" — đã thử trên local 41/41 khoá lọc của 17 danh sách: số dòng "A,B" = A + B. Ô khoảng thời gian / mốc tồn / cảnh báo
+    (danh sách cố định, backend nhận 1 giá trị) giữ chọn 1. Xoá `AdminFilterBar.tsx`, `LocSelect` (không màn nào dùng).
+  - **Thanh việc đáy** thêm cho: Chờ tạo phiếu trả (Tạo phiếu (n) / Tự động gộp / Chọn tất cả đang lọc), Danh sách phiếu trả (Kho đánh dấu in cả trang), Kho tiếp nhận ("📷 Quét mã thùng"
+    thành nút chính), Danh sách KTV, BC KPIs tháng (Tải / Tính lại), Điểm nghẽn, Báo cáo BO (Tính lại), Trả xác (Import BBBG / Import kết quả).
+  - **Popup chi tiết**: thùng (Tạo → Gửi xe → Kho nhận → Admin nhận nội bộ / Đã huỷ) và phiếu trả (Tạo → Gửi KT → KT duyệt → Kho in → Kho gửi → KTV nhận, khiếu nại / thất bại đỏ) có
+    luồng ngang + "▾ Xem chi tiết"; chi tiết đơn: mặc định luồng + tóm tắt + cảnh báo, "▾ Xem chi tiết" xổ các mục + nhật ký. Máy nhớ lựa chọn mở / thu. Ô nhập thao tác luôn hiện.
+  - Khối dựng popup (`DetailParts`): mục = thẻ trắng bo 16 bóng mềm trên nền xám, nhãn VIẾT HOA, chip viên thuốc, cảnh báo khối nền nhạt; ô xem "Danh sách / Theo KTV / …" = segmented
+    control iOS; phân trang « ‹ › »; hộp chọn kính mờ; ảnh bo 14.
+  - Thay chữ class hàng loạt (`scripts/chuyen_mau_apple.py`): 27 tiêu đề thẻ, 20 link bỏ gạch chân. CSS chung: khung / ô con viền xám → nền xám không viền; khung cảnh báo viền màu →
+    khối nền nhạt; ô nhập / nút tự chế viền → kiểu Apple; tab viên thuốc cũ → tab chọn nền đen.
+  - Thanh trên không bao giờ tràn (ô công cụ co lại + cuộn trong); bỏ nút "⚙ Bộ lọc nhanh" trùng với ≡ BỘ LỌC.
+- Kiểm thử: typecheck + build; rà tự động 57 màn / tab (16 menu + mọi tab giai đoạn) ở **1440px** (0 lỗi console, không màn nào 2 thanh việc, không khung viền cũ > 40px; sửa tràn
+  ngang 4 tab Trả xác) và **390px** (57/57: không tràn ngang, thanh đáy bottom = innerHeight); xem trực quan popup thùng, phiếu trả, chi tiết đơn.
+- Còn lại: chưa so ảnh tự động với demo; ảnh hướng dẫn cũ cần chụp lại; trang Cài đặt giữ nút "Lưu" theo từng mục (mỗi mục 1 nhóm cấu hình độc lập).
+
 ## 06/12/2026 — v1.206: Chuyển 100% giao diện sang phong cách Apple / khung 3 cột (skill giao-dien-apple + khung-giao-dien-3t)
 
 - Yêu cầu (nguyên văn): "phân tích skill apple hiện có => lập kế hoạch chuyển đổi giao diện hiện tại sang. yêu cầu giữa 100% các chức năng hiện có. (thao tác, tính năng duyệt hàng loạt...)"

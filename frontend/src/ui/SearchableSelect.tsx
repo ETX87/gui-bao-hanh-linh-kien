@@ -144,7 +144,7 @@ export function SearchableSelect({
         <div
           ref={popRef}
           style={{ position: "fixed", left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxH }}
-          className="z-[200] flex flex-col rounded-lg border border-[var(--line)] bg-white shadow-pop overflow-hidden"
+          className="z-[200] flex flex-col rounded-[14px] bg-white/[.97] backdrop-blur-xl shadow-[0_0_0_.5px_rgba(0,0,0,.12),0_18px_44px_rgba(0,0,0,.18)] overflow-hidden"
         >
           <input
             ref={inputRef}
@@ -155,7 +155,7 @@ export function SearchableSelect({
             }}
             onKeyDown={onKeyDown}
             placeholder="Gõ để tìm (không dấu cũng được)…"
-            className="w-full px-3 py-2.5 text-base lg:py-2 lg:text-sm border-b border-[var(--line)] bg-[var(--field-bg)] focus:bg-white focus:outline-none"
+            className="w-full px-3 py-2.5 text-base lg:py-2 lg:text-sm border-b border-[var(--line)] bg-[rgba(118,118,128,.08)] focus:bg-white focus:outline-none"
           />
           <div className="flex-1 min-h-0 overflow-y-auto">
             {allowEmpty && (

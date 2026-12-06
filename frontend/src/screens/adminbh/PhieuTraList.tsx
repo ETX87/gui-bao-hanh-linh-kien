@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FilterBar, FilterSelect, useListFilters, withQuery, type FilterDef } from "../../ui/FilterBar";
+import { FilterBar, useListFilters, withQuery, type FilterDef } from "../../ui/FilterBar";
 import { phieuTraDefs } from "../shared/phieuTraFilters";
 import { MienBadge } from "../../ui/MienBadge";
 import { StatusBadge } from "../../ui/StatusBadge";
@@ -15,6 +15,7 @@ import { fmtDate } from "../../lib/format";
 import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
 import type { AppUser, PhieuTra } from "../../lib/types";
 import { nguoiNhanLabel } from "./ReturnUnitTable";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Danh sach phieu tra co bo loc + tim (server) - dung chung cho man "Tao & quan ly phieu tra" (phieu
 // Admin con dang lam) va man rieng "Phieu da gui ke toan" (20/10/2026: "tách riêng danh sách các phiếu
@@ -108,7 +109,7 @@ export function PhieuTraListCard({ user, title, tabs, reloadKey, onChanged, extr
   return (
     <Card className="p-3">
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
           {title} ({total})
         </h3>
         {tabs.length > 1 && <div className="flex flex-wrap gap-1">
@@ -123,10 +124,14 @@ export function PhieuTraListCard({ user, title, tabs, reloadKey, onChanged, extr
             </button>
           ))}
         </div>}
+        {/* v1.207: danh dau in ca trang (Kho) -> thanh viec day co dinh */}
         {khoIn !== undefined && laKho && list.length > 0 && (
-          <Btn size="sm" className="ml-auto" variant={khoIn ? "ghost" : "success"} disabled={busyIn} onClick={() => doiIn(list.map((r) => r.id), !khoIn)}>
-            {khoIn ? `↩ Chuyển ${list.length} phiếu đang hiển thị về chờ in` : `🖨 Đánh dấu đã in ${list.length} phiếu đang hiển thị`}
-          </Btn>
+          <ThanhViec
+            buoc={khoIn ? "Kho đã in — chờ gửi" : "Phiếu trả chờ Kho in"}
+            vaiTro="Kho"
+            moTa={`${list.length} phiếu đang hiển thị · bấm "Đã in" / "Chưa in" ở từng dòng hoặc làm cả trang`}
+            chinh={{ label: khoIn ? `↩ Chuyển ${list.length} phiếu về chờ in` : `🖨 Đánh dấu đã in ${list.length} phiếu`, onClick: () => doiIn(list.map((r) => r.id), !khoIn), tat: busyIn }}
+          />
         )}
       </div>
       <FilterBar f={flt} defs={DEFS} placeholder="Tìm mã phiếu, mã ĐH, MISA, vận đơn, KTV, mã đơn, case, linh kiện…" />
@@ -145,23 +150,5 @@ export function PhieuTraListCard({ user, title, tabs, reloadKey, onChanged, extr
         />
       )}
     </Card>
-  );
-}
-
-// 21/10/2026: >5 lua chon -> tu dung o chon co tim kiem (FilterSelect).
-export function LocSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
-  const real = options.filter((o) => o.value !== "");
-  if (real.length > 5) return <FilterSelect label={label} value={value} onChange={onChange} options={real} />;
-  return (
-    <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-1.5 min-w-0 [&>*:last-child]:flex-1 [&>*:last-child]:min-w-0">
-      <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-soft)] whitespace-nowrap">{label}</span>
-      <Select value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </Select>
-    </div>
   );
 }

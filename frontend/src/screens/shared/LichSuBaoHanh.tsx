@@ -96,7 +96,7 @@ function LichSuList({ data, onOpenUnit }: { data: LichSuResp; onOpenUnit?: (id: 
               {ci?.link_crm && (
                 <>
                   {" · "}
-                  <a href={ci.link_crm} target="_blank" rel="noreferrer" className="text-[var(--link)] underline">
+                  <a href={ci.link_crm} target="_blank" rel="noreferrer" className="text-[var(--link)] font-semibold">
                     CRM ↗
                   </a>
                 </>

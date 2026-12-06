@@ -11,6 +11,7 @@ import { Pagination } from "../../ui/Pagination";
 import { Modal } from "../../ui/Modal";
 import { SearchableSelect } from "../../ui/SearchableSelect";
 import type { KtvLienHe } from "../../lib/types";
+import { ThanhViec } from "../../components/ThanhViec";
 
 const VAI_TRO_OPTIONS = ["KTV", "CTV", "Tram", "Ve tinh"];
 
@@ -59,11 +60,9 @@ export function QtriKtvScreen() {
   return (
     <Card className="p-3">
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">📇 Danh sách KTV / CTV / Trạm ({total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">📇 Danh sách KTV / CTV / Trạm ({total})</h3>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <Btn variant="primary" onClick={() => setAddOpen(true)}>
-            + Khai báo KTV
-          </Btn>
+          <ThanhViec buoc="Danh sách KTV / CTV / Trạm" vaiTro="Quản trị" moTa="Khai báo KTV, mã KTV, khu vực, liên hệ · bấm 1 dòng để sửa" chinh={{ label: "+ Khai báo KTV", onClick: () => setAddOpen(true) }} />
         </div>
       </div>
       <FilterBar f={flt} defs={KTV_DEFS} placeholder="Tìm theo tên / email / SĐT / mã / khu vực…" />

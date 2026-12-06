@@ -240,6 +240,8 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   đồng thời xổ "tìm nhanh": mở theo mã (`/tra-cuu/mo-theo-id`, quyền do route chi tiết kiểm), đơn khớp (chỉ vai trò xem toàn bộ: `/tra-cuu/don-vi?q=`), Lịch sử Serial / Case (`/lich-su?q=`).
   `?q=` trên URL điền sẵn ô tìm của mọi danh sách (`useListFilters`).
 - ≡ BỘ LỌC mở các ô lọc nhanh của bảng chính (tấm trượt). Thao tác hàng loạt giữ nguyên luật cũ: có tick = dòng đã chọn; nút "cả trang / mọi đơn chờ" chỉ ở chỗ bản cũ đã có.
+- v1.207: ô lọc theo dữ liệu ở mọi thanh lọc / Bộ lọc nhanh = **chọn nhiều** (`ui/ChonNhieuLoc.tsx`, gửi "a,b" → backend `eqFilters` IN); ô khoảng thời gian, mốc tồn, cảnh báo giữ chọn 1.
+  Popup chi tiết đơn / thùng / phiếu trả: luồng ngang + "▾ Xem chi tiết" (`DetailParts.useMoChiTiet`, máy nhớ lựa chọn); thùng / phiếu trả: thu gọn chỉ ẩn cột nhật ký / trao đổi / ảnh.
 - Nguồn màu / thành phần: `frontend/src/gd/demo.css` (chép từ skill, đổi màu bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css`; token `styles/tokens.css`.
 
 ## 9. Tài liệu liên quan

@@ -40,6 +40,7 @@ export default {
       },
       // v1.206 giao dien Apple: bo tron lon (o nhap 10, o con 16, the 20)
       borderRadius: {
+        md: "8px",
         lg: "10px",
         xl: "16px",
         "2xl": "20px",

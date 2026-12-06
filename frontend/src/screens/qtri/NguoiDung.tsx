@@ -153,7 +153,7 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
   return (
     <Card className="p-3">
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">👥 Người dùng ({total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">👥 Người dùng ({total})</h3>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
           <Input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Tìm theo email / tên…" className="sm:!w-56" />
 
@@ -272,7 +272,7 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
                     <td className="">
                       <span className="font-medium text-[var(--ink)]">{u.ten_ktv || u.ten || "—"}</span>
                       {!u.ten_ktv && (
-                        <button type="button" onClick={() => suaTen(u)} className="ml-1 text-xs text-[var(--link)] hover:underline" title="Khai báo tên hiển thị">
+                        <button type="button" onClick={() => suaTen(u)} className="ml-1 text-xs text-[var(--link)] font-semibold" title="Khai báo tên hiển thị">
                           ✎ tên
                         </button>
                       )}

@@ -20,6 +20,7 @@ import { CameraScanModal } from "./CameraScanModal";
 import { GhiChuLogModal } from "../shared/GhiChuLogModal";
 import type { PhieuGui } from "../../lib/types";
 import { UserName, displayName } from "../../hooks/useUserNames";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Man "Diem tiep nhan kho" - tiep nhan o muc THUNG (khong mo kiem tung linh kien), port dung
 // khoXacNhanTiepNhan()/submitSuCo(). Quet camera (jsQR that, port lai o "QA vong 2" - da bo o Giai
@@ -93,8 +94,14 @@ export function KhoTiepNhanScreen({ only }: { only?: KhoPhan } = {}) {
       {only !== "gan_day" && <FilterBar f={flt} defs={DEFS} placeholder="Tìm mã thùng, vận đơn, nhà xe, KTV, mã case, tên khách, linh kiện bên trong…" />}
       {hien("cho_nhan") && <Card className="p-3">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">📥 Chờ tiếp nhận ({pendingTotal})</h3>
-          <Btn onClick={() => setScanOpen(true)}>📷 Quét bằng camera</Btn>
+          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">📥 Chờ tiếp nhận ({pendingTotal})</h3>
+          {/* v1.207: quet ma thung (viec chinh cua Kho) -> thanh viec day co dinh; xac nhan / bao su co tung thung giu tren dong */}
+          <ThanhViec
+            buoc="Thùng chờ Kho tiếp nhận"
+            vaiTro="Kho"
+            moTa={`${pendingTotal} thùng đang gửi về — quét mã thùng hoặc bấm "Xác nhận tiếp nhận" ở từng thùng`}
+            chinh={{ label: "📷 Quét mã thùng", onClick: () => setScanOpen(true) }}
+          />
         </div>
         <div className="mb-2">
           <ThungTonBar tt="da_gui" value={flt.values.ton || ""} onChange={(v) => flt.set("ton", v)} reloadKey={pendingTotal} onOpen={(id) => setViewFor(pending.find((x) => x.id === id) || ({ id, trang_thai: "da_gui" } as PhieuGui))} />
@@ -145,7 +152,7 @@ export function KhoTiepNhanScreen({ only }: { only?: KhoPhan } = {}) {
 
       {hien("ban_giao") && (banGiao.total > 0 || only === "ban_giao") && (
         <Card className="p-3 border-l-4 border-l-[var(--blue-500)]">
-          <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-2 truncate">
+          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-2 truncate">
             🤝 Chờ bàn giao cho Admin bảo hành ({banGiao.total})
             <span className="ml-2 hidden md:inline text-xs font-normal text-[var(--ink-soft)]">Kho đã nhận, Admin BH chưa bấm "Xác nhận đã nhận" — mang thùng sang và nhắc. Giờ tính từ lúc Kho nhận.</span>
           </h3>
@@ -170,7 +177,7 @@ export function KhoTiepNhanScreen({ only }: { only?: KhoPhan } = {}) {
       )}
 
       {hien("gan_day") && <Card className="p-3">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-2">Đã tiếp nhận gần đây</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-2">Đã tiếp nhận gần đây</h3>
         {recent.length === 0 ? (
           <EmptyState text="Chưa tiếp nhận thùng nào." />
         ) : (

@@ -178,7 +178,7 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
 
       <Card className="p-3">
         <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-          <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">🗂️ Đơn bảo hành cần xử lý ({donChaTotal + donViUnits})</h3>
+          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">🗂️ Đơn bảo hành cần xử lý ({donChaTotal + donViUnits})</h3>
           <div className="flex flex-wrap items-center gap-2">
             <DonViewToggle value={mode} onChange={setMode} />
             {/* v1.206 (skill khung-giao-dien-3t): moi thao tac hang loat cua man -> thanh viec day co dinh. Co tick = thao tac tren

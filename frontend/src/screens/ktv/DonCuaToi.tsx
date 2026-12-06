@@ -102,7 +102,7 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
         <div className="flex-1">
           <Input type="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="🔍 Tìm khách, serial, case, linh kiện, mã đơn…" />
         </div>
-        <button className="focus-ring shrink-0 text-xs font-semibold text-[var(--link)] hover:underline" onClick={() => nav("/lich-su")} title="Tra lịch sử bảo hành theo Serial / ID case">
+        <button className="focus-ring shrink-0 text-xs font-semibold text-[var(--link)]" onClick={() => nav("/lich-su")} title="Tra lịch sử bảo hành theo Serial / ID case">
           🔁 Lịch sử
         </button>
       </div>

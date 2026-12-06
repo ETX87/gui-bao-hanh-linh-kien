@@ -19,6 +19,8 @@ import { UnitDetailModal } from "./UnitDetailModal";
 import { DetailGrid, SummaryBox, Section, KvGrid, Kv, Chip, Banner, Thumbs, SectionTitle, DETAIL_MAX_W } from "../../ui/DetailParts";
 import type { AppUser, LogRow, PhieuTra } from "../../lib/types";
 import { UserName, displayName } from "../../hooks/useUserNames";
+import { LuongNgang, lanDauVao } from "../../ui/LuongNgang";
+import { TRANG_THAI_PHIEU_TRA_LABELS } from "../../lib/constants";
 
 interface DetailResponse {
   phieu_tra: PhieuTra;
@@ -369,6 +371,35 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
         }
       >
         <DetailGrid
+          luong={(() => {
+            // v1.207 luong quy trinh ngang cua phieu tra: Tao phieu -> Gui KT -> KT duyet -> Kho in -> Kho gui -> KTV nhan (khieu nai / that bai = moc do).
+            const TT = ["nhap", "cho_ke_toan_duyet", "da_duyet_ke_toan", "da_gui", "ktv_da_nhan"];
+            const tt = t.trang_thai;
+            const i = tt === "khieu_nai_van_chuyen" || tt === "gui_that_bai" ? 3 : tt === "ket_thuc_khong_gui" ? 2 : Math.max(0, TT.indexOf(tt));
+            const kt = lanDauVao(data.logs, "da_duyet_ke_toan");
+            const gui = lanDauVao(data.logs, "da_gui");
+            const nhan = lanDauVao(data.logs, "ktv_da_nhan");
+            const loiCuoi = tt === "khieu_nai_van_chuyen" || tt === "gui_that_bai";
+            return (
+              <LuongNgang
+                ketThuc={["ktv_da_nhan", "gui_that_bai", "ket_thuc_khong_gui"].includes(tt)}
+                moc={[
+                  { label: "Tạo phiếu", at: t.created_at, nguoiText: t.nguoi_tao, done: true },
+                  { label: "Gửi Kế toán", at: lanDauVao(data.logs, "cho_ke_toan_duyet").at, done: i >= 1 },
+                  { label: "KT duyệt", at: kt.at, nguoiText: kt.nguoi, done: i >= 2 },
+                  { label: "Kho in", at: t.kho_in_luc, done: !!t.kho_in_luc || i >= 3, skip: tt === "ket_thuc_khong_gui" },
+                  { label: "Kho gửi", at: gui.at, nguoiText: gui.nguoi, done: i >= 3, skip: tt === "ket_thuc_khong_gui" },
+                  { label: "KTV nhận", at: nhan.at, nguoiText: nhan.nguoi, done: tt === "ktv_da_nhan", red: loiCuoi, skip: tt === "ket_thuc_khong_gui", phu: tt === "khieu_nai_van_chuyen" ? "KTV báo không nhận" : tt === "gui_that_bai" ? "gửi thất bại" : undefined },
+                ]}
+              />
+            );
+          })()}
+          dangCho={
+            <span>
+              <span className="text-[var(--ink-faint)]">Trạng thái: </span>
+              <b>{TRANG_THAI_PHIEU_TRA_LABELS[t.trang_thai] || t.trang_thai}</b>
+            </span>
+          }
           side={
             <>
               <div>

@@ -42,7 +42,7 @@ export function QtriKhuVucScreen() {
   return (
     <Card className="p-3">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">🗺️ Giám sát khu vực ({rows.length})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">🗺️ Giám sát khu vực ({rows.length})</h3>
       </div>
       <p className="text-xs text-[var(--ink-soft)] mb-2">
         Danh sách Khu vực lấy từ mã khu vực đã có sẵn trên từng KTV (đồng bộ từ hệ Đặt mua linh kiện). Gán 1 hoặc nhiều "Giám sát phụ trách" cho 1 Khu vực để các tài khoản đó (vai trò{" "}
@@ -172,7 +172,7 @@ function GanGsModal({ khuVuc, onClose, onDone }: { khuVuc: KhuVucQuanSat; onClos
                       ) : idx > 0 ? (
                         <button
                           type="button"
-                          className="text-[11px] text-[var(--link)] hover:underline whitespace-nowrap"
+                          className="text-[11px] text-[var(--link)] whitespace-nowrap font-semibold"
                           onClick={(ev) => {
                             ev.preventDefault();
                             lamChinh(e);

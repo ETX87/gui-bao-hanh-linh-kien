@@ -44,7 +44,7 @@ export function ThungDangGuiCard({ onDone, reloadKey, alwaysOpen }: { onDone: ()
     <Card className="px-3 py-2">
       <button type="button" className="flex items-center gap-2 text-left w-full" onClick={() => setOpen((o) => !o)}>
         <span className="text-xs">{open ? "▾" : "▸"}</span>
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">🚚 Thùng đang gửi về Kho ({total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">🚚 Thùng đang gửi về Kho ({total})</h3>
         <span className="text-xs text-[var(--ink-soft)] hidden md:inline">— hàng đã về tay Admin (KTV giao trực tiếp) thì bấm "Nhận hộ Kho" để bỏ qua bước Kho</span>
       </button>
       {open && (

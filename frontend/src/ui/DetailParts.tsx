@@ -7,22 +7,43 @@ import { useState, type ReactNode } from "react";
 
 export const DETAIL_MAX_W = "detail-95"; // 95% x 95% man hinh desktop (xem ui/Modal.tsx)
 
-export function DetailGrid({ children, side }: { children: ReactNode; side: ReactNode }) {
+// v1.207: `luong` (luong quy trinh ngang) -> the dau popup + nut "▾ Xem chi tiết"; thu gon = an cot phu (nhat ky, trao doi, anh) - phan
+// thong tin chinh (co o nhap / nut thao tac) luon hien. Khong truyen `luong` = giu nhu cu (man tu lo phan xo, vd thung tra xac).
+export function DetailGrid({ children, side, luong, dangCho }: { children: ReactNode; side: ReactNode; luong?: ReactNode; dangCho?: ReactNode }) {
+  const [mo, doi] = useMoChiTiet();
+  if (luong)
+    return (
+      <div className="space-y-3">
+        <section className="rounded-2xl bg-white shadow-card px-4 py-3">
+          {luong}
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--ink-body)]">
+            {dangCho}
+            <NutXemChiTiet mo={mo} onClick={doi} className="ml-auto" />
+          </div>
+        </section>
+        <div className={`grid gap-4 ${mo ? "lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_440px]" : ""}`}>
+          <div className="space-y-3 min-w-0">{children}</div>
+          {mo && <aside className="min-w-0 space-y-4 lg:rounded-2xl lg:bg-white lg:p-4 lg:shadow-card lg:self-start lg:sticky lg:top-0">{side}</aside>}
+        </div>
+      </div>
+    );
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_440px]">
       <div className="space-y-3 min-w-0">{children}</div>
-      <aside className="min-w-0 space-y-4 lg:border-l lg:border-[var(--line)] lg:pl-4">{side}</aside>
+      {/* v1.207 giao dien Apple: cot nhat ky la the trang rieng (demo .jr), khong ke vach */}
+      <aside className="min-w-0 space-y-4 lg:rounded-2xl lg:bg-white lg:p-4 lg:shadow-card lg:self-start lg:sticky lg:top-0">{side}</aside>
     </div>
   );
 }
 
 export function SummaryBox({ children }: { children: ReactNode }) {
-  return <section className="rounded-xl bg-[var(--surface-2)] px-3.5 py-3 space-y-2">{children}</section>;
+  return <section className="rounded-2xl bg-white shadow-card px-4 py-3.5 space-y-2">{children}</section>;
 }
 
 export function Section({ title, right, tone = "accent", children }: { title: ReactNode; right?: ReactNode; tone?: "accent" | "red"; children: ReactNode }) {
   return (
-    <section className={`rounded-xl border px-3 py-2.5 ${tone === "red" ? "border-[var(--red-100)]" : "border-[var(--line)]"}`}>
+    // v1.207 giao dien Apple: moi muc = the trang bo 16 bong mem (khong vien); muc canh bao do = nen do nhat.
+    <section className={`rounded-xl px-4 py-3 ${tone === "red" ? "bg-[var(--red-50)]" : "bg-white shadow-card"}`}>
       <div className="flex items-center gap-2 mb-1.5">
         <SectionTitle tone={tone}>{title}</SectionTitle>
         {right && <div className="ml-auto flex items-center gap-2 shrink-0">{right}</div>}
@@ -33,7 +54,7 @@ export function Section({ title, right, tone = "accent", children }: { title: Re
 }
 
 export function SectionTitle({ children, tone = "accent", className = "" }: { children: ReactNode; tone?: "accent" | "red"; className?: string }) {
-  return <p className={`text-xs font-bold uppercase tracking-wide ${className} ${tone === "red" ? "text-[var(--red-700)]" : "text-[var(--accent-ink)]"}`}>{children}</p>;
+  return <p className={`text-[12px] font-bold uppercase tracking-[.07em] ${className} ${tone === "red" ? "text-[var(--red-700)]" : "text-[var(--accent-ink)]"}`}>{children}</p>;
 }
 
 export function KvGrid({ children }: { children: ReactNode }) {
@@ -43,15 +64,15 @@ export function KvGrid({ children }: { children: ReactNode }) {
 export function Kv({ k, v, wide }: { k: string; v: ReactNode; wide?: boolean }) {
   return (
     <div className={`min-w-0 ${wide ? "col-span-full" : ""}`}>
-      <dt className="text-[11px] text-[var(--ink-faint)]">{k}</dt>
-      <dd className="text-[13px] text-[var(--ink)] break-words">{v ?? "—"}</dd>
+      <dt className="text-[11px] font-semibold uppercase tracking-[.06em] text-[var(--ink-faint)]">{k}</dt>
+      <dd className="text-[13.5px] font-medium text-[var(--ink)] break-words">{v ?? "—"}</dd>
     </div>
   );
 }
 
 export function Chip({ icon, children, title }: { icon: string; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className="inline-flex max-w-full items-center gap-1 rounded-md bg-white px-2 py-0.5 text-xs text-[var(--ink-body)] ring-1 ring-[var(--line)]">
+    <span title={title} className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/[.05] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-body)]">
       <span>{icon}</span>
       <span className="truncate">{children}</span>
     </span>
@@ -60,7 +81,7 @@ export function Chip({ icon, children, title }: { icon: string; children: ReactN
 
 export function Banner({ tone, children }: { tone: "red" | "amber" | "blue" | "green"; children: ReactNode }) {
   const cls = tone === "red" ? "bg-[var(--red-100)] text-[var(--red-700)]" : tone === "green" ? "bg-[var(--green-100)] text-[var(--green-700)]" : tone === "amber" ? "bg-[var(--amber-100)] text-[var(--amber-800)]" : "bg-[var(--blue-100)] text-[var(--blue-700)]";
-  return <div className={`rounded-lg px-3 py-2 text-xs font-semibold ${cls}`}>{children}</div>;
+  return <div className={`rounded-xl px-3.5 py-2.5 text-[13px] font-medium ${cls}`}>{children}</div>;
 }
 
 export function Thumbs({ urls }: { urls: { key: string; url: string; title?: string }[] }) {
@@ -68,7 +89,7 @@ export function Thumbs({ urls }: { urls: { key: string; url: string; title?: str
     <div className="flex flex-wrap gap-2">
       {urls.map((a) => (
         <a key={a.key} href={a.url} target="_blank" rel="noreferrer">
-          <img src={a.url} title={a.title} className="w-20 h-20 object-cover rounded-lg border border-[var(--line)] hover:opacity-85" />
+          <img src={a.url} title={a.title} className="w-[92px] h-[92px] object-cover rounded-[14px] shadow-card hover:opacity-85" />
         </a>
       ))}
     </div>
@@ -90,9 +111,40 @@ export function CopyBtn({ text, title = "Sao chép" }: { text: string | null | u
           setTimeout(() => setOk(false), 1200);
         });
       }}
-      className="focus-ring inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] text-[var(--ink-faint)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
+      className="focus-ring inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] text-[var(--ink-faint)] hover:bg-black/[.06] hover:text-[var(--accent-ink)]"
     >
       {ok ? "✓" : "⧉"}
+    </button>
+  );
+}
+
+// v1.207 (luat chu he thong 07/11/2026 "UI chi tiet: luong quy trinh ngang + nut xo chi tiet" + skill giao-dien-apple): popup chi tiet mac dinh
+// chi hien luong ngang + thong tin chinh + canh bao; "▾ Xem chi tiết" xo toan bo phan con lai (cac muc, nhat ky). Nut thao tac chinh van o chan popup.
+// May nho lua chon (nguoi da mo 1 lan thi lan sau mo san) - dung chung cho moi popup chi tiet.
+const CT_KEY = "ct-mo";
+export function useMoChiTiet(): [boolean, () => void] {
+  const [mo, setMo] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(CT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const doi = () =>
+    setMo((v) => {
+      try {
+        localStorage.setItem(CT_KEY, v ? "0" : "1");
+      } catch {
+        /* bo qua */
+      }
+      return !v;
+    });
+  return [mo, doi];
+}
+export function NutXemChiTiet({ mo, onClick, className = "" }: { mo: boolean; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-expanded={mo} className={`focus-ring inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-soft)] ${className}`}>
+      {mo ? "▴ Thu gọn" : "▾ Xem chi tiết"}
     </button>
   );
 }

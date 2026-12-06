@@ -121,7 +121,7 @@ export function CaseSnapshotPanel({ caseId, canSync, soThangBh }: { caseId: stri
           <div className="mt-1 flex items-center gap-3 text-[11px] text-[var(--ink-faint)]">
             <span>Bằng chứng lưu lúc {syncedAt ? fmtDate(syncedAt) : "—"}</span>
             {phuCo.length > 0 && (
-              <button className="font-semibold text-[var(--link)] hover:underline" onClick={() => setMore((x) => !x)}>
+              <button className="font-semibold text-[var(--link)]" onClick={() => setMore((x) => !x)}>
                 {more ? "Thu gọn" : `Xem thêm ${phuCo.length} trường`}
               </button>
             )}

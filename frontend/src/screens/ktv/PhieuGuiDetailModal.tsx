@@ -29,6 +29,7 @@ import { StageBadge } from "./KtvCards";
 import { moPhieuThung, taiPdfPhieuThung } from "../../lib/inPhieuThung";
 import { TuChoiInfo } from "../shared/TuChoiThung";
 import { KhoTuChoiBanner } from "../kho/KhoTuChoiThungModal";
+import { LuongNgang, lanDauVao } from "../../ui/LuongNgang";
 
 const HINH_THUC_OPTIONS = HINH_THUC_GUI_OPTIONS;
 
@@ -506,7 +507,7 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
                 </select>
               </label>
               {(nhomTheo || sapTheo) && (
-                <button type="button" className="font-semibold text-[var(--link)] hover:underline" onClick={() => { doiNhom(""); doiSap(""); }}>
+                <button type="button" className="font-semibold text-[var(--link)]" onClick={() => { doiNhom(""); doiSap(""); }}>
                   × Bỏ nhóm / sắp xếp
                 </button>
               )}
@@ -588,9 +589,29 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
         }
       >
         <DetailGrid
+          luong={
+            // v1.207 luong quy trinh ngang cua thung (luat UI chi tiet): Tao thung -> Gui xe -> Kho nhan -> Admin nhan noi bo; huy = moc do.
+            <LuongNgang
+              ketThuc={g.trang_thai === "da_huy" || !!g.admin_tiep_nhan}
+              moc={[
+                { label: "Tạo thùng", at: g.created_at, nguoiText: g.nguoi_tao, done: true },
+                { label: "Gửi xe", at: g.ngay_gui_xe || lanDauVao(data.logs, "da_gui").at, done: g.trang_thai === "da_gui" || g.trang_thai === "da_tiep_nhan" || !!g.thoi_gian_nhan_kho },
+                { label: "Kho nhận", at: g.thoi_gian_nhan_kho, nguoiText: g.nguoi_nhan_kho, done: g.trang_thai === "da_tiep_nhan" || !!g.thoi_gian_nhan_kho, red: !!g.su_co_tiep_nhan, phu: g.su_co_tiep_nhan ? `Sự cố: ${g.su_co_ly_do || "—"}` : undefined },
+                ...(g.trang_thai === "da_huy"
+                  ? [{ label: "Đã huỷ", at: lanDauVao(data.logs, "da_huy").at, done: false, red: true, phu: "thùng đã huỷ" }]
+                  : [{ label: "Admin nhận nội bộ", at: g.admin_thoi_gian_nhan, nguoiText: g.admin_nguoi_nhan, done: !!g.admin_tiep_nhan }]),
+              ]}
+            />
+          }
+          dangCho={
+            <span>
+              <span className="text-[var(--ink-faint)]">Trạng thái: </span>
+              <b>{g.trang_thai === "nhap" ? "Thùng nháp — chờ gửi xe" : g.trang_thai === "da_gui" ? "Đang gửi về Kho — chờ Kho nhận" : g.trang_thai === "da_huy" ? "Đã huỷ" : g.admin_tiep_nhan ? "Admin đã nhận nội bộ" : "Kho đã nhận — chờ Admin nhận"}</b>
+            </span>
+          }
           side={
             <>
-              <div className="flex items-center gap-3 rounded-xl border border-[var(--line)] p-2.5">
+              <div className="flex items-center gap-3 rounded-xl bg-[var(--surface-2)] p-2.5">
                 <QrCode text={g.id} sizePx={84} />
                 <p className="text-xs text-[var(--ink-soft)]">Mã QR dán lên thùng — Kho quét để tiếp nhận nhanh.</p>
               </div>

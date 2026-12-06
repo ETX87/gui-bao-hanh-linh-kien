@@ -177,3 +177,35 @@
 .gd-p button[class*="rounded-full"][class*="bg-[var(--accent)]"][class*="border-[var(--accent)]"]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
 .gd-p button[class*="rounded-full"][class*="border-[var(--line)]"]:not([class*="bg-[var(--accent)]"]){border-color:transparent;background:rgba(0,0,0,.05)}
 .gd-p button[class*="rounded-full"][class*="border-[var(--line-strong)]"]:not([class*="bg-[var(--accent"]){border-color:transparent;background:rgba(0,0,0,.05)}
+
+/* ---------- v1.207 ra soat toan bo man: mau Tailwind cu con sot -> kieu Apple (chi vo, khong doi chuc nang) ---------- */
+/* o / khung con vien xam (rounded-lg + border-[var(--line)]) -> o con nen xam KHONG vien (Apple: phan lop bang nen, khong bang vien) */
+.gd-p [class~="border"][class*="rounded-lg"][class*="border-[var(--line)]"]:not(input):not(select):not(textarea):not(table){border-color:transparent;background-color:var(--s100)}
+.gd-p [class~="border"][class*="rounded-md"][class*="border-[var(--line)]"]:not(input):not(select):not(textarea){border-color:transparent;background-color:var(--s100)}
+/* khung canh bao / ghi chu vien mau nhat (amber / red / blue / green / brand / violet / orange -200) -> khoi nen nhat khong vien (Apple .note) */
+.gd-p [class~="border"][class*="-200)]"]:not(input):not(select):not(textarea):not(button){border-color:transparent}
+.gd-p [class~="border"][class*="-100)]"][class*="bg-[var(--"]:not(input):not(select):not(textarea):not(button){border-color:transparent}
+/* khung co vien dut (o tha file / anh) giu vien dut nhung nhat hon */
+.gd-p [class*="border-dashed"]{border-color:var(--line2)}
+/* o nhap tu che (khong qua FIELD_CLASS) con vien -> nen xam khong vien, focus vong xanh */
+.gd-p input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])[class~="border"],
+.gd-p select[class~="border"],.gd-p textarea[class~="border"]{border-color:transparent;background-color:rgba(118,118,128,.12)}
+.gd-p input[class~="border"]:focus,.gd-p select[class~="border"]:focus,.gd-p textarea[class~="border"]:focus{background-color:#fff;outline:none;box-shadow:0 0 0 3px rgba(21,128,63,.3)}
+/* nut tu che vien xam (rounded-lg/md + border-line-strong) -> nut vien thuoc nen xam mo */
+.gd-p button[class~="border"][class*="border-[var(--line-strong)]"]{border-color:transparent;background-color:rgba(0,0,0,.05);border-radius:980px}
+.gd-p button[class~="border"][class*="border-[var(--line-strong)]"]:hover{background-color:rgba(0,0,0,.08)}
+/* chu link xanh: hover nen xanh nhat vien thuoc thay gach chan */
+.gd-p button[class*="text-[var(--link)]"],.gd-p a[class*="text-[var(--link)]"]{border-radius:980px;transition:background .15s}
+.gd-p button[class*="text-[var(--link)]"]:hover,.gd-p a[class*="text-[var(--link)]"]:hover{background:var(--ocean-100)}
+/* select he thong: bo mui ten mac dinh dam, chu he thong */
+.gd-p select{font-family:inherit}
+/* tieu de muc nho trong popup chi tiet (Section) */
+.gd-p h4{letter-spacing:-.01em}
+/* popup chi tiet (95% man / full): nen xam de cac the trang noi len (demo: trang chi tiet nen #f5f5f7) */
+.ap-dlg.d95 .ap-bd,.ap-dlg.full .ap-bd{background:var(--s100)}
+/* v1.207: thanh tren KHONG BAO GIO tran - o cong cu bang co lai + cuon ngang ben trong; nut che do xem dung nhan ngan khi hep */
+.gd .top{min-width:0}
+.gd .tb-tren{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.gd .tb-tren::-webkit-scrollbar{display:none}
+.gd .top .srch,.gd .top .fbtn,.gd .top .rl{flex:none}
+@media (max-width:1700px){.gd .tb-noi .seg .sm\:inline{display:none}.gd .tb-noi .seg .sm\:hidden{display:inline}}

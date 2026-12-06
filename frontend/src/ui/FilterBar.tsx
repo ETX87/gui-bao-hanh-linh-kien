@@ -8,6 +8,7 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import { useRoute } from "../router/Router";
 import { TamTruot, useOTimBang } from "../gd/ThanhTren";
 import { useTrongPopup } from "./Modal";
+import { ChonNhieuLoc } from "./ChonNhieuLoc";
 import { setUrlKtv } from "../layout/KtvMenu";
 
 // Thanh loc dung chung cho moi bang danh sach (21/10/2026: "tất cả các giao diện có table danh sách đơn,
@@ -216,11 +217,16 @@ export function withQuery(path: string, query: string): string {
   return path + (path.includes("?") ? "&" : "?") + query;
 }
 
-export function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string }[] }) {
+// v1.207: o loc theo du lieu (khong co danh sach co dinh / khoang) -> CHON NHIEU (backend eqFilters nhan "a,b" -> IN). O khoang thoi gian,
+// moc ton / canh bao (danh sach co dinh, backend chi nhan 1 gia tri) giu chon 1 (ngoai le "che do / ky" cua luat loc chon nhieu).
+export const locChonNhieu = (d: FilterDef) => !d.static && !d.range && d.key !== "khoang";
+export function FilterSelect({ label, value, onChange, options, multi }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string }[]; multi?: boolean }) {
   return (
     <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-1.5 min-w-0 [&>*:last-child]:flex-1 [&>*:last-child]:min-w-0">
-      <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-soft)] whitespace-nowrap">{label}</span>
-      {options.length > 5 ? (
+      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[.05em] text-[var(--ink-faint)] whitespace-nowrap">{label}</span>
+      {multi ? (
+        <ChonNhieuLoc value={value} onChange={onChange} options={options} title={label} />
+      ) : options.length > 5 ? (
         <SearchableSelect options={options} value={value} onChange={onChange} placeholder="Tất cả" />
       ) : (
         <Select value={value} onChange={(e) => onChange(e.target.value)}>
@@ -256,7 +262,10 @@ export function useOptsOf(f: ListFilters) {
     if (d.static) return d.static;
     const cur = f.values[d.key];
     // Gia tri dang loc (vd ?ktv= tu menu KTV) khong co trong du lieu -> van hien dung ten thay vi "Tất cả".
-    const raw = cur && cur !== NONE && !(f.loc[d.key] || []).includes(cur) ? [...(f.loc[d.key] || []), cur] : f.loc[d.key] || [];
+    // v1.207: gia tri dang loc co the la nhieu gia tri noi dau phay -> them tung gia tri chua co trong du lieu.
+    const co = f.loc[d.key] || [];
+    const thieu = (cur || "").split(",").map((x) => x.trim()).filter((x) => x && x !== NONE && !co.includes(x));
+    const raw = thieu.length ? [...co, ...thieu] : co;
     return raw
       .map((v) => {
         if (!v) return { value: NONE, label: d.noneLabel || "(Chưa có)" };
@@ -280,7 +289,7 @@ function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsib
         d.key === "khoang" || d.range ? (
           <KhoangSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} rangeOnly={d.range} />
         ) : (
-          <FilterSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} />
+          <FilterSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} multi={locChonNhieu(d)} />
         ),
       )}
     </div>
@@ -301,7 +310,7 @@ function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsib
             )}
             {dangLoc.map((d) => (
               <span key={d.key} className="chip">
-                {d.label}: <span className="o-gon" style={{ maxWidth: 200 }}>{optsOf(d).find((o) => o.value === f.values[d.key])?.label ?? f.values[d.key]}</span>
+                {d.label}: <span className="o-gon" style={{ maxWidth: 200 }}>{f.values[d.key].split(",").map((v) => optsOf(d).find((o) => o.value === v)?.label ?? v).join(", ")}</span>
                 <button type="button" onClick={() => f.set(d.key, "")} aria-label={`Bỏ lọc ${d.label}`}>
                   ×
                 </button>
@@ -341,7 +350,7 @@ function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsib
           </button>
         )}
         {f.active > 0 && (
-          <button type="button" className="shrink-0 text-xs font-semibold text-[var(--link)] hover:underline" onClick={f.clear}>
+          <button type="button" className="shrink-0 text-xs font-semibold text-[var(--link)]" onClick={f.clear}>
             ✕ Xoá lọc ({f.active})
           </button>
         )}
@@ -352,7 +361,7 @@ function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsib
             d.key === "khoang" || d.range ? (
               <KhoangSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} rangeOnly={d.range} />
             ) : (
-              <FilterSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} />
+              <FilterSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} multi={locChonNhieu(d)} />
             )
           ))}
         </div>
@@ -373,7 +382,7 @@ export function QuickFilterGrid({ f, defs }: { f: ListFilters; defs: FilterDef[]
         d.key === "khoang" || d.range ? (
           <KhoangSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} rangeOnly={d.range} />
         ) : (
-          <FilterSelect key={d.key} label={d.label} value={(f.values[d.key] || "").includes(",") ? "" : f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} />
+          <FilterSelect key={d.key} label={d.label} value={locChonNhieu(d) || !(f.values[d.key] || "").includes(",") ? f.values[d.key] || "" : ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} multi={locChonNhieu(d)} />
         ),
       )}
     </div>

@@ -89,7 +89,7 @@ export function AdminXacNhanScreen({ user }: { user: AppUser }) {
   return (
     <Card className="p-3">
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">✔️ Chờ Admin BH xác nhận hoàn tất ({total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">✔️ Chờ Admin BH xác nhận hoàn tất ({total})</h3>
         {rows.length > 0 && (
           <label className="flex items-center gap-1 text-xs text-[var(--ink-soft)] cursor-pointer">
             <input type="checkbox" checked={allSelected} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} />

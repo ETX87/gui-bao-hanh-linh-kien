@@ -111,7 +111,7 @@ export function ImagePicker({ onChange, label = "Ảnh", compact = false }: { on
         <div className="mt-2 flex flex-wrap gap-2">
           {previews.map((u, i) => (
             <div key={u} className="relative">
-              <img src={u} alt="" className="h-14 w-14 rounded-lg object-cover ring-1 ring-[var(--line)]" />
+              <img src={u} alt="" className="h-14 w-14 rounded-[12px] object-cover shadow-card" />
               <button
                 type="button"
                 title="Bỏ ảnh này"

@@ -53,7 +53,7 @@ export function QuanLyTongQuanScreen({ hideCanhBao }: { hideCanhBao?: boolean } 
       {!hideCanhBao && <CanhBaoTonDon />}
 
       <Card className="p-3">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-2">📊 Tổng quan hệ thống — {total} đơn theo giai đoạn (cả thùng chưa về)</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-2">📊 Tổng quan hệ thống — {total} đơn theo giai đoạn (cả thùng chưa về)</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 md:gap-2.5">
           {/* 14/11/2026: gom 21 giai doan chi tiet thanh 9 nhom theo luong (NHOM_GD). */}
           {NHOM_GD.map((n) => {

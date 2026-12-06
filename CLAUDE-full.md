@@ -8146,3 +8146,25 @@ Lỗi phát hiện khi thử: tấm "Chuyển mục" điện thoại còn lớp 
 
 Kiểm thử: typecheck, build, local 16 màn (1440px, không lỗi console / tràn ngang), tick hàng loạt → thanh việc, ô tìm lọc bảng + mở chi tiết từ tìm nhanh, 390px (thanh đáy bottom = innerHeight,
 lưới icon, KTV thuần qua Chế độ test). Chưa so ảnh tự động với demo; ảnh hướng dẫn cũ cần chụp lại.
+
+
+## Rà soát ~100 màn — chuyển hoàn toàn sang giao diện skill Apple (06/12/2026) — v1.207
+
+Nguyên văn: "rà soát lại 100 màn hình giao diện => chuyển đổi hoàn toàn sang giao diện skill apple".
+
+Cách rà: đếm mẫu kiểu cũ theo file (97 màn + 29 component) → sửa component dùng chung + quy tắc CSS + thay chữ class có kiểm soát (`scripts/chuyen_mau_apple.py`) → chuyển tay các
+nút tác động còn trong trang → rà tự động trên local (dev-login) 57 màn / tab ở 1440 và 390px (script duyệt mọi menu + bấm từng tab cột 2: đếm `.dock`, tràn ngang, khung viền 1px > 40px,
+lỗi console, `dock.bottom = innerHeight`).
+
+Quyết định:
+- Lọc chọn nhiều không cần sửa backend: `lib/filters.ts eqFilters` đã tách dấu phẩy → IN. Thử 41/41 khoá `loc` của 17 danh sách (đếm A, B, "A,B" → A+B). Khoá danh sách cố định
+  (`ton`, `canh_bao`, `khoang`, ô `range`) chỉ 1 giá trị → giữ chọn 1 (`locChonNhieu(d) = !d.static && !d.range && key !== "khoang"`). `useOptsOf` thêm từng giá trị đang lọc chưa có trong dữ liệu.
+- Popup thùng / phiếu trả: phần chính chứa ô nhập thao tác (gửi xe, mã chứng từ, MISA…) nên "Xem chi tiết" chỉ thu cột phụ (nhật ký, trao đổi, QR, ảnh); chi tiết đơn thu cả các mục
+  (Liên kết, Người liên quan, Xử lý, Ảnh…) vì nút thao tác nằm ở chân popup. Lựa chọn lưu `localStorage["ct-mo"]` dùng chung.
+- Mốc luồng thùng / phiếu trả lấy từ trường thời gian sẵn có + lần đầu vào trạng thái trong nhật ký (`lanDauVao`), không thêm API.
+- Cài đặt: giữ nút "Lưu" từng mục (mỗi mục một nhóm cấu hình độc lập, gom về 1 nút đáy dễ lưu nhầm).
+- Đã xoá mã chết: `screens/adminbh/AdminFilterBar.tsx`, `LocSelect`, `components/ChonNhieu.tsx` (bản kit dùng biến màu app EO).
+
+Lỗi phát hiện khi rà: 4 tab Trả xác tràn ngang 165px ở 1440 (ô công cụ thanh trên quá dài) → `.tb-tren` co + cuộn trong, nút chế độ xem nhãn ngắn < 1700px, bỏ "⚙ Bộ lọc nhanh" trùng ≡ BỘ LỌC.
+
+Kiểm thử: typecheck, build, rà tự động 1440 (57 màn, 0 lỗi) + 390 (57/57), xem popup thùng / phiếu trả / đơn.

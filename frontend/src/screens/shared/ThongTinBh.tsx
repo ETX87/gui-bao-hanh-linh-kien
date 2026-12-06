@@ -14,7 +14,7 @@ export function ThongTinBhKv({ u, sua, onSaved }: { u: DonVi; sua: boolean; onSa
   const [mo, setMo] = useState(false);
   const ldx = u.huong_xu_ly === "sua_chua" || u.huong_xu_ly === "dich_vu_tinh_phi" ? loaiDeXuatSuaChua(u.loai_bao_hanh, u.doi_tac_karofi, u.huong_xu_ly) : null;
   const nut = sua && !u.trang_thai.startsWith("ket_thuc") ? (
-    <button type="button" className="ml-1 text-xs text-[var(--link)] hover:underline" onClick={() => setMo(true)}>
+    <button type="button" className="ml-1 text-xs text-[var(--link)] font-semibold" onClick={() => setMo(true)}>
       ✎ Sửa
     </button>
   ) : null;

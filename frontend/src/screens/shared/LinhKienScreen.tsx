@@ -93,7 +93,7 @@ export function LinhKienScreen() {
   return (
     <Card className="p-3">
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">🔩 Danh mục linh kiện ({total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">🔩 Danh mục linh kiện ({total})</h3>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
           <Btn onClick={exportXlsx} disabled={exporting} title="Tải toàn bộ danh mục (xlsx) - sửa cột Tháng BH / Phân loại rồi Import lại">
             ⬇ Tải danh sách

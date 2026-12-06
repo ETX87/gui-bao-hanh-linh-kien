@@ -60,7 +60,7 @@ export function KhachHangScreen({ canEdit }: { canEdit: boolean }) {
   return (
     <Card className="p-3">
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-[15px] font-bold text-[var(--ink)] lg:text-sm">🧾 Khách hàng / Nhà phân phối ({pg.total})</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">🧾 Khách hàng / Nhà phân phối ({pg.total})</h3>
         {canEdit && <ThanhViec buoc="Khách hàng / NPP" vaiTro="Admin BH" moTa="Danh bạ dùng khi tạo đơn thủ công · bấm 1 dòng để sửa" chinh={{ label: "＋ Thêm khách", onClick: () => setEditing("new") }} />}
       </div>
       <p className="mb-2 text-xs text-[var(--ink-soft)]">Danh bạ dùng khi Admin BH tạo đơn thủ công (Đơn bảo hành › "+ Tạo đơn thủ công" › Khách lẻ / NPP). Khách đã có đơn không xoá được, chỉ ẩn.</p>

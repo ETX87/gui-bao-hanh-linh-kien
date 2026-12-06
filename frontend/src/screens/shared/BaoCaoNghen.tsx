@@ -10,6 +10,7 @@ import { useRoute } from "../../router/Router";
 import { UnitDetailModal } from "./UnitDetailModal";
 import { PhieuTraDetailModal } from "./PhieuTraDetailModal";
 import { PhieuGuiDetailModal } from "../ktv/PhieuGuiDetailModal";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // 15/11/2026 - Bao cao "Diem nghen & trach nhiem" (backend lib/baoCaoNghen.ts). Tra loi: dang ket o buoc nao, cham do ben nao,
 // ai dang giu viec qua han, viec nao qua han chua giai trinh, xu huong 8 tuan. Moi bang: bam tieu de cot de sap xep + o tim.
@@ -217,12 +218,11 @@ export function BaoCaoNghenScreen({ user }: { user: AppUser }) {
             <Input type="date" value={tu} max={den} onChange={(e) => e.target.value && setTu(e.target.value)} className="!w-auto" />
             <label className="text-xs text-[var(--ink-soft)]">đến</label>
             <Input type="date" value={den} min={tu} max={homNay} onChange={(e) => e.target.value && setDen(e.target.value)} className="!w-auto" />
-            <Btn size="sm" onClick={() => load(true)} disabled={busy}>
-              🔄 Tính lại
-            </Btn>
             <Btn size="sm" onClick={taiExcel} disabled={!data}>
               ⬇ Tải Excel
             </Btn>
+            {/* v1.207: Tinh lai (tac dong) -> thanh viec day co dinh */}
+            <ThanhViec buoc="Điểm nghẽn & trách nhiệm" moTa={busy ? "Đang tính…" : "Số liệu theo khoảng ngày đã chọn — bấm Tính lại để lấy dữ liệu mới nhất"} chinh={{ label: "🔄 Tính lại", onClick: () => load(true), tat: busy }} />
           </div>
         }
       >

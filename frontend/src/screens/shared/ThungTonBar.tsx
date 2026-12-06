@@ -55,7 +55,7 @@ export function ThungTonBar({ tt, value, onChange, reloadKey, onOpen }: { tt: "d
       {d.lau_nhat && (
         <span className="ml-auto text-[var(--ink-body)]">
           Lâu nhất:{" "}
-          <button type="button" className="font-mono font-semibold text-[var(--link)] hover:underline" onClick={() => onOpen?.(d.lau_nhat!.id)} disabled={!onOpen}>
+          <button type="button" className="font-mono font-semibold text-[var(--link)]" onClick={() => onOpen?.(d.lau_nhat!.id)} disabled={!onOpen}>
             {d.lau_nhat.id}
           </button>{" "}
           · <UserName email={d.lau_nhat.nguoi_tao} /> · <b className="text-[var(--red-700)]">tồn {fmtTon(d.lau_nhat.moc)}</b>

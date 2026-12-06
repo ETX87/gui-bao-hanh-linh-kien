@@ -146,7 +146,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="text-base font-bold text-[var(--ink)]">📍 Đang theo dõi</h2>
           {soDang > 0 && (
-            <button className="text-xs font-semibold text-[var(--link)] hover:underline" onClick={() => nav("/ktv/tra-cuu")}>
+            <button className="text-xs font-semibold text-[var(--link)]" onClick={() => nav("/ktv/tra-cuu")}>
               Xem tất cả {soDang} đơn ›
             </button>
           )}

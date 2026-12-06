@@ -156,7 +156,7 @@ export function KtvDonCard({ don, onOpen, onBoSung, onOpenThung, onOpenTra }: { 
         <span className="min-w-0 truncate">
           {don.id} · thùng{" "}
           {onOpenThung ? (
-            <button type="button" className="font-mono font-semibold text-[var(--link)] hover:underline" title="Mở thùng chứa đơn này" onClick={onOpenThung}>
+            <button type="button" className="font-mono font-semibold text-[var(--link)]" title="Mở thùng chứa đơn này" onClick={onOpenThung}>
               📦 {don.phieu_gui_id}
             </button>
           ) : (

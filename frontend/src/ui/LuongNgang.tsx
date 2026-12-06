@@ -65,3 +65,9 @@ export function LuongNgang({ moc, tre, ketThuc }: { moc: MocLuong[]; tre?: boole
     </ol>
   );
 }
+
+// v1.207: moc tu nhat ky trang thai (lan dau vao trang thai `den`) - dung cho luong ngang popup thung / phieu tra.
+export function lanDauVao(logs: { den_trang_thai: string | null; thoi_gian: string; nguoi_thuc_hien: string }[] | undefined, den: string) {
+  const ds = (logs || []).filter((l) => l.den_trang_thai === den).sort((a, b) => a.thoi_gian.localeCompare(b.thoi_gian));
+  return ds[0] ? { at: ds[0].thoi_gian, nguoi: ds[0].nguoi_thuc_hien } : { at: null, nguoi: null };
+}

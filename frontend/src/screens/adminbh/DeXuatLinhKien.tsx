@@ -264,7 +264,7 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
   return (
     <Card className="p-3">
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">🔩 Cấp linh kiện sửa chữa</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">🔩 Cấp linh kiện sửa chữa</h3>
         {isAdmin && cnSync && cnSync.cho > 0 && (
           <span className="text-xs text-[var(--red-700,#b91c1c)]">
             ⚠ {cnSync.cho} lần cấp chưa tạo được đơn trừ công nợ / trả hàng bên app Đặt LK ·{" "}

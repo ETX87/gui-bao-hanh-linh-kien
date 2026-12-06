@@ -346,7 +346,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
   return (
     <Card className="p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <Btn size="sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
             {dl || "⬇ Tải Excel"}

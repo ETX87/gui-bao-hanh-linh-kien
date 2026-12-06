@@ -418,7 +418,7 @@ function ChoiceBody({ flt, f, onClose }: { flt: ListFilters; f: Extract<ColFilte
             />
             {kw ? `Chọn tất cả kết quả (${shown.length})` : "Chọn tất cả"}
           </label>
-          <button type="button" className="font-semibold text-[var(--link)] hover:underline" onClick={() => setSel(new Set())}>
+          <button type="button" className="font-semibold text-[var(--link)]" onClick={() => setSel(new Set())}>
             Bỏ chọn
           </button>
         </div>
@@ -518,7 +518,8 @@ export function ExcelToolbar({
     <>
       {dem}
       {extra}
-      {defs && defs.length > 0 && (
+      {/* bang chinh giu o tim thanh tren -> bo loc nhanh mo bang nut ≡ BO LOC cua thanh tren (khong lap nut) */}
+      {defs && defs.length > 0 && !giuTim && (
         <button type="button" className="btn sm" onClick={() => setQuickOpen((v) => !v)} title="Bộ lọc dạng ô chọn (trùng với lọc trên tiêu đề cột)">
           ⚙ Bộ lọc nhanh
         </button>

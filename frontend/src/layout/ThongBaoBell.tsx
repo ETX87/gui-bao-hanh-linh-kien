@@ -168,7 +168,7 @@ function ThongBaoPanel({ data, onClose, reload }: { data: TbRes | null; onClose:
                 {data.da_toi_gio ? "Hôm nay chưa có bản tổng hợp." : `Bản tổng hợp hôm nay sẽ có lúc ${data.gio_bao}:00 (trừ Chủ nhật).`}{" "}
                 <button
                   disabled={dangXem}
-                  className="font-semibold text-[var(--link)] hover:underline"
+                  className="font-semibold text-[var(--link)]"
                   onClick={async () => {
                     setDangXem(true);
                     try {

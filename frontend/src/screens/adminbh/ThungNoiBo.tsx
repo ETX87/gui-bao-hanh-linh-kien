@@ -64,7 +64,7 @@ export function ThungChoNhanNoiBoCard() {
           {(phieuGuiTotal > 5 || thungFlt.active > 0) && <FilterBar f={thungFlt} defs={THUNG_DEFS} placeholder={THUNG_PLACEHOLDER} />}
           <div className="flex flex-col md:flex-row md:items-start gap-2">
             <div className="shrink-0 flex flex-wrap items-center gap-2 md:pt-0.5">
-              <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">📥 Thùng chờ tiếp nhận nội bộ ({phieuGuiTotal})</h3>
+              <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">📥 Thùng chờ tiếp nhận nội bộ ({phieuGuiTotal})</h3>
               <label className="flex items-center gap-1 text-xs text-[var(--ink-soft)] cursor-pointer">
                 <input
                   type="checkbox"

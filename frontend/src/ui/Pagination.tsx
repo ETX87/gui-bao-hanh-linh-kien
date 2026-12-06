@@ -5,16 +5,23 @@ import { Btn } from "./primitives";
 export function Pagination({ page, pageCount, total, onChange }: { page: number; pageCount: number; total: number; onChange: (p: number) => void }) {
   if (pageCount <= 1) return null;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-sm lg:text-xs text-[var(--ink-soft)]">
+    // v1.207 giao dien Apple (demo .tpg): « ‹ Trang x / y › » nut vien thuoc, so tabular.
+    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-[13px] text-[var(--ink-soft)] tabular-nums">
       <span>
-        Trang {page + 1}/{pageCount} — {total} dòng
+        Trang <b className="text-[var(--ink)]">{page + 1}</b> / {pageCount} · {total} dòng
       </span>
       <div className="flex items-center gap-1.5">
-        <Btn onClick={() => onChange(Math.max(0, page - 1))} disabled={page <= 0} className="!py-1 !px-2.5">
+        <Btn size="sm" onClick={() => onChange(0)} disabled={page <= 0} title="Trang đầu">
+          «
+        </Btn>
+        <Btn size="sm" onClick={() => onChange(Math.max(0, page - 1))} disabled={page <= 0}>
           ‹ Trước
         </Btn>
-        <Btn onClick={() => onChange(Math.min(pageCount - 1, page + 1))} disabled={page >= pageCount - 1} className="!py-1 !px-2.5">
+        <Btn size="sm" onClick={() => onChange(Math.min(pageCount - 1, page + 1))} disabled={page >= pageCount - 1}>
           Sau ›
+        </Btn>
+        <Btn size="sm" onClick={() => onChange(pageCount - 1)} disabled={page >= pageCount - 1} title="Trang cuối">
+          »
         </Btn>
       </div>
     </div>

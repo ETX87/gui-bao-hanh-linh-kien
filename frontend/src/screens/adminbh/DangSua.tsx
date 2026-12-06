@@ -13,7 +13,6 @@ import { Pagination } from "../../ui/Pagination";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { HUONG_XU_LY_LABELS } from "../../lib/constants";
 import type { AppUser, DonVi } from "../../lib/types";
-import { LocSelect } from "./PhieuTraList";
 import { ExcelExportButton } from "../../ui/ExcelExport";
 import { donViExportCols } from "../shared/exportCols";
 
@@ -73,7 +72,7 @@ export function AdminDangSuaScreen({ user }: { user: AppUser }) {
 
   return (
     <Card className="p-3">
-      <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)] mb-2">🔧 KTV đang sửa ({total})</h3>
+      <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)] mb-2">🔧 KTV đang sửa ({total})</h3>
       {theoNv.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
           <button type="button" onClick={() => setNv("")} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${nv === "" ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "border-[var(--line)] text-[var(--ink-body)] hover:bg-[var(--surface-2)]"}`}>

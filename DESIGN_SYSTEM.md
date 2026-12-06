@@ -12,6 +12,8 @@
 - Chữ: stack hệ thống (SF / Segoe UI), thân 14px, nhãn nhỏ 11px VIẾT HOA, số `tabular-nums`.
 - Khung: cột 1 icon xanh lá (emoji icon của app + nhãn ngắn + số việc), cột 2 menu phụ (tab giai đoạn · KTV · Bước), thanh trên (tiêu đề, công cụ bảng, ô tìm, ≡ BỘ LỌC), thanh việc đáy cố định.
 - Bảng: `ui/Table.tsx` (markup demo) + `ExcelToolbar` / `FilterBar` (bảng chính đưa ô tìm + công cụ lên thanh trên). Điện thoại < 980px: thẻ `.mcard`, hàng chip lọc, hộp lọc thành tấm trượt.
+- Bộ lọc theo dữ liệu: `FilterSelect multi` / `ChonNhieuLoc` (chọn nhiều, gửi "a,b"); khoảng thời gian / mốc giữ chọn 1.
+- Popup chi tiết: `DetailGrid luong={<LuongNgang …/>} dangCho={…}` → thẻ luồng + "▾ Xem chi tiết" (`useMoChiTiet`); mục = `Section` (thẻ trắng), tóm tắt = `SummaryBox`.
 - Màn làm việc mới: bọc nội dung bình thường (khung đã có `.gd-p`), đặt tác động vào `<ThanhViec>`, tab giai đoạn dùng `TabScreen`, chi tiết = `Modal` (tự kính mờ / bottom-sheet).
 
 Bộ quy tắc giao diện của app. **Port từ `../App Khieu nai/DESIGN_SYSTEM.md`** (chốt 04/10/2026, nguyên
