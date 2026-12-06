@@ -22,6 +22,7 @@
   - Thanh trên không bao giờ tràn (ô công cụ co lại + cuộn trong); bỏ nút "⚙ Bộ lọc nhanh" trùng với ≡ BỘ LỌC.
 - Kiểm thử: typecheck + build; rà tự động 57 màn / tab (16 menu + mọi tab giai đoạn) ở **1440px** (0 lỗi console, không màn nào 2 thanh việc, không khung viền cũ > 40px; sửa tràn
   ngang 4 tab Trả xác) và **390px** (57/57: không tràn ngang, thanh đáy bottom = innerHeight); xem trực quan popup thùng, phiếu trả, chi tiết đơn.
+- Đã lên bản thật 11:07 06/12/2026 (giờ VN) · v1.207 · commit 41ce6e1 · Worker version 84dd8c00.
 - Còn lại: chưa so ảnh tự động với demo; ảnh hướng dẫn cũ cần chụp lại; trang Cài đặt giữ nút "Lưu" theo từng mục (mỗi mục 1 nhóm cấu hình độc lập).
 
 ## 06/12/2026 — v1.206: Chuyển 100% giao diện sang phong cách Apple / khung 3 cột (skill giao-dien-apple + khung-giao-dien-3t)
