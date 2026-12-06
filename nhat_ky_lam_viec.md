@@ -11,6 +11,7 @@
   (thùng, phiếu trả, đơn) khi tải lỗi đều quay vòng mãi — popup đơn có lưu lỗi nhưng không hiện.
 - Đã sửa: backend cho `nguoi_tao_ho = mình` xem chi tiết thùng; khối dùng chung `TaiLoi` ("Không tải được chi tiết" + lý do + ↻ Thử lại) gắn vào popup thùng, phiếu trả, đơn.
 - Kiểm thử: typecheck; local — vai trò KTV mở thùng tạo hộ BH-000110 / BH-000113: 403 → 200; giả lập 403 trên trình duyệt → popup hiện lỗi + Thử lại, bỏ chặn bấm Thử lại → tải được.
+- Đã lên bản thật 16:28 06/12/2026 (giờ VN) · v1.211 · commit 1c4986c · Worker version a1d288bc.
 
 ## 06/12/2026 — v1.210: Đợt D bản đánh giá giao diện — so khung với demo skill + bộ hướng dẫn sử dụng mới (KTV / Admin BH / Trả xác)
 
