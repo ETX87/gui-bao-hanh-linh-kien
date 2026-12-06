@@ -232,8 +232,8 @@ export function CanGiaiTrinh({ user, compact }: { user: AppUser; compact?: boole
   };
   return (
     <Card
-      className="border-l-4 border-l-[var(--orange-500)]"
-      title={<span>📝 Cần giải trình <span className="text-xs font-normal text-[var(--ink-soft)]">· {items.length} việc quá SLA bước</span></span>}
+      // v1.209 (V10): bo vach cam trai - so viec qua SLA la huy hieu cam tren tieu de
+      title={<span className="inline-flex items-center gap-2">📝 Cần giải trình <span className="rounded-full bg-[var(--amber-100)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--amber-700)]">{items.length} việc quá SLA bước</span></span>}
     >
       <p className="mb-2 text-xs text-[var(--ink-soft)]">
         Bước của KTV quá SLA → KTV giải trình; quá thêm {lenGs} giờ mà KTV chưa giải trình → Giám sát (TNGS) giải trình. Bước của Kho / Admin / NV / Kế toán → người giữ bước giải trình.

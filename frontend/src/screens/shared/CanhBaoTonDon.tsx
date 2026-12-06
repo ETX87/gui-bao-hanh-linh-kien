@@ -86,7 +86,8 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
 
   return (
     <Card
-      className={`p-3 ${nguyHiem.length ? "border-l-4 !border-l-[var(--red-600)]" : quaHan.length ? "border-l-4 !border-l-[var(--amber-500,#f59e0b)]" : ""}`}
+      // v1.209 (V10): bo vach mau trai (kieu cu) - muc do canh bao the hien bang huy hieu do / cam tren tieu de (skill: mau o nen nhat + chu dam)
+      className="p-3"
       title={
         <span className="flex flex-wrap items-center gap-2">
           ⚠ Cảnh báo đơn tồn
@@ -107,12 +108,13 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
         {groups.map((g) => (
           // Dien thoai (31/10/2026): chi hien giai doan dang co ton - bang day du chi tren may tinh.
           <div key={g.label} className={g.rows.some((r) => r.so_luong > 0) ? "" : "hidden md:block"}>
-            <p className="mb-1 text-xs font-bold text-[var(--ink-soft)]">
-              {g.label} <span className="font-normal text-[var(--ink-faint)]">· {g.pham_vi}</span>
+            {/* v1.209 (V10): nhan nhom kieu demo .sec (xanh VIET HOA), bang trong khung .tw */}
+            <p className="mb-1.5 mt-2 text-[12px] font-bold uppercase tracking-[.07em] text-[var(--accent-ink)]">
+              {g.label} <span className="font-medium normal-case tracking-normal text-[var(--ink-faint)]">· {g.pham_vi}</span>
             </p>
             {/* Desktop: bang gon 1 dong / giai doan; mobile: the xep doc. */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="tbl w-full text-[13px]">
+            <div className="hidden md:block tw tw-app">
+              <table className="tbl">
                 <thead>
                   <tr className="text-left text-[var(--ink-soft)]">
                     <th className="w-[38%]">Giai đoạn</th>

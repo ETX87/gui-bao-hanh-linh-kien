@@ -3,6 +3,22 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 06/12/2026 — v1.209: Đợt C bản đánh giá giao diện — gom cột 1 thành 7 nhóm + Trang chủ, bảng báo cáo, Logic, mã ID
+
+- Yêu cầu (nguyên văn): câu hỏi "Đợt C gom cột 1 thành 7 nhóm hay chỉ tự thu cột 2?" → người dùng chọn "Gom 7 nhóm".
+- Đã làm:
+  - **V5 / V6** cột 1 từ 17 mục còn **7 nhóm**: Trang chủ · KTV (Gửi hàng, Đơn của tôi, Nhận hàng) · Thùng & Đơn (Thùng hàng, Đơn bảo hành) · Linh kiện (Cấp LK, LK của tôi) ·
+    Trả về (Phiếu trả, Trả xác) · Báo cáo (Điểm nghẽn, BC BO, KPIs tháng, Lịch sử) · Quản trị (Quản trị, Logic). Số việc nhóm = tổng hàng đợi các mục con (không cộng trùng),
+    Trang chủ = tổng mọi việc. Bấm nhóm → mở mục con đầu tiên có việc. Cột 2: nhóm "MỤC" (mục con + số) → tab giai đoạn → KTV gửi đơn → Bước đang dừng; Trang chủ: cột 2 = "VIỆC CẦN LÀM"
+    (mọi mục đang có việc + số). Quyền xem từng mục giữ nguyên (`routesForUser`); đường dẫn cũ giữ nguyên. Nhóm chỉ có 1 mục hiện thẳng tên mục. Điện thoại: lưới chuyển mục giữ đủ mục,
+    hàng viên thuốc = mục con của nhóm + tab; KTV thuần giữ 4 lối tắt. Nút phụ thanh trên (vd File import Odoo) xuống hàng riêng trên điện thoại.
+  - **V10** Trang chủ: bỏ vạch màu trái của "Cảnh báo đơn tồn" / "Cần giải trình" (mức độ = huy hiệu trên tiêu đề), nhãn nhóm xanh VIẾT HOA, bảng trong khung `.tw`.
+  - **V15** bảng tự viết (báo cáo / dashboard) trên điện thoại: cột đầu dính trái khi cuộn ngang. **V16** trang Logic: chèn lớp CSS Apple vào tài liệu khi hiển thị (đầu trang thẻ trắng,
+    chữ hệ thống) — không sửa file tài liệu gốc. **V19** mã ID: chữ hệ thống đậm 650 + số tabular thay chữ đơn cách.
+- Kiểm thử: typecheck; local 1440px 16 màn (nhóm đúng được tô, mục đúng được chọn ở cột 2, không tràn, ≤ 1 thanh việc, 0 lỗi console); 390px 12 màn (không tràn, thanh đáy sát đáy);
+  KTV thuần (Chế độ test) máy tính 2 nhóm, điện thoại 4 lối tắt; xem trực quan Trang chủ, Logic, Phiếu trả điện thoại.
+- Còn lại: đợt D (V20) — so ảnh với demo + chụp lại ảnh hướng dẫn KTV / Admin / Trả xác.
+
 ## 06/12/2026 — v1.208: Sửa đợt A + B theo bản đánh giá giao diện (skill Apple)
 
 - Yêu cầu (nguyên văn): "kiểm tra giao diện từng màn hình mới => dựa theo skill đánh giá vấn đề còn chưa hợp lý => đưa ra phương án" → bản đánh giá

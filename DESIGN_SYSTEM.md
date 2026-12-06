@@ -10,7 +10,7 @@
 - Nút viên thuốc: chính = xanh lá thương hiệu `#15803F` chữ trắng (mỗi vùng 1 nút chính); thường = nền xám mờ; nguy hiểm = nền đỏ nhạt chữ đỏ. Huy hiệu nền nhạt chữ đậm.
 - Màu có nghĩa: xanh lá xong · cam đang xử lý · đỏ lỗi / quá hạn · tím giải trình · xanh `#0071e3` link.
 - Chữ: stack hệ thống (SF / Segoe UI), thân 14px, nhãn nhỏ 11px VIẾT HOA, số `tabular-nums`.
-- Khung: cột 1 icon xanh lá (emoji icon của app + nhãn ngắn + số việc), cột 2 menu phụ (tab giai đoạn · KTV · Bước), thanh trên (tiêu đề, công cụ bảng, ô tìm, ≡ BỘ LỌC), thanh việc đáy cố định.
+- Khung: cột 1 = 7 nhóm (`NHOM_MENU` trong `layout/routes.ts`; thêm màn mới → khai `nhom`), cột 2 = mục con của nhóm; cột 1 icon xanh lá (emoji icon của app + nhãn ngắn + số việc), cột 2 menu phụ (tab giai đoạn · KTV · Bước), thanh trên (tiêu đề, công cụ bảng, ô tìm, ≡ BỘ LỌC), thanh việc đáy cố định.
 - Bảng: `ui/Table.tsx` (markup demo) + `ExcelToolbar` / `FilterBar` (bảng chính đưa ô tìm + công cụ lên thanh trên). Điện thoại < 980px: thẻ `.mcard`, hàng chip lọc, hộp lọc thành tấm trượt.
 - Nút: chính (xanh đặc) chỉ ở thanh việc đáy / chân popup; thao tác trên dòng / mục = `Btn variant="tint"`.
 - Công cụ báo cáo / màn tự viết: `CongCuTren`, `GiaiThich`, `useTimTren` (đưa lên thanh trên).

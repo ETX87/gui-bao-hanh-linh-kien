@@ -32,6 +32,19 @@ function readTab(): DocKey {
   return t === "cap_lk" || t === "buoc" ? t : "tong";
 }
 
+// v1.209 (V16 - danh gia giao dien): lop CSS kieu Apple chen vao tai lieu khi hien trong app (khong sua file tai lieu goc): nen #f5f5f7, chu he thong,
+// dau trang the trang (bo nen gradient xanh dam), khoi bo goc lon bong mem.
+const APPLE_CSS = `<style>
+body{background:#f5f5f7!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif!important;color:#1d1d1f;letter-spacing:-.005em}
+header.hero{background:#fff!important;color:#1d1d1f!important;border-radius:20px;margin:12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05)}
+header.hero *{color:inherit}
+header.hero h1{letter-spacing:-.025em}
+header.hero p,header.hero small{color:#6e6e73!important}
+header.hero .tag,header.hero span[class]{background:rgba(0,0,0,.05)!important;color:#3a3a3c!important;border:0!important}
+section,.card,.box{border-radius:20px}
+h2,h3{letter-spacing:-.02em}
+</style>`;
+
 export function LogicHeThongScreen() {
   const [tab, setTab] = useState<DocKey>(readTab);
   const [html, setHtml] = useState<Record<string, string>>({});
@@ -85,7 +98,7 @@ export function LogicHeThongScreen() {
         <iframe
           key={tab}
           title="Logic hệ thống"
-          srcDoc={html[tab]}
+          srcDoc={html[tab] ? html[tab]!.replace("</head>", `${APPLE_CSS}</head>`) : html[tab]}
           sandbox="allow-same-origin"
           // Tai lieu srcdoc thua base URL cua app -> link muc luc "#bo" se dieu huong iframe sang trang app
           // (trang trang). Bat click o day (sandbox khong cho chay script ben trong) va cuon toi muc.

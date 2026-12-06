@@ -244,6 +244,8 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   Popup chi tiết đơn / thùng / phiếu trả: luồng ngang + "▾ Xem chi tiết" (`DetailParts.useMoChiTiet`, máy nhớ lựa chọn); thùng / phiếu trả: thu gọn chỉ ẩn cột nhật ký / trao đổi / ảnh.
 - v1.208: nút thao tác trên dòng / mục = `Btn variant="tint"` (nền xanh nhạt); nút xanh đặc chỉ ở thanh việc đáy + chân popup. `FilterBar total` → số dòng + Excel lên thanh trên;
   ô tìm màn tự viết → `useTimTren`; công cụ báo cáo → `CongCuTren` + `GiaiThich`. Lọc Người dùng (Duyệt / Vai trò / Miền) chọn nhiều — backend `/users` nhận "a,b" (vai trò = HOẶC).
+- v1.209: cột 1 = **7 nhóm** (`layout/routes.ts` `NHOM_MENU` / `nhomMenu`, mỗi mục khai `nhom`): Trang chủ · KTV · Thùng & Đơn · Linh kiện · Trả về · Báo cáo · Quản trị; số nhóm = `totalOf`
+  các mục con (Trang chủ = tổng mọi việc); bấm nhóm → mục con đầu có việc. Cột 2 = MỤC của nhóm (Trang chủ: VIỆC CẦN LÀM) → tab giai đoạn → KTV → Bước. Quyền xem từng mục không đổi.
 - Nguồn màu / thành phần: `frontend/src/gd/demo.css` (chép từ skill, đổi màu bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css`; token `styles/tokens.css`.
 
 ## 9. Tài liệu liên quan

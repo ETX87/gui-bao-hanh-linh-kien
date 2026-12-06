@@ -2,7 +2,7 @@
 
 > Ngày: 06/12/2026 · Bản kiểm: v1.207 (local, dữ liệu D1 local, tài khoản dev Admin hệ thống + Chế độ test KTV)
 > Yêu cầu (nguyên văn): *"kiểm tra giao diện từng màn hình mới => dựa theo skill đánh giá vấn đề còn chưa hợp lý => đưa ra phương án"*
-> Trạng thái: **Đợt A + B ĐÃ SỬA ở v1.208** (V1–V4, V7–V9, V11–V14, V17, V18). Còn đợt C (V5, V6, V10, V15, V16, V19) và D (V20) — chờ chốt câu hỏi §5.
+> Trạng thái: **Đợt A + B ĐÃ SỬA ở v1.208** (V1–V4, V7–V9, V11–V14, V17, V18). Đợt C ĐÃ SỬA ở v1.209 (người dùng chọn "Gom 7 nhóm"; V5, V6, V10, V15, V16, V19). Còn đợt D (V20).
 
 ## 1. Cách kiểm
 

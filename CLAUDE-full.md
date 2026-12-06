@@ -8190,3 +8190,21 @@ Quyết định:
 
 Kiểm thử: typecheck; local đo V1 / V3 0 lỗi; rà 1440 (50 màn) + 390 (56 màn) không tràn / không 2 thanh việc / 0 lỗi console; API `/users` chọn nhiều đúng tổng.
 Chưa làm: đợt C (V5 V6 V10 V15 V16 V19), đợt D (V20).
+
+
+## Đợt C — gom cột 1 thành 7 nhóm (06/12/2026) — v1.209
+
+Nguyên văn: hỏi "Đợt C gom cột 1 thành 7 nhóm hay chỉ tự thu cột 2?" → "Gom 7 nhóm" (PA1 của bản đánh giá V5 / V6, đúng `nav.ts` 3 cấp của kit).
+
+Đã chốt / thiết kế:
+- 7 nhóm & thứ tự: Trang chủ · KTV · Thùng & Đơn · Linh kiện · Trả về · Báo cáo (gồm Lịch sử Serial / Case) · Quản trị (gồm Logic hệ thống). Khai báo 1 nơi: `layout/routes.ts`
+  (`NHOM_MENU`, trường `nhom` trên CATALOG, `nhomMenu(items)` lọc nhóm rỗng theo quyền).
+- Nhóm chỉ còn 1 mục (theo quyền) → cột 1 hiện thẳng tên / icon mục đó, cột 2 không lặp mục. KTV thuần: nhóm Trang chủ dùng nhãn "Việc của tôi" 🔥.
+- Bấm nhóm khi đang ở mục khác → mở mục con đầu tiên có việc (không có → mục đầu). Đường dẫn từng mục không đổi (link / bookmark cũ chạy).
+- Trang chủ: cột 2 = "Việc cần làm" (mọi mục có `countOf > 0`) — thay "Bước đang dừng" trơ trọi trước đây.
+- Điện thoại: lưới chuyển mục (⊞) vẫn liệt kê mọi mục (không bắt bấm 2 lần); hàng viên thuốc cột 2 = mục con nhóm + tab.
+
+Kèm đợt C: V10 (Trang chủ bỏ vạch màu), V15 (cột đầu dính khi cuộn bảng báo cáo trên điện thoại), V16 (CSS Apple chèn vào tài liệu Logic khi hiển thị — file gốc giữ nguyên
+để dùng làm tài liệu), V19 (`.font-mono` trong khung = chữ hệ thống 650 tabular).
+
+Kiểm thử: typecheck, rà 1440 (16 màn) + 390 (12 màn), KTV thuần (Chế độ test). Còn đợt D (V20).

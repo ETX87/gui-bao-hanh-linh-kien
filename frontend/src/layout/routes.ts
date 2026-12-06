@@ -21,6 +21,8 @@ export interface RouteItem {
   short?: string;
   // Mo ta 1 dong "muc nay dung de lam gi" - hien duoi nhan khi Sidebar mo rong + tooltip.
   desc?: string;
+  // v1.209 (gom cot 1 thanh 7 nhom - danh gia giao dien V5/V6, nguoi dung chon "Gom 7 nhóm"): khoa nhom tren cot 1, muc con hien o cot 2.
+  nhom?: NhomKey;
 }
 
 // Thiet ke lai 10/10/2026 (yeu cau "thiet ke lai menu cho toi, voi moi vai tro, se dem so don con can
@@ -58,14 +60,14 @@ const G = ROLE_GROUP;
 // Đơn bảo hành / Phiếu trả / Quản trị; man tu mo dung tab viec cua vai tro. KTV giu 3 man rieng (mobile).
 // Link cu (#/kho/tiep-nhan, #/admin/phan-loai, #/ketoan/duyet...) tu chuyen tiep - xem lib/legacyRoutes.ts.
 const CATALOG: CatalogItem[] = [
-  { hash: "/home", label: "Trang chủ", short: "Trang chủ", icon: "🏠", group: "", desc: "Việc cần làm + tổng quan", show: () => true },
+  { hash: "/home", nhom: "home", label: "Trang chủ", short: "Trang chủ", icon: "🏠", group: "", desc: "Việc cần làm + tổng quan", show: () => true },
 
-  { hash: "/ktv/tao-phieu", label: "Gửi hàng bảo hành", short: "Gửi hàng", icon: "📦", group: G.ktv, desc: "Thùng nháp + đơn Odoo chờ gửi", countKeys: ["ktv_phieu_nhap", "ktv_odoo_cho_gui", "ktv_thung_tu_choi", "ktv_kho_tu_choi"], show: isKtv },
-  { hash: "/ktv/tra-cuu", label: "Đơn của tôi", short: "Đơn của tôi", icon: "📋", group: G.ktv, desc: "Mọi đơn đã gửi (cả thùng chưa về Kho) + đơn cần bổ sung", countKeys: ["ktv_cho_bo_sung"], show: isKtv },
-  { hash: "/ktv/nhan-hang", label: "Nhận hàng trả", short: "Nhận hàng", icon: "📬", group: G.ktv, desc: "Xác nhận đã nhận hàng trả về", countKeys: ["ktv_nhan_hang"], show: isKtv },
+  { hash: "/ktv/tao-phieu", nhom: "ktv", label: "Gửi hàng bảo hành", short: "Gửi hàng", icon: "📦", group: G.ktv, desc: "Thùng nháp + đơn Odoo chờ gửi", countKeys: ["ktv_phieu_nhap", "ktv_odoo_cho_gui", "ktv_thung_tu_choi", "ktv_kho_tu_choi"], show: isKtv },
+  { hash: "/ktv/tra-cuu", nhom: "ktv", label: "Đơn của tôi", short: "Đơn của tôi", icon: "📋", group: G.ktv, desc: "Mọi đơn đã gửi (cả thùng chưa về Kho) + đơn cần bổ sung", countKeys: ["ktv_cho_bo_sung"], show: isKtv },
+  { hash: "/ktv/nhan-hang", nhom: "ktv", label: "Nhận hàng trả", short: "Nhận hàng", icon: "📬", group: G.ktv, desc: "Xác nhận đã nhận hàng trả về", countKeys: ["ktv_nhan_hang"], show: isKtv },
 
   {
-    hash: "/thung",
+    hash: "/thung", nhom: "don",
     label: "Thùng hàng",
     short: "Thùng",
     icon: "🚚",
@@ -75,7 +77,7 @@ const CATALOG: CatalogItem[] = [
     show: (u) => u.la_kho || u.la_admin_bh || u.la_giam_sat || u.la_qtri,
   },
   {
-    hash: "/don",
+    hash: "/don", nhom: "don",
     label: "Đơn bảo hành",
     short: "Đơn BH",
     icon: "🗂️",
@@ -84,10 +86,10 @@ const CATALOG: CatalogItem[] = [
     countKeys: ["admin_cho_xac_nhan_sl", "admin_cho_phan_loai", "admin_cho_xac_nhan_hoan_tat", "nv_cho_chan_doan", "nv_hang_ve_cho_dx", "admin_hang_ve_cho_dx", "admin_thieu_hang_da_ve"],
     show: (u) => u.la_admin_bh || u.la_nv_sua_chua || u.la_giam_sat || u.la_view || u.la_qtri,
   },
-  { hash: "/admin/de-xuat", label: "Cấp linh kiện sửa chữa", short: "Cấp LK", icon: "🔩", group: "", desc: "Cấp linh kiện qua app Đặt linh kiện — Admin xác nhận tiêu hao, tự trừ công nợ NV", countKeys: ["admin_xn_tieu_hao", "admin_de_xuat_cho_cap", "kho_lk_cho_in", "kho_lk_da_in"], show: (u) => u.la_admin_bh || u.la_kho || u.la_qtri },
-  { hash: "/nv/linh-kien", label: "Linh kiện của tôi", short: "LK của tôi", icon: "🧰", group: "", desc: "Linh kiện được cấp: đang giữ, đã dùng, trả kho, trừ công nợ", show: (u) => u.la_nv_sua_chua || u.la_admin_bh || u.la_ke_toan || u.la_qtri },
+  { hash: "/admin/de-xuat", nhom: "lk", label: "Cấp linh kiện sửa chữa", short: "Cấp LK", icon: "🔩", group: "", desc: "Cấp linh kiện qua app Đặt linh kiện — Admin xác nhận tiêu hao, tự trừ công nợ NV", countKeys: ["admin_xn_tieu_hao", "admin_de_xuat_cho_cap", "kho_lk_cho_in", "kho_lk_da_in"], show: (u) => u.la_admin_bh || u.la_kho || u.la_qtri },
+  { hash: "/nv/linh-kien", nhom: "lk", label: "Linh kiện của tôi", short: "LK của tôi", icon: "🧰", group: "", desc: "Linh kiện được cấp: đang giữ, đã dùng, trả kho, trừ công nợ", show: (u) => u.la_nv_sua_chua || u.la_admin_bh || u.la_ke_toan || u.la_qtri },
   {
-    hash: "/phieu-tra",
+    hash: "/phieu-tra", nhom: "tra",
     label: "Phiếu trả",
     short: "Phiếu trả",
     icon: "↩️",
@@ -97,16 +99,31 @@ const CATALOG: CatalogItem[] = [
     show: (u) => u.la_admin_bh || u.la_ke_toan || u.la_kho || u.la_view || u.la_qtri,
   },
   // 13/11/2026: module tra xac linh kien cho nha may (routes/xac.ts) - Admin BH gom thung, Ke toan duyet.
-  { hash: "/tra-xac", label: "Trả xác linh kiện", short: "Trả xác", icon: "♻️", group: "", desc: "Gom xác Đổi mới vào thùng trả nhà máy → mã EO → Kế toán duyệt", countKeys: ["admin_thung_xac_tra_lai", "admin_thung_xac_chua_eo", "ketoan_thung_xac"], show: (u) => u.la_admin_bh || u.la_ke_toan || u.la_view || u.la_qtri || !!u.la_tra_xac },
-  { hash: "/lich-su", label: "Lịch sử Serial / Case", short: "Lịch sử", icon: "🔁", group: "", desc: "Tra lịch sử bảo hành theo Serial hoặc ID case", show: () => true },
-  { hash: "/bao-cao-nghen", label: "Điểm nghẽn & trách nhiệm", short: "Điểm nghẽn", icon: "🚦", group: "", desc: "Đang kẹt ở bước nào, chậm do bên nào, ai giữ việc quá hạn, việc chưa giải trình, xu hướng 8 tuần", show: (u) => u.la_admin_bh || u.la_view || u.la_giam_sat || u.la_qtri },
-  { hash: "/bao-cao-bo", label: "Báo cáo BO theo tháng", short: "Báo cáo", icon: "📊", group: "", desc: "Số ca, thời gian xử lý, tỷ lệ SLA của từng nhân viên Kho / Admin BH / NV / Kế toán", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
+  { hash: "/tra-xac", nhom: "tra", label: "Trả xác linh kiện", short: "Trả xác", icon: "♻️", group: "", desc: "Gom xác Đổi mới vào thùng trả nhà máy → mã EO → Kế toán duyệt", countKeys: ["admin_thung_xac_tra_lai", "admin_thung_xac_chua_eo", "ketoan_thung_xac"], show: (u) => u.la_admin_bh || u.la_ke_toan || u.la_view || u.la_qtri || !!u.la_tra_xac },
+  { hash: "/lich-su", nhom: "bc", label: "Lịch sử Serial / Case", short: "Lịch sử", icon: "🔁", group: "", desc: "Tra lịch sử bảo hành theo Serial hoặc ID case", show: () => true },
+  { hash: "/bao-cao-nghen", nhom: "bc", label: "Điểm nghẽn & trách nhiệm", short: "Điểm nghẽn", icon: "🚦", group: "", desc: "Đang kẹt ở bước nào, chậm do bên nào, ai giữ việc quá hạn, việc chưa giải trình, xu hướng 8 tuần", show: (u) => u.la_admin_bh || u.la_view || u.la_giam_sat || u.la_qtri },
+  { hash: "/bao-cao-bo", nhom: "bc", label: "Báo cáo BO theo tháng", short: "Báo cáo", icon: "📊", group: "", desc: "Số ca, thời gian xử lý, tỷ lệ SLA của từng nhân viên Kho / Admin BH / NV / Kế toán", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
   // 03/12/2026 (v1.198): bo menu "BC KPIs" cu (v1.158) - nguyen van "menu kpis và kpis tháng giống nhau, bỏ kpis".
   // 03/12/2026 (v1.192): BC KPIs thang - ban chot (tinh khi tai lan dau, luu lai, chi tinh lai khi bam), Excel 5 sheet.
-  { hash: "/bao-cao-kpi-thang", label: "BC KPIs tháng", short: "KPIs tháng", icon: "📅", group: "", desc: "Tải báo cáo KPIs tháng tính sẵn (bản chốt): Kho xuất + tồn tại mốc chốt, tốc độ Admin / NV / Kho, data chi tiết — Excel 5 sheet", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
-  { hash: "/logic", label: "Logic hệ thống", short: "Logic", icon: "📘", group: "", desc: "Luồng quy trình, logic tự động, lịch chạy — tài liệu cho BO", show: (u) => !isPureKtv(u) },
-  { hash: "/quan-tri", label: "Quản trị & danh mục", short: "Quản trị", icon: "⚙️", group: "", desc: "Linh kiện, người dùng, KTV, khu vực, cài đặt", show: (u) => u.la_admin_bh || u.la_qtri },
+  { hash: "/bao-cao-kpi-thang", nhom: "bc", label: "BC KPIs tháng", short: "KPIs tháng", icon: "📅", group: "", desc: "Tải báo cáo KPIs tháng tính sẵn (bản chốt): Kho xuất + tồn tại mốc chốt, tốc độ Admin / NV / Kho, data chi tiết — Excel 5 sheet", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
+  { hash: "/logic", nhom: "qt", label: "Logic hệ thống", short: "Logic", icon: "📘", group: "", desc: "Luồng quy trình, logic tự động, lịch chạy — tài liệu cho BO", show: (u) => !isPureKtv(u) },
+  { hash: "/quan-tri", nhom: "qt", label: "Quản trị & danh mục", short: "Quản trị", icon: "⚙️", group: "", desc: "Linh kiện, người dùng, KTV, khu vực, cài đặt", show: (u) => u.la_admin_bh || u.la_qtri },
 ];
+
+// v1.209: 7 nhom cot 1 (thu tu hien thi). Icon = emoji cua app; so viec nhom = tong cac hang doi cua muc con (khong cong trung).
+export type NhomKey = "home" | "ktv" | "don" | "lk" | "tra" | "bc" | "qt";
+export const NHOM_MENU: { k: NhomKey; label: string; short: string; icon: string }[] = [
+  { k: "home", label: "Trang chủ", short: "Trang chủ", icon: "🏠" },
+  { k: "ktv", label: "Kỹ thuật viên", short: "KTV", icon: "📦" },
+  { k: "don", label: "Thùng & Đơn bảo hành", short: "Thùng & Đơn", icon: "🗂️" },
+  { k: "lk", label: "Linh kiện sửa chữa", short: "Linh kiện", icon: "🔩" },
+  { k: "tra", label: "Trả hàng & trả xác", short: "Trả về", icon: "↩️" },
+  { k: "bc", label: "Báo cáo & tra cứu", short: "Báo cáo", icon: "📊" },
+  { k: "qt", label: "Quản trị", short: "Quản trị", icon: "⚙️" },
+];
+export function nhomMenu(items: RouteItem[]) {
+  return NHOM_MENU.map((g) => ({ ...g, items: items.filter((it) => (it.nhom ?? "home") === g.k) })).filter((g) => g.items.length > 0);
+}
 
 export function routesForUser(u: AppUser): RouteItem[] {
   const seen = new Set<string>();

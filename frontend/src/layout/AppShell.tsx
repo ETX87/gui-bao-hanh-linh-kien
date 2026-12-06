@@ -7,7 +7,7 @@ import { useUserNames } from "../hooks/useUserNames";
 import { useToast } from "../ui/Toast";
 import { APP_VERSION } from "../lib/version";
 import type { AppUser } from "../lib/types";
-import { routesForUser, countOf, totalOf, countBreakdown, isPureKtv, type RouteItem } from "./routes";
+import { routesForUser, countOf, totalOf, countBreakdown, isPureKtv, nhomMenu, type RouteItem } from "./routes";
 import { BuocNav } from "./BuocNav";
 import { HO_TRO, KtvMenu, showKtvMenu } from "./KtvMenu";
 import { TestModeBanner, TestModeModal, useTestMode } from "./TestMode";
@@ -115,9 +115,20 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
     else nav(it.hash);
   };
 
+  // v1.209 (danh gia giao dien V5/V6 - nguoi dung chon "Gom 7 nhóm"): cot 1 = 7 NHOM (so viec = tong hang doi cac muc con, khong cong trung;
+  // Trang chu = tong moi viec); cot 2 = muc con cua nhom dang mo (Trang chu: danh sach "Viec can lam" co so) roi toi tab giai doan / KTV / Buoc.
+  const nhoms = nhomMenu(items);
+  const nhomDang = nhoms.find((g) => g.items.some((it) => it.hash === dang?.hash)) ?? nhoms[0];
+  const demNhom = (g: (typeof nhoms)[number]) => (g.k === "home" ? grandTotal : totalOf(g.items, counts));
+  const moNhom = (g: (typeof nhoms)[number]) => {
+    if (g.items.some((it) => it.hash === dang?.hash)) return;
+    di(g.items.find((it) => demMuc(it) > 0) ?? g.items[0]);
+  };
+  const viecCanLam = items.filter((it) => it.hash !== "/home" && countOf(it, counts) > 0);
+  const mucCot2 = nhomDang?.k === "home" ? viecCanLam : nhomDang && nhomDang.items.length > 1 ? nhomDang.items : [];
   const coKtv = showKtvMenu(user) && HO_TRO.includes(path);
   const coBuoc = !pure;
-  const coC2 = !!cot2 || coKtv || coBuoc;
+  const coC2 = !!cot2 || coKtv || coBuoc || mucCot2.length > 0;
   const c2Tat = !coC2 || c2An;
   const doiC2 = () =>
     setC2An((v) => {
@@ -179,7 +190,20 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
           {/* ---------- cot 1: thanh icon xanh la ---------- */}
           <nav className="nav" aria-label="Menu chính">
             <img className="logo" src="/icon-192.png" alt="Bảo hành đổi trả 3T" title={`Bảo hành đổi trả 3T · v${APP_VERSION}`} onClick={() => nav("/home")} />
-            {items.map(mucNav)}
+            {nhoms.map((g) => {
+              const n = demNhom(g);
+              const laHome = g.k === "home" && g.items.length === 1;
+              const icon = laHome ? g.items[0].icon : g.icon;
+              const nhan = laHome ? g.items[0].short || g.items[0].label : g.items.length === 1 ? g.items[0].short || g.items[0].label : g.short;
+              const tip = g.items.length === 1 ? tipMuc(g.items[0]) : `${g.label}\n${g.items.map((it) => `• ${it.label}${demMuc(it) ? ` (${demMuc(it)})` : ""}`).join("\n")}`;
+              return (
+                <a key={g.k} role="button" className={nhomDang?.k === g.k ? "on" : ""} title={tip} onClick={() => moNhom(g)}>
+                  <span className="em" aria-hidden>{icon}</span>
+                  <span className="nl">{nhan}</span>
+                  {n > 0 && <span className="bd">{so(n)}</span>}
+                </a>
+              );
+            })}
             <div className="sp" />
             <a role="button" title={tb.chuaDoc ? `${tb.chuaDoc} bản tổng hợp chưa đọc` : "Thông báo tổng hợp"} onClick={tb.mo}>
               <span className="em" aria-hidden>🔔</span>
@@ -196,7 +220,7 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
           {/* ---------- cot 2: menu phu ---------- */}
           <aside className="side gd-p" aria-label={`Menu ${dang?.label ?? ""}`}>
             <div className="shd">
-              <b title={dang?.desc}>{dang?.label ?? "Menu"}</b>
+              <b title={dang?.desc}>{nhomDang && nhomDang.items.length > 1 ? nhomDang.label : dang?.label ?? "Menu"}</b>
               <button className="icb c2t" onClick={doiC2} title="Thu gọn cột (rộng chỗ cho bảng)">
                 «
               </button>
@@ -209,6 +233,21 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
                     <button key={it.hash} type="button" className={`it${dang?.hash === it.hash ? " on" : ""}`} onClick={() => di(it)} title={tipMuc(it)}>
                       <span className="l">{it.icon} {it.short || it.label}</span>
                       {n > 0 && <span className="n red">{n}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {mucCot2.length > 0 && (
+              <div className={`c2-nhom${pure ? " c2-nhom-ktv" : ""}`}>
+                <div className="grp">{nhomDang?.k === "home" ? "Việc cần làm" : "Mục"}</div>
+                {mucCot2.map((it) => {
+                  const n = demMuc(it);
+                  return (
+                    <button key={it.hash} type="button" className={`it${dang?.hash === it.hash ? " on" : ""}`} onClick={() => di(it)} title={tipMuc(it)}>
+                      <span className="c2-em" aria-hidden>{it.icon}</span>
+                      <span className="l">{it.label}</span>
+                      {n > 0 && <span className="n red">{so(n)}</span>}
                     </button>
                   );
                 })}
@@ -251,7 +290,7 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
                 </div>
               )}
               <div className="sp" />
-              {tren?.sau}
+              {tren?.sau && <div className="tren-sau">{tren.sau}</div>}
               <div className="tb-tren" id="tb-tren" />
               <button className="rl" onClick={taiLai} title="Tải lại dữ liệu đang xem + số việc trên menu">
                 ↻ {taiLuc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
