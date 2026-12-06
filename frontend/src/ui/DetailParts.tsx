@@ -44,9 +44,10 @@ export function Section({ title, right, tone = "accent", children }: { title: Re
   return (
     // v1.207 giao dien Apple: moi muc = the trang bo 16 bong mem (khong vien); muc canh bao do = nen do nhat.
     <section className={`rounded-xl px-4 py-3 ${tone === "red" ? "bg-[var(--red-50)]" : "bg-white shadow-card"}`}>
-      <div className="flex items-center gap-2 mb-1.5">
-        <SectionTitle tone={tone}>{title}</SectionTitle>
-        {right && <div className="ml-auto flex items-center gap-2 shrink-0">{right}</div>}
+      {/* v1.210: hang nut ben phai tu xuong dong khi hep (truoc: dien thoai ep tieu de thanh moi dong 1 chu) */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-1.5">
+        <SectionTitle tone={tone} className="min-w-0">{title}</SectionTitle>
+        {right && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{right}</div>}
       </div>
       {children}
     </section>

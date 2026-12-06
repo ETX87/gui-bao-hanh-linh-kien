@@ -324,6 +324,8 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
                 ≡<span>BỘ LỌC</span>
               </button>
             </header>
+            {/* v1.210 (skill khung-giao-dien-3t "dai mong thu 2 ngay duoi thanh tren"): cong cu loc / xem nhieu cua bao cao (CongCuTren) - an khi rong */}
+            <div className="tb-tren hang2 gd-p" id="tb-tren2" />
             <div className="scroll gd-p">{children}</div>
           </main>
         </div>

@@ -3,6 +3,24 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 06/12/2026 — v1.210: Đợt D bản đánh giá giao diện — so khung với demo skill + bộ hướng dẫn sử dụng mới (KTV / Admin BH / Trả xác)
+
+- Yêu cầu (nguyên văn): "Làm đợt D" (V20 bản đánh giá: so ảnh với demo + chụp lại ảnh hướng dẫn KTV / Admin / Trả xác).
+- So với demo (`scripts/so_khung_demo.py`, kết quả `du an sua chua bao hanh/So-sanh-demo/`): demo là app khác (EO Mua hàng, màu vàng, dữ liệu khác) nên không so điểm ảnh cả trang
+  mà đo kích thước + style 20 thành phần khung ở cả hai bên tại 1440 / 1280 / 390px + ảnh ghép demo | app. Kết quả: khung trùng 100%; còn 2 dòng lệch do trạng thái
+  (chưa tick nên thanh việc chưa có nút chính). Phát hiện khi so: app bọc bảng trong thẻ trắng ("thẻ trong thẻ") còn demo đặt bảng thẳng trên nền xám + tiêu đề xanh VIẾT HOA
+  → sửa CSS: thẻ chỉ để bọc bảng chính → trong suốt, tiêu đề kiểu `.sec`.
+- Hướng dẫn: tài liệu cũ (KTV v1.052, Admin BH, Trả xác — 91 ảnh) tả giao diện cũ cả ở lời (thanh menu dưới, nút Thoát, Tuỳ chỉnh cột…) nên viết **bộ mới v1.210** theo 6 mục
+  5W1H (luật chung), ảnh chụp tự động từ app local (`scripts/chup_huong_dan.py`: khung đỏ đánh số vẽ theo vị trí phần tử thật, email thay bằng email ví dụ, ẩn banner / nút
+  Chế độ test), dựng HTML tự chứa + PDF (`scripts/dung_huong_dan.py`): `du an sua chua bao hanh/Huong-dan-v1.210/` — KTV 11 ảnh (điện thoại), Admin BH 12 ảnh, Trả xác 8 ảnh.
+  Bản cũ giữ nguyên làm lưu trữ.
+- Lỗi giao diện phát hiện khi chụp và đã sửa: (1) tiêu đề mục popup (vd "ĐƠN TRONG THÙNG (1 ĐƠN / TỔNG 1 LK)") bị ép mỗi dòng 1 chữ trên điện thoại khi bên phải có nhiều nút →
+  `Section` cho hàng nút xuống dòng; (2) công cụ báo cáo (Gộp / Tách, Tháng, Mở hết, Excel, Giải thích) bị đẩy vào vùng cuộn ẩn của thanh trên → đưa lên **dải mỏng thứ 2 ngay dưới
+  thanh trên** (`#tb-tren2`, đúng skill); (3) ô lọc trong tấm "≡ Bộ lọc" ép 5 cột chồng chữ → 2 cột, nhãn trên ô; (4) màn "Đơn của tôi" (KTV) còn ô tìm giữa trang → lên thanh trên.
+- Ghi nhận (chưa sửa, ngoài phạm vi giao diện): ở Chế độ test "xem như vai trò KTV", danh sách thùng hiện cả thùng của KTV khác nhưng mở chi tiết bị 403 và popup quay vòng mãi
+  (không báo lỗi). Chỉ ảnh hưởng chế độ test của Admin hệ thống.
+- Kiểm thử: typecheck; so khung 3 cỡ màn; chụp 31 ảnh (0 lỗi khung); xem trực quan bộ hướng dẫn HTML.
+
 ## 06/12/2026 — v1.209: Đợt C bản đánh giá giao diện — gom cột 1 thành 7 nhóm + Trang chủ, bảng báo cáo, Logic, mã ID
 
 - Yêu cầu (nguyên văn): câu hỏi "Đợt C gom cột 1 thành 7 nhóm hay chỉ tự thu cột 2?" → người dùng chọn "Gom 7 nhóm".

@@ -8208,3 +8208,19 @@ Kèm đợt C: V10 (Trang chủ bỏ vạch màu), V15 (cột đầu dính khi c
 để dùng làm tài liệu), V19 (`.font-mono` trong khung = chữ hệ thống 650 tabular).
 
 Kiểm thử: typecheck, rà 1440 (16 màn) + 390 (12 màn), KTV thuần (Chế độ test). Còn đợt D (V20).
+
+
+## Đợt D — so khung với demo + hướng dẫn sử dụng v1.210 (06/12/2026) — v1.210
+
+Nguyên văn: "Làm đợt D".
+
+Quyết định:
+- Không so điểm ảnh cả trang với demo (demo = app EO Mua hàng: dữ liệu, màu, màn khác). So **số đo + style** 20 thành phần khung (selector có ở cả hai; demo không tiền tố `.gd`)
+  ở 1440 / 1280 / 390 + ảnh ghép — `scripts/so_khung_demo.py` → `du an sua chua bao hanh/So-sanh-demo/bao-cao.md`. Màn demo dùng: `#lk-ton` (bảng + thanh việc), `#po-ton`
+  (danh sách); demo tự mở popup "lỗi cần giải trình" → script tự đóng.
+- Hướng dẫn: viết mới (không chụp lại 1:1 91 ảnh cũ) vì lời tài liệu cũ tả giao diện cũ; 3 bộ theo 5W1H, khung đánh số vẽ bằng lớp phủ theo vị trí phần tử thật (khớp chú thích),
+  che email, ẩn banner / nút Chế độ test; KTV chụp bằng Chế độ test vai trò KTV (390×844 ×2), Admin / Trả xác 1440×900. Ảnh + HTML + PDF trong `Huong-dan-v1.210/`.
+  Dựng lại: `python scripts/chup_huong_dan.py [ktv|admin|xac]` rồi `python scripts/dung_huong_dan.py`.
+- Sửa kèm: thẻ bọc bảng trong suốt (`:has(> .tw)`), `#tb-tren2` cho `CongCuTren`, `Section` hàng nút xuống dòng, ô lọc tấm Bộ lọc 2 cột, ô tìm "Đơn của tôi" lên thanh trên.
+
+Ghi nhận mở: Chế độ test vai trò KTV — danh sách thùng gồm cả thùng KTV khác, mở chi tiết 403 → popup quay vòng không báo lỗi (`PhieuGuiDetailModal` không xử lý lỗi tải).

@@ -239,3 +239,20 @@
 /* nut phu cua thanh tren (vd "File import Odoo"): may tinh nam cung hang; dien thoai xuong hang rieng cuoi thanh tren (khong day nut 🔍 ≡ xuong dong) */
 .gd .top .tren-sau{display:flex;align-items:center;gap:6px;flex:none}
 @media (max-width:979px){.gd .top .tren-sau{order:6;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 4px 6px}}
+
+/* ---------- v1.210 dot D (so anh voi demo): bang danh sach dat THANG tren nen xam nhu demo (khong "the trong the") ----------
+   The (Card) chi de boc bang chinh cua trang (con truc tiep la .tw) -> trong suot, khong bong / dem; tieu de the -> kieu demo .sec (xanh VIET HOA 12.5px).
+   Chi ap trong vung noi dung trang (khong ap trong popup). */
+.gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .tw){background:transparent;box-shadow:none;padding-left:0;padding-right:0;padding-top:4px}
+.gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .tw) > div:first-child h3{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ocean-600)}
+.gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .tw) > div:first-child h3 *{letter-spacing:normal;text-transform:none}
+@media (max-width:979px){.gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .mcards){background:transparent;box-shadow:none;padding-left:0;padding-right:0}}
+/* v1.210 dai mong thu 2 duoi thanh tren (cong cu bao cao) - cung nen kinh mo + vien voi thanh tren, an khi rong, an tren dien thoai */
+.gd .tb-tren.hang2{padding:6px 22px 7px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(0,0,0,.07);position:relative;z-index:4;flex:none;overflow:visible}
+.gd .tb-tren.hang2 .tb-noi{flex-wrap:wrap}
+.gd .tb-tren.hang2 .tb-noi .sec{display:block;max-width:none}
+/* v1.210: o loc trong tam truot "≡ Bo loc" (rong 560px) - xep 2 cot, nhan tren o (truoc: luoi 4-5 cot cua trang rong bi ep chong chu) */
+.gd .rsheet .fbar>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 14px}
+.gd .rsheet .fbar>.grid>div{flex-direction:column!important;align-items:stretch!important;gap:4px}
+@media (max-width:979px){.gd .rsheet .fbar>.grid{grid-template-columns:1fr!important}}

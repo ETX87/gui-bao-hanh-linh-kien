@@ -1,14 +1,22 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { TamTruot, useChiemTb, useMayTinh } from "../gd/ThanhTren";
+import { TamTruot, useMayTinh } from "../gd/ThanhTren";
 
 /**
  * v1.208 (V9 - danh gia giao dien 06/12/2026): cong cu LOC / XEM cua man khong dung bang chung (bao cao: chon thang, khoang ngay, Gop / Tach, Mo het, Excel)
  * -> dua len o #tb-tren cua thanh tren (may tinh >= 980px). Dien thoai: hien tai cho (hang nut cuon). Skill khung-giao-dien-3t "tim / loc / xem o TREN".
  */
 export function CongCuTren({ children }: { children: ReactNode }) {
-  const id = useId();
-  const tb = useChiemTb(id, useMayTinh());
+  // v1.210: dua len DAI MONG THU 2 ngay duoi thanh tren (#tb-tren2) - bao cao nhieu cong cu khong chen o tim / BO LOC va khong bi an trong vung cuon
+  const may = useMayTinh();
+  const [, ve] = useState(0);
+  useEffect(() => {
+    if (may && !document.getElementById("tb-tren2")) {
+      const t = setTimeout(() => ve((x) => x + 1), 50);
+      return () => clearTimeout(t);
+    }
+  }, [may]);
+  const tb = may ? document.getElementById("tb-tren2") : null;
   if (tb) return createPortal(<div className="tb-noi gd-p">{children}</div>, tb);
   return <div className="flex flex-wrap items-center gap-2 mb-2">{children}</div>;
 }

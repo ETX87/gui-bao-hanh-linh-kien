@@ -10,6 +10,7 @@ import { PhieuGuiDetailModal } from "./PhieuGuiDetailModal";
 import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import type { AppUser, DonVi } from "../../lib/types";
+import { useTimTren } from "../../ui/TimTren";
 
 // 30/10/2026 (ra soat UX mobile KTV, de xuat 2): "Đơn của tôi" thay man "Tiến độ" cu - 1 the / don cha,
 // GOM CA don trong thung nhap va thung dang tren xe (truoc day chi hien don Admin da tach nen don vua
@@ -21,6 +22,8 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
   const { refresh } = useWorkload();
   const [nhom, setNhom] = useState<"dang" | "xong" | "huy">("dang");
   const [qInput, setQInput] = useState("");
+  // v1.210: o tim len thanh tren cua khung (dien thoai: nut 🔍) - skill "tim / loc o TREN"
+  const timTren = useTimTren(qInput, setQInput, "Tìm khách, serial, case, linh kiện, mã đơn…");
   const [q, setQ] = useState("");
   useEffect(() => {
     const t = setTimeout(() => setQ(qInput.trim()), 400);
@@ -100,7 +103,7 @@ export function KtvDonCuaToiScreen({ user }: { user: AppUser }) {
       )}
       <div className="flex items-center gap-2">
         <div className="flex-1">
-          <Input type="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="🔍 Tìm khách, serial, case, linh kiện, mã đơn…" />
+          {!timTren && <Input type="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="🔍 Tìm khách, serial, case, linh kiện, mã đơn…" />}
         </div>
         <button className="focus-ring shrink-0 text-xs font-semibold text-[var(--link)]" onClick={() => nav("/lich-su")} title="Tra lịch sử bảo hành theo Serial / ID case">
           🔁 Lịch sử

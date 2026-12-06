@@ -12,6 +12,8 @@
 - Chữ: stack hệ thống (SF / Segoe UI), thân 14px, nhãn nhỏ 11px VIẾT HOA, số `tabular-nums`.
 - Khung: cột 1 = 7 nhóm (`NHOM_MENU` trong `layout/routes.ts`; thêm màn mới → khai `nhom`), cột 2 = mục con của nhóm; cột 1 icon xanh lá (emoji icon của app + nhãn ngắn + số việc), cột 2 menu phụ (tab giai đoạn · KTV · Bước), thanh trên (tiêu đề, công cụ bảng, ô tìm, ≡ BỘ LỌC), thanh việc đáy cố định.
 - Bảng: `ui/Table.tsx` (markup demo) + `ExcelToolbar` / `FilterBar` (bảng chính đưa ô tìm + công cụ lên thanh trên). Điện thoại < 980px: thẻ `.mcard`, hàng chip lọc, hộp lọc thành tấm trượt.
+- Bảng chính: đặt thẳng trên nền xám, tiêu đề thẻ bọc bảng = chữ xanh VIẾT HOA (demo `.sec`). Công cụ báo cáo nhiều → `CongCuTren` (dải `#tb-tren2` dưới thanh trên).
+- So khung với demo: `python scripts/so_khung_demo.py`; ảnh hướng dẫn: `scripts/chup_huong_dan.py` + `scripts/dung_huong_dan.py`.
 - Nút: chính (xanh đặc) chỉ ở thanh việc đáy / chân popup; thao tác trên dòng / mục = `Btn variant="tint"`.
 - Công cụ báo cáo / màn tự viết: `CongCuTren`, `GiaiThich`, `useTimTren` (đưa lên thanh trên).
 - Bộ lọc theo dữ liệu: `FilterSelect multi` / `ChonNhieuLoc` (chọn nhiều, gửi "a,b"); khoảng thời gian / mốc giữ chọn 1.
