@@ -25,6 +25,7 @@
     **V14** thanh việc nhận nhãn ngắn trên điện thoại (`chinh.ngan`): Phân loại (n), Xác nhận SL (n), Hoàn tất (n), Tạo phiếu (n), Tạo thùng (n)…
 - Kiểm thử: typecheck BE + FE; local: đo lại V1 / V3 trên 5 màn (0 sai); rà 1440px 50 màn / tab (không tràn, không 2 thanh việc; còn 2 ô tìm bảng phụ dashboard — giữ);
   rà 390px 56 màn / tab (không tràn, thanh đáy sát đáy, 0 lỗi console); xem trực quan Kho tiếp nhận, Chờ phân loại, Báo cáo BO, popup phiếu trả (điện thoại).
+- Đã lên bản thật 11:47 06/12/2026 (giờ VN) · v1.208 · commit a3f68cd · Worker version 96d6ccfc.
 - Còn lại (đợt C / D, cần chốt): gom menu cột 1 / cột 2 trống (V5, V6), Trang chủ thẻ Tổng hợp (V10), bảng báo cáo trên điện thoại (V15), trang Logic (V16), mã ID chữ đơn cách (V19),
   so ảnh demo + chụp lại hướng dẫn (V20).
 
