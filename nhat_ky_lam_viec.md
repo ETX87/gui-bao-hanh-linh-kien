@@ -17,6 +17,7 @@
     chữ hệ thống) — không sửa file tài liệu gốc. **V19** mã ID: chữ hệ thống đậm 650 + số tabular thay chữ đơn cách.
 - Kiểm thử: typecheck; local 1440px 16 màn (nhóm đúng được tô, mục đúng được chọn ở cột 2, không tràn, ≤ 1 thanh việc, 0 lỗi console); 390px 12 màn (không tràn, thanh đáy sát đáy);
   KTV thuần (Chế độ test) máy tính 2 nhóm, điện thoại 4 lối tắt; xem trực quan Trang chủ, Logic, Phiếu trả điện thoại.
+- Đã lên bản thật 15:34 06/12/2026 (giờ VN) · v1.209 · commit 8134d39 · Worker version 6b9c3a6d.
 - Còn lại: đợt D (V20) — so ảnh với demo + chụp lại ảnh hướng dẫn KTV / Admin / Trả xác.
 
 ## 06/12/2026 — v1.208: Sửa đợt A + B theo bản đánh giá giao diện (skill Apple)
