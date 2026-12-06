@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRoute } from "../router/Router";
+import { normalizeVi } from "../lib/normalizeVi";
 import { useBuoc } from "../lib/buoc";
 import { useWorkload } from "../hooks/useWorkload";
 import { useUserNames } from "../hooks/useUserNames";
@@ -92,6 +93,17 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
 
   const dang = items.find((it) => it.hash === path) ?? items.find((it) => it.hash !== "/home" && path.startsWith(it.hash + "/"));
   const tieuDe = tren?.tieuDe ?? dang?.label ?? "Bảo hành đổi trả 3T";
+  // v1.208 (V13): dien thoai - tieu de the DAU TIEN cua trang trung ten man (thanh ung dung + thanh dinh da hien ten) -> danh dau .td-trung (CSS an < 980px).
+  // So sanh khong dau, bo emoji / so dem trong ngoac. Chi danh dau, khong doi noi dung.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const chuan = (x: string) => normalizeVi(x.replace(/\([^)]*\)/g, "").replace(/[^\p{L}\p{N} ]/gu, " ")).replace(/\s+/g, " ").trim();
+      const td = chuan(tieuDe);
+      const h = document.querySelector(".gd .scroll h3");
+      if (h && td && chuan(h.textContent || "").startsWith(td)) h.classList.add("td-trung");
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [path, qs, tieuDe]);
   const demMuc = (it: RouteItem) => (it.hash === "/home" ? grandTotal : countOf(it, counts));
   const tipMuc = (it: RouteItem) => {
     const n = demMuc(it);

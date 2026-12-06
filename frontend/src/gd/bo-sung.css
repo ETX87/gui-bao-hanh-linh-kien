@@ -15,7 +15,7 @@
 .gd-p .btn.danger{background:var(--coral-100);color:var(--coral-600)}
 .gd-p .btn.ghost{background:transparent;color:var(--brand-dk)}
 .gd-p .btn:disabled{opacity:.45;cursor:not-allowed}
-.gd button,.gd input,.gd select,.gd textarea{letter-spacing:normal}
+:where(.gd) :is(button,input,select,textarea){letter-spacing:normal}
 .rsheet .ft{flex-wrap:wrap}
 /* tim nhanh toan he thong: danh sach ket qua xo duoi o tim tren thanh tren */
 .gd .srch .tn-ds{position:absolute;right:0;top:calc(100% + 6px);width:440px;max-height:min(70vh,560px);overflow:auto;z-index:70;background:#fff;border-radius:14px;
@@ -209,3 +209,13 @@
 .gd .tb-tren::-webkit-scrollbar{display:none}
 .gd .top .srch,.gd .top .fbtn,.gd .top .rl{flex:none}
 @media (max-width:1700px){.gd .tb-noi .seg .sm\:inline{display:none}.gd .tb-noi .seg .sm\:hidden{display:inline}}
+
+/* ---------- v1.208 dot A + B (danh gia giao dien 06/12/2026) ---------- */
+/* V11: ranh chon kieu segmented tu viet (role=tablist + nen surface-2) cung mau nen trang -> ranh xam iOS rgba(118,118,128,.12) cho nhin thay */
+.gd-p [role=tablist][class*="bg-[var(--surface-2)]"]{background:rgba(118,118,128,.12)}
+/* V18: chu nho nhat 11px trong vung noi dung (chu 10.5px trong huy hieu / so dem giu) */
+/* V14: nhan nut chinh thanh viec - may tinh nhan day du, dien thoai nhan ngan */
+.gd .dock .tv-ngan{display:none}
+@media (max-width:979px){.gd .dock .tv-dai{display:none}.gd .dock .tv-ngan{display:inline}}
+/* V13: dien thoai - tieu de the dau trang trung ten man (thanh ung dung + thanh dinh da hien) -> an, giu so dem o dong "x / y dong" */
+@media (max-width:979px){.gd-p .td-trung{display:none!important}}

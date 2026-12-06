@@ -12,7 +12,7 @@ import { useTrongPopup } from "../ui/Modal";
 export interface ViecPhu { label: ReactNode; onClick: () => void; nguyHiem?: boolean; title?: string }
 export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXanh }: {
   buoc: ReactNode; vaiTro?: ReactNode; moTa?: ReactNode;
-  chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null;
+  chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean; ngan?: ReactNode } | null;
   phu?: ViecPhu[];
   /** so thao tac phu hien thang tren may tinh (con lai vao ⋯) - demo 3 */
   hienPhu?: number;
@@ -25,7 +25,7 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
 }
 
 /** v1.206 (app Bao hanh 3T): man dung chung mo ben trong popup -> thao tac hien thanh hang nut trong noi dung (thanh day bi popup che). */
-function ThanhViecTrongPopup({ buoc, moTa, chinh, phu = [] }: { buoc: ReactNode; moTa?: ReactNode; chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null; phu?: ViecPhu[] }) {
+function ThanhViecTrongPopup({ buoc, moTa, chinh, phu = [] }: { buoc: ReactNode; moTa?: ReactNode; chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean; ngan?: ReactNode } | null; phu?: ViecPhu[] }) {
   if (!chinh && !phu.length) return null;
   return (
     <div className="dock-in" role="region" aria-label="Việc cần làm">
@@ -38,7 +38,7 @@ function ThanhViecTrongPopup({ buoc, moTa, chinh, phu = [] }: { buoc: ReactNode;
 
 function ThanhViecDay({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXanh }: {
   buoc: ReactNode; vaiTro?: ReactNode; moTa?: ReactNode;
-  chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null;
+  chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean; ngan?: ReactNode } | null;
   phu?: ViecPhu[]; hienPhu?: number; buocXanh?: boolean;
 }) {
   useDangKyDock();
@@ -50,7 +50,19 @@ function ThanhViecDay({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXa
         <div className="drow"><span className={`stepp${buocXanh ? " blue" : ""}`}>{buoc}</span>{vaiTro && <span className="role">{vaiTro}</span>}</div>
         {moTa && <span className="msg">{moTa}</span>}
       </div>
-      {chinh && <button className="btn pri sm" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>{chinh.label}</button>}
+      {/* v1.208 (V14): dien thoai dung nhan ngan (chinh.ngan) de dong "Buoc · ten" khong bi cat */}
+      {chinh && (
+        <button className="btn pri sm" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>
+          {chinh.ngan ? (
+            <>
+              <span className="tv-dai">{chinh.label}</span>
+              <span className="tv-ngan">{chinh.ngan}</span>
+            </>
+          ) : (
+            chinh.label
+          )}
+        </button>
+      )}
       <div className="sp" />
       <div className="dact">
         {phu.slice(0, hienPhu).map((x, i) => <button key={i} className={`btn sm${x.nguyHiem ? " warn-o" : ""}`} title={x.title} onClick={x.onClick}>{x.label}</button>)}

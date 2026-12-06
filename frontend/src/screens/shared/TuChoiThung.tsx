@@ -163,7 +163,7 @@ export function ThungTuChoiList({ user, tt, compact }: { user: AppUser; tt: "dan
   };
   const nut = (g: PhieuGui) => (
     <div className="flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
-      {g.tu_choi_tt === "cho_kho" && isKho && <Btn variant="primary" size="sm" onClick={() => setPhanHoi({ g, vaiTro: "kho" })}>Kho phản hồi</Btn>}
+      {g.tu_choi_tt === "cho_kho" && isKho && <Btn variant="tint" size="sm" onClick={() => setPhanHoi({ g, vaiTro: "kho" })}>Kho phản hồi</Btn>}
       {g.tu_choi_tt === "cho_ktv" && isOwner(g) && <Btn variant="primary" size={compact ? "touch" : "sm"} onClick={() => setPhanHoi({ g, vaiTro: "ktv" })}>Phản hồi</Btn>}
       {(g.tu_choi_tt === "cho_kho" || g.tu_choi_tt === "cho_ktv") && isAdmin && <Btn size="sm" onClick={() => rutLai(g)}>↩ Rút lại</Btn>}
       {g.trang_thai === "da_huy" && (isAdmin || isKho) && <Btn size="sm" onClick={() => setMoLai(g)}>↺ Mở lại</Btn>}

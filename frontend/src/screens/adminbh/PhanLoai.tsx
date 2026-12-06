@@ -131,7 +131,7 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
           status: <Badge tone="amber">Chờ xác nhận SL</Badge>,
           sla: <SlaBadge since={p.created_at} entityType="phieu_sc" entityId={p.id} clickable />,
           actions: (
-            <Btn size="sm" variant="primary" onClick={() => setXacNhanSlFor(p)}>
+            <Btn size="sm" variant="tint" onClick={() => setXacNhanSlFor(p)}>
               Xác nhận SL
             </Btn>
           ),
@@ -157,7 +157,7 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
           actions:
             u.trang_thai === "cho_bo_sung_tt" ? undefined : (
               <>
-                <Btn size="sm" variant="primary" onClick={() => setPhanLoaiFor(u)}>
+                <Btn size="sm" variant="tint" onClick={() => setPhanLoaiFor(u)}>
                   Phân loại
                 </Btn>
                 <Btn size="sm" onClick={() => setFastFor(u)} title="Xử lý nhanh">
@@ -196,10 +196,10 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
               }
               chinh={
                 selected.size > 0
-                  ? { label: `Phân loại hàng loạt (${selected.size})`, onClick: () => setBulkOpen(true) }
+                  ? { label: `Phân loại hàng loạt (${selected.size})`, ngan: `Phân loại (${selected.size})`, onClick: () => setBulkOpen(true) }
                   : donChaTotal > 0
-                    ? { label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, onClick: () => setBulkSlOpen(true), title: "SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần" }
-                    : { label: "+ Tạo đơn thủ công", onClick: () => setDonDichVuOpen(true) }
+                    ? { label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, ngan: `✔ Xác nhận SL (${donChaTotal})`, onClick: () => setBulkSlOpen(true), title: "SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần" }
+                    : { label: "+ Tạo đơn thủ công", ngan: "+ Tạo đơn", onClick: () => setDonDichVuOpen(true) }
               }
               phu={[
                 ...(selected.size > 0

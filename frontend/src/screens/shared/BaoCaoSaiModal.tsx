@@ -51,7 +51,7 @@ export function BaoCaoSaiModal({ parentId, onClose, onDone }: { parentId: string
         {rows.map((r) => (
           <div key={r.id} className="text-xs bg-[var(--surface-2)] rounded-lg px-3 py-2">
             <p className="whitespace-pre-wrap">{r.noi_dung}</p>
-            <p className="mt-1 text-[10px] text-[var(--ink-faint)] font-mono">
+            <p className="mt-1 text-[11px] text-[var(--ink-faint)] font-mono">
               <UserName email={r.tac_gia} /> · {fmtDate(r.thoi_gian)}
             </p>
           </div>

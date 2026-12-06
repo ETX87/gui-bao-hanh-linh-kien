@@ -65,7 +65,7 @@ export function QtriKtvScreen() {
           <ThanhViec buoc="Danh sách KTV / CTV / Trạm" vaiTro="Quản trị" moTa="Khai báo KTV, mã KTV, khu vực, liên hệ · bấm 1 dòng để sửa" chinh={{ label: "+ Khai báo KTV", onClick: () => setAddOpen(true) }} />
         </div>
       </div>
-      <FilterBar f={flt} defs={KTV_DEFS} placeholder="Tìm theo tên / email / SĐT / mã / khu vực…" />
+      <FilterBar f={flt} defs={KTV_DEFS} total={total} unit="KTV" placeholder="Tìm theo tên / email / SĐT / mã / khu vực…" />
       <p className="text-xs text-[var(--ink-soft)] mb-2">
         KTV có trong danh sách này sẽ <b>tự động được duyệt</b> ngay khi đăng nhập lần đầu bằng đúng email đăng nhập bên dưới — không cần chờ Admin hệ thống duyệt tay ở màn "Người dùng".
       </p>
@@ -87,7 +87,7 @@ export function QtriKtvScreen() {
               k.mien_gan ? (
                 <span className="inline-flex items-center gap-1" title="Miền gán tạm (ưu tiên hơn miền suy từ khu vực)">
                   <MienBadge mien={k.mien_gan} short />
-                  <span className="text-[10px] text-[var(--amber-700)]">tạm</span>
+                  <span className="text-[11px] text-[var(--amber-700)]">tạm</span>
                 </span>
               ) : (
                 <MienBadge mien={detectMien(k.khu_vuc_ma, tuKhoa)} short />

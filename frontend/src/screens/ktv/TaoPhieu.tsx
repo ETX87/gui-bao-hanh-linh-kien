@@ -212,7 +212,7 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
               vaiTro="KTV"
               buocXanh={sel.selected.size > 0}
               moTa={sel.selected.size > 0 ? `${sel.selected.size} đơn đã chọn` : "Tick chọn các đơn cần gửi rồi tạo thùng"}
-              chinh={{ label: `📦 Tạo thùng với ${sel.selected.size || ""} đơn đã chọn`, onClick: taoThungTuOdoo, tat: creating || sel.selected.size === 0 }}
+              chinh={{ label: `📦 Tạo thùng với ${sel.selected.size || ""} đơn đã chọn`, ngan: `📦 Tạo thùng (${sel.selected.size})`, onClick: taoThungTuOdoo, tat: creating || sel.selected.size === 0 }}
             />
           )}
         </div>
@@ -261,7 +261,7 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
           chinh={{ label: isSelfKtv ? "+ Tạo thùng mới" : "+ Tạo phiếu mới", onClick: () => (hoMode ? setPickOpen(true) : taoPhieu(ktvFor ?? undefined)), tat: creating }}
         />
       </div>
-      <FilterBar collapsible={isSelfKtv} f={flt} defs={LOC_DEFS} placeholder="Tìm mã thùng, vận đơn, nhà xe, mã case, tên khách, linh kiện bên trong…" />
+      <FilterBar collapsible={isSelfKtv} f={flt} defs={LOC_DEFS} total={total} unit="thùng" placeholder="Tìm mã thùng, vận đơn, nhà xe, mã case, tên khách, linh kiện bên trong…" />
       <Table columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={flt.active ? "Không có phiếu nào khớp bộ lọc." : hoMode ? "Chưa tạo hộ phiếu nào." : "Chưa có phiếu gửi nào."} />
       <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
       {detailId && <PhieuGuiDetailModal guiId={detailId} onClose={() => setDetailId(null)} onChanged={afterChange} />}

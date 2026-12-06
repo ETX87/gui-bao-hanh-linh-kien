@@ -206,7 +206,7 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
       render: (r) =>
         r.trang_thai === "cho_ke_toan" && isKt ? (
           <span className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
-            <Btn size="sm" variant="success" onClick={() => setKtFor([r])}>
+            <Btn size="sm" variant="tint" onClick={() => setKtFor([r])}>
               Duyệt
             </Btn>
             <Btn size="sm" variant="ghost" onClick={() => setTraLaiFor(r)}>
@@ -218,7 +218,7 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
           </span>
         ) : choXacNhanTieuHao(r) && isAdmin ? (
           <span className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
-            <Btn size="sm" variant="success" onClick={() => setXnFor([r])}>
+            <Btn size="sm" variant="tint" onClick={() => setXnFor([r])}>
               ✔ Xác nhận
             </Btn>
           </span>
@@ -226,7 +226,7 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
           <CongNoNut d={r} onDone={after} />
         ) : r.trang_thai === "cho_cap" && isAdmin ? (
           <span className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
-            <Btn size="sm" variant="success" onClick={() => chuyenAppLk(r)}>
+            <Btn size="sm" variant="tint" onClick={() => chuyenAppLk(r)}>
               → App Đặt LK
             </Btn>
             <Btn size="sm" variant="ghost" onClick={() => setTuChoiFor(r)}>
@@ -331,7 +331,7 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
       {tab === "cho_kho_in" && <p className="text-xs text-[var(--ink-soft)] mb-2">Kế toán đã xác nhận MISA — mỗi khối là 1 phiếu PXK. Bấm khối để xem các đơn bảo hành bên trong; "🖨 Đã in" / "📦 Đã xuất" áp cho toàn bộ phiếu.</p>}
       {tab === "kho_da_in" && <p className="text-xs text-[var(--ink-soft)] mb-2">Kho đã in phiếu PXK — xuất linh kiện cho NV sửa chữa rồi bấm "📦 Đã xuất" (in nhầm thì "↩ Chưa in"), áp cho toàn bộ phiếu.</p>}
       {tab === "cho_ke_toan" && <p className="text-xs text-[var(--ink-soft)] mb-2">Admin BH đã đồng ý cấp. Kế toán nhập mã phiếu xuất MISA rồi "Duyệt", hoặc "Trả lại" Admin BH sửa, hoặc "Từ chối" (kết thúc).</p>}
-      <FilterBar f={flt} defs={DEFS} placeholder="Tìm mã đề xuất, đơn, linh kiện, MISA, NV, KTV, case…" extra={<ExcelExportButton file={`cap-linh-kien_${tab}`} disabled={!total} sources={[{ path: withQuery(`/de-xuat?trang_thai=${tab}`, flt.query), itemsKey: "de_xuat", sheet: "Cap linh kien", cols: deXuatExportCols(nameOf) }]} />} />
+      <FilterBar f={flt} defs={DEFS} total={total} placeholder="Tìm mã đề xuất, đơn, linh kiện, MISA, NV, KTV, case…" extra={<ExcelExportButton file={`cap-linh-kien_${tab}`} disabled={!total} sources={[{ path: withQuery(`/de-xuat?trang_thai=${tab}`, flt.query), itemsKey: "de_xuat", sheet: "Cap linh kien", cols: deXuatExportCols(nameOf) }]} />} />
       {pxkTab ? (
         <PxkGroups rows={rows} nameOf={nameOf} canAct={isKho && KHO_TABS.includes(tab)} tab={tab} busy={khoBusy} onLam={khoLam} onOpen={setDetailId} onSuaPxk={isKt && tab === "cho_kho_in" ? setSuaPxk : undefined} />
       ) : choKt ? (
@@ -457,7 +457,7 @@ function KtCaseGroups({
               </span>
               <MienBadge mien={g.items[0].mien} short />
               {g.items.length > 1 && (
-                <Btn size="sm" variant="success" className="ml-auto" onClick={() => onDuyet(g.items)}>
+                <Btn size="sm" variant="tint" className="ml-auto" onClick={() => onDuyet(g.items)}>
                   ✔ Duyệt cả case ({g.items.length})
                 </Btn>
               )}
@@ -477,7 +477,7 @@ function KtCaseGroups({
                   </span>
                   {(r.ma_don_hang || r.ma_misa) && <span className="text-xs">{[r.ma_don_hang && `ĐH ${r.ma_don_hang}`, r.ma_misa && `MISA ${r.ma_misa}`].filter(Boolean).join(" · ")}</span>}
                   <span className="ml-auto flex gap-1.5" onClick={(e) => e.stopPropagation()}>
-                    <Btn size="sm" variant="success" onClick={() => onDuyet([r])}>
+                    <Btn size="sm" variant="tint" onClick={() => onDuyet([r])}>
                       Duyệt
                     </Btn>
                     <Btn size="sm" variant="ghost" onClick={() => onTraLai(r)}>
@@ -619,7 +619,7 @@ function PxkGroups({
                       ↩ Chưa in
                     </Btn>
                   )}
-                  <Btn size="sm" variant="success" disabled={busy} onClick={() => onLam([g.key], "da_xuat")}>
+                  <Btn size="sm" variant="tint" disabled={busy} onClick={() => onLam([g.key], "da_xuat")}>
                     📦 Đã xuất cả phiếu
                   </Btn>
                 </span>

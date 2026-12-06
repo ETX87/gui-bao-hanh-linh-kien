@@ -8168,3 +8168,25 @@ Quyết định:
 Lỗi phát hiện khi rà: 4 tab Trả xác tràn ngang 165px ở 1440 (ô công cụ thanh trên quá dài) → `.tb-tren` co + cuộn trong, nút chế độ xem nhãn ngắn < 1700px, bỏ "⚙ Bộ lọc nhanh" trùng ≡ BỘ LỌC.
 
 Kiểm thử: typecheck, build, rà tự động 1440 (57 màn, 0 lỗi) + 390 (57/57), xem popup thùng / phiếu trả / đơn.
+
+
+## Sửa đợt A + B theo bản đánh giá giao diện (06/12/2026) — v1.208
+
+Nguyên văn: "kiểm tra giao diện từng màn hình mới => dựa theo skill đánh giá vấn đề còn chưa hợp lý => đưa ra phương án" → bản đánh giá
+`du an sua chua bao hanh/Danh-gia-giao-dien-Apple_06-12-2026.md` → "Làm cả đợt A + B".
+
+Phát hiện quan trọng (V1): CSS demo của kit đặt `.gd button{font:inherit;color:inherit}` và `.gd input,.gd select,.gd textarea{font:inherit}` — độ ưu tiên (0,1,1) cao hơn
+class Tailwind (0,1,0) nên MỌI nút / ô nhập Tailwind trong khung mất màu chữ / cỡ chữ riêng (nút xanh chữ đen, tab chọn đen trên đen). Sửa: `:where(.gd)` (độ ưu tiên 0),
+ghi vào `scripts/doi_mau_demo_css.mjs` để chép demo.css mới vẫn giữ. Bài học cho app khác dùng kit + Tailwind: luôn bọc quy tắc phần tử của demo bằng `:where()`.
+
+Phát hiện V2: `useOTimBang` trả "có giữ ô tìm" theo danh sách đăng ký lúc render; lần mount đầu chưa đăng ký → false và không được báo lại → thêm listener tự vẽ lại.
+
+Quyết định:
+- Nút trên dòng: biến thể "tint" (Apple tinted button) thay vì nút xám — vẫn nhận ra là thao tác, không thành khối xanh đặc (luật "1 nút chính / vùng"). Câu hỏi mở số 2 của bản đánh giá
+  (nút xám hay link) xử lý theo hướng này khi người dùng chọn "làm cả A + B".
+- Lọc Người dùng chọn nhiều: sửa backend `routes/users.ts` (whitelist giá trị, vai trò nối HOẶC, miền IN + "none"); Khoá / ETX giữ chọn 1 (chế độ).
+- Báo cáo: công cụ lọc / xem qua `CongCuTren` (portal vào `#tb-tren`, điện thoại hiện tại chỗ); giải thích dài → `GiaiThich`.
+- Điện thoại: `LuongNgang` dùng `useIsMobile` vẽ bản gọn; ẩn tiêu đề thẻ đầu trùng tên màn bằng lớp `.td-trung` (AppShell so khớp không dấu sau 0.9 s).
+
+Kiểm thử: typecheck; local đo V1 / V3 0 lỗi; rà 1440 (50 màn) + 390 (56 màn) không tràn / không 2 thanh việc / 0 lỗi console; API `/users` chọn nhiều đúng tổng.
+Chưa làm: đợt C (V5 V6 V10 V15 V16 V19), đợt D (V20).

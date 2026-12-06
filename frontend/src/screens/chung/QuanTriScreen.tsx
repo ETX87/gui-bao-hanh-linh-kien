@@ -23,5 +23,5 @@ export function QuanTriScreen({ user }: { user: AppUser }) {
     { key: "khu_vuc", label: "Giám sát khu vực", show: q, render: () => <QtriKhuVucScreen /> },
     { key: "cai_dat", label: "Cài đặt hệ thống", show: q, render: () => <QtriCaiDatScreen /> },
   ];
-  return <TabScreen user={user} title="⚙️ Quản trị & danh mục" tabs={tabs} />;
+  return <TabScreen user={user} title="⚙️ Quản trị & danh mục" tabs={tabs} nhomNhan="Danh mục" />;
 }

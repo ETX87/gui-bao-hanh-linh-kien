@@ -4,6 +4,7 @@ import { useToast } from "../../ui/Toast";
 import { Card, Btn, Input, Badge } from "../../ui/primitives";
 import { Modal } from "../../ui/Modal";
 import { normalizeVi } from "../../lib/normalizeVi";
+import { useTimTren } from "../../ui/TimTren";
 
 // 16/11/2026 (v1.142, migration 0041) - Danh muc "Đối tác" cua don bao hanh (chot: "Danh mục trong Cài đặt" - tu nap tu CRM, Admin them / sua,
 // danh dau doi tac Karofi). Dung chung: Cai dat (DoiTacCard), o chon Doi tac khi phan loai / sua thong tin don, gan doi tac cho vai tro "Tra xac".
@@ -63,6 +64,7 @@ export function DoiTacCard() {
   const [ds, setDs] = useState<DoiTac[]>([]);
   const [ten, setTen] = useState("");
   const [q, setQ] = useState("");
+  const timTren = useTimTren(q, setQ, "Tìm đối tác…");
   const tai = () => taiDoiTac(true).then(setDs).catch((e) => toast(errorMessage(e), "error"));
   useEffect(() => {
     tai();
@@ -100,9 +102,11 @@ export function DoiTacCard() {
         Tự nạp từ đối tác CRM của case. Đánh dấu <b>Karofi</b>: đơn còn bảo hành của đối tác Karofi cấp linh kiện dạng "HỖ TRỢ SỬA CHỮA 0 ĐỒNG",
         đối tác khác "CÔNG NỢ SỬA CHỮA", hết bảo hành "MUA HÀNG SỬA CHỮA".
       </p>
-      <div className="flex gap-2 mb-2">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm đối tác…" />
-      </div>
+      {!timTren && (
+        <div className="flex gap-2 mb-2">
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm đối tác…" />
+        </div>
+      )}
       <div className="max-h-80 overflow-y-auto rounded-lg border border-[var(--line)]">
         <table className="tbl w-full whitespace-nowrap text-sm">
           <thead>

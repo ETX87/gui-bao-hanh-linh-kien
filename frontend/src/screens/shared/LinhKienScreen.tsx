@@ -110,7 +110,7 @@ export function LinhKienScreen() {
           )}
         </div>
       </div>
-      <FilterBar f={flt} defs={LK_DEFS} placeholder="Tìm theo mã / tên / phân loại…" />
+      <FilterBar f={flt} defs={LK_DEFS} total={total} unit="linh kiện" placeholder="Tìm theo mã / tên / phân loại…" />
       {pl.cho_day > 0 && (
         <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--amber-50)] px-3 py-1.5 text-xs text-[var(--amber-800)]">
           ⏳ {pl.cho_day} phân loại đã sửa chưa đồng bộ được sang linh-kien-app (hệ thống tự gửi lại mỗi 15 phút).

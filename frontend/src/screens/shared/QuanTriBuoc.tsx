@@ -260,7 +260,7 @@ export function CanGiaiTrinh({ user, compact }: { user: AppUser; compact?: boole
                 </p>
               </div>
               <Badge tone={c.vai === "gs" ? "violet" : c.vai === "ktv" ? "blue" : "gray"}>{VAI_GT_LABEL[c.vai]}</Badge>
-              <Btn size="sm" variant="primary" onClick={() => setGt(c)}>Giải trình</Btn>
+              <Btn size="sm" variant="tint" onClick={() => setGt(c)}>Giải trình</Btn>
             </li>
           );
         })}

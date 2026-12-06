@@ -4,6 +4,7 @@ import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { buildXlsx, downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import { ThanhViec } from "../../components/ThanhViec";
+import { CongCuTren, GiaiThich } from "../../ui/CongCuTren";
 
 // Bao cao ket qua lam viec tung vai tro BO theo thang (13/11/2026). Du lieu: GET /api/bao-cao-bo (lib/baoCaoBo.ts).
 // 13/11/2026 ("format chung cho cả table báo cáo. cho phép gộp lại theo phòng ban, tách ra theo nhân viên"):
@@ -340,9 +341,11 @@ export function BaoCaoBoScreen() {
   return (
     <Card
       title="📊 Kết quả làm việc BO theo tháng"
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--line)] p-0.5 text-sm">
+    >
+      {/* v1.208 (V9): chon thang / Gop-Tach / Mo het / Excel / Giai thich -> thanh tren; Tinh lai -> thanh viec day */}
+      <CongCuTren>
+          {/* v1.208: Gop / Tach = che do xem -> segmented control iOS */}
+          <div className="seg" role="tablist" aria-label="Chế độ xem">
             {(
               [
                 ["phong_ban", "🏢 Gộp theo phòng ban"],
@@ -353,7 +356,7 @@ export function BaoCaoBoScreen() {
                 key={k}
                 type="button"
                 onClick={() => doiCheDo(k)}
-                className={`rounded-md px-2.5 py-1 font-semibold ${cheDo === k ? "bg-[var(--accent)] text-white" : "text-[var(--ink-soft)] hover:bg-[var(--surface-2)]"}`}
+                className={cheDo === k ? "on" : ""}
               >
                 {l}
               </button>
@@ -380,41 +383,41 @@ export function BaoCaoBoScreen() {
           >
             {mo.size ? "▸ Thu gọn" : "▾ Mở hết"}
           </Btn>
-          {/* v1.207: Tinh lai (tac dong) -> thanh viec day co dinh */}
-          <ThanhViec
-            buoc="Báo cáo BO theo tháng"
-            moTa="Báo cáo tự tính 1 lần mỗi ngày — bấm Tính lại để lấy dữ liệu mới nhất"
-            chinh={{ label: "🔄 Tính lại", onClick: () => setLan((x) => x + 1), tat: !data, title: "Tính lại ngay từ dữ liệu mới nhất (bình thường báo cáo tự tính 1 lần mỗi ngày)" }}
-          />
           <Btn size="sm" onClick={taiXlsx} disabled={!data}>
             ⬇ Tải Excel
           </Btn>
-        </div>
-      }
-    >
-      <p className="mb-2 text-xs text-[var(--ink-soft)]">
-        1 ca = 1 việc 1 người làm xong trong tháng (theo lúc bấm xong; việc sửa
-        chữa tính cho NV được giao). Thời gian xử lý tính từ lúc việc sang tay
-        vai trò đó tới lúc làm xong.{" "}
-        {gioLv ? (
-          <>
-            Từ 12/2026 tính theo <b>giờ làm việc</b> (khung giờ ở Cài đặt › SLA từng bước); Trong SLA = xong trong SLA riêng của từng việc
-            (ghi cạnh tên việc, VD Phân loại ≤ 4h).
-          </>
-        ) : (
-          <>Theo giờ SLA cũ (liên tục, không tính Chủ nhật); Trong SLA = xong trong 24 giờ.</>
-        )}{" "}
-        Ca bắt đầu chờ từ dữ liệu nhập AppSheet chỉ đếm
-        ở cột "Từ AppSheet", không tính thời gian / SLA. Bấm dòng để mở / gộp
-        chi tiết.
-        {tinhLuc && (
-          <span className="ml-1 font-semibold text-[var(--ink)]">
-            Số liệu tính lúc {tinhLuc.slice(11, 16)} {tinhLuc.slice(8, 10)}/
-            {tinhLuc.slice(5, 7)} — tự tính 1 lần mỗi ngày, bấm "🔄 Tính lại" để
-            cập nhật ngay.
-          </span>
-        )}
-      </p>
+        <GiaiThich tieuDe="Cách tính Báo cáo BO">
+        <p>
+          1 ca = 1 việc 1 người làm xong trong tháng (theo lúc bấm xong; việc sửa
+          chữa tính cho NV được giao). Thời gian xử lý tính từ lúc việc sang tay
+          vai trò đó tới lúc làm xong.{" "}
+          {gioLv ? (
+            <>
+              Từ 12/2026 tính theo <b>giờ làm việc</b> (khung giờ ở Cài đặt › SLA từng bước); Trong SLA = xong trong SLA riêng của từng việc
+              (ghi cạnh tên việc, VD Phân loại ≤ 4h).
+            </>
+          ) : (
+            <>Theo giờ SLA cũ (liên tục, không tính Chủ nhật); Trong SLA = xong trong 24 giờ.</>
+          )}{" "}
+          Ca bắt đầu chờ từ dữ liệu nhập AppSheet chỉ đếm
+          ở cột "Từ AppSheet", không tính thời gian / SLA. Bấm dòng để mở / gộp
+          chi tiết.
+          {tinhLuc && (
+            <span className="ml-1 font-semibold text-[var(--ink)]">
+              Số liệu tính lúc {tinhLuc.slice(11, 16)} {tinhLuc.slice(8, 10)}/
+              {tinhLuc.slice(5, 7)} — tự tính 1 lần mỗi ngày, bấm "🔄 Tính lại" để
+              cập nhật ngay.
+            </span>
+          )}
+        </p>
+        </GiaiThich>
+      </CongCuTren>
+      {/* v1.207: Tinh lai (tac dong) -> thanh viec day co dinh */}
+      <ThanhViec
+        buoc="Báo cáo BO theo tháng"
+        moTa="Báo cáo tự tính 1 lần mỗi ngày — bấm Tính lại để lấy dữ liệu mới nhất"
+        chinh={{ label: "🔄 Tính lại", onClick: () => setLan((x) => x + 1), tat: !data, title: "Tính lại ngay từ dữ liệu mới nhất (bình thường báo cáo tự tính 1 lần mỗi ngày)" }}
+      />
       {err && <EmptyState text={`Không tải được báo cáo: ${err}`} />}
       {!data && !err && <Spinner />}
       {data && tongAll && (

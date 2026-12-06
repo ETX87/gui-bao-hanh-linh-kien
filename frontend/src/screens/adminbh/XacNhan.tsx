@@ -102,7 +102,7 @@ export function AdminXacNhanScreen({ user }: { user: AppUser }) {
           vaiTro="Admin BH"
           buocXanh={selected.size > 0}
           moTa={selected.size > 0 ? `${selected.size} đơn đã chọn — xác nhận kết quả NV sửa chữa 1 lần` : `${total} đơn chờ duyệt kết quả NV — tick chọn nhiều đơn để xác nhận hàng loạt, bấm 1 dòng để xem chi tiết`}
-          chinh={selected.size > 0 ? { label: `✔️ Xác nhận hoàn tất ${selected.size} đơn`, onClick: () => setBulkOpen(true) } : null}
+          chinh={selected.size > 0 ? { label: `✔️ Xác nhận hoàn tất ${selected.size} đơn`, ngan: `✔️ Hoàn tất (${selected.size})`, onClick: () => setBulkOpen(true) } : null}
           phu={selected.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []}
         />
       </div>

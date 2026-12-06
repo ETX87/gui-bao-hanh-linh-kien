@@ -242,6 +242,8 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 - ≡ BỘ LỌC mở các ô lọc nhanh của bảng chính (tấm trượt). Thao tác hàng loạt giữ nguyên luật cũ: có tick = dòng đã chọn; nút "cả trang / mọi đơn chờ" chỉ ở chỗ bản cũ đã có.
 - v1.207: ô lọc theo dữ liệu ở mọi thanh lọc / Bộ lọc nhanh = **chọn nhiều** (`ui/ChonNhieuLoc.tsx`, gửi "a,b" → backend `eqFilters` IN); ô khoảng thời gian, mốc tồn, cảnh báo giữ chọn 1.
   Popup chi tiết đơn / thùng / phiếu trả: luồng ngang + "▾ Xem chi tiết" (`DetailParts.useMoChiTiet`, máy nhớ lựa chọn); thùng / phiếu trả: thu gọn chỉ ẩn cột nhật ký / trao đổi / ảnh.
+- v1.208: nút thao tác trên dòng / mục = `Btn variant="tint"` (nền xanh nhạt); nút xanh đặc chỉ ở thanh việc đáy + chân popup. `FilterBar total` → số dòng + Excel lên thanh trên;
+  ô tìm màn tự viết → `useTimTren`; công cụ báo cáo → `CongCuTren` + `GiaiThich`. Lọc Người dùng (Duyệt / Vai trò / Miền) chọn nhiều — backend `/users` nhận "a,b" (vai trò = HOẶC).
 - Nguồn màu / thành phần: `frontend/src/gd/demo.css` (chép từ skill, đổi màu bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css`; token `styles/tokens.css`.
 
 ## 9. Tài liệu liên quan

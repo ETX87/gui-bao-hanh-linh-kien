@@ -19,7 +19,7 @@ export function Card({ children, className = "", title, actions }: { children: R
   );
 }
 
-type BtnVariant = "primary" | "secondary" | "danger" | "ghost" | "success";
+type BtnVariant = "primary" | "secondary" | "danger" | "ghost" | "success" | "tint";
 // v1.206 giao dien Apple: nut VIEN THUOC; nut chinh = mau thuong hieu (xanh la dam) chu trang; nut thuong nen xam mo khong vien;
 // nut nguy hiem nen do nhat chu do (khong nut do dac); bam co scale .97.
 const BTN_VARIANTS: Record<BtnVariant, string> = {
@@ -29,6 +29,8 @@ const BTN_VARIANTS: Record<BtnVariant, string> = {
   // success giu lai cho tuong thich nguoc - cung tong xanh la thuong hieu (nut "xac nhan/hoan tat").
   success: "btn-app bg-[var(--accent)] text-white shadow-brand hover:bg-[var(--accent-dark)] disabled:shadow-none",
   ghost: "btn-app bg-transparent text-[var(--accent-ink)] hover:bg-[var(--accent-soft)]",
+  // v1.208 (V3): nut "tint" kieu Apple - nen xanh nhat chu xanh dam: nut thao tac tren dong / tren muc (khong tranh vai nut chinh xanh dac).
+  tint: "btn-app bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--brand-100)] disabled:bg-black/[.04]",
 };
 type BtnSize = "sm" | "md" | "touch";
 const BTN_SIZES: Record<BtnSize, string> = {

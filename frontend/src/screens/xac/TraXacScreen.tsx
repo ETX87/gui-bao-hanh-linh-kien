@@ -456,7 +456,7 @@ function XacChoGom({ user, onChanged }: { user: AppUser; onChanged: () => void }
         vaiTro={isA ? "Admin BH" : undefined}
         buocXanh={sel.size > 0}
         moTa={sel.size > 0 ? `Đã chọn ${sel.size} xác` : isA ? "Tick chọn xác để gom vào thùng trả nhà máy hoặc ghi kết quả" : "Chỉ xem"}
-        chinh={isA && sel.size > 0 ? { label: `＋ Tạo thùng trả xác (${sel.size})`, onClick: () => setTao(true), tat: busy } : isA ? { label: "⬆ Import BBBG", onClick: () => setImpBbbg(true), title: "Đối chiếu biên bản bàn giao lập tay (mã case + mã hàng) với xác trong app rồi đưa các xác khớp vào thùng trả xác" } : null}
+        chinh={isA && sel.size > 0 ? { label: `＋ Tạo thùng trả xác (${sel.size})`, ngan: `＋ Tạo thùng (${sel.size})`, onClick: () => setTao(true), tat: busy } : isA ? { label: "⬆ Import BBBG", onClick: () => setImpBbbg(true), title: "Đối chiếu biên bản bàn giao lập tay (mã case + mã hàng) với xác trong app rồi đưa các xác khớp vào thùng trả xác" } : null}
         phu={
           isA && sel.size > 0
             ? [
@@ -865,7 +865,7 @@ export function ThungXacDetailModal({ id, user, onClose, onChanged }: { id: stri
           {t.trang_thai === "cho_ke_toan" && isA && <Banner tone="amber">Đang chờ Kế toán duyệt — vẫn thêm / bớt xác và sửa thông tin được, mọi thay đổi ghi nhật ký.</Banner>}
 
           {suaTT && (
-          <Section title="🧾 Thông tin trả xác" right={suaTT && doiTT ? <Btn size="sm" variant="primary" disabled={busy} onClick={() => run(luu, "Đã lưu thông tin thùng.")}>Lưu</Btn> : undefined}>
+          <Section title="🧾 Thông tin trả xác" right={suaTT && doiTT ? <Btn size="sm" variant="tint" disabled={busy} onClick={() => run(luu, "Đã lưu thông tin thùng.")}>Lưu</Btn> : undefined}>
             {suaTT ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Field label="Đối tác">{isA ? <DoiTacSelect value={f.doi_tac_id} onChange={(v) => setF({ ...f, doi_tac_id: v })} /> : <Input value={t.doi_tac || ""} disabled />}</Field>
@@ -898,7 +898,7 @@ export function ThungXacDetailModal({ id, user, onClose, onChanged }: { id: stri
               }
             >
               {!suaTT && (
-          <Section title="🧾 Thông tin trả xác" right={suaTT && doiTT ? <Btn size="sm" variant="primary" disabled={busy} onClick={() => run(luu, "Đã lưu thông tin thùng.")}>Lưu</Btn> : undefined}>
+          <Section title="🧾 Thông tin trả xác" right={suaTT && doiTT ? <Btn size="sm" variant="tint" disabled={busy} onClick={() => run(luu, "Đã lưu thông tin thùng.")}>Lưu</Btn> : undefined}>
             {suaTT ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Field label="Đối tác">{isA ? <DoiTacSelect value={f.doi_tac_id} onChange={(v) => setF({ ...f, doi_tac_id: v })} /> : <Input value={t.doi_tac || ""} disabled />}</Field>
@@ -956,7 +956,7 @@ export function ThungXacDetailModal({ id, user, onClose, onChanged }: { id: stri
                 <Btn size="sm" variant="ghost" disabled={!thieuKien} onClick={() => setSelK(new Set(d.xac.filter((x) => !x.kien).map((x) => x.id)))}>Chọn xác chưa có kiện ({thieuKien})</Btn>
                 <span className="text-xs text-[var(--ink-soft)]">Đã chọn {selK.size}</span>
                 <span className="w-32"><Input value={kien} onChange={(e) => setKien(e.target.value)} placeholder="VD 1, 2, Để ngoài" /></span>
-                <Btn size="sm" variant="primary" disabled={busy || !selK.size || !kien.trim()} onClick={() => ghiKien()}>Ghi kiện</Btn>
+                <Btn size="sm" variant="tint" disabled={busy || !selK.size || !kien.trim()} onClick={() => ghiKien()}>Ghi kiện</Btn>
                 <Btn size="sm" variant="ghost" disabled={busy || !selK.size} onClick={() => ghiKien(true)}>Xoá kiện</Btn>
               </div>
             )}

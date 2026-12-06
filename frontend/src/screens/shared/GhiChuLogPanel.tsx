@@ -42,7 +42,7 @@ export function GhiChuLogPanel({ guiId }: { guiId: string }) {
         {logs.map((l) => (
           <div key={l.id} className={`text-xs rounded-lg px-3 py-2 ${l.noi_dung.startsWith("⚠") ? "bg-[var(--red-100)] text-[var(--red-700)]" : "bg-[var(--surface-2)] text-[var(--ink-body)]"}`}>
             <p className="whitespace-pre-wrap">{l.noi_dung}</p>
-            <p className="mt-1 text-[10px] text-[var(--ink-faint)] font-mono">
+            <p className="mt-1 text-[11px] text-[var(--ink-faint)] font-mono">
               <UserName email={l.tac_gia} /> · {fmtDate(l.thoi_gian)}
             </p>
           </div>

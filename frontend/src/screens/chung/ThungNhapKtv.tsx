@@ -48,7 +48,7 @@ export function ThungNhapKtvList() {
         <h3 className="text-sm font-bold text-[var(--ink)]">🗃️ Thùng nháp KTV đang làm ({total})</h3>
         <span className="text-xs text-[var(--ink-soft)]">KTV chưa bấm “Xác nhận đã gửi xe”. Mở thùng để xem đơn, in phiếu, hoặc nhận trực tiếp nếu hàng đã về.</span>
       </div>
-      <FilterBar f={flt} defs={DEFS} placeholder="Tìm mã thùng, KTV, mã case, tên khách, linh kiện bên trong…" />
+      <FilterBar f={flt} defs={DEFS} total={total} unit="thùng" placeholder="Tìm mã thùng, KTV, mã case, tên khách, linh kiện bên trong…" />
       <Table columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={flt.active ? "Không có thùng nào khớp bộ lọc." : "Không có thùng nháp nào."} />
       <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
       {detailId && (

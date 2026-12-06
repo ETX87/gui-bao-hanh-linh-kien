@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { fmtDate } from "../lib/format";
+import { useIsMobile } from "../hooks/useIsMobile";
 
 // 25/11/2026 (v1.161) - Luong quy trinh NGANG dang duong dung chung cho man chi tiet (luat chu he thong 07/11/2026:
 // "mặc định chỉ hiện 1 luồng quy trình nằm ngang dạng đường" + nut "▾ Xem chi tiết"). Mau dong bo thanh buoc cua chi tiet don
@@ -28,6 +29,40 @@ function khoang(a?: string | null, b?: string | null): string | null {
 
 export function LuongNgang({ moc, tre, ketThuc }: { moc: MocLuong[]; tre?: boolean; ketThuc?: boolean }) {
   const cur = ketThuc ? -1 : moc.findIndex((m) => !m.done && !m.skip);
+  const dt = useIsMobile();
+  // v1.208 (V12 - skill giao-dien-apple "Điện thoại: luồng bước"): chi cham 24px (moc hien tai 30px cam) + so buoc, 1 hang KHONG cuon ngang,
+  // ben duoi 1 o tom tat nen cam nhat "Buoc · ten · gio / trang thai".
+  if (dt) {
+    const m0 = cur >= 0 ? moc[cur] : [...moc].reverse().find((m) => m.done || m.red);
+    const i0 = m0 ? moc.indexOf(m0) : -1;
+    return (
+      <div>
+        <ol className="relative flex items-start justify-between">
+          {moc.map((m, i) => {
+            const dangXl = i === cur;
+            const cham = m.red ? "bg-[#ff3b30] text-white" : dangXl ? (tre ? "h-[30px] w-[30px] bg-[#ff3b30] text-white ap-pulse-do" : "h-[30px] w-[30px] bg-[#ff9500] text-white ap-pulse") : m.done ? "bg-[#2fb350] text-white" : m.skip ? "bg-[#f5f5f7] text-[var(--ink-faint)] border-2 border-dashed border-[#c7c7cc]" : "bg-white text-[var(--ink-faint)] border-2 border-[#d1d1d6]";
+            const day = m.done || m.red ? "bg-[#2fb350]" : "bg-[#e3e3e8]";
+            return (
+              <li key={i} className="relative flex-1 text-center" title={[m.label, m.at ? fmtDate(m.at) : null, m.nguoiText, m.phu].filter(Boolean).join(" · ")}>
+                {i > 0 && <span className={`absolute right-1/2 top-[11px] h-[3px] w-full ${day}`} aria-hidden />}
+                <span className={`relative z-[1] mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${cham}`}>{m.red ? "!" : m.done ? "✓" : m.skip ? "–" : i + 1}</span>
+                <p className={`mt-1 text-[10.5px] font-semibold ${dangXl ? "text-[#c26400]" : "text-[var(--ink-faint)]"}`}>B{i + 1}</p>
+              </li>
+            );
+          })}
+        </ol>
+        {m0 && (
+          <div className={`mt-2 rounded-xl px-3 py-2 text-[13.5px] ${m0.red || tre ? "bg-[var(--red-50)] text-[var(--red-700)]" : cur >= 0 ? "bg-[#fff6e8] text-[var(--ink)]" : "bg-[var(--green-50)] text-[var(--ink)]"}`}>
+            <b className={m0.red || tre ? "" : cur >= 0 ? "text-[#9c4f00]" : "text-[var(--green-700)]"}>
+              B{i0 + 1} · {m0.label}
+            </b>
+            {" · "}
+            {m0.phu || (m0.at ? fmtDate(m0.at) : cur >= 0 ? "đang chờ" : "xong")}
+          </div>
+        )}
+      </div>
+    );
+  }
   let truoc: string | null | undefined = null;
   return (
     <ol className="relative flex items-start overflow-x-auto pb-1">

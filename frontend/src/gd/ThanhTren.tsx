@@ -118,6 +118,16 @@ const otNghe = new Set<() => void>();
 const otPing = () => otNghe.forEach((g) => g());
 export function useOTimBang(id: string, cfg: OTim | null) {
   const bat = !!cfg;
+  // v1.208 (V2): nghe thay doi danh sach dang ky -> tu ve lai khi tro thanh / thoi la bang chinh (truoc: lan mo dau bang tinh "chua phai bang
+  // chinh" truoc khi dang ky xong va khong duoc bao lai -> thanh loc nam giua trang).
+  const [, ve] = useState(0);
+  useEffect(() => {
+    const g = () => ve((x) => x + 1);
+    otNghe.add(g);
+    return () => {
+      otNghe.delete(g);
+    };
+  }, []);
   useEffect(() => {
     if (!bat) return;
     otChu.push(id); otPing();

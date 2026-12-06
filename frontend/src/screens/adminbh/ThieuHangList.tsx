@@ -16,6 +16,7 @@ import type { AppUser } from "../../lib/types";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { ChiTietDong, THIEU_HANG_MO, ThieuHangBadge, type ThieuHangRow } from "../shared/ThieuHang";
 import { ThanhViec } from "../../components/ThanhViec";
+import { useTimTren } from "../../ui/TimTren";
 
 const NHOM = [
   { k: "can_xem", label: "Có kết quả, chưa nắm" },
@@ -33,6 +34,7 @@ export function ThieuHangListScreen({ user }: { user: AppUser }) {
   const { nameOf } = useLkName();
   const [nhom, setNhom] = useState(() => localStorage.getItem("thieu_hang_nhom") || "mo");
   const [q, setQ] = useState("");
+  const timTren = useTimTren(q, setQ, "Tìm mã đơn, ticket, linh kiện, case, khách…");
   const [qDeb, setQDeb] = useState("");
   const [mo, setMo] = useState<string | null>(null);
   const [chon, setChon] = useState<Set<number>>(new Set());
@@ -147,7 +149,7 @@ export function ThieuHangListScreen({ user }: { user: AppUser }) {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã đơn, ticket, linh kiện, case, khách…" className="w-full sm:w-80" />
+          {!timTren && <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã đơn, ticket, linh kiện, case, khách…" className="w-full sm:w-80" />}
           <ExcelExportButton
             file={`thieu-hang_${nhom}`}
             disabled={!pg.total}

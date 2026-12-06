@@ -95,7 +95,7 @@ export function MiniProgress({ stage }: { stage: KtvStage }) {
         return (
           <div key={s} className="flex-1 min-w-0">
             <div className={`h-1.5 rounded-full ${fail && i >= stage.step - 1 ? "bg-[var(--red-200)]" : done ? "bg-[var(--accent)]" : cur ? "bg-[var(--brand-300)]" : "bg-[var(--line)]"}`} />
-            <div className={`mt-0.5 truncate text-[10px] ${done || cur ? "text-[var(--ink-soft)] font-semibold" : "text-[var(--ink-faint)]"}`}>{s}</div>
+            <div className={`mt-0.5 truncate text-[11px] ${done || cur ? "text-[var(--ink-soft)] font-semibold" : "text-[var(--ink-faint)]"}`}>{s}</div>
           </div>
         );
       })}

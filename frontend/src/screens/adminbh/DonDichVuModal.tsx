@@ -335,7 +335,7 @@ export function DonDichVuModal({ onClose, onDone, onKtvThung }: { onClose: () =>
                           <div className="flex items-center gap-2">
                             <span className="truncate text-sm font-semibold text-[var(--ink)]">{k.ten}</span>
                             <span
-                              className={`ml-auto shrink-0 rounded-full px-1.5 text-[10px] font-semibold ${k.loai === "npp" ? "bg-[var(--violet-50)] text-[var(--violet-700)]" : "bg-[var(--blue-50,#eff6ff)] text-[var(--blue-700,#1d4ed8)]"}`}
+                              className={`ml-auto shrink-0 rounded-full px-1.5 text-[11px] font-semibold ${k.loai === "npp" ? "bg-[var(--violet-50)] text-[var(--violet-700)]" : "bg-[var(--blue-50,#eff6ff)] text-[var(--blue-700,#1d4ed8)]"}`}
                             >
                               {LOAI_KH_LABEL[k.loai]}
                             </span>

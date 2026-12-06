@@ -134,7 +134,7 @@ export function PhieuTraListCard({ user, title, tabs, reloadKey, onChanged, extr
           />
         )}
       </div>
-      <FilterBar f={flt} defs={DEFS} placeholder="Tìm mã phiếu, mã ĐH, MISA, vận đơn, KTV, mã đơn, case, linh kiện…" />
+      <FilterBar f={flt} defs={DEFS} total={total} unit="phiếu" placeholder="Tìm mã phiếu, mã ĐH, MISA, vận đơn, KTV, mã đơn, case, linh kiện…" />
       <Table columns={cols} rows={list} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={soLoc ? "Không có phiếu trả nào khớp bộ lọc." : emptyText || "Không có phiếu trả nào."} />
       <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
       {detailId && (

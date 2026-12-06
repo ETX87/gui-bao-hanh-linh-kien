@@ -287,7 +287,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
               <Btn onClick={() => onOpenFast(u)} title="Các phương án phổ biến có sẵn, tự động điền thông tin">
                 ⚡
               </Btn>
-              <Btn variant="primary" onClick={() => onOpenPhanLoai(u)}>
+              <Btn variant="tint" onClick={() => onOpenPhanLoai(u)}>
                 {u.trang_thai === "admin_can_xem_lai" ? "Phân loại lại" : "Phân loại"}
               </Btn>
               {!isKhachLe && (
@@ -322,7 +322,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
     if (u.trang_thai === "cho_bo_sung_tt") return <p className="text-xs text-[var(--ink-soft)]">Lý do: {formatLyDoBoSung(u.ly_do_bo_sung)}</p>;
     return (
       <div className="flex flex-wrap gap-1.5">
-        <Btn size="sm" className="!py-2 !text-[13px]" variant="primary" onClick={() => onOpenPhanLoai(u)}>
+        <Btn size="sm" className="!py-2 !text-[13px]" variant="tint" onClick={() => onOpenPhanLoai(u)}>
           {u.trang_thai === "admin_can_xem_lai" ? "Phân loại lại" : "Phân loại"}
         </Btn>
         <Btn size="sm" className="!py-2 !text-[13px]" onClick={() => onOpenFast(u)}>⚡ Nhanh</Btn>
@@ -378,7 +378,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
             {p.mo_ta_loi && <p className="text-sm text-[var(--ink-body)] line-clamp-2">{p.mo_ta_loi}</p>}
             <div className="text-xs text-[var(--ink-soft)]">{f.nguon}</div>
             <div className="pt-2" onClick={(e) => e.stopPropagation()}>
-              <Btn variant="primary" onClick={() => onOpenXacNhanSl(p)}>
+              <Btn variant="tint" onClick={() => onOpenXacNhanSl(p)}>
                 Xác nhận số lượng
               </Btn>
             </div>
@@ -516,7 +516,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
                     <td />
                     <td className="font-semibold font-mono text-xs text-[var(--link)]">{p.id}</td>
                     <td className="" onClick={(e) => e.stopPropagation()}>
-                      <Btn variant="primary" onClick={() => onOpenXacNhanSl(p)}>
+                      <Btn variant="tint" onClick={() => onOpenXacNhanSl(p)}>
                         Xác nhận SL
                       </Btn>
                     </td>

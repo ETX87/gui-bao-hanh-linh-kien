@@ -8,6 +8,7 @@ import { Pagination } from "../../ui/Pagination";
 import { usePagedApi } from "../../hooks/usePagedApi";
 import { LOAI_KH_LABEL, type KhachHang } from "./DonDichVuModal";
 import { ThanhViec } from "../../components/ThanhViec";
+import { useTimTren } from "../../ui/TimTren";
 
 // 14/11/2026 - Quản trị › "Khách hàng / NPP": danh bạ dùng khi Admin BH tạo đơn thủ công cho khách lẻ / nhà phân phối.
 
@@ -24,6 +25,7 @@ const msg = (e: unknown) => (e instanceof ApiError && ERR[e.code]) || errorMessa
 export function KhachHangScreen({ canEdit }: { canEdit: boolean }) {
   const toast = useToast();
   const [q, setQ] = useState("");
+  const timTren = useTimTren(q, setQ, "Tìm tên, SĐT, địa chỉ, mã KH…");
   const [qDeb, setQDeb] = useState("");
   const [loai, setLoai] = useState("");
   const [an, setAn] = useState("0");
@@ -65,17 +67,18 @@ export function KhachHangScreen({ canEdit }: { canEdit: boolean }) {
       </div>
       <p className="mb-2 text-xs text-[var(--ink-soft)]">Danh bạ dùng khi Admin BH tạo đơn thủ công (Đơn bảo hành › "+ Tạo đơn thủ công" › Khách lẻ / NPP). Khách đã có đơn không xoá được, chỉ ẩn.</p>
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Tìm tên, SĐT, địa chỉ, mã KH…" className="sm:!w-72" />
-        <select className="rounded-lg border border-[var(--field-border)] bg-[var(--field-bg)] px-2 py-1.5 text-sm" value={loai} onChange={(e) => setLoai(e.target.value)}>
-          <option value="">Mọi loại</option>
-          <option value="kh_le">Khách lẻ</option>
-          <option value="npp">Nhà phân phối</option>
-        </select>
-        <select className="rounded-lg border border-[var(--field-border)] bg-[var(--field-bg)] px-2 py-1.5 text-sm" value={an} onChange={(e) => setAn(e.target.value)}>
-          <option value="0">Đang dùng</option>
-          <option value="1">Đã ẩn</option>
-          <option value="">Tất cả</option>
-        </select>
+        {!timTren && <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Tìm tên, SĐT, địa chỉ, mã KH…" className="sm:!w-72" />}
+        {/* v1.208: 2 gia tri doi lap / che do -> segmented control iOS (ngoai le chon 1 cua luat loc chon nhieu) */}
+        <div className="seg" role="tablist" aria-label="Loại khách">
+          {[["", "Mọi loại"], ["kh_le", "Khách lẻ"], ["npp", "Nhà phân phối"]].map(([v, l]) => (
+            <button key={v} type="button" className={loai === v ? "on" : ""} onClick={() => setLoai(v)}>{l}</button>
+          ))}
+        </div>
+        <div className="seg" role="tablist" aria-label="Trạng thái dùng">
+          {[["0", "Đang dùng"], ["1", "Đã ẩn"], ["", "Tất cả"]].map(([v, l]) => (
+            <button key={v} type="button" className={an === v ? "on" : ""} onClick={() => setAn(v)}>{l}</button>
+          ))}
+        </div>
       </div>
       <Table
         rows={pg.items}

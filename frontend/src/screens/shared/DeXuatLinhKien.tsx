@@ -522,17 +522,17 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
       right={
         <>
           {duocNhan && chuaNhan.length > 1 && (
-            <Btn size="sm" variant="success" onClick={() => daNhan(chuaNhan)}>
+            <Btn size="sm" variant="tint" onClick={() => daNhan(chuaNhan)}>
               ✔ Đã nhận tất cả ({chuaNhan.length})
             </Btn>
           )}
           {isAdmin && list.filter(choXacNhanTieuHao).length > 0 && (
-            <Btn size="sm" variant="success" onClick={() => setXnFor(list.filter(choXacNhanTieuHao))}>
+            <Btn size="sm" variant="tint" onClick={() => setXnFor(list.filter(choXacNhanTieuHao))}>
               ✔ Xác nhận tiêu hao ({list.filter(choXacNhanTieuHao).length})
             </Btn>
           )}
           {canDeXuat && (
-            <Btn size="sm" variant="primary" onClick={() => setFormOpen(true)}>
+            <Btn size="sm" variant="tint" onClick={() => setFormOpen(true)}>
               {/* v1.183: Admin BH quen chu "thieu hang" - nut cua Admin BH goi la "Bao thieu LK ho NV" (cung luong: tao don cap LK, app Dat LK tu kiem ton). */}
               {thayNv ? "+ Báo thiếu LK hộ NV" : "+ Đề xuất linh kiện"}
             </Btn>
@@ -558,18 +558,18 @@ export function DeXuatSection({ unitId, unitTrangThai, nguoiSuaChua, user, onCha
                       <Btn size="sm" variant="ghost" onClick={() => setTuChoiFor(d)}>
                         Từ chối
                       </Btn>
-                      <Btn size="sm" variant="success" onClick={() => chuyenAppLk(d)}>
+                      <Btn size="sm" variant="tint" onClick={() => chuyenAppLk(d)}>
                         Chuyển sang app Đặt LK
                       </Btn>
                     </>
                   )}
                   {duocNhan && chuaNhan.includes(d) && (
-                    <Btn size="sm" variant="success" onClick={() => daNhan([d])} title="Xác nhận đã nhận linh kiện từ Kho (bắt buộc trước khi đóng đơn sửa chữa)">
+                    <Btn size="sm" variant="tint" onClick={() => daNhan([d])} title="Xác nhận đã nhận linh kiện từ Kho (bắt buộc trước khi đóng đơn sửa chữa)">
                       ✔ Đã nhận
                     </Btn>
                   )}
                   {isAdmin && choXacNhanTieuHao(d) && (
-                    <Btn size="sm" variant="success" onClick={() => setXnFor([d])}>
+                    <Btn size="sm" variant="tint" onClick={() => setXnFor([d])}>
                       ✔ Xác nhận tiêu hao
                     </Btn>
                   )}

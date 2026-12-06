@@ -67,7 +67,7 @@ export function ThuHoiHangSection({ unit, user, onSaved }: { unit: DonVi; user: 
             <Btn size="sm" onClick={() => setEditing(false)}>
               Huỷ
             </Btn>
-            <Btn size="sm" variant="primary" disabled={busy} onClick={save}>
+            <Btn size="sm" variant="tint" disabled={busy} onClick={save}>
               Lưu
             </Btn>
           </div>

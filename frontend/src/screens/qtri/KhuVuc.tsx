@@ -9,6 +9,7 @@ import { useClientPage } from "../../hooks/useClientPage";
 import type { KhuVucQuanSat } from "../../lib/types";
 import { UserName, displayName } from "../../hooks/useUserNames";
 import { normalizeVi } from "../../lib/normalizeVi";
+import { useTimTren } from "../../ui/TimTren";
 
 // Man "Quan ly Giam sat khu vuc" (qtri, moi 07/09/2026) - gap that phat hien: qtri gan vai tro
 // la_giam_sat cho 1 nhan vien nhung khong co cho nao de gan Khu vuc ho phu trach (khu_vuc_bh.gs_email
@@ -26,6 +27,7 @@ export function QtriKhuVucScreen() {
   useEffect(reload, []);
   // 21/10/2026: tim khu vuc theo ma / ten / giam sat; loc khu vuc chua gan GS.
   const [q, setQ] = useState("");
+  const timTren = useTimTren(q, setQ, "Tìm mã / tên khu vực, giám sát…");
   const [chuaGan, setChuaGan] = useState(false);
   const words = normalizeVi(q.trim()).split(/\s+/).filter(Boolean);
   const shown = (rows ?? []).filter((r) => {
@@ -49,7 +51,7 @@ export function QtriKhuVucScreen() {
         <b>Giám sát</b>) thấy được đúng KTV/đơn bảo hành thuộc khu vực mình, và "tạo hộ đơn" được cho đúng KTV trong khu vực.
       </p>
       <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Tìm mã / tên khu vực, giám sát…" className="sm:!w-72" />
+        {!timTren && <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Tìm mã / tên khu vực, giám sát…" className="sm:!w-72" />}
         <label className="flex items-center gap-1.5 text-xs text-[var(--ink-soft)] cursor-pointer">
           <input type="checkbox" checked={chuaGan} onChange={(e) => setChuaGan(e.target.checked)} /> Chỉ khu vực chưa gán Giám sát
         </label>

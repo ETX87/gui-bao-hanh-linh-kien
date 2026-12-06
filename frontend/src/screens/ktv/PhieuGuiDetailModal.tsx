@@ -472,7 +472,7 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
             <Btn size="sm" onClick={() => setOdooOpen(true)}>
               🧾 <span className="hidden sm:inline">Chọn đơn </span>Odoo
             </Btn>
-            <Btn size="sm" variant="primary" onClick={() => setAddDonOpen(true)}>
+            <Btn size="sm" variant="tint" onClick={() => setAddDonOpen(true)}>
               + Thêm<span className="hidden sm:inline"> đơn</span>
             </Btn>
           </>

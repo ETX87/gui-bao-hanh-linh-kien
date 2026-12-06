@@ -740,7 +740,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
                   {(bao_cao_sai_thong_tin as { id: number; tac_gia: string; thoi_gian: string; noi_dung: string }[]).map((b) => (
                     <div key={b.id} className="text-xs bg-[var(--red-100)] text-[var(--red-700)] rounded-lg px-2.5 py-1.5">
                       <p>{b.noi_dung}</p>
-                      <p className="mt-0.5 text-[10px] font-mono opacity-70">
+                      <p className="mt-0.5 text-[11px] font-mono opacity-70">
                         <UserName email={b.tac_gia} /> · {fmtDate(b.thoi_gian)}
                       </p>
                     </div>

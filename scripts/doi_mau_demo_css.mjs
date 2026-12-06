@@ -35,6 +35,10 @@ const R = [
   ["box-shadow:0 0 0 2px #FBC72A;color:#fff}", "box-shadow:0 0 0 2px #17934F;color:#fff}"],
   [".gd .side .it.on{background:var(--brand);color:#1F2430}", ".gd .side .it.on{background:var(--brand);color:#fff}"],
   ["{background:rgba(255,255,255,.7);color:#1F2430;box-shadow:none}", "{background:rgba(255,255,255,.25);color:#fff;box-shadow:none}"],
+  // v1.208 (V1): demo dat font / mau cho moi nut / o nhap voi do uu tien (0,1,1) -> de len class Tailwind cua app (chu trang tren nut xanh thanh den,
+  // co chu nut sai). Doi sang :where() (do uu tien 0) - markup demo khong doi, class Tailwind thang lai.
+  [".gd button{font:inherit;cursor:pointer;color:inherit}", ":where(.gd) button{font:inherit;cursor:pointer;color:inherit}"],
+  [".gd input,.gd select,.gd textarea{font:inherit}", ":where(.gd) :is(input,select,textarea){font:inherit}"],
 ];
 let thieu = [];
 for (const [a, b] of R) {

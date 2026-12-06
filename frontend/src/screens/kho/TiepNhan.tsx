@@ -91,7 +91,7 @@ export function KhoTiepNhanScreen({ only }: { only?: KhoPhan } = {}) {
 
   return (
     <div className="space-y-3">
-      {only !== "gan_day" && <FilterBar f={flt} defs={DEFS} placeholder="Tìm mã thùng, vận đơn, nhà xe, KTV, mã case, tên khách, linh kiện bên trong…" />}
+      {only !== "gan_day" && <FilterBar f={flt} defs={DEFS} total={pendingTotal} unit="thùng chờ nhận" placeholder="Tìm mã thùng, vận đơn, nhà xe, KTV, mã case, tên khách, linh kiện bên trong…" />}
       {hien("cho_nhan") && <Card className="p-3">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">📥 Chờ tiếp nhận ({pendingTotal})</h3>
@@ -120,7 +120,7 @@ export function KhoTiepNhanScreen({ only }: { only?: KhoPhan } = {}) {
                   <DoiMienBadge kind="phieu-gui" id={g.id} mien={g.mien} ktvEmail={g.nguoi_tao} onDone={reloadPending} short />
                 </span>
                 <div className="flex flex-wrap gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <Btn size="sm" variant="primary" onClick={() => setTiepNhanFor(g)}>
+                  <Btn size="sm" variant="tint" onClick={() => setTiepNhanFor(g)}>
                     Xác nhận tiếp nhận
                   </Btn>
                   <Btn size="sm" variant="danger" onClick={() => setSuCoFor(g)}>

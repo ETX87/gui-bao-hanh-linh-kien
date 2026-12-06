@@ -157,9 +157,9 @@ export function AdminPhieuTraScreen({ user }: { user: AppUser }) {
           moTa={selected.size > 0 ? `${selected.size} đơn · ${soKtv} người nhận → ${soPhieu} phiếu` : `${filtered.length} đơn · ${groups.length} người nhận — tick đơn hoặc bấm "Tạo phiếu" ở từng nhóm`}
           chinh={
             selected.size > 0
-              ? { label: `＋ Tạo phiếu trả (${selected.size})`, onClick: () => taoPhieu([...selected]), tat: busy }
+              ? { label: `＋ Tạo phiếu trả (${selected.size})`, ngan: `＋ Tạo phiếu (${selected.size})`, onClick: () => taoPhieu([...selected]), tat: busy }
               : all.length > 0
-                ? { label: "⚡ Tự động gộp tất cả", onClick: autoGom, tat: busy }
+                ? { label: "⚡ Tự động gộp tất cả", ngan: "⚡ Tự gộp", onClick: autoGom, tat: busy }
                 : null
           }
           phu={[
@@ -205,7 +205,7 @@ export function AdminPhieuTraScreen({ user }: { user: AppUser }) {
                       </Btn>
                     ) : null,
                   )}
-                  <Btn size="sm" variant="primary" disabled={busy} onClick={() => taoPhieu(dung)} title={`Tạo phiếu trả cho ${key === KHACH_LE_KEY ? "Khách lẻ" : displayName(key)}`}>
+                  <Btn size="sm" variant="tint" disabled={busy} onClick={() => taoPhieu(dung)} title={`Tạo phiếu trả cho ${key === KHACH_LE_KEY ? "Khách lẻ" : displayName(key)}`}>
                     Tạo phiếu ({dung.length}{ids.length ? " đã chọn" : " đơn"})
                   </Btn>
                   </>

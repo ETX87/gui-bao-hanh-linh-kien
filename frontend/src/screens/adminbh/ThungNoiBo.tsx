@@ -61,7 +61,7 @@ export function ThungChoNhanNoiBoCard() {
       {true && (
         <Card className="px-3 py-2">
           <div className="mb-1.5"><ThungTonBar tt="cho_admin" value={thungFlt.values.ton || ""} onChange={(v) => thungFlt.set("ton", v)} reloadKey={phieuGuiTotal} onOpen={(id) => setViewThung(phieuGui.find((x) => x.id === id) || ({ id } as PhieuGui))} /></div>
-          {(phieuGuiTotal > 5 || thungFlt.active > 0) && <FilterBar f={thungFlt} defs={THUNG_DEFS} placeholder={THUNG_PLACEHOLDER} />}
+          {(phieuGuiTotal > 5 || thungFlt.active > 0) && <FilterBar f={thungFlt} defs={THUNG_DEFS} placeholder={THUNG_PLACEHOLDER} total={phieuGuiTotal} unit="thùng" />}
           <div className="flex flex-col md:flex-row md:items-start gap-2">
             <div className="shrink-0 flex flex-wrap items-center gap-2 md:pt-0.5">
               <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">📥 Thùng chờ tiếp nhận nội bộ ({phieuGuiTotal})</h3>
@@ -100,7 +100,7 @@ export function ThungChoNhanNoiBoCard() {
                     <SlaBadge since={g.thoi_gian_nhan_kho} gd="thung_cho_admin_nhan" ton entityType="phieu_gui" entityId={g.id} clickable />
                   </span>
                   <Btn
-                    variant="primary"
+                    variant="tint"
                     size="sm"
                     onClick={(e) => {
                       e.stopPropagation();

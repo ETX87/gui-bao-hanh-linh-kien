@@ -36,23 +36,30 @@ users.get("/", async (c) => {
     binds.push(`%${kw}%`, `%${kw}%`, `%${kw}%`, `%${kw}%`);
   }
   // 16/10/2026: bo loc danh sach nhan su - trang thai duyet, khoa, vai tro, mien, trang thai ETX.
-  const tt = c.req.query("trang_thai");
-  if (tt === "Cho duyet" || tt === "Da duyet" || tt === "Tu choi") {
-    where += " AND trang_thai_duyet = ?";
-    binds.push(tt);
+  // v1.208: Duyet / Vai tro / Mien nhan NHIEU gia tri noi dau phay (luat loc chon nhieu) - van nhan 1 gia tri nhu cu; chi lay gia tri hop le.
+  const ds = (v: string | undefined) => (v || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const tts = ds(c.req.query("trang_thai")).filter((t) => t === "Cho duyet" || t === "Da duyet" || t === "Tu choi");
+  if (tts.length) {
+    where += ` AND trang_thai_duyet IN (${tts.map(() => "?").join(",")})`;
+    binds.push(...tts);
   }
   const khoa = c.req.query("khoa");
   if (khoa === "1") where += " AND COALESCE(bi_khoa, 0) = 1";
   else if (khoa === "0") where += " AND COALESCE(bi_khoa, 0) = 0";
   else if (khoa === "etx") where += " AND COALESCE(bi_khoa, 0) = 1 AND khoa_boi_etx = 1";
-  const vt = c.req.query("vai_tro");
-  if (isRoleFlag(vt)) where += ` AND ${vt} = 1`;
-  else if (vt === "none") where += ` AND ${ROLE_FLAGS.map((f) => `COALESCE(${f}, 0) = 0`).join(" AND ")}`;
-  const mien = c.req.query("mien");
-  if (mien === "MB" || mien === "MN" || mien === "ALL") {
-    where += " AND mien = ?";
-    binds.push(mien);
-  } else if (mien === "none") where += " AND mien IS NULL";
+  const vts = ds(c.req.query("vai_tro"));
+  const vtDk = [
+    ...vts.filter((v) => isRoleFlag(v)).map((v) => `${v} = 1`),
+    ...(vts.includes("none") ? [`(${ROLE_FLAGS.map((f) => `COALESCE(${f}, 0) = 0`).join(" AND ")})`] : []),
+  ];
+  if (vtDk.length) where += ` AND (${vtDk.join(" OR ")})`;
+  const miens = ds(c.req.query("mien"));
+  const mienVals = miens.filter((m) => m === "MB" || m === "MN" || m === "ALL");
+  const mienDk = [...(mienVals.length ? [`mien IN (${mienVals.map(() => "?").join(",")})`] : []), ...(miens.includes("none") ? ["mien IS NULL"] : [])];
+  if (mienDk.length) {
+    where += ` AND (${mienDk.join(" OR ")})`;
+    binds.push(...mienVals);
+  }
   const ETX_ST = "(SELECT MAX(e.trang_thai_lam_viec) FROM etx_nhan_su_bh e WHERE e.gmail = LOWER(users.email))";
   const etx = c.req.query("etx");
   if (etx === "on") where += ` AND ${ETX_ST} = 'on'`;

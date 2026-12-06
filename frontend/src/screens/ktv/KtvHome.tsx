@@ -124,7 +124,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
                   {cu && <b className="text-[var(--red-700)]"> · để quá 24h</b>}
                 </p>
                 <p className="mt-1 text-[13px] text-[var(--ink-body)]">{soDon === 0 ? "Còn bước: thêm đơn vào thùng." : "Còn 1 bước: xác nhận đã gửi xe."}</p>
-                <Btn variant="primary" size="touch" className="mt-2 w-full" onClick={() => setGuiId(g.id)}>
+                <Btn variant="tint" size="touch" className="mt-2 w-full" onClick={() => setGuiId(g.id)}>
                   {soDon === 0 ? "Mở thùng, thêm đơn" : "Mở thùng & gửi"}
                 </Btn>
               </div>
@@ -134,7 +134,7 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-card">
               <p className="text-[15px] font-bold text-[var(--ink)]">🧾 {odoo} đơn Odoo mới chờ gửi sửa</p>
               <p className="text-xs text-[var(--ink-soft)]">Chọn đơn để đóng thùng — mã ca, linh kiện, số lượng đã điền sẵn.</p>
-              <Btn variant="primary" size="touch" className="mt-2 w-full" onClick={() => nav("/ktv/tao-phieu")}>
+              <Btn variant="tint" size="touch" className="mt-2 w-full" onClick={() => nav("/ktv/tao-phieu")}>
                 Chọn đơn & tạo thùng
               </Btn>
             </div>

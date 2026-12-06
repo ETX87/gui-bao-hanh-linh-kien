@@ -117,7 +117,7 @@ export function ThieuHangSection({ unitId, defaultLk, user, nguoiSuaChua, onChan
       right={
         <>
           {doiTra?.duocDeXuat && (
-            <Btn size="sm" variant="primary" onClick={() => setFormOpen(true)} title="Kiểm tồn kho công ty — thiếu thì đặt bù về kho (không xuất kho)">
+            <Btn size="sm" variant="tint" onClick={() => setFormOpen(true)} title="Kiểm tồn kho công ty — thiếu thì đặt bù về kho (không xuất kho)">
               + Báo thiếu linh kiện
             </Btn>
           )}

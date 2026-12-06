@@ -11,6 +11,8 @@ import type { AppUser } from "../../lib/types";
 import { MIEN_USER_OPTIONS } from "../../lib/mien";
 import { DoiTacTraXacBtn } from "./DoiTac";
 import { ThanhViec } from "../../components/ThanhViec";
+import { useTimTren } from "../../ui/TimTren";
+import { ChonNhieuLoc } from "../../ui/ChonNhieuLoc";
 
 const ROLE_FLAGS: Array<{ flag: keyof AppUser; label: string }> = [
   { flag: "la_ktv_dvbh", label: "KTV" },
@@ -37,6 +39,7 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
   const isMobile = useIsMobile();
   const toast = useToast();
   const [qInput, setQInput] = useState("");
+  const timTren = useTimTren(qInput, setQInput, "Tìm người dùng theo email / tên…");
   const [q, setQ] = useState("");
   useEffect(() => {
     const t = setTimeout(() => setQ(qInput), 300);
@@ -155,7 +158,7 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
         <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">👥 Người dùng ({total})</h3>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <Input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Tìm theo email / tên…" className="sm:!w-56" />
+          {!timTren && <Input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Tìm theo email / tên…" className="sm:!w-56" />}
 
         </div>
       </div>
@@ -276,7 +279,7 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
                           ✎ tên
                         </button>
                       )}
-                      {u.email === currentEmail && <span className="ml-1 text-[10px] text-[var(--ink-faint)]">(bạn)</span>}
+                      {u.email === currentEmail && <span className="ml-1 text-[11px] text-[var(--ink-faint)]">(bạn)</span>}
                       <span className="ml-1.5 text-xs text-[var(--ink-soft)] font-mono">{u.email}</span>
                       <EtxTag u={u} />
                     </td>
@@ -381,10 +384,10 @@ function AddUserModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
 
 // 16/10/2026: nhan trang thai ETX nhan su (lib/etxSync.ts backend).
 function EtxTag({ u }: { u: AppUser }) {
-  if (u.etx_trang_thai === "on") return <span className="ml-1.5 rounded px-1 text-[10px] font-semibold bg-[var(--green-50)] text-[var(--green-700)]" title="Đang làm việc trên ETX nhân sự">ETX</span>;
+  if (u.etx_trang_thai === "on") return <span className="ml-1.5 rounded px-1 text-[11px] font-semibold bg-[var(--green-50)] text-[var(--green-700)]" title="Đang làm việc trên ETX nhân sự">ETX</span>;
   if (u.etx_trang_thai === "off")
     return (
-      <span className="ml-1.5 rounded px-1 text-[10px] font-semibold bg-[var(--red-50)] text-[var(--red-700)]" title={u.khoa_boi_etx ? "Tự khoá vì ETX báo nghỉ việc" : "ETX báo đã nghỉ việc"}>
+      <span className="ml-1.5 rounded px-1 text-[11px] font-semibold bg-[var(--red-50)] text-[var(--red-700)]" title={u.khoa_boi_etx ? "Tự khoá vì ETX báo nghỉ việc" : "ETX báo đã nghỉ việc"}>
         ETX nghỉ{u.khoa_boi_etx ? " · tự khoá" : ""}
       </span>
     );
@@ -415,12 +418,8 @@ function UserFilterBar({ value, onChange, soLoc }: { value: UserLoc; onChange: (
       <div className={`${mo ? "grid mt-1.5" : "hidden"} md:grid md:mt-0 grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-x-3 gap-y-1.5 items-center`}>
         <div className={cell}>
           <span className={lab}>Duyệt</span>
-          <Select value={value.trang_thai} onChange={(e) => set("trang_thai", e.target.value)}>
-            <option value="">Tất cả</option>
-            <option value="Cho duyet">Chờ duyệt</option>
-            <option value="Da duyet">Đã duyệt</option>
-            <option value="Tu choi">Từ chối</option>
-          </Select>
+          {/* v1.208: chon NHIEU (backend GET /users nhan "a,b") */}
+          <ChonNhieuLoc value={value.trang_thai} onChange={(v) => set("trang_thai", v)} title="Duyệt" options={[{ value: "Cho duyet", label: "Chờ duyệt" }, { value: "Da duyet", label: "Đã duyệt" }, { value: "Tu choi", label: "Từ chối" }]} />
         </div>
         <div className={cell}>
           <span className={lab}>Khoá</span>
@@ -433,25 +432,11 @@ function UserFilterBar({ value, onChange, soLoc }: { value: UserLoc; onChange: (
         </div>
         <div className={cell}>
           <span className={lab}>Vai trò</span>
-          <Select value={value.vai_tro} onChange={(e) => set("vai_tro", e.target.value)}>
-            <option value="">Tất cả</option>
-            {ROLE_FLAGS.map((r) => (
-              <option key={r.flag} value={r.flag}>
-                {r.label}
-              </option>
-            ))}
-            <option value="none">(Chưa có vai trò)</option>
-          </Select>
+          <ChonNhieuLoc value={value.vai_tro} onChange={(v) => set("vai_tro", v)} title="Vai trò" options={[...ROLE_FLAGS.map((r) => ({ value: String(r.flag), label: r.label })), { value: "none", label: "(Chưa có vai trò)" }]} />
         </div>
         <div className={cell}>
           <span className={lab}>Miền</span>
-          <Select value={value.mien} onChange={(e) => set("mien", e.target.value)}>
-            <option value="">Tất cả</option>
-            <option value="MB">Miền Bắc</option>
-            <option value="MN">Miền Nam</option>
-            <option value="ALL">Cả 2 miền</option>
-            <option value="none">(Chưa gán)</option>
-          </Select>
+          <ChonNhieuLoc value={value.mien} onChange={(v) => set("mien", v)} title="Miền" options={[{ value: "MB", label: "Miền Bắc" }, { value: "MN", label: "Miền Nam" }, { value: "ALL", label: "Cả 2 miền" }, { value: "none", label: "(Chưa gán)" }]} />
         </div>
         <div className={cell}>
           <span className={lab}>ETX</span>

@@ -30,7 +30,7 @@ export function visibleTabs(tabs: TabDef[], u: AppUser): TabDef[] {
   return tabs.filter((t) => t.show(u));
 }
 
-export function TabScreen({ user, tabs, title, actions }: { user: AppUser; tabs: TabDef[]; title: string; actions?: React.ReactNode }) {
+export function TabScreen({ user, tabs, title, actions, nhomNhan = "Theo giai đoạn" }: { user: AppUser; tabs: TabDef[]; title: string; actions?: React.ReactNode; nhomNhan?: string }) {
   const { path, query, nav } = useRoute();
   const { counts } = useWorkload();
   const vis = visibleTabs(tabs, user);
@@ -62,7 +62,7 @@ export function TabScreen({ user, tabs, title, actions }: { user: AppUser; tabs:
   useThanhTren({ tieuDe: title.replace(/^\p{Extended_Pictographic}️?\s*/u, ""), sau: actions || undefined }, [title, actions]);
   const c2 = active ? (
     <div className="c2-tabs">
-      <div className="grp tab-hint">Theo giai đoạn</div>
+      <div className="grp tab-hint">{nhomNhan}</div>
       {vis.map((t) => {
         const n = countOf(t);
         const on = t.key === active.key;

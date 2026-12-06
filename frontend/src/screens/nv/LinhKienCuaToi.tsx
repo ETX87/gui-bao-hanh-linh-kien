@@ -11,6 +11,7 @@ import { ExcelExportButton, type ExportCol } from "../../ui/ExcelExport";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { CongNoTag, LoaiKhacGoiY, XAC_KQ_TIEU_HAO_NHAN } from "../shared/TruCongNo";
 import type { AppUser, DeXuatLk } from "../../lib/types";
+import { useTimTren } from "../../ui/TimTren";
 
 // 16/11/2026 - nguyen van: "Toàn luồng quy trình cần minh bạch và dễ quản lý, nv sửa chữa có thể tự quản lý các lk mình đã xử dụng, tình trạng
 // đối từ công nợ hiện tại...". Moi lan cap linh kien (don CÔNG NỢ SỬA CHỮA ben app Dat linh kien) co 4 con so Nhận – Dùng – Trả kho – Đã trừ.
@@ -48,6 +49,7 @@ export function LinhKienCuaToiScreen({ user }: { user: AppUser }) {
   const [nv, setNv] = useState<string>(xemTatCa ? "" : user.email);
   const [nhom, setNhom] = useState("");
   const [q, setQ] = useState("");
+  const timTren = useTimTren(q, setQ, "Tìm mã cấp, linh kiện, đơn, case…");
   const [mo, setMo] = useState<string | null>(null);
   const qs = new URLSearchParams();
   if (xemTatCa && nv) qs.set("nv", nv);
@@ -127,7 +129,7 @@ export function LinhKienCuaToiScreen({ user }: { user: AppUser }) {
           ))}
         </div>
         <div className="md:ml-auto flex gap-1.5">
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Mã cấp, linh kiện, đơn, case…" className="md:!w-64" />
+          {!timTren && <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Mã cấp, linh kiện, đơn, case…" className="md:!w-64" />}
           <ExcelExportButton file="linh-kien-sua-chua" disabled={!total} sources={[{ path, itemsKey: "de_xuat", sheet: "Linh kien sua chua", cols: exportCols }]} />
         </div>
       </div>

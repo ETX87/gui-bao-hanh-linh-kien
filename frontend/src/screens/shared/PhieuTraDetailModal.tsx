@@ -547,7 +547,7 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
                       : "Báo Admin BH thêm vào phiếu nếu đã lên chung đơn MISA."}
                 </span>
                 {canEdit && (
-                  <Btn size="sm" variant="primary" disabled={busy} onClick={themConSot}>
+                  <Btn size="sm" variant="tint" disabled={busy} onClick={themConSot}>
                     ＋ Thêm {conSot.length} đơn vào phiếu
                   </Btn>
                 )}
@@ -651,7 +651,7 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
             title={`📦 Đơn vị trong phiếu (${data.don_vi.length})`}
             right={
               canEdit ? (
-                <Btn size="sm" variant="primary" disabled={busy} onClick={() => setShowThem(true)}>
+                <Btn size="sm" variant="tint" disabled={busy} onClick={() => setShowThem(true)}>
                   ＋ Thêm đơn vào phiếu
                 </Btn>
               ) : undefined

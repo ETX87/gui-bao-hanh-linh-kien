@@ -74,7 +74,7 @@ function SettingListCard({ title, path, coBen }: { title: string; path: string; 
           editId === it.id ? (
             <div key={it.id} className="flex items-center gap-2 rounded-lg border border-[var(--brand-400)] px-2 py-1.5">
               <Input value={editText} onChange={(e) => setEditText(e.target.value)} className="flex-1 !py-1" autoFocus onKeyDown={(e) => e.key === "Enter" && saveEdit()} />
-              <Btn variant="primary" onClick={saveEdit} className="!py-1 !px-2.5">
+              <Btn variant="tint" size="sm" onClick={saveEdit}>
                 Lưu
               </Btn>
               <Btn onClick={() => setEditId(null)} className="!py-1 !px-2.5">
@@ -125,7 +125,7 @@ function SettingListCard({ title, path, coBen }: { title: string; path: string; 
       </div>
       <div className="flex gap-2">
         <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Thêm lý do mới..." className="flex-1" onKeyDown={(e) => e.key === "Enter" && add()} />
-        <Btn variant="primary" onClick={add} disabled={!text.trim()}>
+        <Btn variant="tint" onClick={add} disabled={!text.trim()}>
           Thêm
         </Btn>
       </div>
@@ -170,7 +170,7 @@ function OdooSyncCard() {
       actions={
         <div className="flex gap-2">
           <Btn size="sm" onClick={() => setImportOpen(true)}>📤 File import Odoo</Btn>
-          <Btn size="sm" variant="primary" disabled={busy} onClick={syncNow}>Đồng bộ ngay</Btn>
+          <Btn size="sm" variant="tint" disabled={busy} onClick={syncNow}>Đồng bộ ngay</Btn>
         </div>
       }
     >
@@ -266,7 +266,7 @@ function EtxSyncCard() {
   const nghi = st?.nghi_ma_dang_mo ?? [];
   const daKhoa = st?.khoa_boi_etx ?? [];
   return (
-    <Card title="👥 Đồng bộ ETX nhân sự" actions={<Btn size="sm" variant="primary" disabled={busy} onClick={syncNow}>Đồng bộ ngay</Btn>}>
+    <Card title="👥 Đồng bộ ETX nhân sự" actions={<Btn size="sm" variant="tint" disabled={busy} onClick={syncNow}>Đồng bộ ngay</Btn>}>
       <p className="text-xs text-[var(--ink-soft)] mb-2">
         Mỗi ngày 1 lần, lấy danh bạ ETX từ linh-kien-app: tài khoản có trên ETX và đang làm việc được tự duyệt, chuyển sang nghỉ
         việc thì tự khoá, đi làm lại thì tự mở. Khu vực của KTV lấy theo danh bạ KTV đồng bộ từ linh-kien-app.
@@ -398,7 +398,7 @@ function TopLinhKienCard() {
     }
   };
   return (
-    <Card title="🔥 Top linh kiện (30 ngày)" actions={<Btn size="sm" variant="primary" disabled={busy} onClick={tinhNgay}>{busy ? "Đang tính…" : "Tính ngay"}</Btn>}>
+    <Card title="🔥 Top linh kiện (30 ngày)" actions={<Btn size="sm" variant="tint" disabled={busy} onClick={tinhNgay}>{busy ? "Đang tính…" : "Tính ngay"}</Btn>}>
       <p className="text-xs text-[var(--ink-soft)] mb-2">
         Mỗi ngày hệ thống tự đếm các linh kiện được xử lý thành công (Admin bảo hành đã xác nhận hoàn tất, không tính đơn từ chối) trong 30 ngày gần nhất, rồi đưa các linh kiện này lên đầu danh sách chọn linh kiện.
       </p>
@@ -536,7 +536,7 @@ function AnhDriveCard() {
     }
   };
   return (
-    <Card title="🖼 Ảnh lưu trên Google Drive" actions={<Btn size="sm" variant="primary" disabled={busy || !st?.con_lai} onClick={chuyen}>{busy ? "Đang chuyển…" : "Chuyển ngay"}</Btn>}>
+    <Card title="🖼 Ảnh lưu trên Google Drive" actions={<Btn size="sm" variant="tint" disabled={busy || !st?.con_lai} onClick={chuyen}>{busy ? "Đang chuyển…" : "Chuyển ngay"}</Btn>}>
       <p className="text-sm text-[var(--ink-soft)]">Mọi ảnh mới được tải lên Google Drive đã kết nối bên app Đặt mua linh kiện; D1 chỉ giữ link. Ảnh cũ còn trong D1 được chuyển dần mỗi 15 phút (25 ảnh / lần).</p>
       {st && (
         <div className="mt-2 text-sm">
@@ -576,7 +576,7 @@ function CongNhiemVuCard() {
       actions={
         <div className="flex gap-2">
           <Btn size="sm" disabled={!!busy} onClick={xem}>{busy === "xem" ? "Đang tính…" : "Xem trước"}</Btn>
-          <Btn size="sm" variant="primary" disabled={!!busy || !st?.co_khoa} onClick={day}>{busy === "day" ? "Đang đẩy…" : "Đẩy ngay"}</Btn>
+          <Btn size="sm" variant="tint" disabled={!!busy || !st?.co_khoa} onClick={day}>{busy === "day" ? "Đang đẩy…" : "Đẩy ngay"}</Btn>
         </div>
       }
     >
@@ -682,7 +682,7 @@ function BuocSlaCard() {
     }
   };
   return (
-    <Card title="🧭 SLA từng bước (giờ làm việc)" actions={<Btn size="sm" variant="primary" disabled={busy} onClick={luu}>{busy ? "Đang lưu…" : "Lưu"}</Btn>}>
+    <Card title="🧭 SLA từng bước (giờ làm việc)" actions={<Btn size="sm" variant="tint" disabled={busy} onClick={luu}>{busy ? "Đang lưu…" : "Lưu"}</Btn>}>
       <div className="space-y-1">
         <p className="mb-2 text-xs text-[var(--ink-soft)]">
           Từ 12/2026 SLA chỉ đếm <b>giờ làm việc</b> theo khung giờ bên dưới (1 ngày = {NGAY_LV} giờ). <b>Cảnh báo</b> = đã dùng bao nhiêu giờ thì hiện

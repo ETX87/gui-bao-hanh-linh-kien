@@ -16,8 +16,8 @@
 html:has(.gd),html:has(.gd) body{height:100%;margin:0}
 html:has(.gd){overflow:hidden}
 html:has(.gd) body{font:14px/1.47 var(--font);letter-spacing:-.005em;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
-.gd button{font:inherit;cursor:pointer;color:inherit}
-.gd input,.gd select,.gd textarea{font:inherit}
+:where(.gd) button{font:inherit;cursor:pointer;color:inherit}
+:where(.gd) :is(input,select,textarea){font:inherit}
 .gd .tnum{font-variant-numeric:tabular-nums}
 .gd .muted{color:var(--ink5)}
 .gd .hide{display:none!important}

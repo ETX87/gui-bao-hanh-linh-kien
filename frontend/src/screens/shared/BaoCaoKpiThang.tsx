@@ -4,6 +4,7 @@ import { displayName, useUserNames } from "../../hooks/useUserNames";
 import { downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import { ThanhViec } from "../../components/ThanhViec";
+import { CongCuTren, GiaiThich } from "../../ui/CongCuTren";
 import {
   BO_PHAN, MUC_TUOI, datLuatKpi, demAd, demCa, demKho, demNv, luatKpi, mienKey, moCaAd, mocTxt, quaTxt, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
   type BanChot, type Dem, type DongThang, type MetaBanChot,
@@ -197,6 +198,8 @@ export function BaoCaoKpiThangScreen() {
         title="📅 BC KPIs tháng (bản chốt)"
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            {/* v1.208 (V9): chon thang + Giai thich -> thanh tren */}
+            <CongCuTren>
             <Select value={thang} onChange={(e) => setThang(e.target.value)} className="!w-auto">
               {opts.map((o) => (
                 <option key={o} value={o}>
@@ -205,6 +208,14 @@ export function BaoCaoKpiThangScreen() {
                 </option>
               ))}
             </Select>
+            <GiaiThich tieuDe="Cách tính BC KPIs tháng">
+              <p>
+                Mốc chốt: tháng đang chạy → tính đến đúng lúc bấm tải / tính lại; tháng đã qua → tính đến 24:00 ngày cuối tháng. Dữ liệu = linh kiện <b>Kho xuất</b> trong tháng +
+                linh kiện <b>Tồn</b> tại mốc chốt (VD Kho xuất 01/12 thì tháng 11 vẫn tính Tồn). Bản chốt lưu lại, các lần tải sau dùng đúng bản đó — chỉ tính lại khi bấm
+                "↻ Tính lại". File Excel 5 sheet: Tổng quan KPIs · Tốc độ Admin BH · Tốc độ NV &amp; Kho · Data chi tiết · Hướng dẫn.
+              </p>
+            </GiaiThich>
+            </CongCuTren>
             {/* v1.207: Tai / Tinh lai (tac dong) -> thanh viec day co dinh */}
             <ThanhViec
               buoc={`BC KPIs tháng ${thangLabel(thang)}`}
@@ -231,11 +242,6 @@ export function BaoCaoKpiThangScreen() {
               Tháng {thangLabel(thang)} chưa có bản chốt. Bấm <b>⬇ Tải báo cáo Excel</b> — hệ thống tính lần đầu (chốt đến {mocMoi.endsWith("00:00:00") ? mocLabel(mocMoi) : "đúng lúc bấm"}), lưu lại rồi tải file.
             </div>
           )}
-          <p className="text-xs text-[var(--ink-soft)]">
-            Mốc chốt: tháng đang chạy → tính đến đúng lúc bấm tải / tính lại; tháng đã qua → tính đến 24:00 ngày cuối tháng. Dữ liệu = linh kiện <b>Kho xuất</b> trong tháng +
-            linh kiện <b>Tồn</b> tại mốc chốt (VD Kho xuất 01/12 thì tháng 11 vẫn tính Tồn). Bản chốt lưu lại, các lần tải sau dùng đúng bản đó — chỉ tính lại khi bấm
-            "↻ Tính lại". File Excel 5 sheet: Tổng quan KPIs · Tốc độ Admin BH · Tốc độ NV &amp; Kho · Data chi tiết · Hướng dẫn.
-          </p>
         </div>
       </Card>
 
@@ -386,7 +392,7 @@ export function BaoCaoKpiThangScreen() {
                 key={x.thang}
                 type="button"
                 onClick={() => setThang(x.thang)}
-                className={`rounded-full px-3 py-1.5 text-left text-xs ${x.thang === thang ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--line)]"}`}
+                className={`rounded-full px-3 py-1.5 text-left text-xs ${x.thang === thang ? "bg-[#1d1d1f] text-white" : "bg-black/[.05] text-[var(--ink)] hover:bg-[var(--line)]"}`}
                 title={`Chốt đến ${mocLabel(x.moc_chot)} · ${x.so_dong} dòng · ${displayName(x.tao_boi)}`}
               >
                 <b>Tháng {thangLabel(x.thang)}</b> · tạo {vnDt(x.tao_luc)}

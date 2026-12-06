@@ -6,7 +6,8 @@ import { displayName, useUserNames } from "../hooks/useUserNames";
 import { useLkName } from "../hooks/useLinhKien";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { useRoute } from "../router/Router";
-import { TamTruot, useOTimBang } from "../gd/ThanhTren";
+import { TamTruot, useChiemTb, useMayTinh, useOTimBang } from "../gd/ThanhTren";
+import { createPortal } from "react-dom";
 import { useTrongPopup } from "./Modal";
 import { ChonNhieuLoc } from "./ChonNhieuLoc";
 import { setUrlKtv } from "../layout/KtvMenu";
@@ -244,14 +245,16 @@ export function FilterSelect({ label, value, onChange, options, multi }: { label
 
 // collapsible (30/10/2026, UX mobile KTV): o loc thu vao 1 nut "Lọc" canh o tim (KTV it don, bo loc kieu
 // may tinh chiem nua man hinh dau). Dang co loc thi tu mo de thay dang loc gi.
-export function FilterBar({ f, defs, placeholder, extra, collapsible }: { f: ListFilters; defs: FilterDef[]; placeholder: string; extra?: React.ReactNode; collapsible?: boolean }) {
+// v1.208 (V4): `total` / `unit` / `tieuDe` -> bang chinh dua "ten bang + x dong" + nut Excel (extra) len thanh tren cua khung (skill khung-giao-dien-3t:
+// "moi man deu co tieu de bang + so dong o tren").
+export function FilterBar({ f, defs, placeholder, extra, collapsible, total, unit = "dòng", tieuDe }: { f: ListFilters; defs: FilterDef[]; placeholder: string; extra?: React.ReactNode; collapsible?: boolean; total?: number; unit?: string; tieuDe?: string }) {
   const [open, setOpen] = useState(false);
   // 31/10/2026: tren dien thoai moi thanh loc deu thu vao nut "Lọc" (o loc chiem nua man hinh dau).
   const isMobile = useIsMobile();
   collapsible = collapsible || isMobile;
   const optsOf = useOptsOf(f);
   const visible = defs.filter((d) => d.static || (f.loc[d.key] || []).length > 0 || f.values[d.key]);
-  return <FilterBarView f={f} defs={visible} optsOf={optsOf} placeholder={placeholder} extra={extra} collapsible={collapsible} open={open} setOpen={setOpen} />;
+  return <FilterBarView f={f} defs={visible} optsOf={optsOf} placeholder={placeholder} extra={extra} collapsible={collapsible} open={open} setOpen={setOpen} total={total} unit={unit} tieuDe={tieuDe} />;
 }
 
 // Lua chon cua 1 o loc (static hoac lay tu backend) - dung chung cho thanh loc va bo loc tieu de cot.
@@ -276,13 +279,14 @@ export function useOptsOf(f: ListFilters) {
   };
 }
 
-function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsible, open, setOpen }: { f: ListFilters; defs: FilterDef[]; optsOf: (d: FilterDef) => { value: string; label: string }[]; placeholder: string; extra?: React.ReactNode; collapsible: boolean; open: boolean; setOpen: (fn: (v: boolean) => boolean) => void }) {
+function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsible, open, setOpen, total, unit, tieuDe }: { f: ListFilters; defs: FilterDef[]; optsOf: (d: FilterDef) => { value: string; label: string }[]; placeholder: string; extra?: React.ReactNode; collapsible: boolean; open: boolean; setOpen: (fn: (v: boolean) => boolean) => void; total?: number; unit?: string; tieuDe?: string }) {
   // v1.206 (skill khung-giao-dien-3t "tim / loc o TREN"): thanh loc cua bang CHINH trang -> o tim nam tren thanh tren cua khung,
   // cac o loc mo bang nut ≡ BO LOC (tam truot); tai cho chi con chip "Đang lọc … · Xoá lọc". Thanh loc trong popup giu nguyen.
   const id = useId();
   const trongPopup = useTrongPopup();
   const [moTam, setMoTam] = useState(false);
   const giuTim = useOTimBang(id, trongPopup ? null : { q: f.qInput, setQ: f.setQ, ph: placeholder, boLoc: visible.length > 0 ? () => setMoTam(true) : undefined });
+  const tb = useChiemTb(id, useMayTinh() && !trongPopup && giuTim);
   const luoi = (
     <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-1.5">
       {visible.map((d) =>
@@ -296,10 +300,28 @@ function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsib
   );
   if (giuTim) {
     const dangLoc = visible.filter((d) => f.values[d.key]);
+    const congCu = (total != null || extra) && (
+      <div className="tb-noi gd-p">
+        {tieuDe && <span className="sec">{tieuDe}</span>}
+        {total != null && (
+          <span className="cnt">
+            {total} {unit}
+            {f.active > 0 ? " · đang lọc" : ""}
+          </span>
+        )}
+        {extra}
+      </div>
+    );
     return (
       <>
-        {(extra || f.active > 0) && (
+        {tb && congCu && createPortal(congCu, tb)}
+        {(!tb && (extra || total != null)) || f.active > 0 ? (
           <div className="chips">
+            {!tb && total != null && (
+              <span className="cnt text-[12.5px] text-[var(--ink-soft)]">
+                {total} {unit}
+              </span>
+            )}
             {f.q && (
               <span className="chip qchip">
                 Ô tìm: “{f.q}”
@@ -321,9 +343,9 @@ function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsib
                 Xoá lọc ({f.active}) ×
               </button>
             )}
-            {extra && <span className="ml-auto flex flex-wrap items-center gap-1.5">{extra}</span>}
+            {!tb && extra && <span className="ml-auto flex flex-wrap items-center gap-1.5">{extra}</span>}
           </div>
-        )}
+        ) : null}
         {moTam && (
           <TamTruot tieuDe="≡ Bộ lọc" onClose={() => setMoTam(false)} nutOk="Xong" onOk={() => setMoTam(false)}>
             <div className="fbar">{luoi}</div>

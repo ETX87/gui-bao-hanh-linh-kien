@@ -51,7 +51,7 @@ export function ThungDangGuiCard({ onDone, reloadKey, alwaysOpen }: { onDone: ()
         <>
           <div className="mt-1.5 space-y-1.5">
             <ThungTonBar tt="da_gui" value={flt.values.ton || ""} onChange={(v) => flt.set("ton", v)} reloadKey={total} onOpen={(id) => setView(items.find((x) => x.id === id) || ({ id, trang_thai: "da_gui" } as PhieuGui))} />
-            <FilterBar f={flt} defs={THUNG_DEFS} placeholder={THUNG_PLACEHOLDER} />
+            <FilterBar f={flt} defs={THUNG_DEFS} placeholder={THUNG_PLACEHOLDER} total={total} unit="thùng" />
           </div>
           {items.length === 0 && <p className="text-sm text-[var(--ink-faint)]">Không có thùng nào khớp bộ lọc.</p>}
           <div className="mt-1.5 flex flex-col md:flex-row md:flex-wrap gap-1.5">

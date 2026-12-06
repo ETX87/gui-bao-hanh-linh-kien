@@ -10,6 +10,8 @@ import { UserName, displayName } from "../../hooks/useUserNames";
 import { normalizeVi } from "../../lib/normalizeVi";
 import { hoursSince } from "../../lib/format";
 import type { DonVi } from "../../lib/types";
+import { ChonNhieuLoc } from "../../ui/ChonNhieuLoc";
+import { useTimTren } from "../../ui/TimTren";
 
 // Don vi cho tao phieu tra / trong phieu tra - dang bang (19/10/2026: "hien danh sach theo dang list KTV
 // (x123) -> don 1, don 2 (cac cot lien quan)... co the tich chon 1 hoac nhieu don de tao phieu tra").
@@ -42,11 +44,13 @@ export function useFilteredUnits(units: ReturnUnit[], loc: UnitLoc) {
   return useMemo(() => {
     const words = normalizeVi(loc.q).split(/\s+/).filter(Boolean);
     return units.filter((u) => {
-      if (loc.loai && (u.loai_doi_tru || "doi_tra") !== loc.loai) return false;
-      if (loc.huong && u.huong_xu_ly !== loc.huong) return false;
+      // v1.208: Doi tru / Huong XL / Mien chon NHIEU (gia tri noi dau phay; khop 1 trong cac gia tri)
+      const co = (csv: string, v: string) => csv.split(",").includes(v);
+      if (loc.loai && !co(loc.loai, u.loai_doi_tru || "doi_tra")) return false;
+      if (loc.huong && !co(loc.huong, u.huong_xu_ly || "")) return false;
       if (loc.nguon === "khach_le" && u.ktv_key !== KHACH_LE_KEY) return false;
       if (loc.nguon === "ktv" && u.ktv_key === KHACH_LE_KEY) return false;
-      if (loc.mien === "none" ? u.mien : loc.mien && u.mien !== loc.mien) return false;
+      if (loc.mien && !co(loc.mien, u.mien || "none")) return false;
       if (loc.cho === "qua_han" && hoursSince(u.updated_at) <= NGAY_LV) return false;
       if (words.length) {
         const hay = normalizeVi(
@@ -67,30 +71,24 @@ export function UnitFilterBar({ value, onChange, units, right }: { value: UnitLo
   const cell = "flex flex-col md:flex-row md:items-center gap-1 md:gap-1.5 min-w-0 [&>*:last-child]:flex-1 [&>*:last-child]:min-w-0";
   const lab = "shrink-0 text-[11px] font-semibold text-[var(--ink-soft)] whitespace-nowrap";
   const n = countLoc(value);
+  // v1.208: o tim len thanh tren cua khung (bang chinh man Cho tao phieu); trong popup giu tai cho
+  const timTren = useTimTren(value.q, (q) => set("q", q), "Mã đơn, case, khách, linh kiện, KTV…");
   return (
     <div className="fbar rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-2 py-1.5 mb-2">
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-x-3 gap-y-1.5 items-center">
-        <div className={`${cell} col-span-2 lg:col-span-1`}>
-          <span className={lab}>Tìm</span>
-          <Input value={value.q} onChange={(e) => set("q", e.target.value)} placeholder="Mã đơn, case, khách, linh kiện, KTV…" />
-        </div>
+        {!timTren && (
+          <div className={`${cell} col-span-2 lg:col-span-1`}>
+            <span className={lab}>Tìm</span>
+            <Input value={value.q} onChange={(e) => set("q", e.target.value)} placeholder="Mã đơn, case, khách, linh kiện, KTV…" />
+          </div>
+        )}
         <div className={cell}>
           <span className={lab}>Đối trừ</span>
-          <Select value={value.loai} onChange={(e) => set("loai", e.target.value)}>
-            <option value="">Tất cả</option>
-            {Object.entries(LOAI_DOI_TRU_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </Select>
+          <ChonNhieuLoc value={value.loai} onChange={(v) => set("loai", v)} title="Đối trừ" options={Object.entries(LOAI_DOI_TRU_LABELS).map(([k, v]) => ({ value: k, label: v }))} />
         </div>
         <div className={cell}>
           <span className={lab}>Hướng XL</span>
-          <Select value={value.huong} onChange={(e) => set("huong", e.target.value)}>
-            <option value="">Tất cả</option>
-            {huongs.map((h) => (
-              <option key={h} value={h}>{HUONG_XU_LY_LABELS[h] || h}</option>
-            ))}
-          </Select>
+          <ChonNhieuLoc value={value.huong} onChange={(v) => set("huong", v)} title="Hướng xử lý" options={huongs.map((h) => ({ value: h, label: HUONG_XU_LY_LABELS[h] || h }))} />
         </div>
         <div className={cell}>
           <span className={lab}>Nguồn</span>
@@ -102,12 +100,7 @@ export function UnitFilterBar({ value, onChange, units, right }: { value: UnitLo
         </div>
         <div className={cell}>
           <span className={lab}>Miền</span>
-          <Select value={value.mien} onChange={(e) => set("mien", e.target.value)}>
-            <option value="">Tất cả</option>
-            <option value="MB">Miền Bắc</option>
-            <option value="MN">Miền Nam</option>
-            <option value="none">Chưa khai báo</option>
-          </Select>
+          <ChonNhieuLoc value={value.mien} onChange={(v) => set("mien", v)} title="Miền" options={[{ value: "MB", label: "Miền Bắc" }, { value: "MN", label: "Miền Nam" }, { value: "none", label: "Chưa khai báo" }]} />
         </div>
         <div className={cell}>
           <span className={lab}>Thời gian chờ</span>

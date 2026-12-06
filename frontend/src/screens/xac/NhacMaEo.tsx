@@ -99,7 +99,7 @@ export function NhacMaEo({ user }: { user: AppUser }) {
                     <span className={`text-xs tabular-nums ${n >= 2 ? "font-bold text-[var(--red-700)]" : "text-[var(--ink-soft)]"}`} title={`Tạo lúc ${fmtDate(t.created_at)}`}>
                       tạo {n ? `${n} ngày trước` : "hôm nay"}
                     </span>
-                    <Btn size="sm" variant="primary" onClick={() => setMoId(t.id)}>
+                    <Btn size="sm" variant="tint" onClick={() => setMoId(t.id)}>
                       Nhập mã EO
                     </Btn>
                   </li>

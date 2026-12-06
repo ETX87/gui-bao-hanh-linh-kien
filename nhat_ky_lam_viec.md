@@ -3,6 +3,31 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 06/12/2026 — v1.208: Sửa đợt A + B theo bản đánh giá giao diện (skill Apple)
+
+- Yêu cầu (nguyên văn): "kiểm tra giao diện từng màn hình mới => dựa theo skill đánh giá vấn đề còn chưa hợp lý => đưa ra phương án" → bản đánh giá
+  `du an sua chua bao hanh/Danh-gia-giao-dien-Apple_06-12-2026.md` (20 vấn đề V1–V20, 4 đợt) → "Làm cả đợt A + B".
+- Đợt A (sửa lỗi):
+  - **V1** quy tắc CSS demo `.gd button{font;color:inherit}` / `.gd input…{font}` đè class Tailwind → chữ trắng trên nút xanh / đen thành chữ đen, cỡ chữ nút sai (đo 11/11 nút sai).
+    Đổi sang `:where(.gd)` (độ ưu tiên 0) trong `gd/demo.css` + `scripts/doi_mau_demo_css.mjs`. Đo lại: 0 nút sai.
+  - **V2** ô tìm / thanh lọc của bảng chính không lên thanh trên ở lần mở đầu (Kho tiếp nhận, Cấp LK) → `useOTimBang` nghe thay đổi đăng ký, tự vẽ lại.
+  - V17 nhãn cột 2 Quản trị = "Danh mục"; V18 chữ 9–10px trong màn → 11px; V11 rãnh segmented tự viết (Đơn Odoo mới / Thùng của tôi…) nền xám iOS.
+- Đợt B (đúng luật vị trí công cụ):
+  - **V3** 40 nút thao tác trên dòng / mục (Phân loại, Xác nhận SL, Xác nhận tiếp nhận, Giải trình, Lưu từng mục Cài đặt, thẻ việc KTV…) → nút **"tint"** (nền xanh nhạt chữ xanh đậm,
+    `Btn variant="tint"`, `scripts/nut_dong_tint.py`); khối xanh đặc chỉ còn ở thanh việc đáy + chân popup. Đo: 0 nút xanh đặc ngoài thanh đáy (trừ nút "Tra cứu" của form Lịch sử).
+  - **V4** `FilterBar` nhận `total` / `unit` → "x thùng / phiếu / KTV…" + Excel lên thanh trên (10 danh sách); điện thoại hiện số dòng ở hàng chip.
+  - **V7** ô tìm giữa trang lên thanh trên (`ui/TimTren.ts`): Thiếu hàng, LK của tôi, Khách hàng, Đối tác, Người dùng, Giám sát KV, Chờ tạo phiếu. Bảng phụ trong dashboard giữ tại chỗ.
+  - **V8** lọc chọn nhiều: Chờ tạo phiếu (Đối trừ / Hướng XL / Miền), Người dùng (Duyệt / Vai trò / Miền — backend `GET /users` nhận "a,b", thử local: 28+3=31, 3+3=5 do 1 người 2 vai trò);
+    Khách hàng: Loại / Đang dùng = segmented (2 giá trị đối lập / chế độ).
+  - **V9** báo cáo: chọn tháng, khoảng ngày, Gộp / Tách (segmented iOS), Mở hết, Excel → thanh trên (`ui/CongCuTren.tsx`); đoạn giải thích dài → nút "ⓘ Giải thích" (tấm trượt).
+    Chip tháng đang chọn (KPIs tháng) nền đen.
+  - **V12** điện thoại: luồng ngang popup (thùng / phiếu trả) = chấm + "B1…" 1 hàng không cuộn + ô tóm tắt cam. **V13** điện thoại: tiêu đề thẻ đầu trang trùng tên màn → ẩn.
+    **V14** thanh việc nhận nhãn ngắn trên điện thoại (`chinh.ngan`): Phân loại (n), Xác nhận SL (n), Hoàn tất (n), Tạo phiếu (n), Tạo thùng (n)…
+- Kiểm thử: typecheck BE + FE; local: đo lại V1 / V3 trên 5 màn (0 sai); rà 1440px 50 màn / tab (không tràn, không 2 thanh việc; còn 2 ô tìm bảng phụ dashboard — giữ);
+  rà 390px 56 màn / tab (không tràn, thanh đáy sát đáy, 0 lỗi console); xem trực quan Kho tiếp nhận, Chờ phân loại, Báo cáo BO, popup phiếu trả (điện thoại).
+- Còn lại (đợt C / D, cần chốt): gom menu cột 1 / cột 2 trống (V5, V6), Trang chủ thẻ Tổng hợp (V10), bảng báo cáo trên điện thoại (V15), trang Logic (V16), mã ID chữ đơn cách (V19),
+  so ảnh demo + chụp lại hướng dẫn (V20).
+
 ## 06/12/2026 — v1.207: Rà soát toàn bộ ~100 màn hình → chuyển hoàn toàn sang giao diện skill Apple
 
 - Yêu cầu (nguyên văn): "rà soát lại 100 màn hình giao diện => chuyển đổi hoàn toàn sang giao diện skill apple".
