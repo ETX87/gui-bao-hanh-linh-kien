@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 06/12/2026 — v1.211: Người tạo hộ thùng xem được chi tiết thùng + popup chi tiết báo lỗi khi tải thất bại
+
+- Yêu cầu (nguyên văn): "Sửa luôn" (lỗi ghi nhận ở v1.210: Chế độ test vai trò KTV — mở chi tiết thùng bị 403, popup quay vòng mãi).
+- Nguyên nhân gốc (không chỉ Chế độ test): danh sách thùng `GET /api/phieu-gui` trả cả thùng **mình tạo hộ** (`nguoi_tao_ho`), mọi API sửa / gửi thùng cũng cho người tạo hộ
+  (`ownsPhieuGui`), nhưng `GET /api/phieu-gui/:id` chỉ cho `nguoi_tao` → KTV tạo hộ thay đồng nghiệp thấy thùng trong danh sách nhưng mở ra 403. Thêm: 3 popup chi tiết
+  (thùng, phiếu trả, đơn) khi tải lỗi đều quay vòng mãi — popup đơn có lưu lỗi nhưng không hiện.
+- Đã sửa: backend cho `nguoi_tao_ho = mình` xem chi tiết thùng; khối dùng chung `TaiLoi` ("Không tải được chi tiết" + lý do + ↻ Thử lại) gắn vào popup thùng, phiếu trả, đơn.
+- Kiểm thử: typecheck; local — vai trò KTV mở thùng tạo hộ BH-000110 / BH-000113: 403 → 200; giả lập 403 trên trình duyệt → popup hiện lỗi + Thử lại, bỏ chặn bấm Thử lại → tải được.
+
 ## 06/12/2026 — v1.210: Đợt D bản đánh giá giao diện — so khung với demo skill + bộ hướng dẫn sử dụng mới (KTV / Admin BH / Trả xác)
 
 - Yêu cầu (nguyên văn): "Làm đợt D" (V20 bản đánh giá: so ảnh với demo + chụp lại ảnh hướng dẫn KTV / Admin / Trả xác).

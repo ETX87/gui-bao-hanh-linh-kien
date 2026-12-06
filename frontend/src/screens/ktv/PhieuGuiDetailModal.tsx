@@ -19,7 +19,7 @@ import { OdooDonPickerModal } from "./OdooDonPicker";
 import { QrCode } from "../../ui/QrCode";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useAuth } from "../../auth/AuthContext";
-import { DetailGrid, SummaryBox, Section, Kv, Chip, Banner, SectionTitle, DETAIL_MAX_W } from "../../ui/DetailParts";
+import { DetailGrid, SummaryBox, Section, Kv, Chip, Banner, SectionTitle, DETAIL_MAX_W, TaiLoi } from "../../ui/DetailParts";
 import type { DonCha, LogRow, PhieuGui } from "../../lib/types";
 import { UserName, displayName, useUserNames } from "../../hooks/useUserNames";
 import { readNhaXe, saveNhaXe, sortHinhThuc } from "../../lib/nhaXeCache";
@@ -92,6 +92,7 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
   // O van chuyen chi khoi tao 1 LAN khi mo phieu - cac lan tai lai sau thao tac (them don, xoa don...)
   // khong ghi de thong tin KTV dang go do (truoc 12/10/2026 them 1 don la mat thong tin chua luu).
   const inited = useRef(false);
+  const [loiTai, setLoiTai] = useState<string | null>(null);
 
   const load = () =>
     api.get<DetailResponse>(`/phieu-gui/${guiId}`).then((r) => {
@@ -133,8 +134,13 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
   useEffect(() => {
     if (missingLk) refreshLinhKien();
   }, [missingLk]);
+  // v1.211: lan tai dau that bai (vd 403 khong co quyen) -> bao loi trong popup thay vi quay vong mai
+  const taiDau = () => {
+    setLoiTai(null);
+    load().catch((e) => setLoiTai(errorMessage(e)));
+  };
   useEffect(() => {
-    load();
+    taiDau();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guiId]);
 
@@ -171,7 +177,7 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
   if (!data) {
     return (
       <Modal title="Chi tiết phiếu gửi" onClose={handleClose} maxWidthClass={DETAIL_MAX_W}>
-        <Spinner />
+        {loiTai ? <TaiLoi loi={loiTai} onThuLai={taiDau} /> : <Spinner />}
       </Modal>
     );
   }

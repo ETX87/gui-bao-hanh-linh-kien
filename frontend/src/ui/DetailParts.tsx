@@ -149,3 +149,16 @@ export function NutXemChiTiet({ mo, onClick, className = "" }: { mo: boolean; on
     </button>
   );
 }
+
+// v1.211: popup chi tiet tai THAT BAI (khong co quyen xem, khong ton tai, mat mang...) -> bao loi + nut Thu lai thay vi vong quay mai mai.
+export function TaiLoi({ loi, onThuLai }: { loi: string; onThuLai: () => void }) {
+  return (
+    <div className="py-8 text-center">
+      <p className="text-[15px] font-semibold text-[var(--ink)]">Không tải được chi tiết</p>
+      <p className="mt-1 text-[13.5px] text-[var(--red-700)]">{loi}</p>
+      <button type="button" onClick={onThuLai} className="focus-ring mt-4 rounded-full bg-black/[.05] px-4 py-1.5 text-[13.5px] font-medium hover:bg-black/[.08]">
+        ↻ Thử lại
+      </button>
+    </div>
+  );
+}

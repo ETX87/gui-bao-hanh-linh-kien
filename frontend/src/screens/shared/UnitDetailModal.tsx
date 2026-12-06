@@ -44,7 +44,7 @@ import { PhieuGuiDetailModal } from "../ktv/PhieuGuiDetailModal";
 import type { AppUser, DonCha, DonVi, GhiChuLog, LogRow } from "../../lib/types";
 import { UserName } from "../../hooks/useUserNames";
 import { ThongTinBhKv } from "./ThongTinBh";
-import { Kv, SectionTitle, Section, SummaryBox, CopyBtn, DETAIL_MAX_W, useMoChiTiet, NutXemChiTiet } from "../../ui/DetailParts";
+import { Kv, SectionTitle, Section, SummaryBox, CopyBtn, DETAIL_MAX_W, useMoChiTiet, NutXemChiTiet, TaiLoi } from "../../ui/DetailParts";
 
 interface PhieuGuiTomTat {
   id: string;
@@ -180,7 +180,8 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   if (!data) {
     return (
       <Modal title="Chi tiết đơn bảo hành" onClose={onClose} maxWidthClass={DETAIL_MAX_W}>
-        <Spinner />
+        {/* v1.211: truoc day loadErr co luu nhung khong hien -> loi tai = quay vong mai */}
+        {loadErr ? <TaiLoi loi={loadErr} onThuLai={load} /> : <Spinner />}
       </Modal>
     );
   }

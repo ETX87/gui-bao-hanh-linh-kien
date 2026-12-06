@@ -8224,3 +8224,10 @@ Quyết định:
 - Sửa kèm: thẻ bọc bảng trong suốt (`:has(> .tw)`), `#tb-tren2` cho `CongCuTren`, `Section` hàng nút xuống dòng, ô lọc tấm Bộ lọc 2 cột, ô tìm "Đơn của tôi" lên thanh trên.
 
 Ghi nhận mở: Chế độ test vai trò KTV — danh sách thùng gồm cả thùng KTV khác, mở chi tiết 403 → popup quay vòng không báo lỗi (`PhieuGuiDetailModal` không xử lý lỗi tải).
+
+
+## Người tạo hộ xem chi tiết thùng + popup báo lỗi tải (06/12/2026) — v1.211
+
+Nguyên văn: "Sửa luôn" (sau ghi nhận v1.210). Nguyên nhân: `routes/phieuGui.ts` `GET /:id` thiếu `nguoi_tao_ho === user.email` trong khi danh sách + `ownsPhieuGui` đã có
+→ thêm. FE: `ui/DetailParts.tsx` `TaiLoi`; `PhieuGuiDetailModal` / `PhieuTraDetailModal` (`taiDau()` bắt lỗi lần tải đầu), `UnitDetailModal` (hiện `loadErr` đã có sẵn nhưng
+trước không render). Kiểm thử local: 403 → 200 cho thùng tạo hộ; giả lập lỗi → hiện "Không tải được chi tiết" + Thử lại.

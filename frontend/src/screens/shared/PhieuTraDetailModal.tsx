@@ -16,7 +16,7 @@ import { ChonMonThieu } from "./ChonMonThieu";
 import { ReturnUnitTable, UnitFilterBar, useFilteredUnits, EMPTY_LOC, type ReturnUnit, type UnitLoc } from "../adminbh/ReturnUnitTable";
 import { LogTimeline } from "./LogTimeline";
 import { UnitDetailModal } from "./UnitDetailModal";
-import { DetailGrid, SummaryBox, Section, KvGrid, Kv, Chip, Banner, Thumbs, SectionTitle, DETAIL_MAX_W } from "../../ui/DetailParts";
+import { DetailGrid, SummaryBox, Section, KvGrid, Kv, Chip, Banner, Thumbs, SectionTitle, DETAIL_MAX_W, TaiLoi } from "../../ui/DetailParts";
 import type { AppUser, LogRow, PhieuTra } from "../../lib/types";
 import { UserName, displayName } from "../../hooks/useUserNames";
 import { LuongNgang, lanDauVao } from "../../ui/LuongNgang";
@@ -165,8 +165,14 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
         api.get<{ don_vi: ConSot[] }>(`/phieu-tra/${traId}/con-sot`).then((x) => setConSot(x.don_vi)).catch(() => setConSot([]));
       else setConSot([]);
     });
+  // v1.211: lan tai dau that bai -> bao loi trong popup thay vi quay vong mai
+  const [loiTai, setLoiTai] = useState<string | null>(null);
+  const taiDau = () => {
+    setLoiTai(null);
+    load().catch((e) => setLoiTai(errorMessage(e)));
+  };
   useEffect(() => {
-    load();
+    taiDau();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [traId]);
 
@@ -187,7 +193,7 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
   if (!data) {
     return (
       <Modal title="Chi tiết phiếu trả" onClose={onClose} maxWidthClass={DETAIL_MAX_W}>
-        <Spinner />
+        {loiTai ? <TaiLoi loi={loiTai} onThuLai={taiDau} /> : <Spinner />}
       </Modal>
     );
   }

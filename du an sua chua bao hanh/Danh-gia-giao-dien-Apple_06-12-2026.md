@@ -2,7 +2,7 @@
 
 > Ngày: 06/12/2026 · Bản kiểm: v1.207 (local, dữ liệu D1 local, tài khoản dev Admin hệ thống + Chế độ test KTV)
 > Yêu cầu (nguyên văn): *"kiểm tra giao diện từng màn hình mới => dựa theo skill đánh giá vấn đề còn chưa hợp lý => đưa ra phương án"*
-> Trạng thái: **Đợt A + B ĐÃ SỬA ở v1.208** (V1–V4, V7–V9, V11–V14, V17, V18). Đợt C ĐÃ SỬA ở v1.209 (người dùng chọn "Gom 7 nhóm"; V5, V6, V10, V15, V16, V19). Đợt D ĐÃ LÀM ở v1.210: so khung với demo (`So-sanh-demo/`, khung trùng 100%) + hướng dẫn mới `Huong-dan-v1.210/` (KTV, Admin BH, Trả xác). Toàn bộ V1–V20 đã xử lý.
+> Trạng thái: **Đợt A + B ĐÃ SỬA ở v1.208** (V1–V4, V7–V9, V11–V14, V17, V18). Đợt C ĐÃ SỬA ở v1.209 (người dùng chọn "Gom 7 nhóm"; V5, V6, V10, V15, V16, V19). Đợt D ĐÃ LÀM ở v1.210: so khung với demo (`So-sanh-demo/`, khung trùng 100%) + hướng dẫn mới `Huong-dan-v1.210/` (KTV, Admin BH, Trả xác). Toàn bộ V1–V20 đã xử lý. Lỗi ghi nhận thêm (popup thùng 403 quay vòng ở Chế độ test) đã sửa ở v1.211.
 
 ## 1. Cách kiểm
 

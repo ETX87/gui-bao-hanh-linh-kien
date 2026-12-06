@@ -409,8 +409,10 @@ phieuGui.get("/:id", async (c) => {
   const id = c.req.param("id");
   const g = await c.env.DB.prepare("SELECT * FROM phieu_gui_bh WHERE id = ?").bind(id).first();
   if (!g) return c.json({ error: "NOT_FOUND" }, 404);
-  const gRow = g as { nguoi_tao: string };
-  if (!(gRow.nguoi_tao === user.email || user.la_kho || user.la_admin_bh || user.la_qtri || user.la_giam_sat || user.la_view)) {
+  const gRow = g as { nguoi_tao: string; nguoi_tao_ho: string | null };
+  // v1.211: nguoi TAO HO thung (danh sach GET / da tra ve thung nguoi_tao_ho = minh, moi API sua / gui dung ownsPhieuGui) cung xem duoc chi tiet -
+  // truoc chi so nguoi_tao -> KTV tao ho thay dong nghiep thay thung trong danh sach nhung mo ra bi 403.
+  if (!(gRow.nguoi_tao === user.email || gRow.nguoi_tao_ho === user.email || user.la_kho || user.la_admin_bh || user.la_qtri || user.la_giam_sat || user.la_view)) {
     return c.json({ error: "FORBIDDEN" }, 403);
   }
   const { results: donCha } = await c.env.DB.prepare("SELECT * FROM phieu_sua_chua_bh WHERE phieu_gui_id = ? ORDER BY created_at").bind(id).all();
