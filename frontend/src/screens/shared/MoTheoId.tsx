@@ -13,17 +13,30 @@ import { PhieuGuiDetailModal } from "../ktv/PhieuGuiDetailModal";
 
 type Target = { loai: "don_vi" | "phieu_gui" | "phieu_tra"; id: string };
 
+// v1.206: tim nhanh tren thanh tren (layout/TimNhanh.tsx) mo 1 ma ngay tai cho - cung duong mo nhu link truy cap truc tiep.
+const SK = "mo-theo-id";
+export function moTheoId(id: string) {
+  window.dispatchEvent(new CustomEvent(SK, { detail: id }));
+}
+
 export function MoTheoId({ user }: { user: AppUser }) {
   const [target, setTarget] = useState<Target | null>(null);
   const [loi, setLoi] = useState<string | null>(null);
 
   useEffect(() => {
+    const mo = (id: string) =>
+      api
+        .get<Target>(`/tra-cuu/mo-theo-id/${encodeURIComponent(id)}`)
+        .then((t) => {
+          setLoi(null);
+          setTarget(t);
+        })
+        .catch((e) => setLoi(`Không mở được ${id}: ${errorMessage(e)}`));
     const id = consumePendingOpenId();
-    if (!id) return;
-    api
-      .get<Target>(`/tra-cuu/mo-theo-id/${encodeURIComponent(id)}`)
-      .then(setTarget)
-      .catch((e) => setLoi(`Không mở được ${id}: ${errorMessage(e)}`));
+    if (id) mo(id);
+    const nghe = (e: Event) => mo(String((e as CustomEvent).detail || ""));
+    window.addEventListener(SK, nghe);
+    return () => window.removeEventListener(SK, nghe);
   }, []);
 
   const close = () => {

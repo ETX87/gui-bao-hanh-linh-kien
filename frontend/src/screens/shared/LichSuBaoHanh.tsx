@@ -9,6 +9,7 @@ import { StatusBadge } from "../../ui/StatusBadge";
 import { Badge, Btn, Card, Input, Spinner } from "../../ui/primitives";
 import { Banner, Section } from "../../ui/DetailParts";
 import { UnitDetailModal } from "./UnitDetailModal";
+import { useRoute } from "../../router/Router";
 
 // Lich su sua chua bao hanh theo ma Serial hoac ID case (12/10/2026, yeu cau "thêm lịch sử sửa chữa bảo
 // hành theo mã Serial hoặc ID case từng xử lý trên hệ thống"). Du lieu: GET /api/lich-su (routes/lichSu.ts).
@@ -138,7 +139,9 @@ function useCanOpen() {
 
 // Man tra cuu rieng: go Serial hoac ma case.
 export function LichSuScreen() {
-  const [q, setQ] = useState("");
+  // v1.206: tim nhanh thanh tren mo #/lich-su?q=... -> dien san + tu tra.
+  const urlQ = useRoute().query.get("q") || "";
+  const [q, setQ] = useState(urlQ);
   const [data, setData] = useState<LichSuResp | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -160,6 +163,10 @@ export function LichSuScreen() {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (urlQ.trim().length >= 3) tim();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQ]);
   const soDonVi = data ? data.don_vi.length : 0;
   return (
     <div className="space-y-3">

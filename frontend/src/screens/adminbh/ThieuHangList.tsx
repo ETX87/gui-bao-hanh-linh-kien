@@ -15,6 +15,7 @@ import { fmtDate } from "../../lib/format";
 import type { AppUser } from "../../lib/types";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { ChiTietDong, THIEU_HANG_MO, ThieuHangBadge, type ThieuHangRow } from "../shared/ThieuHang";
+import { ThanhViec } from "../../components/ThanhViec";
 
 const NHOM = [
   { k: "can_xem", label: "Có kết quả, chưa nắm" },
@@ -152,16 +153,20 @@ export function ThieuHangListScreen({ user }: { user: AppUser }) {
             disabled={!pg.total}
             sources={[{ path, itemsKey: "rows", sheet: "Thieu hang", cols: THIEU_HANG_EXPORT }]}
           />
-          {quanLy && chon.size > 0 && (
-            <Btn size="sm" variant="primary" onClick={() => daNam([...chon])}>
-              ✔ Đã nắm {chon.size}
-            </Btn>
-          )}
-          {quanLy && nhom === "can_xem" && pg.items.some(coTheXem) && chon.size === 0 && (
-            <Btn size="sm" onClick={() => daNam(pg.items.filter(coTheXem).map((r) => r.id))}>
-              ✔ Đã nắm cả trang
-            </Btn>
-          )}
+          {/* v1.206: "Đã nắm" (có tick = dòng đã chọn, không tick = cả trang) -> thanh viec day co dinh */}
+          <ThanhViec
+            buoc="Thiếu hàng"
+            vaiTro={quanLy ? "Admin BH" : undefined}
+            buocXanh={chon.size > 0}
+            moTa={chon.size > 0 ? `${chon.size} yêu cầu đã chọn` : `${pg.total} yêu cầu thiếu linh kiện gửi Kho / Mua hàng — bấm 1 dòng để xem đơn`}
+            chinh={
+              quanLy && chon.size > 0
+                ? { label: `✔ Đã nắm ${chon.size}`, onClick: () => daNam([...chon]) }
+                : quanLy && nhom === "can_xem" && pg.items.some(coTheXem)
+                  ? { label: "✔ Đã nắm cả trang", onClick: () => daNam(pg.items.filter(coTheXem).map((r) => r.id)) }
+                  : null
+            }
+          />
         </div>
         <Table columns={cols} rows={pg.items} rowKey={(r) => String(r.id)} onRowClick={(r) => setMo(r.unit_id)} emptyText={pg.loading ? "Đang tải…" : "Không có yêu cầu thiếu hàng nào."} />
         <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} onChange={pg.setPage} />

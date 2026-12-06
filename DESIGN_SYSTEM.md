@@ -1,5 +1,19 @@
 # DESIGN_SYSTEM.md — Sửa chữa bảo hành 3T (`suachua`)
 
+> **Từ v1.206 (06/12/2026) giao diện theo skill `giao-dien-apple` + `khung-giao-dien-3t`** (khung 3 cột, thanh trên, thanh việc đáy, bảng kiểu demo, popup kính mờ /
+> bottom-sheet). Nguồn: `frontend/src/gd/demo.css` (chép từ skill, đổi màu vàng → xanh lá bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css` + token `styles/tokens.css`.
+> Các mục bên dưới về màu / chữ / bố cục cũ (Plus Jakarta Sans, sidebar gradient, bottom nav, ô nhập viền rõ) **đã thay** — giữ để tra lịch sử; khi mâu thuẫn, skill + mục "v1.206" thắng.
+
+## v1.206 — tóm tắt quy tắc đang dùng
+
+- Nền `#f5f5f7`, thẻ trắng không viền bo 20 + bóng mềm; ô con nền xám không viền; ô nhập nền `rgba(118,118,128,.12)` không viền, focus vòng xanh lá 3px.
+- Nút viên thuốc: chính = xanh lá thương hiệu `#15803F` chữ trắng (mỗi vùng 1 nút chính); thường = nền xám mờ; nguy hiểm = nền đỏ nhạt chữ đỏ. Huy hiệu nền nhạt chữ đậm.
+- Màu có nghĩa: xanh lá xong · cam đang xử lý · đỏ lỗi / quá hạn · tím giải trình · xanh `#0071e3` link.
+- Chữ: stack hệ thống (SF / Segoe UI), thân 14px, nhãn nhỏ 11px VIẾT HOA, số `tabular-nums`.
+- Khung: cột 1 icon xanh lá (emoji icon của app + nhãn ngắn + số việc), cột 2 menu phụ (tab giai đoạn · KTV · Bước), thanh trên (tiêu đề, công cụ bảng, ô tìm, ≡ BỘ LỌC), thanh việc đáy cố định.
+- Bảng: `ui/Table.tsx` (markup demo) + `ExcelToolbar` / `FilterBar` (bảng chính đưa ô tìm + công cụ lên thanh trên). Điện thoại < 980px: thẻ `.mcard`, hàng chip lọc, hộp lọc thành tấm trượt.
+- Màn làm việc mới: bọc nội dung bình thường (khung đã có `.gd-p`), đặt tác động vào `<ThanhViec>`, tab giai đoạn dùng `TabScreen`, chi tiết = `Modal` (tự kính mờ / bottom-sheet).
+
 Bộ quy tắc giao diện của app. **Port từ `../App Khieu nai/DESIGN_SYSTEM.md`** (chốt 04/10/2026, nguyên
 văn: *"áp dụng quy tắc giao diện theo tiep nhan app (đổi gam màu theo gam màu icon hiện có)"*) — giữ
 nguyên cấu trúc/nguyên tắc của App Khiếu nại, chỉ đổi **gam màu thương hiệu** từ tím (icon App Khiếu

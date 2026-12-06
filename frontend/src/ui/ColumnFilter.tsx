@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { TamTruot, useChiemTb, useMayTinh, useOTimBang } from "../gd/ThanhTren";
 import { createPortal } from "react-dom";
 import { KHOANG_DEF, NONE, useOptsOf, QuickFilterGrid, type FilterDef, type ListFilters } from "./FilterBar";
 import { Input } from "./primitives";
+import { useTrongPopup } from "./Modal";
 import { normalizeVi } from "../lib/normalizeVi";
 import { useIsMobile } from "../hooks/useIsMobile";
 
@@ -41,6 +43,7 @@ export function colsFilterKeys(cols: { filter?: ColFilter }[]): string[] {
 function isActive(flt: ListFilters, f: ColFilter): boolean {
   return filterKeys(f).some((k) => !!flt.values[k]);
 }
+export const colActive = isActive;
 
 const KHOANG_PRESETS = (KHOANG_DEF.static || []).filter((o) => !o.value.startsWith("tu:"));
 function fmtD(d: string) {
@@ -85,35 +88,36 @@ export function ColHeader({ col, flt, children }: { col: FilterCol; flt?: ListFi
   if (!flt || (!col.filter && !col.sortKey)) return <>{label}</>;
   const sorted = !!col.sortKey && flt.sort === col.sortKey;
   const active = !!col.filter && isActive(flt, col.filter);
+  // v1.206: markup tieu de cot cua demo (.th > .s ten + .ar mui ten · .f nut pheu; cot dang loc: th.act to cam).
   return (
-    <span className="inline-flex items-center gap-1 max-w-full">
+    <span className="th">
       {col.sortKey ? (
         <button
           type="button"
+          className="s"
           onClick={(e) => {
             e.stopPropagation();
             flt.setSort(col.sortKey!);
           }}
-          className={`inline-flex items-center gap-0.5 min-w-0 hover:text-[var(--ink)] ${sorted ? "text-[var(--accent-ink)]" : ""}`}
           title={sorted ? (flt.dir === "asc" ? "Đang sắp tăng dần — bấm để sắp giảm dần" : "Đang sắp giảm dần — bấm để bỏ sắp xếp") : "Bấm để sắp xếp tăng dần"}
         >
-          <span className="truncate">{label}</span>
-          <span className={`text-[10px] ${sorted ? "" : "opacity-30"}`}>{sorted ? (flt.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+          {label}
+          <span className="ar">{sorted ? (flt.dir === "asc" ? "▲" : "▼") : ""}</span>
         </button>
       ) : (
-        <span className="truncate">{label}</span>
+        <span>{label}</span>
       )}
       {col.filter && (
         <button
           ref={btnRef}
           type="button"
+          className="f"
           onClick={(e) => {
             e.stopPropagation();
             setOpen((v) => !v);
           }}
           onMouseDown={(e) => e.stopPropagation()}
           draggable={false}
-          className={`shrink-0 inline-flex h-5 w-5 items-center justify-center rounded ${active ? "bg-[var(--accent)] text-white" : "text-[var(--ink-faint)] hover:bg-[var(--line)] hover:text-[var(--ink)]"}`}
           title={active ? "Đang lọc cột này — bấm để sửa / xoá lọc" : "Lọc cột này"}
           aria-label={`Lọc cột ${col.label}`}
         >
@@ -180,25 +184,29 @@ export function FilterPopover({ anchor, col, flt, onClose }: { anchor: HTMLEleme
   }, [anchor, onClose]);
 
   const f = col.filter;
+  // v1.206 giao dien Apple: hop loc kinh trang 97% bo 14 bong sau (demo .pop); dien thoai = tam truot tu duoi len, co thanh keo + lop phu mo.
   const style: React.CSSProperties = isMobile
-    ? { position: "fixed", left: 8, right: 8, bottom: 8, zIndex: 210 }
+    ? { position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 210, maxHeight: "85dvh", overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom)" }
     : { position: "fixed", top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: W, zIndex: 210 };
   return createPortal(
+    <>
+    {isMobile && <div className="fixed inset-0 z-[209] bg-black/25 backdrop-blur-[4px]" onMouseDown={onClose} />}
     <div
       ref={ref}
       style={style}
-      className="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-pop text-left font-normal text-[var(--ink-body)] whitespace-normal"
+      className={`ap-pop bg-white/[.97] backdrop-blur-xl shadow-[0_0_0_.5px_rgba(0,0,0,.12),0_18px_44px_rgba(0,0,0,.18)] text-left font-normal text-[var(--ink-body)] whitespace-normal ${isMobile ? "rounded-t-[22px] text-[15px]" : "rounded-[14px] text-[13px]"}`}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] px-3 py-2">
-        <span className="text-[13px] font-bold text-[var(--ink)] truncate">{col.label}</span>
-        <button type="button" onClick={onClose} className="text-[var(--ink-faint)] hover:text-[var(--ink)] text-sm" aria-label="Đóng">
+      {isMobile && <div className="mx-auto mt-2 mb-1 h-[5px] w-9 rounded-full bg-black/20" />}
+      <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1.5">
+        <span className="text-[12px] font-semibold uppercase tracking-[.05em] text-[var(--ink-soft)] truncate">{col.label}</span>
+        <button type="button" onClick={onClose} className="grid h-[26px] w-[26px] place-items-center rounded-full bg-black/[.06] text-[12px] text-[var(--ink-soft)] hover:bg-black/10" aria-label="Đóng">
           ✕
         </button>
       </div>
       {col.sortKey && (
-        <div className="flex gap-1 border-b border-[var(--line)] px-3 py-2">
+        <div className="flex gap-1.5 px-3 py-1.5">
           {(["asc", "desc"] as const).map((d) => {
             const on = flt.sort === col.sortKey && flt.dir === d;
             return (
@@ -209,7 +217,7 @@ export function FilterPopover({ anchor, col, flt, onClose }: { anchor: HTMLEleme
                   flt.setSort(col.sortKey!, on ? "" : d);
                   onClose();
                 }}
-                className={`flex-1 rounded-md border px-2 py-1 text-xs font-semibold ${on ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]" : "border-[var(--line)] hover:bg-[var(--surface-2)]"}`}
+                className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium ${on ? "bg-[var(--accent)] text-white font-semibold" : "bg-black/[.05] hover:bg-black/[.08]"}`}
               >
                 {d === "asc" ? "▲ Sắp tăng dần" : "▼ Sắp giảm dần"}
               </button>
@@ -221,18 +229,19 @@ export function FilterPopover({ anchor, col, flt, onClose }: { anchor: HTMLEleme
       {f && f.type === "number" && <NumberBody flt={flt} f={f} onClose={onClose} />}
       {f && f.type === "date" && <DateBody flt={flt} f={f} onClose={onClose} />}
       {f && (f.type === "multi" || f.type === "single") && <ChoiceBody flt={flt} f={f} onClose={onClose} />}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }
 
 function Footer({ onClear, onApply, canApply = true }: { onClear: () => void; onApply: () => void; canApply?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-3 py-2">
-      <button type="button" onClick={onClear} className="text-xs font-semibold text-[var(--link)] hover:underline">
+    <div className="flex items-center justify-end gap-1.5 px-3 pt-1 pb-3">
+      <button type="button" onClick={onClear} className="rounded-full bg-black/[.05] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-black/[.08]">
         Xoá lọc cột
       </button>
-      <button type="button" disabled={!canApply} onClick={onApply} className="rounded-md bg-[var(--accent)] px-3 py-1 text-xs font-semibold text-white disabled:opacity-40">
+      <button type="button" disabled={!canApply} onClick={onApply} className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-40">
         Áp dụng
       </button>
     </div>
@@ -480,95 +489,119 @@ export function ExcelToolbar({
   const sortCol = cols.find((c) => c.sortKey && c.sortKey === flt.sort);
   const anyActive = activeCols.length > 0 || !!flt.q;
   const [mobileCol, setMobileCol] = useState<{ col: FilterCol; el: HTMLElement } | null>(null);
-  return (
-    <div className="mb-2 space-y-1.5">
-      <div className="flex flex-col md:flex-row md:items-center gap-1.5">
-        <div className={compactSearch ? "min-w-0 md:w-72 md:flex-none" : "flex-1 min-w-0"}>
-          <Input type="search" value={flt.qInput} onChange={(e) => flt.setQ(e.target.value)} placeholder={`🔍 ${placeholder}`} />
-        </div>
-        {extra}
-        {compactSearch && <span className="hidden md:block flex-1" />}
-        {defs && defs.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setQuickOpen((v) => !v)}
-            className="shrink-0 self-start md:self-auto rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-body)] hover:bg-[var(--surface-2)]"
-            title="Bộ lọc dạng ô chọn (trùng với lọc trên tiêu đề cột)"
-          >
-            ⚙ Bộ lọc nhanh {quickOpen ? "▴" : "▾"}
+  // v1.206 (skill khung-giao-dien-3t "tim / loc o TREN"): bang CHINH cua trang (toolbar dau tien) giu o tim thanh tren + nut ≡ BO LOC
+  // (mo bo loc nhanh) + dua "x / y dong" va nut Excel / cong cu xem len o #tb-tren cua thanh tren (may tinh). Bang phu: giu tai cho.
+  const id = useId();
+  const trongPopup = useTrongPopup();
+  const giuTim = useOTimBang(id, trongPopup ? null : {
+    q: flt.qInput,
+    setQ: flt.setQ,
+    ph: placeholder,
+    boLoc: defs && defs.length > 0 ? () => setQuickOpen(true) : undefined,
+  });
+  const mayTinh = useMayTinh();
+  const tb = useChiemTb(id, mayTinh && !trongPopup);
+  const dem = (
+    <span className="cnt" title="Số dòng sau khi lọc / tổng số dòng">
+      {anyActive && totalAll != null && totalAll !== total ? (
+        <>
+          <b style={{ color: "var(--brand-dk)" }}>{total}</b> / {totalAll} {unit}
+        </>
+      ) : (
+        <>
+          {total} {unit}
+        </>
+      )}
+    </span>
+  );
+  const congCu = (
+    <>
+      {dem}
+      {extra}
+      {defs && defs.length > 0 && (
+        <button type="button" className="btn sm" onClick={() => setQuickOpen((v) => !v)} title="Bộ lọc dạng ô chọn (trùng với lọc trên tiêu đề cột)">
+          ⚙ Bộ lọc nhanh
+        </button>
+      )}
+    </>
+  );
+  const chips = (activeCols.length > 0 || sortCol || flt.q) && (
+    <div className="chips">
+      {flt.q && (
+        <span className="chip qchip">
+          Ô tìm: “{flt.q}”
+          <button type="button" onClick={() => flt.setQ("")} aria-label="Xoá ô tìm">
+            ×
           </button>
-        )}
-        <span className="shrink-0 text-xs font-semibold text-[var(--ink-soft)]" title="Số dòng sau khi lọc / tổng số dòng">
-          {anyActive && totalAll != null && totalAll !== total ? (
-            <>
-              <span className="text-[var(--accent-ink)]">{total}</span> / {totalAll} {unit}
-            </>
-          ) : (
-            <>
-              {total} {unit}
-            </>
-          )}
         </span>
-      </div>
-      {quickOpen && defs && (
-        <div className="fbar rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-2 py-1.5">
-          <QuickFilterGrid f={flt} defs={defs} />
-        </div>
       )}
-      {(isMobile || colButtons) && (
-        // Dien thoai / che do nhom: khong co tieu de cot -> nut loc / sap xep theo cot.
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin">
-          {cols
-            .filter((c) => c.filter || c.sortKey)
-            .map((c) => {
-              const on = (c.filter && isActive(flt, c.filter)) || (c.sortKey && flt.sort === c.sortKey);
-              return (
-                <button
-                  key={c.key}
-                  type="button"
-                  onClick={(e) => setMobileCol({ col: c, el: e.currentTarget })}
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${on ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]" : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink-body)]"}`}
-                >
-                  {c.label}
-                  {c.sortKey && flt.sort === c.sortKey ? (flt.dir === "asc" ? " ▲" : " ▼") : ""} ▾
-                </button>
-              );
-            })}
-        </div>
+      {activeCols.map((c) => (
+        <span key={c.key} className="chip">
+          {c.label}: <span className="o-gon" style={{ maxWidth: 220 }}>{summary(flt, c.filter!, optsOf)}</span>
+          <button type="button" onClick={() => clearCol(flt, c.filter!)} aria-label={`Bỏ lọc ${c.label}`}>
+            ×
+          </button>
+        </span>
+      ))}
+      {sortCol && (
+        <span className="chip so">
+          Sắp xếp: {sortCol.label} {flt.dir === "asc" ? "▲ tăng" : "▼ giảm"}
+          <button type="button" onClick={() => flt.setSort("", "")} aria-label="Bỏ sắp xếp">
+            ×
+          </button>
+        </span>
       )}
-      {mobileCol && (
-        <FilterPopover
-          anchor={mobileCol.el}
-          col={mobileCol.col}
-          flt={flt}
-          onClose={() => setMobileCol(null)}
-        />
+      {anyActive && (
+        <button type="button" className="lnk" onClick={flt.clear}>
+          Xoá tất cả lọc ×
+        </button>
       )}
-      {(activeCols.length > 0 || sortCol) && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {activeCols.map((c) => (
-            <span key={c.key} className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-ink)]">
-              <FunnelIcon /> {c.label}: <span className="font-normal max-w-[220px] truncate">{summary(flt, c.filter!, optsOf)}</span>
-              <button type="button" onClick={() => clearCol(flt, c.filter!)} className="ml-0.5 hover:text-[var(--ink)]" aria-label={`Bỏ lọc ${c.label}`}>
-                ✕
-              </button>
-            </span>
-          ))}
-          {sortCol && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--blue-100)] px-2.5 py-0.5 text-xs font-semibold text-[var(--blue-700)]">
-              Sắp xếp: {sortCol.label} {flt.dir === "asc" ? "▲ tăng" : "▼ giảm"}
-              <button type="button" onClick={() => flt.setSort("", "")} className="ml-0.5" aria-label="Bỏ sắp xếp">
-                ✕
-              </button>
-            </span>
+    </div>
+  );
+  const nutCot = cols.filter((c) => c.filter || c.sortKey);
+  return (
+    <div className="mb-2">
+      {tb && createPortal(<div className="tb-noi gd-p">{congCu}</div>, tb)}
+      {(!tb || !giuTim) && (
+        <div className="flex flex-col md:flex-row md:items-center gap-1.5 mb-2">
+          {!giuTim && (
+            <div className={compactSearch ? "min-w-0 md:w-72 md:flex-none" : "flex-1 min-w-0"}>
+              <Input type="search" value={flt.qInput} onChange={(e) => flt.setQ(e.target.value)} placeholder={`🔍 ${placeholder}`} />
+            </div>
           )}
+          {!tb && <div className="flex flex-wrap items-center gap-1.5 md:ml-auto">{congCu}</div>}
+        </div>
+      )}
+      {quickOpen && defs && (
+        <TamTruot tieuDe="≡ Bộ lọc" onClose={() => setQuickOpen(false)} nutOk="Xong" onOk={() => setQuickOpen(false)} z={trongPopup ? 220 : undefined}>
+          <div className="fbar">
+            <QuickFilterGrid f={flt} defs={defs} />
+          </div>
           {anyActive && (
-            <button type="button" onClick={flt.clear} className="text-xs font-semibold text-[var(--link)] hover:underline">
-              ✕ Xoá tất cả lọc
+            <button type="button" className="lnk" style={{ marginTop: 10 }} onClick={flt.clear}>
+              Xoá tất cả lọc ×
             </button>
           )}
+        </TamTruot>
+      )}
+      {(isMobile || colButtons) && nutCot.length > 0 && (
+        // Dien thoai / che do nhom: khong co tieu de cot -> hang chip loc / sap xep theo cot (demo .mfil).
+        <div className={`mfil app${colButtons ? " luon" : ""}`}>
+          {nutCot.map((c) => {
+            const loc = !!c.filter && isActive(flt, c.filter);
+            const sap = !!c.sortKey && flt.sort === c.sortKey;
+            return (
+              <button key={c.key} type="button" className={loc ? "on" : sap ? "so" : ""} onClick={(e) => setMobileCol({ col: c, el: e.currentTarget })}>
+                {c.label}
+                {loc ? `: ${summary(flt, c.filter!, optsOf)}` : ""}
+                {sap ? (flt.dir === "asc" ? " ▲" : " ▼") : ""} ▾
+              </button>
+            );
+          })}
         </div>
       )}
+      {mobileCol && <FilterPopover anchor={mobileCol.el} col={mobileCol.col} flt={flt} onClose={() => setMobileCol(null)} />}
+      {chips}
     </div>
   );
 }

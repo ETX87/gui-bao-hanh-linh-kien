@@ -3,6 +3,26 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 06/12/2026 — v1.206: Chuyển 100% giao diện sang phong cách Apple / khung 3 cột (skill giao-dien-apple + khung-giao-dien-3t)
+
+- Yêu cầu (nguyên văn): "phân tích skill apple hiện có => lập kế hoạch chuyển đổi giao diện hiện tại sang. yêu cầu giữa 100% các chức năng hiện có. (thao tác, tính năng duyệt hàng loạt...)"
+  rồi "tự động chuyển lần lượt các bước. => chuyển đổi 100% sang giao diện chuẩn skill => không cần giữ giao diện cũ => giao diện điện thoại cũng chuyển theo chuẩn mới".
+- Kế hoạch: `du an sua chua bao hanh/Ke-hoach-Chuyen-Giao-Dien-Apple_06-12-2026.md`. Người dùng chốt: theo chuẩn skill, KHÔNG giữ giao diện cũ (bỏ `?cu=1`), điện thoại theo chuẩn mới.
+  Các câu "mở" trong kế hoạch xử lý theo skill: nút chính = màu thương hiệu xanh lá đậm; ô nhập không viền; chữ = stack hệ thống (bỏ Plus Jakarta Sans); KTV điện thoại = hàng viên thuốc + thanh việc đáy.
+- Đã làm (giữ nguyên API / hook dữ liệu / hàm xử lý — chỉ đổi vỏ và chỗ đặt nút):
+  - Khung 3 cột mới `layout/AppShell.tsx` thay Shell / Sidebar / TopBar / BottomNav (đã xoá): cột 1 icon xanh lá + số việc + tooltip giải thích số, chuông, tài khoản (Chế độ test, Cài app, Đăng xuất,
+    phiên bản); cột 2 = tab giai đoạn của màn đang mở + "KTV gửi đơn" (?ktv=) + "Bước đang dừng"; thanh trên = tiêu đề, công cụ bảng chính (số dòng, Excel, Bộ lọc nhanh), ↻ tải lại,
+    ô tìm (lọc bảng trang đang mở + tìm nhanh toàn hệ thống: mở theo mã, đơn khớp, Lịch sử Serial / Case), ≡ BỘ LỌC. Điện thoại: thanh ứng dụng xanh + lưới icon kiểu iOS, cột 2 thành hàng viên thuốc.
+  - CSS demo của skill chép vào `frontend/src/gd/demo.css` (đổi màu vàng → xanh lá bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css`; token `styles/tokens.css` theo bảng Apple; component
+    dùng chung (nút viên thuốc, thẻ không viền, huy hiệu, ô nhập, thẻ số gọn, popup kính mờ / bottom-sheet điện thoại, toast viên thuốc, bảng kiểu demo + thẻ điện thoại bố cục cố định, hộp lọc cột).
+  - Thao tác tác động / hàng loạt chuyển xuống **thanh việc đáy cố định** (`components/ThanhViec.tsx`): Chờ phân loại (Phân loại / Xử lý nhanh / Đổi LK hàng loạt, Xác nhận SL hàng loạt, Tạo đơn thủ công),
+    Chờ xác nhận hoàn tất, Cấp LK (Đồng ý cấp / Duyệt MISA / Xác nhận tiêu hao hàng loạt; PXK Đã in / Chưa in / Đã xuất), Thiếu hàng (Đã nắm), Thùng chờ nhận nội bộ, Trả xác (Tạo thùng, Thêm vào thùng nháp,
+    Tiêu huỷ / Thất lạc / Không có xác / Trả ngoài), Gửi hàng KTV (Tạo thùng, Tạo thùng từ đơn Odoo), Khách hàng, Danh mục LK, Người dùng, Việc của tôi (KTV). Màn mở trong popup → thanh việc hiện thành hàng nút trong popup.
+  - Luồng bước trong chi tiết đơn + `ui/LuongNgang` đổi sang dạng đường nối mốc tròn (xong xanh lá, đang xử lý cam nháy, quá SLA đỏ, bỏ qua viền đứt).
+- Kiểm thử: typecheck + build; chạy local (dev-login, D1 local) 16 màn ở 1440px: không lỗi console, không tràn ngang; thử tick 2 đơn → thanh việc đổi "Phân loại hàng loạt (2)" + nút phụ / ⋯;
+  ô tìm thanh trên lọc bảng (25 / 105, chip "Ô tìm") + tìm nhanh mở chi tiết đơn; 390px: thanh đáy sát đáy (bottom = innerHeight), lưới icon, KTV thuần (Chế độ test) có 4 lối tắt + "📦 Gửi hàng".
+- Còn lại / chưa làm: chưa so ảnh tự động với demo (công cụ `so_anh.py`); ảnh trong các file hướng dẫn KTV / Admin là giao diện cũ, cần chụp lại; bộ lọc ô chọn cũ (`FilterSelect`) vẫn chọn 1 giá trị như trước.
+
 ## 04/12/2026 — v1.205: Tự đóng đơn chờ NV sửa chữa đã đủ linh kiện quá 30 ngày
 
 - Yêu cầu (nguyên văn): "đơn chờ sửa chữa sau khi có đủ hàng quá 30 ngày tự đóng auto".

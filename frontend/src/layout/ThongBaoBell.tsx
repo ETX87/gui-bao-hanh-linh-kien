@@ -211,7 +211,8 @@ function ThongBaoPanel({ data, onClose, reload }: { data: TbRes | null; onClose:
   );
 }
 
-export function ThongBaoBell({ onDark }: { onDark?: boolean }) {
+// v1.206: hook dung chung - khung moi hien nut chuong o nhieu cho (cot 1, thanh dien thoai, tam Tai khoan) nhung chi tai 1 lan.
+export function useThongBaoBell() {
   const [data, setData] = useState<TbRes | null>(null);
   const [open, setOpen] = useState(false);
   const load = useCallback(() => {
@@ -238,6 +239,11 @@ export function ThongBaoBell({ onDark }: { onDark?: boolean }) {
     setOpen(true);
     if (chuaDoc > 0) api.post("/thong-bao/doc-het").then(load).catch(() => undefined);
   };
+  return { chuaDoc, mo, panel: open ? <ThongBaoPanel data={data} onClose={() => setOpen(false)} reload={load} /> : null };
+}
+
+export function ThongBaoBell({ onDark }: { onDark?: boolean }) {
+  const { chuaDoc, mo, panel } = useThongBaoBell();
   return (
     <>
       <button
@@ -248,7 +254,7 @@ export function ThongBaoBell({ onDark }: { onDark?: boolean }) {
         🔔
         {chuaDoc > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--red-600)] ring-2 ring-white" />}
       </button>
-      {open && <ThongBaoPanel data={data} onClose={() => setOpen(false)} reload={load} />}
+      {panel}
     </>
   );
 }

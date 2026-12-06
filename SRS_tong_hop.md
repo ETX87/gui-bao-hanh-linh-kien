@@ -42,6 +42,9 @@ KTV / CTV / Trạm, KTV triển khai, Kho, Admin bảo hành, NV sửa chữa, K
 
 ## 5. Yêu cầu chung
 
+- **Giao diện (v1.206, chuẩn skill giao-dien-apple + khung-giao-dien-3t, người dùng chốt "chuyển đổi 100% … không cần giữ giao diện cũ … điện thoại cũng chuyển theo chuẩn mới")**:
+  khung 3 cột (icon xanh lá · menu phụ · trang); tìm / lọc / tên bảng + số dòng / Excel ở thanh trên; duyệt / xác nhận / tạo / hàng loạt ở thanh việc đáy cố định; popup kính mờ, điện thoại
+  thành tấm trượt từ dưới; bảng → thẻ ở < 980px; luồng bước ngang dạng đường. Giữ 100% chức năng cũ (thao tác, duyệt hàng loạt, lọc server, Excel, deep link).
 - Bảng 1 dòng / ô cắt "…", lọc + sắp xếp kiểu Excel trên mọi bảng, phân trang 20 dòng; tìm không dấu theo case / khách / linh kiện.
 - Link mở thẳng theo ID (`/DH-…`, `/BH-…`, `/TR-…`).
 - Thông báo tổng hợp 1 lần / ngày lúc 12h theo vai trò (push + chuông).

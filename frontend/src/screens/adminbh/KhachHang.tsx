@@ -7,6 +7,7 @@ import { Modal } from "../../ui/Modal";
 import { Pagination } from "../../ui/Pagination";
 import { usePagedApi } from "../../hooks/usePagedApi";
 import { LOAI_KH_LABEL, type KhachHang } from "./DonDichVuModal";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // 14/11/2026 - Quản trị › "Khách hàng / NPP": danh bạ dùng khi Admin BH tạo đơn thủ công cho khách lẻ / nhà phân phối.
 
@@ -60,11 +61,7 @@ export function KhachHangScreen({ canEdit }: { canEdit: boolean }) {
     <Card className="p-3">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-[15px] font-bold text-[var(--ink)] lg:text-sm">🧾 Khách hàng / Nhà phân phối ({pg.total})</h3>
-        {canEdit && (
-          <Btn variant="primary" size="sm" onClick={() => setEditing("new")}>
-            ＋ Thêm khách
-          </Btn>
-        )}
+        {canEdit && <ThanhViec buoc="Khách hàng / NPP" vaiTro="Admin BH" moTa="Danh bạ dùng khi tạo đơn thủ công · bấm 1 dòng để sửa" chinh={{ label: "＋ Thêm khách", onClick: () => setEditing("new") }} />}
       </div>
       <p className="mb-2 text-xs text-[var(--ink-soft)]">Danh bạ dùng khi Admin BH tạo đơn thủ công (Đơn bảo hành › "+ Tạo đơn thủ công" › Khách lẻ / NPP). Khách đã có đơn không xoá được, chỉ ẩn.</p>
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center">

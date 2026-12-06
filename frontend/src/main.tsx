@@ -4,6 +4,9 @@ import { AuthProvider } from "./auth/AuthContext";
 import { App } from "./App";
 import { captureDeepLinkFromHash, captureOpenIdFromPath } from "./lib/deepLink";
 import "./styles/tokens.css";
+// v1.206 giao dien Apple / khung 3 cot (skill giao-dien-apple + khung-giao-dien-3t): CSS demo (doi mau xanh la) roi bo sung rieng cua app.
+import "./gd/demo.css";
+import "./gd/bo-sung.css";
 import { CuaSoThongTin } from "./components/CuaSoThongTin";
 
 // Ghi nho link truy cap truc tiep 1 phieu tra (vd "#/ktv/nhan-hang/TR-000001") CANG SOM CANG TOT,

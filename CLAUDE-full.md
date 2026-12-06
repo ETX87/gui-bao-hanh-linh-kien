@@ -8120,3 +8120,29 @@ Nguyên văn: "đơn chờ sửa chữa sau khi có đủ hàng quá 30 ngày t�
 - Không áp cảnh báo "linh kiện báo thiếu đã về chưa dùng" (v1.165) khi tự đóng.
 - Kiểm thử: typecheck, build.
 
+
+
+## Chuyển 100% giao diện sang phong cách Apple / khung 3 cột (06/12/2026) — v1.206
+
+Nguyên văn: "phân tích skill apple hiện có => lập kế hoạch chuyển đổi giao diện hiện tại sang. yêu cầu giữa 100% các chức năng hiện có. (thao tác, tính năng duyệt hàng loạt...)"
+→ kế hoạch `du an sua chua bao hanh/Ke-hoach-Chuyen-Giao-Dien-Apple_06-12-2026.md`; tiếp: "tự động chuyển lần lượt các bước. => chuyển đổi 100% sang giao diện chuẩn skill
+=> không cần giữ giao diện cũ => giao diện điện thoại cũng chuyển theo chuẩn mới".
+
+Đã chốt (theo chuẩn skill, người dùng không giữ bản cũ): nút chính màu thương hiệu xanh lá đậm `#15803F` (luật bố cục 01/12 "nút theo màu thương hiệu"), màu link xanh `#0071e3`;
+ô nhập không viền; stack chữ hệ thống (bỏ Plus Jakarta Sans); KTV điện thoại bỏ thanh tab đáy → hàng viên thuốc 4 lối tắt + thanh việc đáy; không có `?cu=1`.
+
+Quyết định kỹ thuật:
+- KHÔNG dùng `BangDemo` của kit (lọc trên máy) — bảng app lọc / phân trang phía server qua `useListFilters` → giữ `ui/Table.tsx` + `ColumnFilter`, đổi markup sang `.tw/.tbl/.th/.mcard` của demo;
+  thẻ điện thoại tự xếp: cột đầu = tiêu đề, cột tên khách / KTV / linh kiện = dòng phụ, cột trạng thái / SLA / bước = huy hiệu, còn lại lưới nhãn VIẾT HOA, cột nút ở cuối thẻ.
+- Không thêm react-router / react-query: `AppShell` viết lại theo router hash + `useWorkload` của app. Kit chép: `gd/ThanhTren.tsx` (+ `useOTimBang` ô tìm thanh trên, `datCot2` cột 2),
+  `gd/Khoi.tsx`, `components/ThanhViec.tsx` (+ chế độ trong popup), `components/ChonNhieu.tsx`, `gd/tienIch.ts` (thay `Bang.tsx`).
+- `ui/Modal.tsx` cung cấp `TrongPopup` → bảng / thanh lọc / thanh việc trong popup không chiếm thanh trên / thanh đáy. Popup có lớp `gd-p` để dùng được class demo bên trong.
+- Nút "↻" phát sự kiện `gd-tai-lai` (usePagedApi tải lại trang đang xem) + làm mới số việc. `useIsMobile` đổi ngưỡng 767 → 979px (đúng skill).
+- Tìm nhanh không thêm API mới (tránh viết lại phân quyền): dùng `/tra-cuu/mo-theo-id`, `/tra-cuu/don-vi?q=` (vai trò xem toàn bộ), `/lich-su?q=`; `MoTheoId` nghe sự kiện `mo-theo-id`.
+- CSS: `.gd-p` bọc nội dung trang + popup; quy tắc trong `bo-sung.css` đổi thẻ / ô con Tailwind cũ (`border-[var(--line)]` + `rounded-xl` → không viền + bóng; nền surface-2 → bỏ viền),
+  hàng tab viên thuốc cũ → tab chọn nền đen. Không còn chèn preflight reset của kit (phá cỡ chữ Tailwind).
+
+Lỗi phát hiện khi thử: tấm "Chuyển mục" điện thoại còn lớp phủ khi đổi tab cùng màn / sang cỡ máy tính → đóng theo path + query và khi ≥ 980px.
+
+Kiểm thử: typecheck, build, local 16 màn (1440px, không lỗi console / tràn ngang), tick hàng loạt → thanh việc, ô tìm lọc bảng + mở chi tiết từ tìm nhanh, 390px (thanh đáy bottom = innerHeight,
+lưới icon, KTV thuần qua Chế độ test). Chưa so ảnh tự động với demo; ảnh hướng dẫn cũ cần chụp lại.

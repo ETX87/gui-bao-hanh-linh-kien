@@ -10,7 +10,7 @@ import { usePwaInstall, isIosSafari, isStandalonePwa } from "../hooks/usePwaInst
 // Modal huong dan thao tac thu cong (Chia se > Them vao MH chinh).
 // Khac ban linh-kien-app o cho: Modal cua suachua khong co prop "open" (dieu khien qua conditional
 // render, dung nguyen tac chung cua toan bo modal khac trong app nay).
-export function InstallAppButton({ onDark = false }: { onDark?: boolean } = {}) {
+export function InstallAppButton({ onDark = false, nut }: { onDark?: boolean; nut?: (mo: () => void) => React.ReactNode } = {}) {
   const { available, promptInstall } = usePwaInstall();
   const [showIosGuide, setShowIosGuide] = useState(false);
 
@@ -26,6 +26,29 @@ export function InstallAppButton({ onDark = false }: { onDark?: boolean } = {}) 
     setShowIosGuide(true);
   }
 
+  const huongDan = showIosGuide && (
+    <Modal title="📲 Cài đặt vào màn hình chính" onClose={() => setShowIosGuide(false)} maxWidthClass="max-w-sm">
+      <div className="space-y-3 text-sm text-[var(--ink-body)]">
+        <p>Trình duyệt này không hỗ trợ cài đặt tự động. Làm theo hướng dẫn thủ công:</p>
+        <div className="space-y-1.5 bg-[var(--surface-2)] rounded-lg p-3">
+          <div className="font-semibold text-[var(--accent)]">iPhone/iPad (Safari)</div>
+          <div>1. Bấm nút Chia sẻ <span className="font-mono">⬆️</span> ở thanh trình duyệt.</div>
+          <div>2. Chọn "Thêm vào Màn hình chính" (Add to Home Screen).</div>
+        </div>
+        <div className="space-y-1.5 bg-[var(--surface-2)] rounded-lg p-3">
+          <div className="font-semibold text-[var(--accent)]">Android (Chrome)</div>
+          <div>1. Bấm menu ⋮ ở góc trên bên phải.</div>
+          <div>2. Chọn "Cài đặt ứng dụng" hoặc "Thêm vào Màn hình chính".</div>
+        </div>
+      </div>
+    </Modal>
+  );
+  if (nut) return (
+    <>
+      {nut(handleClick)}
+      {huongDan}
+    </>
+  );
   return (
     <>
       <button

@@ -406,32 +406,28 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
           <p className="mb-1.5 text-[12.5px] text-[var(--ink-soft)]">
             {buocNay && !buocNay.ket_thuc ? <b className="text-[var(--ink)]">{buocNay.ten}</b> : <b className="text-[var(--ink)]">Đã kết thúc</b>} · Tạo {fmtDate(p.created_at)} · đã chạy <b className="text-[var(--ink)]">{fmtGio(gioTong)}</b>
           </p>
-          <ol className="hidden md:flex items-stretch gap-1.5">
+          {/* v1.206 giao dien Apple: luong buoc NGANG DANG DUONG (demo .flow): moc da qua xanh la ✓, moc dang xu ly cam noi + vong pulse
+              (qua SLA = do), moc chua toi trang vien xam, moc bo qua vien dut; dien thoai chi cham + so buoc (B1…), 1 hang khong cuon ngang. */}
+          <div className={`flow app-flow${steps.length > 8 ? " many" : ""}`}>
             {steps.map((s, i) => {
               const cur = i === curIdx;
-              const box = s.red
-                ? "border-[var(--red-500)] bg-[var(--red-50)]"
-                : cur
-                  ? quaGio > 0
-                    ? "border-[var(--red-500)] bg-[var(--red-50)] ring-2 ring-[var(--red-100)]"
-                    : "border-[var(--blue-500)] bg-[var(--blue-50)] ring-2 ring-[var(--blue-100)]"
-                  : s.done
-                    ? "border-[var(--brand-200)] bg-[var(--brand-50)]"
-                    : "border-[var(--line)] bg-white";
+              const tre = cur && quaGio > 0;
               return (
-                <li key={s.so + s.label} className={`min-w-0 flex-1 rounded-lg border px-1.5 py-1 text-center ${box}`} title={s.phu || s.label}>
-                  <span className={`mx-auto flex h-5 w-5 items-center justify-center rounded-full text-[10.5px] font-bold ${s.red ? "bg-[var(--red-600)] text-white" : cur ? (quaGio > 0 ? "bg-[var(--red-600)] text-white" : "bg-[var(--blue-700)] text-white") : s.done ? "bg-[var(--brand-600)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-faint)]"}`}>
+                <div key={s.so + s.label} className={`st${s.done && !s.red ? " done" : ""}${cur ? " cur" : ""}${s.skip ? " skip" : ""}${s.red ? " err" : ""}${tre ? " late" : ""}`} title={s.phu || s.label}>
+                  <div className="dot">
                     {s.done && !s.red ? "✓" : s.so}
-                  </span>
-                  <p className={`mt-0.5 truncate text-[11.5px] leading-tight ${cur ? "font-bold text-[var(--ink)]" : s.red ? "font-bold text-[var(--red-700)]" : s.skip ? "text-[var(--ink-faint)] line-through" : s.done ? "text-[var(--ink-body)]" : "text-[var(--ink-faint)]"}`}>{s.label}</p>
-                  <p className={`truncate text-[10.5px] ${cur && quaGio > 0 ? "font-bold text-[var(--red-700)]" : "text-[var(--ink-faint)]"}`}>
+                    {s.red && <span className="ex">!</span>}
+                  </div>
+                  <div className="k">B{s.so}</div>
+                  <div className="nm">{s.label}</div>
+                  <div className="dl">
                     {cur ? (s.phu && (tt === "cho_bo_sung_tt" || ptTt === "khieu_nai_van_chuyen") ? s.phu : `⏱ ${fmtGio(gioDung)}`) : s.skip ? "bỏ qua (tự pass)" : s.done ? (s.at ? fmtDate(s.at).slice(0, 11) : "xong") : "chưa tới"}
-                  </p>
-                  {cur && buocNay && !buocNay.ket_thuc && <p className={`text-[10px] ${quaGio > 0 ? "font-bold text-[var(--red-700)]" : "text-[var(--ink-soft)]"}`}>{quaGio > 0 ? `quá ${fmtGio(quaGio)}` : `SLA ${buocNay.sla}h`}</p>}
-                </li>
+                  </div>
+                  {cur && buocNay && !buocNay.ket_thuc && <div className={`tg ${quaGio > 0 ? "late" : "wait"}`}>{quaGio > 0 ? `quá ${fmtGio(quaGio)}` : `SLA ${buocNay.sla}h`}</div>}
+                </div>
               );
             })}
-          </ol>
+          </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--ink-body)]">
             <span className="md:hidden font-bold text-[var(--ink)]">
               Bước {buocNay && !buocNay.ket_thuc ? buocNay.so : "✓"} · {buocNay && !buocNay.ket_thuc ? `⏱ ${fmtGio(gioDung)} / SLA ${buocNay.sla}h${quaGio > 0 ? ` · quá ${fmtGio(quaGio)}` : ""}` : "đã kết thúc"} —

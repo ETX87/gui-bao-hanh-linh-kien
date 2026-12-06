@@ -18,6 +18,7 @@ import { UserName } from "../../hooks/useUserNames";
 import { ktvGuiStage } from "../../lib/ktvStage";
 import { StageBadge } from "./KtvCards";
 import { useRoute } from "../../router/Router";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Man "Gui hang bao hanh" (KTV) - port dung renderKtvTaoPhieu(): danh sach phieu gui cua chinh minh,
 // tao phieu nhap moi, mo chi tiet de them don/xac nhan gui. Phan trang that (server LIMIT/OFFSET, xem
@@ -204,10 +205,15 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
             </button>
           ))}
         </div>
+          {/* v1.206: nut tao thung -> thanh viec day co dinh (may tinh + dien thoai) */}
           {odooTab === "chua_gui" && odoo.don.length > 0 && (
-            <Btn variant="primary" disabled={creating || sel.selected.size === 0} onClick={taoThungTuOdoo} className="hidden md:inline-flex md:ml-auto">
-              Tạo thùng với {sel.selected.size || ""} đơn đã chọn
-            </Btn>
+            <ThanhViec
+              buoc="Gửi hàng · Đơn Odoo chưa gửi"
+              vaiTro="KTV"
+              buocXanh={sel.selected.size > 0}
+              moTa={sel.selected.size > 0 ? `${sel.selected.size} đơn đã chọn` : "Tick chọn các đơn cần gửi rồi tạo thùng"}
+              chinh={{ label: `📦 Tạo thùng với ${sel.selected.size || ""} đơn đã chọn`, onClick: taoThungTuOdoo, tat: creating || sel.selected.size === 0 }}
+            />
           )}
         </div>
         {odooTab === "chua_gui" && (
@@ -222,13 +228,7 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
           </>
         )}
         {/* Dien thoai: nut tao thung dinh tren thanh menu duoi, chi hien khi da chon don (31/10/2026). */}
-        {odooTab === "chua_gui" && sel.selected.size > 0 && (
-          <div className="md:hidden fixed inset-x-0 bottom-[4.5rem] z-[55] border-t border-[var(--line)] bg-white/95 px-3 py-2 backdrop-blur" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
-            <Btn variant="primary" size="touch" className="w-full" disabled={creating} onClick={taoThungTuOdoo}>
-              📦 Tạo thùng với {sel.selected.size} đơn đã chọn
-            </Btn>
-          </div>
-        )}
+        {/* v1.206: nut tao thung tren dien thoai nam o thanh viec day (ThanhViec) */}
         {odooTab === "da_gui" && <OdooDaGuiList ktvEmail={ktvFor} reloadKey={daGuiKey} onOpenPhieu={setDetailId} />}
         {odooTab === "huy" && <OdooHuyList items={odoo.khongGui} ktvEmail={ktvFor} onChanged={reloadOdoo} />}
       </Card>
@@ -253,9 +253,13 @@ export function KtvTaoPhieuScreen({ user }: { user: AppUser }) {
     <Card className="p-3">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">📦 {hoMode ? "Phiếu bảo hành tôi đã tạo hộ" : isSelfKtv ? "Thùng của tôi" : "Phiếu gửi hàng của tôi"} ({total})</h3>
-        <Btn variant="primary" disabled={creating} onClick={() => (hoMode ? setPickOpen(true) : taoPhieu(ktvFor ?? undefined))}>
-          {isSelfKtv ? "+ Tạo thùng mới" : "+ Tạo phiếu mới"}
-        </Btn>
+        {/* v1.206: tao thung / phieu moi -> thanh viec day co dinh */}
+        <ThanhViec
+          buoc={isSelfKtv ? "Gửi hàng · Thùng của tôi" : hoMode ? "Tạo hộ phiếu bảo hành" : "Phiếu gửi hàng"}
+          vaiTro={isSelfKtv ? "KTV" : undefined}
+          moTa="Tạo thùng → thêm đơn → gửi về Kho; bấm 1 dòng để mở thùng"
+          chinh={{ label: isSelfKtv ? "+ Tạo thùng mới" : "+ Tạo phiếu mới", onClick: () => (hoMode ? setPickOpen(true) : taoPhieu(ktvFor ?? undefined)), tat: creating }}
+        />
       </div>
       <FilterBar collapsible={isSelfKtv} f={flt} defs={LOC_DEFS} placeholder="Tìm mã thùng, vận đơn, nhà xe, mã case, tên khách, linh kiện bên trong…" />
       <Table columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={flt.active ? "Không có phiếu nào khớp bộ lọc." : hoMode ? "Chưa tạo hộ phiếu nào." : "Chưa có phiếu gửi nào."} />

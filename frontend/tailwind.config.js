@@ -29,13 +29,20 @@ export default {
         "field-border": "var(--field-border)",
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "Roboto", "sans-serif"],
-        display: ['"Plus Jakarta Sans"', "sans-serif"],
+        sans: ["-apple-system", "BlinkMacSystemFont", '"SF Pro Text"', '"Inter"', '"Segoe UI"', "Roboto", "sans-serif"],
+        display: ["-apple-system", "BlinkMacSystemFont", '"SF Pro Display"', '"Segoe UI"', "sans-serif"],
       },
       boxShadow: {
-        card: "0 1px 3px rgba(15, 23, 42, 0.04)",
-        pop: "0 4px 16px rgba(15, 23, 42, 0.08)",
-        brand: "0 2px 8px rgba(21, 128, 63, 0.25)",
+        // v1.206 giao dien Apple: bong mem thay vien
+        card: "0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05)",
+        pop: "0 2px 6px rgba(0,0,0,.05), 0 18px 44px rgba(0,0,0,.10)",
+        brand: "0 3px 10px rgba(21, 128, 63, 0.28)",
+      },
+      // v1.206 giao dien Apple: bo tron lon (o nhap 10, o con 16, the 20)
+      borderRadius: {
+        lg: "10px",
+        xl: "16px",
+        "2xl": "20px",
       },
       backgroundImage: {
         sidebar: "var(--sidebar-gradient)",

@@ -13,6 +13,7 @@ import { readSheetFile } from "../../lib/xlsxRead";
 import { normalizeVi } from "../../lib/normalizeVi";
 import { useAuth } from "../../auth/AuthContext";
 import { FilterBar, useListFilters, withQuery, type FilterDef } from "../../ui/FilterBar";
+import { ThanhViec } from "../../components/ThanhViec";
 
 const LK_DEFS: FilterDef[] = [
   { key: "phan_loai", label: "Phân loại", noneLabel: "Chưa phân loại" },
@@ -97,15 +98,15 @@ export function LinhKienScreen() {
           <Btn onClick={exportXlsx} disabled={exporting} title="Tải toàn bộ danh mục (xlsx) - sửa cột Tháng BH / Phân loại rồi Import lại">
             ⬇ Tải danh sách
           </Btn>
+          {/* v1.206: Import / Them linh kien (tac dong) -> thanh viec day co dinh */}
           {canEdit && (
-            <Btn onClick={() => setImportOpen(true)} title="Import tháng bảo hành / phân loại từ file xlsx hoặc csv">
-              ⬆ Import
-            </Btn>
-          )}
-          {canEdit && (
-            <Btn variant="primary" onClick={() => setAddOpen(true)}>
-              + Thêm linh kiện (nội bộ)
-            </Btn>
+            <ThanhViec
+              buoc="Danh mục linh kiện"
+              vaiTro="Admin BH"
+              moTa="Sửa tháng bảo hành / phân loại: Tải danh sách → sửa → Import"
+              chinh={{ label: "+ Thêm linh kiện (nội bộ)", onClick: () => setAddOpen(true) }}
+              phu={[{ label: "⬆ Import", onClick: () => setImportOpen(true), title: "Import tháng bảo hành / phân loại từ file xlsx hoặc csv" }]}
+            />
           )}
         </div>
       </div>

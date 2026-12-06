@@ -1,18 +1,24 @@
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
+
+// v1.206: bang / thanh cong cu nam TRONG popup khong chiem o tim + o cong cu cua thanh tren khung (chi bang chinh cua trang).
+export const TrongPopup = createContext(false);
+export const useTrongPopup = () => useContext(TrongPopup);
 import { createPortal } from "react-dom";
 
 // Tailwind chi sinh CSS cho ten lop VIET NGUYEN VAN trong ma nguon - truoc day ghep chuoi "md:"+x luc
 // chay nen md:max-w-* khong ton tai, moi modal "nho" bi keo gian het chieu ngang (phat hien 05/10/2026).
-const MD_MAX_W: Record<string, string> = {
-  "max-w-sm": "md:max-w-sm",
-  "max-w-md": "md:max-w-md",
-  "max-w-lg": "md:max-w-lg",
-  "max-w-xl": "md:max-w-xl",
-  "max-w-2xl": "md:max-w-2xl",
-  "max-w-3xl": "md:max-w-3xl",
-  "max-w-4xl": "md:max-w-4xl",
-  "max-w-5xl": "md:max-w-5xl",
-  "max-w-6xl": "md:max-w-6xl",
+// v1.206: be ngang toi da theo ten lop cu (max-w-*) -> px (popup kieu Apple dat bang style, khong qua Tailwind).
+const MAX_W_PX: Record<string, string> = {
+  "max-w-sm": "384px",
+  "max-w-md": "448px",
+  "max-w-lg": "512px",
+  "max-w-xl": "576px",
+  "max-w-2xl": "672px",
+  "max-w-3xl": "768px",
+  "max-w-4xl": "896px",
+  "max-w-5xl": "1024px",
+  "max-w-6xl": "1152px",
+  "max-w-7xl": "1280px",
 };
 
 // "detail-95" (11/10/2026, yeu cau "giao dien UI keo dien tich full man hinh chiem 95% dien tich man hinh"):
@@ -66,11 +72,15 @@ export function Modal({
 
   let mouseDownOnOverlay = false;
 
+  // v1.206 giao dien Apple: lop phu mo + kinh mo, hop bo 22 phong tu .97, tieu de kinh mo, nut dong tron;
+  // dien thoai (< 980px) = tam truot tu DUOI len (co thanh keo), popup chi tiet cao 94% man. CSS: gd/bo-sung.css (.ap-*).
+  const rong = full ? " full" : maxWidthClass === "detail-95" ? " d95" : "";
+  const maxW = !full && maxWidthClass !== "detail-95" ? MAX_W_PX[(maxWidthClass || "max-w-2xl").split(" ").find((c) => c in MAX_W_PX) || "max-w-2xl"] : undefined;
   return createPortal(
     <div
       ref={overlayRef}
       data-modal-overlay=""
-      className="fixed inset-0 z-[150] bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-0 md:p-4"
+      className="ap-ovl"
       onMouseDown={(e) => {
         mouseDownOnOverlay = e.target === e.currentTarget;
       }}
@@ -78,21 +88,18 @@ export function Modal({
         if (mouseDownOnOverlay && e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        // DESIGN_SYSTEM.md §6.8: modal rounded-xl, TRAN MAN HINH tren mobile (moi modal), desktop giu 2 co.
-        className={`anim-in bg-[var(--surface)] shadow-2xl flex flex-col w-full h-full rounded-none md:rounded-xl ${
-          full ? "md:w-[calc(100%-48px)] md:h-[calc(100%-48px)]" : maxWidthClass === "detail-95" ? "md:w-[95vw] md:h-[95vh]" : `md:h-auto ${maxWidthClass ? maxWidthClass.split(" ").map((c) => MD_MAX_W[c] ?? c).join(" ") : "md:max-w-2xl"} md:max-h-[90vh]`
-        }`}
-      >
-        <div className="flex items-center gap-3 px-4 md:px-6 py-3 md:py-4 border-b border-[var(--line)] shrink-0">
-          <h3 className="font-bold text-base text-[var(--ink)] flex-1 truncate">{title}</h3>
+      <div className={`ap-dlg gd-p${rong}`} role="dialog" aria-label={title} style={maxW ? { maxWidth: maxW } : undefined}>
+        <div className="ap-hd">
+          <h3 title={title}>{title}</h3>
           {headerActions && <div className="flex items-center gap-2 shrink-0">{headerActions}</div>}
-          <button onClick={onClose} className="focus-ring shrink-0 w-10 h-10 md:w-8 md:h-8 rounded-lg flex items-center justify-center text-lg md:text-base text-[var(--ink-soft)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] transition-colors">
+          <button onClick={onClose} className="ap-x focus-ring" aria-label="Đóng">
             ✕
           </button>
         </div>
-        <div className="px-4 md:px-6 py-4 md:py-5 overflow-y-auto flex-1">{children}</div>
-        {footerActions && <div className="flex flex-wrap items-center justify-end gap-2 px-4 md:px-6 py-3 md:py-4 border-t border-[var(--line)] bg-[var(--surface)] shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-4">{footerActions}</div>}
+        <div className="ap-bd">
+          <TrongPopup.Provider value={true}>{children}</TrongPopup.Provider>
+        </div>
+        {footerActions && <div className="ap-ft">{footerActions}</div>}
       </div>
     </div>,
     document.body,

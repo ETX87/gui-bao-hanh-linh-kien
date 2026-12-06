@@ -16,6 +16,7 @@ import type { AppUser, DonVi } from "../../lib/types";
 import { UserName } from "../../hooks/useUserNames";
 import { ExcelExportButton } from "../../ui/ExcelExport";
 import { donViExportCols } from "../shared/exportCols";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Hang doi "Xac nhan hoan tat" (sau khi NV nop ket qua chan doan) - port dung GET /admin/xac-nhan.
 // Click dong mo UnitDetailModal (da co san nut "Xac nhan hoan tat / Yeu cau lam lai" o footer). Phan
@@ -95,15 +96,15 @@ export function AdminXacNhanScreen({ user }: { user: AppUser }) {
             Chọn tất cả đang hiển thị
           </label>
         )}
-        {selected.size > 0 && (
-          <div className="ml-auto flex items-center gap-2">
-            <Badge tone="blue">{selected.size} đã chọn</Badge>
-            <Btn onClick={() => setSelected(new Set())}>Bỏ chọn</Btn>
-            <Btn variant="success" onClick={() => setBulkOpen(true)}>
-              ✔️ Xác nhận hoàn tất {selected.size} đơn
-            </Btn>
-          </div>
-        )}
+        {/* v1.206: thao tac hang loat -> thanh viec day co dinh (skill khung-giao-dien-3t) */}
+        <ThanhViec
+          buoc="Chờ xác nhận hoàn tất"
+          vaiTro="Admin BH"
+          buocXanh={selected.size > 0}
+          moTa={selected.size > 0 ? `${selected.size} đơn đã chọn — xác nhận kết quả NV sửa chữa 1 lần` : `${total} đơn chờ duyệt kết quả NV — tick chọn nhiều đơn để xác nhận hàng loạt, bấm 1 dòng để xem chi tiết`}
+          chinh={selected.size > 0 ? { label: `✔️ Xác nhận hoàn tất ${selected.size} đơn`, onClick: () => setBulkOpen(true) } : null}
+          phu={selected.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []}
+        />
       </div>
       <ExcelToolbar flt={flt} cols={[...cols.map((c) => ({ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey })), ...EXTRA_COLS]} defs={DEFS} placeholder="Tìm mã đơn, case, linh kiện, lỗi, KTV, khách, serial…" total={total} unit="đơn" extra={<ExcelExportButton file="cho-xac-nhan-hoan-tat" disabled={!total} sources={[{ path: withQuery("/admin/xac-nhan", flt.query), itemsKey: "don_vi", sheet: "Cho xac nhan hoan tat", cols: donViExportCols(nameOf) }]} />} />
       <Table flt={flt} columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={flt.active ? "Không có đơn nào khớp bộ lọc." : "Không có đơn nào chờ xác nhận."} />

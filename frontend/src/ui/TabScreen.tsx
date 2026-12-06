@@ -4,6 +4,7 @@ import { useWorkload, type WorkloadCounts } from "../hooks/useWorkload";
 import type { AppUser } from "../lib/types";
 import { useDangDung } from "../hooks/useDangDung";
 import { buocOf } from "../lib/buoc";
+import { datCot2, useThanhTren } from "../gd/ThanhTren";
 
 // 31/10/2026 ("gộp các màn có chức năng tương tự ... chỉ tập trung vào 1 số giao diện chính và tái sử dụng
 // cho các vai trò"): khung dung chung cho 4 man chinh (Thung hang / Don bao hanh / Phieu tra / Quan tri).
@@ -55,53 +56,46 @@ export function TabScreen({ user, tabs, title, actions }: { user: AppUser; tabs:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.key, want, path]);
 
-  if (!active) return null;
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h2 className="text-base md:text-[15px] font-bold text-[var(--ink)] shrink-0">{title}</h2>
-        {vis.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto scrollbar-thin -mx-1 px-1 max-w-full" role="tablist">
-            {vis.map((t) => {
-              const n = countOf(t);
-              const on = t.key === active.key;
-              const soBuoc = t.buoc?.length ? [...new Set(t.buoc.map((g) => buocOf(g)?.so).filter(Boolean))].join("/") : "";
-              const st = t.buoc?.length ? dd.of(t.buoc) : null;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  title={`${soBuoc ? `Bước ${soBuoc} · ` : ""}${t.hint || t.label}${st && st.tong ? `
-${st.tong} đơn đang dừng · ${st.qua_han} quá SLA bước${st.tam_dung ? ` · ${st.tam_dung} tạm dừng chờ hàng` : ""}` : ""}`}
-                  onClick={() => go(t.key)}
-                  className={`focus-ring shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] md:text-xs font-semibold border whitespace-nowrap ${
-                    on ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-[var(--surface)] border-[var(--line)] text-[var(--ink-body)] hover:bg-[var(--surface-2)]"
-                  }`}
-                >
-                  {soBuoc && <span className={`font-mono text-[10.5px] ${on ? "text-white/80" : "text-[var(--ink-faint)]"}`}>B{soBuoc}</span>}
-                  {t.label}
-                  {st && st.qua_han > 0 && (
-                    <span className={`px-1 rounded-full text-[10.5px] font-bold border ${on ? "border-white/70 text-white" : "border-[var(--red-500)] text-[var(--red-700)]"}`}>⏰{st.qua_han}</span>
-                  )}
-                  {(() => {
-                    const w = (t.warnKeys ?? []).reduce((s, k) => s + (counts[k] ?? 0), 0);
-                    return w > 0 ? (
-                      <span title={`${w} ${t.warnLabel || "cần xử lý"}`} className={`px-1.5 h-[18px] inline-flex items-center rounded-full text-[10.5px] font-bold border ${on ? "border-white/70 text-white" : "border-[var(--red-500)] bg-[var(--red-50)] text-[var(--red-700)]"}`}>⚠ {w}{t.warnLabel ? ` ${t.warnLabel}` : ""}</span>
-                    ) : null;
-                  })()}
-                  {n > 0 && (
-                    <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-extrabold flex items-center justify-center ${on ? "bg-white text-[var(--accent-ink)]" : "bg-[var(--red-600)] text-white"}`}>{n}</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {actions && <div className="ml-auto shrink-0 flex items-center gap-1.5">{actions}</div>}
-      </div>
-      <div key={active.key}>{active.render()}</div>
+  // v1.206 giao dien Apple / khung 3 cot: tieu de len thanh tren, danh sach tab = 1 nhom trong COT 2 (menu phu: ten trai - so phai,
+  // muc chon vach xanh); dien thoai cot 2 thanh hang vien thuoc cuon ngang. Giu nguyen: so viec, "B<so buoc>", ⏰ so don qua SLA buoc,
+  // ⚠ canh bao phu, tooltip giai thich tab, ?tab= tren URL. Nut "actions" (vd File import Odoo) dat tren thanh tren.
+  useThanhTren({ tieuDe: title.replace(/^\p{Extended_Pictographic}️?\s*/u, ""), sau: actions || undefined }, [title, actions]);
+  const c2 = active ? (
+    <div className="c2-tabs">
+      <div className="grp tab-hint">Theo giai đoạn</div>
+      {vis.map((t) => {
+        const n = countOf(t);
+        const on = t.key === active.key;
+        const soBuoc = t.buoc?.length ? [...new Set(t.buoc.map((g) => buocOf(g)?.so).filter(Boolean))].join("/") : "";
+        const st = t.buoc?.length ? dd.of(t.buoc) : null;
+        const w = (t.warnKeys ?? []).reduce((s, k) => s + (counts[k] ?? 0), 0);
+        return (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            className={`it${on ? " on" : ""}`}
+            onClick={() => go(t.key)}
+            title={`${soBuoc ? `Bước ${soBuoc} · ` : ""}${t.hint || t.label}${st && st.tong ? `
+${st.tong} đơn đang dừng · ${st.qua_han} quá SLA bước${st.tam_dung ? ` · ${st.tam_dung} tạm dừng chờ hàng` : ""}` : ""}${w > 0 ? `
+⚠ ${w} ${t.warnLabel || "cần xử lý"}` : ""}`}
+          >
+            {soBuoc && <span className="tb-b">B{soBuoc}</span>}
+            <span className="l">{t.label}</span>
+            {st && st.qua_han > 0 && <span className="n cb" title={`${st.qua_han} đơn quá SLA bước`}>⏰{st.qua_han}</span>}
+            {w > 0 && <span className="n cam" title={`${w} ${t.warnLabel || "cần xử lý"}`}>⚠{w}</span>}
+            {n > 0 ? <span className="n red">{n}</span> : null}
+          </button>
+        );
+      })}
     </div>
-  );
+  ) : null;
+  useEffect(() => {
+    datCot2(c2);
+  });
+  useEffect(() => () => datCot2(null), []);
+
+  if (!active) return null;
+  return <div key={active.key}>{active.render()}</div>;
 }

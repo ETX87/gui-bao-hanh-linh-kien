@@ -26,6 +26,7 @@ import { LuongNgang, type MocLuong } from "../../ui/LuongNgang";
 import { taiBbbg } from "../../lib/bbbgXlsx";
 import { ImportBbbgModal } from "./ImportBbbg";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // 13/11/2026 - Module quan ly tra xac linh kien. Nguyen van: "linh kiện được gửi về bh, admin bh duyệt đổi mới =>
 // xác nhận trạng thái trả xác => admin bh định kỳ sẽ gom nhiều xác linh kiện và trả về 1 đợt cho nhà máy => tạo
@@ -459,23 +460,26 @@ function XacChoGom({ user, onChanged }: { user: AppUser; onChanged: () => void }
       </div>
       {imp && <ImportXacModal listPath={pathRef.current} onClose={() => setImp(false)} onDone={() => { setImp(false); done(); }} />}
       {impBbbg && <ImportBbbgModal onClose={() => setImpBbbg(false)} onDone={(tid) => { setImpBbbg(false); done(); setOpenThung(tid); }} />}
-      {isA && sel.size > 0 && (
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 mb-2 rounded-lg px-2.5 py-1.5 bg-[var(--brand-50)] border border-[var(--brand-200)]">
-          {(
-            <>
-              <span className="text-sm font-semibold">Đã chọn {sel.size} xác</span>
-              <span className="ml-auto flex flex-wrap gap-1.5">
-                <Btn size="sm" variant="ghost" disabled={busy} onClick={() => setNgoai("tieu_huy")}>🔥 Xác đã tiêu huỷ</Btn>
-                <Btn size="sm" variant="ghost" disabled={busy} onClick={() => setNgoai("that_lac")}>❓ Xác thất lạc</Btn>
-                <Btn size="sm" variant="ghost" disabled={busy} onClick={() => setNgoai("khong_co")}>∅ Không có xác</Btn>
-                <Btn size="sm" variant="ghost" disabled={busy} onClick={() => setNgoai("ngoai")}>Đã trả ngoài hệ thống</Btn>
-                <Btn size="sm" variant="secondary" disabled={busy} onClick={() => setThemVao(true)}>Thêm vào thùng nháp…</Btn>
-                <Btn size="sm" variant="primary" disabled={busy} onClick={() => setTao(true)}>＋ Tạo thùng trả xác ({sel.size})</Btn>
-              </span>
-            </>
-          )}
-        </div>
-      )}
+      {/* v1.206: thao tac tren xac da chon -> thanh viec day co dinh (1 nut chinh + nut phu, con lai vao ⋯) */}
+      <ThanhViec
+        buoc="Xác chờ gom thùng"
+        vaiTro={isA ? "Admin BH" : undefined}
+        buocXanh={sel.size > 0}
+        moTa={sel.size > 0 ? `Đã chọn ${sel.size} xác` : isA ? "Tick chọn xác để gom vào thùng trả nhà máy hoặc ghi kết quả" : "Chỉ xem"}
+        chinh={isA && sel.size > 0 ? { label: `＋ Tạo thùng trả xác (${sel.size})`, onClick: () => setTao(true), tat: busy } : null}
+        phu={
+          isA && sel.size > 0
+            ? [
+                { label: "Thêm vào thùng nháp…", onClick: () => !busy && setThemVao(true) },
+                { label: "🔥 Xác đã tiêu huỷ", onClick: () => !busy && setNgoai("tieu_huy") },
+                { label: "❓ Xác thất lạc", onClick: () => !busy && setNgoai("that_lac") },
+                { label: "∅ Không có xác", onClick: () => !busy && setNgoai("khong_co") },
+                { label: "Đã trả ngoài hệ thống", onClick: () => !busy && setNgoai("ngoai") },
+                { label: "Bỏ chọn", onClick: () => setSel(new Set()) },
+              ]
+            : []
+        }
+      />
       <XacBrowser
         base={base}
         viewKey="xac_view_cho_gom"

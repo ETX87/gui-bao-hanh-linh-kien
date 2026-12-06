@@ -42,6 +42,15 @@ export function usePagedApi<T>(path: string, key: string, pageSize = PAGE_SIZE) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
+  // v1.206: nut "↻" tren thanh tren cua khung -> tai lai trang dang xem.
+  const pageRef = useRef(0);
+  pageRef.current = page;
+  useEffect(() => {
+    const h = () => load(pageRef.current);
+    window.addEventListener("gd-tai-lai", h);
+    return () => window.removeEventListener("gd-tai-lai", h);
+  }, [load]);
+
   const changePage = (p: number) => {
     setPage(p);
     load(p);

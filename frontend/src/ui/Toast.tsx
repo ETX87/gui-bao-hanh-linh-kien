@@ -16,12 +16,6 @@ export function useToast() {
   return useContext(ToastContext).show;
 }
 
-const TONE_CLASSES: Record<ToastTone, string> = {
-  ok: "bg-[var(--green-600)]",
-  error: "bg-[var(--red-600)]",
-  info: "bg-[var(--ink)]",
-};
-
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
@@ -35,9 +29,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      <div className="fixed left-4 right-4 bottom-24 md:left-auto md:right-5 md:bottom-5 z-[200] flex flex-col items-center md:items-end gap-2 md:max-w-xs pointer-events-none">
+      {/* v1.206 giao dien Apple: vien thuoc den mo giua day man hinh (tren thanh viec), cham mau theo ket qua */}
+      <div className="ap-toasts" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={`toast-in pointer-events-auto rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-pop ${TONE_CLASSES[t.tone]}`}>
+          <div key={t.id} className={`ap-toast ${t.tone}`}>
+            <i />
             {t.text}
           </div>
         ))}

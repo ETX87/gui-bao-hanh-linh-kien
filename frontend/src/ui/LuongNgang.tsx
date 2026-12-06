@@ -35,26 +35,27 @@ export function LuongNgang({ moc, tre, ketThuc }: { moc: MocLuong[]; tre?: boole
         const dangXl = i === cur;
         const kc = m.done && m.at ? khoang(truoc, m.at) : null;
         if (m.done && m.at) truoc = m.at;
+        // v1.206 giao dien Apple: xong = xanh la, dang xu ly = CAM noi + vong pulse (tre = do), chua toi = trang vien xam, bo qua = vien dut.
         const cham = m.red
-          ? "bg-[var(--red-600)] text-white ring-[var(--red-100)]"
+          ? "bg-[#ff3b30] text-white"
           : dangXl
             ? tre
-              ? "bg-[var(--red-600)] text-white ring-4 ring-[var(--red-100)]"
-              : "bg-[var(--blue-700)] text-white ring-4 ring-[var(--blue-100)]"
+              ? "h-[30px] w-[30px] bg-[#ff3b30] text-white ap-pulse-do"
+              : "h-[30px] w-[30px] bg-[#ff9500] text-white ap-pulse"
             : m.done
-              ? "bg-[var(--brand-600)] text-white"
+              ? "bg-[#2fb350] text-white"
               : m.skip
-                ? "bg-white text-[var(--ink-faint)] border border-dashed border-[var(--line)]"
-                : "bg-[var(--surface-2)] text-[var(--ink-faint)]";
-        const day = m.done || m.red ? "bg-[var(--brand-400)]" : "bg-[var(--line)]";
+                ? "bg-[#f5f5f7] text-[var(--ink-faint)] border-2 border-dashed border-[#c7c7cc]"
+                : "bg-white text-[var(--ink-faint)] border-2 border-[#d1d1d6]";
+        const day = m.done || m.red ? "bg-[#2fb350]" : "bg-[#e3e3e8]";
         const tip = [m.label, m.at ? fmtDate(m.at) : null, m.nguoiText, m.phu].filter(Boolean).join(" · ");
         return (
           <li key={i} className="relative min-w-[62px] flex-1 text-center sm:min-w-[92px]" title={tip}>
             {i > 0 && <span className={`absolute right-1/2 top-[11px] h-[3px] w-full ${day}`} aria-hidden />}
-            <span className={`relative z-[1] mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${cham}`}>
+            <span className={`relative z-[1] mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${cham}`}>
               {m.red ? "!" : m.done ? "✓" : m.skip ? "–" : i + 1}
             </span>
-            <p className={`mt-1 line-clamp-2 break-words px-0.5 text-[11.5px] leading-tight sm:truncate ${dangXl ? "font-bold text-[var(--ink)]" : m.red ? "font-bold text-[var(--red-700)]" : m.skip ? "text-[var(--ink-faint)] line-through" : m.done ? "text-[var(--ink-body)]" : "text-[var(--ink-faint)]"}`}>{m.label}</p>
+            <p className={`mt-1 line-clamp-2 break-words px-0.5 text-[11.5px] leading-tight sm:truncate ${dangXl ? (tre ? "font-bold text-[var(--red-700)]" : "font-semibold text-[#c26400]") : m.red ? "font-bold text-[var(--red-700)]" : m.skip ? "text-[var(--ink-faint)] line-through" : m.done ? "text-[var(--ink-body)]" : "text-[var(--ink-faint)]"}`}>{m.label}</p>
             <p className={`truncate px-0.5 text-[10.5px] ${dangXl && tre ? "font-bold text-[var(--red-700)]" : m.red ? "text-[var(--red-700)]" : "text-[var(--ink-faint)]"}`}>
               {(dangXl || m.red) && m.phu ? m.phu : m.done ? (m.at ? `${fmtDate(m.at).slice(0, 11)}${kc ? ` · ${kc}` : ""}` : "xong") : m.skip ? "bỏ qua" : dangXl ? "đang chờ" : "chưa tới"}
             </p>

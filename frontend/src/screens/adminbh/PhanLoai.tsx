@@ -30,6 +30,7 @@ import { StatusBadge } from "../../ui/StatusBadge";
 import { ExcelExportButton } from "../../ui/ExcelExport";
 import { donViExportCols } from "../shared/exportCols";
 import type { ExportCol } from "../../ui/ExcelExport";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Man hinh chinh Admin BH - port dung "Bang thong nhat" (renderAdminUnifiedTable) da chot 22/08/2026:
 // 1) Thung cho xac nhan tiep nhan noi bo tu Kho, 2) Bang thong nhat GOP ca don cha (cho xac nhan SL)
@@ -180,29 +181,38 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
           <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">🗂️ Đơn bảo hành cần xử lý ({donChaTotal + donViUnits})</h3>
           <div className="flex flex-wrap items-center gap-2">
             <DonViewToggle value={mode} onChange={setMode} />
-            {selected.size > 0 && (
-              <>
-                <Badge tone="blue">{selected.size} đã chọn</Badge>
-                <Btn onClick={() => setSelected(new Set())}>Bỏ chọn</Btn>
-                <Btn onClick={() => setBulkFastOpen(true)} title="Đổi mới / Trừ công nợ / Sửa chữa... cho cả nhóm, chọn 1 lần">
-                  ⚡ Xử lý nhanh hàng loạt
-                </Btn>
-                <Btn onClick={() => setBulkLkOpen(true)} title="Đổi linh kiện thực tế gửi về (B) / đổi mới (C) cho các đơn đã chọn">
-                  🔩 Đổi linh kiện
-                </Btn>
-                <Btn variant="primary" onClick={() => setBulkOpen(true)}>
-                  Phân loại hàng loạt
-                </Btn>
-              </>
-            )}
-            {donChaTotal > 0 && (
-              <Btn variant="primary" onClick={() => setBulkSlOpen(true)} title="SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần">
-                ✔ Xác nhận SL hàng loạt ({donChaTotal})
-              </Btn>
-            )}
-            <Btn variant="primary" onClick={() => setDonDichVuOpen(true)}>
-              + Tạo đơn thủ công
-            </Btn>
+            {/* v1.206 (skill khung-giao-dien-3t): moi thao tac hang loat cua man -> thanh viec day co dinh. Co tick = thao tac tren
+                don vi da chon (Phan loai / Xu ly nhanh / Doi linh kien); khong tick = Xac nhan SL hang loat cho moi don cha dang cho + Tao don thu cong. */}
+            <ThanhViec
+              buoc={selected.size > 0 ? `Chờ phân loại · ${selected.size} đã chọn` : "Chờ phân loại"}
+              vaiTro="Admin BH"
+              buocXanh={selected.size > 0}
+              moTa={
+                selected.size > 0
+                  ? "Phân loại / xử lý nhanh / đổi linh kiện cho các đơn vị đã chọn"
+                  : donChaTotal > 0
+                    ? `${donChaTotal} đơn cha chờ xác nhận số lượng thực nhận · tick đơn vị để phân loại hàng loạt`
+                    : "Tick chọn đơn vị để phân loại hàng loạt · bấm 1 dòng để xem chi tiết"
+              }
+              chinh={
+                selected.size > 0
+                  ? { label: `Phân loại hàng loạt (${selected.size})`, onClick: () => setBulkOpen(true) }
+                  : donChaTotal > 0
+                    ? { label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, onClick: () => setBulkSlOpen(true), title: "SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần" }
+                    : { label: "+ Tạo đơn thủ công", onClick: () => setDonDichVuOpen(true) }
+              }
+              phu={[
+                ...(selected.size > 0
+                  ? [
+                      { label: "⚡ Xử lý nhanh hàng loạt", onClick: () => setBulkFastOpen(true), title: "Đổi mới / Trừ công nợ / Sửa chữa... cho cả nhóm, chọn 1 lần" },
+                      { label: "🔩 Đổi linh kiện", onClick: () => setBulkLkOpen(true), title: "Đổi linh kiện thực tế gửi về (B) / đổi mới (C) cho các đơn đã chọn" },
+                    ]
+                  : []),
+                ...(selected.size > 0 && donChaTotal > 0 ? [{ label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, onClick: () => setBulkSlOpen(true) }] : []),
+                ...(selected.size > 0 || donChaTotal > 0 ? [{ label: "+ Tạo đơn thủ công", onClick: () => setDonDichVuOpen(true) }] : []),
+                ...(selected.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []),
+              ]}
+            />
           </div>
         </div>
         <BuocChips

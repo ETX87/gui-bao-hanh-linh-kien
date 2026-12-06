@@ -14,6 +14,7 @@ import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { ThungTuChoiList } from "../shared/TuChoiThung";
 import type { AppUser, DonVi, PhieuGui } from "../../lib/types";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // 30/10/2026 (ra soat UX mobile KTV, de xuat 1): Trang chu cua KTV = "Việc của tôi" - 1 danh sach the
 // xep theo do gap (can bo sung -> hang ve cho nhan -> thung nhap chua gui -> don Odoo moi), moi the 1
@@ -88,6 +89,17 @@ export function KtvHomeScreen({ user }: { user: AppUser }) {
         </div>
       )}
       <CanGiaiTrinh user={user} compact />
+      {/* v1.206 giao dien Apple: thanh viec day co dinh - loi tat 3 viec chinh cua KTV (thay thanh tab day cu tren dien thoai) */}
+      <ThanhViec
+        buoc="Việc của tôi"
+        vaiTro="KTV"
+        moTa={tongViec > 0 ? `${tongViec} việc cần làm` : "Không có việc nào đang chờ bạn"}
+        chinh={{ label: "📦 Gửi hàng", onClick: () => nav("/ktv/tao-phieu") }}
+        phu={[
+          { label: "📋 Đơn của tôi", onClick: () => nav("/ktv/tra-cuu") },
+          { label: "📬 Nhận hàng", onClick: () => nav("/ktv/nhan-hang") },
+        ]}
+      />
       <section>
         <h2 className="mb-2 flex items-baseline gap-2 text-lg font-bold text-[var(--ink)]">
           {tongViec > 0 ? "🔥 Việc cần làm" : "✨ Không có việc nào đang chờ bạn"}

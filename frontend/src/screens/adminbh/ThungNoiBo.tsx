@@ -12,6 +12,7 @@ import { THUNG_DEFS, THUNG_PLACEHOLDER } from "./NhanHoKho";
 import { FilterBar, useListFilters, withQuery } from "../../ui/FilterBar";
 import { UserName } from "../../hooks/useUserNames";
 import type { PhieuGui } from "../../lib/types";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // 31/10/2026: tach khoi "Thùng chờ tiếp nhận nội bộ" ra khoi man Xu ly don -> tab "Chờ Admin nhận" cua man
 // chung "Thùng hàng". Man Xu ly don chi con 1 dong nhac (ThungChoNhanLink) de khong mat buoc nay.
@@ -72,11 +73,15 @@ export function ThungChoNhanNoiBoCard() {
                 />
                 Chọn tất cả
               </label>
-              {thungChon.size > 0 && (
-                <Btn variant="primary" size="sm" onClick={() => setTiepNhanFor(phieuGui.filter((g) => thungChon.has(g.id)))}>
-                  Xác nhận đã nhận {thungChon.size} thùng
-                </Btn>
-              )}
+              {/* v1.206: xac nhan nhan nhieu thung -> thanh viec day co dinh */}
+              <ThanhViec
+                buoc="Thùng chờ nhận nội bộ"
+                vaiTro="Admin BH"
+                buocXanh={thungChon.size > 0}
+                moTa={thungChon.size > 0 ? `${thungChon.size} thùng đã chọn` : `${phieuGuiTotal} thùng Kho đã nhận, chờ Admin nhận nội bộ — tick chọn để nhận nhiều thùng 1 lần, bấm thùng để xem bên trong`}
+                chinh={thungChon.size > 0 ? { label: `Xác nhận đã nhận ${thungChon.size} thùng`, onClick: () => setTiepNhanFor(phieuGui.filter((g) => thungChon.has(g.id))) } : null}
+                phu={thungChon.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setThungChon(new Set()) }] : []}
+              />
             </div>
             <div className="flex-1 min-w-0 flex flex-col md:flex-row md:flex-wrap gap-1.5">
               {phieuGui.map((g) => (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { Input, Select } from "./primitives";
 import { SearchableSelect } from "./SearchableSelect";
@@ -6,6 +6,8 @@ import { displayName, useUserNames } from "../hooks/useUserNames";
 import { useLkName } from "../hooks/useLinhKien";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { useRoute } from "../router/Router";
+import { TamTruot, useOTimBang } from "../gd/ThanhTren";
+import { useTrongPopup } from "./Modal";
 import { setUrlKtv } from "../layout/KtvMenu";
 
 // Thanh loc dung chung cho moi bang danh sach (21/10/2026: "tất cả các giao diện có table danh sách đơn,
@@ -131,10 +133,12 @@ export interface ListFilters {
 // locPath: duong dan API danh sach (co the kem query co dinh, vd "/phieu-tra?trang_thai=nhap").
 // init (30/11/2026): gia tri loc ban dau - VD bam 1 con so o man Kiem soat xac mo danh sach da loc san.
 export function useListFilters(locPath: string | null, keys: string[], init?: Record<string, string>): ListFilters {
-  const [qInput, setQInput] = useState("");
-  const [q, setQ] = useState("");
+  // v1.206: ?q= tren URL (tim nhanh thanh tren -> "Xem tat ca ket qua") dien san o tim.
+  const rq = useRoute().query;
+  const [qInput, setQInput] = useState(() => rq.get("q") || "");
+  const [q, setQ] = useState(() => (rq.get("q") || "").trim());
   // 04/11/2026: o loc "ktv" dong bo voi tham so ?ktv= tren URL (menu 2 danh sach KTV ben canh sidebar).
-  const urlKtv = useRoute().query.get("ktv") || "";
+  const urlKtv = rq.get("ktv") || "";
   const hasKtv = keys.includes("ktv");
   const [values, setValues] = useState<Record<string, string>>(() => ({ ...(init || {}), ...(hasKtv && urlKtv ? { ktv: urlKtv } : {}) }));
   const [loc, setLoc] = useState<Record<string, string[]>>({});
@@ -264,6 +268,66 @@ export function useOptsOf(f: ListFilters) {
 }
 
 function FilterBarView({ f, defs: visible, optsOf, placeholder, extra, collapsible, open, setOpen }: { f: ListFilters; defs: FilterDef[]; optsOf: (d: FilterDef) => { value: string; label: string }[]; placeholder: string; extra?: React.ReactNode; collapsible: boolean; open: boolean; setOpen: (fn: (v: boolean) => boolean) => void }) {
+  // v1.206 (skill khung-giao-dien-3t "tim / loc o TREN"): thanh loc cua bang CHINH trang -> o tim nam tren thanh tren cua khung,
+  // cac o loc mo bang nut ≡ BO LOC (tam truot); tai cho chi con chip "Đang lọc … · Xoá lọc". Thanh loc trong popup giu nguyen.
+  const id = useId();
+  const trongPopup = useTrongPopup();
+  const [moTam, setMoTam] = useState(false);
+  const giuTim = useOTimBang(id, trongPopup ? null : { q: f.qInput, setQ: f.setQ, ph: placeholder, boLoc: visible.length > 0 ? () => setMoTam(true) : undefined });
+  const luoi = (
+    <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-1.5">
+      {visible.map((d) =>
+        d.key === "khoang" || d.range ? (
+          <KhoangSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} rangeOnly={d.range} />
+        ) : (
+          <FilterSelect key={d.key} label={d.label} value={f.values[d.key] || ""} onChange={(v) => f.set(d.key, v)} options={optsOf(d)} />
+        ),
+      )}
+    </div>
+  );
+  if (giuTim) {
+    const dangLoc = visible.filter((d) => f.values[d.key]);
+    return (
+      <>
+        {(extra || f.active > 0) && (
+          <div className="chips">
+            {f.q && (
+              <span className="chip qchip">
+                Ô tìm: “{f.q}”
+                <button type="button" onClick={() => f.setQ("")} aria-label="Xoá ô tìm">
+                  ×
+                </button>
+              </span>
+            )}
+            {dangLoc.map((d) => (
+              <span key={d.key} className="chip">
+                {d.label}: <span className="o-gon" style={{ maxWidth: 200 }}>{optsOf(d).find((o) => o.value === f.values[d.key])?.label ?? f.values[d.key]}</span>
+                <button type="button" onClick={() => f.set(d.key, "")} aria-label={`Bỏ lọc ${d.label}`}>
+                  ×
+                </button>
+              </span>
+            ))}
+            {f.active > 0 && (
+              <button type="button" className="lnk" onClick={f.clear}>
+                Xoá lọc ({f.active}) ×
+              </button>
+            )}
+            {extra && <span className="ml-auto flex flex-wrap items-center gap-1.5">{extra}</span>}
+          </div>
+        )}
+        {moTam && (
+          <TamTruot tieuDe="≡ Bộ lọc" onClose={() => setMoTam(false)} nutOk="Xong" onOk={() => setMoTam(false)}>
+            <div className="fbar">{luoi}</div>
+            {f.active > 0 && (
+              <button type="button" className="lnk" style={{ marginTop: 10 }} onClick={f.clear}>
+                Xoá lọc ({f.active}) ×
+              </button>
+            )}
+          </TamTruot>
+        )}
+      </>
+    );
+  }
   return (
     <div className="fbar rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-2 py-1.5 mb-2">
       <div className="flex flex-col md:flex-row md:items-center gap-1.5">

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { EmptyState } from "./primitives";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { ColHeader, type ColFilter } from "./ColumnFilter";
+import { ColHeader, colActive, type ColFilter } from "./ColumnFilter";
 import type { ListFilters } from "./FilterBar";
 
 // Bang du lieu dung chung.
@@ -24,93 +24,116 @@ export interface Column<T> {
   sortKey?: string;
 }
 
+// v1.206 giao dien Apple (skill khung-giao-dien-3t): markup bang demo - khung .tw (bo 16, bong + vien vong 1px), tieu de dinh kinh mo
+// VIET HOA 11.5px, dong ke mo, hover xanh nhat, cot dang loc to cam (th.act); dien thoai (< 980px) -> the .mcard BO CUC CO DINH:
+// dong 1 = cot dau (ma) dam; dong 2 = khach / KTV / linh kien (xam); dong 3 = trang thai / SLA / canh bao (huy hieu);
+// cuoi = luoi o nho nhan VIET HOA (cac cot con lai); nut thao tac tren dong o day the. Loc / sap xep van gui server (ExcelToolbar).
+const RE_BADGE = /trạng thái|giai đoạn|sla|cảnh báo|tình trạng|kết quả|bước/i;
+const RE_SUB = /khách|ktv|người gửi|linh kiện|^lk|sản phẩm|tên/i;
 export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; onRowClick?: (row: T) => void; emptyText?: string; flt?: ListFilters }) {
   const isMobile = useIsMobile();
   // Bang co bo loc tieu de cot: van ve tieu de khi rong (de bo loc / sap xep dang chon con nhin thay).
   if (rows.length === 0 && (isMobile || !flt)) return <EmptyState text={emptyText || "Không có dữ liệu."} />;
-
   if (isMobile) {
     const [head, ...rest] = columns;
-    const labelled = rest.filter((c) => c.header && !c.hideOnMobileCard);
+    const shown = rest.filter((c) => !c.hideOnMobileCard);
     // Cot khong co header = cot dieu khien (nut hanh dong tren dong) - render o cuoi the, khong nhan.
-    const actionCols = rest.filter((c) => !c.header && !c.hideOnMobileCard);
+    const actionCols = shown.filter((c) => !c.header);
+    const labelled = shown.filter((c) => c.header);
+    const badgeCols = labelled.filter((c) => RE_BADGE.test(c.header));
+    const subCols = labelled.filter((c) => !RE_BADGE.test(c.header) && RE_SUB.test(c.header)).slice(0, 2);
+    const metaCols = labelled.filter((c) => !badgeCols.includes(c) && !subCols.includes(c));
+    const rong = (v: ReactNode) => v === null || v === undefined || v === "" || v === "—" || v === false;
     return (
-      <div className="space-y-2">
-        {rows.map((row) => (
-          <div
-            key={rowKey(row)}
-            onClick={onRowClick ? () => onRowClick(row) : undefined}
-            className={`min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-card p-3 ${onRowClick ? "cursor-pointer active:bg-[var(--accent-soft)]" : ""}`}
-          >
-            {head && <div className="font-semibold text-[var(--ink)] text-[15px] mb-1.5">{head.render(row)}</div>}
-            {/* 31/10/2026: the gon - 2 cap nhan/gia tri moi hang, bo o trong ("—"); the cu 1 cap/dong dai
-                ~320px, 20 dong = 6.600px tren dien thoai. */}
-            <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-              {labelled.map((c) => {
-                const v = c.render(row);
-                if (v === null || v === undefined || v === "" || v === "—") return null;
-                return (
-                  <div key={c.key} className="min-w-0">
-                    <dt className="text-[11px] font-semibold text-[var(--ink-faint)]">{c.header}</dt>
-                    <dd className="text-[13px] leading-snug text-[var(--ink-body)] min-w-0 break-words line-clamp-2">{v}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-            {actionCols.some((c) => c.render(row)) && (
-              <div className="flex flex-wrap gap-2 mt-2.5 pt-2.5 border-t border-[var(--line)]">
-                {actionCols.map((c) => (
-                  <span key={c.key}>{c.render(row)}</span>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+      <div className="mcards app">
+        {rows.map((row) => {
+          const subs = subCols.map((c) => c.render(row)).filter((v) => !rong(v));
+          const badges = badgeCols.map((c) => ({ c, v: c.render(row) })).filter((x) => !rong(x.v));
+          const metas = metaCols.map((c) => ({ c, v: c.render(row) })).filter((x) => !rong(x.v));
+          const acts = actionCols.map((c) => ({ c, v: c.render(row) })).filter((x) => !rong(x.v));
+          return (
+            <div key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={`mcard${onRowClick ? " ck" : ""}`}>
+              {head && (
+                <div className="r1">
+                  <div className="t">{head.render(row)}</div>
+                </div>
+              )}
+              {subs.length > 0 && (
+                <div className="r2">
+                  {subs.map((v, i) => (
+                    <span key={i}>
+                      {i > 0 && " · "}
+                      {v}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {badges.length > 0 && (
+                <div className="r3">
+                  {badges.map(({ c, v }) => (
+                    <span key={c.key} title={c.header}>
+                      {v}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {metas.length > 0 && (
+                <div className="r4">
+                  {metas.map(({ c, v }) => (
+                    <div key={c.key}>
+                      <i>{c.header}</i>
+                      {v}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {acts.length > 0 && (
+                <div className="r5">
+                  {acts.map(({ c, v }) => (
+                    <span key={c.key}>{v}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     );
   }
-
   // 09/10/2026 ("Chuyen cac button xu ly cong viec uu tien o ben trai, sau cac ma ID don"): cot nut
   // hanh dong (cot khong header) dua len ngay sau cot dau tien (ma ID) tren bang desktop.
   const [first, ...others] = columns;
   const ordered = first ? [first, ...others.filter((c) => !c.header), ...others.filter((c) => c.header)] : columns;
-
   return (
-    // Phat hien 11 vong ra soat UX: <table class="w-full"> don toan bo khoang du cho cot CUOI -> SLA
-    // cach "Mo ta loi" ~600px trong, kho ra 1 dong. Nay them 1 cot dem cuoi (w-full) hut het khoang
-    // du - cac cot that xit nhau canh trai, ma header/vien van kin ca chieu rong the.
-    <div className="overflow-x-auto rounded-xl border border-[var(--line)] scrollbar-thin">
-      <table className="tbl w-full whitespace-nowrap">
+    // Cot dem cuoi (c-pad, rong 100%) hut khoang du - cac cot that xit nhau canh trai (Phat hien 11 vong ra soat UX).
+    <div className="tw tw-app">
+      <table className="tbl">
         <thead>
-          <tr className="bg-[var(--surface-2)] border-b border-[var(--line)]">
+          <tr>
             {ordered.map((c) => (
-              <th key={c.key} className={`text-left font-semibold text-[var(--ink-soft)] ${c.className || ""}`}>
+              <th key={c.key} className={`${c.filter && flt && colActive(flt, c.filter) ? "act " : ""}${c.className || ""}`}>
                 {c.header ? <ColHeader col={{ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey }} flt={flt} /> : c === first ? "" : "Thao tác"}
               </th>
             ))}
-            <th className="w-full" aria-hidden="true" />
+            <th className="c-pad" aria-hidden="true" />
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={ordered.length + 1} className="!py-6 text-center text-[var(--ink-faint)]">
+              <td colSpan={ordered.length + 1} className="empty">
                 {emptyText || "Không có dữ liệu."}
               </td>
             </tr>
           )}
           {rows.map((row) => (
-            <tr
-              key={rowKey(row)}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`border-b border-[var(--line)] last:border-0 ${onRowClick ? "cursor-pointer hover:bg-[var(--accent-soft)]" : ""} transition-colors`}
-            >
+            <tr key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={onRowClick ? "ck" : undefined}>
               {ordered.map((c) => (
-                <td key={c.key} className={`text-[var(--ink-body)] ${c.className || ""}`}>
+                <td key={c.key} className={c.className || undefined}>
                   {c.render(row)}
                 </td>
               ))}
-              <td aria-hidden="true" />
+              <td className="c-pad" aria-hidden="true" />
             </tr>
           ))}
         </tbody>

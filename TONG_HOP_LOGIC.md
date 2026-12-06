@@ -231,6 +231,17 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 - Bảng trên màn (v1.196): tab **Đơn huỷ / từ chối** và **Đơn xong trong ngày** có cột "Lý do huỷ / từ chối" (lý do đậm đỏ, ghi chú huỷ dòng nhỏ dưới),
   ở cả chế độ Danh sách lẫn Theo KTV / Theo linh kiện. Lọc chọn nhiều theo lý do (phía server, `?ly_do=`, có "Không có lý do"), sắp xếp theo lý do.
 
+## Giao diện (v1.206 — phong cách Apple / khung 3 cột)
+
+- Khung `layout/AppShell.tsx`: cột 1 thanh icon màu thương hiệu (menu theo quyền `routesForUser`, số việc = `countKeys`), cột 2 menu phụ (tab của màn đang mở do `TabScreen` đưa vào qua
+  `datCot2`, danh sách KTV gửi đơn `KtvMenu`, "Bước đang dừng" `BuocNav`), thanh trên (tiêu đề qua `useThanhTren`, ô `#tb-tren` cho công cụ bảng chính, ô tìm, ≡ BỘ LỌC), thanh việc đáy
+  `components/ThanhViec.tsx` (mỗi màn làm việc tự khai: bước · vai trò · mô tả · 1 nút chính · nút phụ / ⋯). Điện thoại < 980px: thanh ứng dụng + lưới icon, cột 2 thành hàng viên thuốc.
+- Ô tìm thanh trên: bảng CHÍNH của trang (ExcelToolbar / FilterBar đầu tiên, không nằm trong popup — `useOTimBang`) nhận chữ gõ làm ô tìm của mình (lọc phía server như cũ, chip "Ô tìm");
+  đồng thời xổ "tìm nhanh": mở theo mã (`/tra-cuu/mo-theo-id`, quyền do route chi tiết kiểm), đơn khớp (chỉ vai trò xem toàn bộ: `/tra-cuu/don-vi?q=`), Lịch sử Serial / Case (`/lich-su?q=`).
+  `?q=` trên URL điền sẵn ô tìm của mọi danh sách (`useListFilters`).
+- ≡ BỘ LỌC mở các ô lọc nhanh của bảng chính (tấm trượt). Thao tác hàng loạt giữ nguyên luật cũ: có tick = dòng đã chọn; nút "cả trang / mọi đơn chờ" chỉ ở chỗ bản cũ đã có.
+- Nguồn màu / thành phần: `frontend/src/gd/demo.css` (chép từ skill, đổi màu bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css`; token `styles/tokens.css`.
+
 ## 9. Tài liệu liên quan
 
 `CLAUDE.md`, `DEPLOY.md`, `DESIGN_SYSTEM.md`, `SRS_tong_hop.md`, `nhat_ky_lam_viec.md`, thư mục `du an sua chua bao hanh/` (kế hoạch, phân tích,

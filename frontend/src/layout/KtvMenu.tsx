@@ -136,75 +136,62 @@ export function KtvMenu({ user }: { user: AppUser }) {
     else nav(next ? `/don?ktv=${encodeURIComponent(next)}` : "/don");
   };
 
+  // v1.206 (giao dien Apple / khung 3 cot): danh sach KTV la 1 nhom trong COT 2 (menu phu) cua khung, khong con la cot rieng.
+  const tieuDe = (
+    <div className="grp c2-grp" title={ngu ? `KTV có đơn ở: ${ngu.nhan}` : "KTV đang có đơn bảo hành cần xử lý"}>
+      <button type="button" className="c2-gbtn" onClick={toggle}>
+        {open ? "▾" : "▸"} KTV gửi đơn{ngu ? ` · ${ngu.nhan}` : ""}
+      </button>
+      {open && tong > 0 && <span className="n">{tong}</span>}
+      {open && (
+        <button type="button" className="icb c2-ib" onClick={() => setTick((v) => v + 1)} title="Tải lại">
+          ↻
+        </button>
+      )}
+    </div>
+  );
   if (!open) {
     return (
-      <aside className="hidden md:flex w-9 shrink-0 h-screen sticky top-0 flex-col items-center border-r border-[var(--line)] bg-[var(--surface)] py-2">
-        <button type="button" onClick={toggle} title="Mở danh sách KTV" className="focus-ring rounded-md px-1 py-2 text-[var(--ink-soft)] hover:bg-[var(--surface-2)]">
-          <span className="block text-sm">👷</span>
-          <span className="mt-1 block text-[10px] font-semibold [writing-mode:vertical-rl]">KTV »</span>
-        </button>
-        {active && <span className="mt-2 h-2 w-2 rounded-full bg-[var(--accent)]" title={`Đang lọc: ${displayName(active)}`} />}
-      </aside>
+      <div className="c2-sec">
+        {tieuDe}
+        {active && (
+          <button type="button" className="it on" onClick={() => pick("")} title="Bấm để bỏ lọc KTV">
+            <span className="l">👷 {displayName(active)}</span>
+            <span className="n">×</span>
+          </button>
+        )}
+      </div>
     );
   }
 
   return (
-    <aside className="hidden md:flex w-56 shrink-0 h-screen sticky top-0 flex-col border-r border-[var(--line)] bg-[var(--surface)]">
-      <div className="flex items-center gap-1.5 border-b border-[var(--line)] px-2.5 py-2">
-        <span className="text-sm">👷</span>
-        <span className="min-w-0 flex-1 truncate" title={ngu ? `KTV có đơn ở: ${ngu.nhan}` : "KTV đang có đơn bảo hành cần xử lý"}>
-          <span className="block truncate text-[13px] font-bold text-[var(--ink)]">KTV gửi đơn</span>
-          <span className="block truncate text-[10.5px] text-[var(--ink-soft)]">{ngu ? ngu.nhan : "Đang chờ xử lý"}</span>
-        </span>
-        {tong > 0 && <span className="shrink-0 rounded-full bg-[var(--surface-2)] px-1.5 text-[11px] font-bold text-[var(--ink-body)]">{tong}</span>}
-        <button type="button" onClick={() => setTick((v) => v + 1)} title="Tải lại" className="focus-ring rounded px-1 text-xs text-[var(--ink-soft)] hover:bg-[var(--surface-2)]">↻</button>
-        <button type="button" onClick={toggle} title="Thu gọn" className="focus-ring rounded px-1 text-xs text-[var(--ink-soft)] hover:bg-[var(--surface-2)]">«</button>
+    <div className="c2-sec">
+      {tieuDe}
+      <div className="c2-tim">
+        <input type="search" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm KTV" />
       </div>
-      <div className="px-2 pt-2">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="🔍 Tìm KTV"
-          className="w-full rounded-md border border-[var(--field-border)] bg-[var(--field-bg)] px-2 py-1 text-xs"
-        />
-      </div>
-      <nav className="flex-1 overflow-y-auto px-1.5 py-1.5 space-y-0.5">
-        <button
-          type="button"
-          onClick={() => pick("")}
-          className={`focus-ring w-full flex items-center gap-1.5 rounded-md px-2 py-1 text-left text-[12.5px] ${!active ? "bg-[var(--brand-50)] font-semibold text-[var(--accent-ink)]" : "text-[var(--ink-body)] hover:bg-[var(--surface-2)]"}`}
-        >
-          <span className="flex-1 truncate">Tất cả KTV</span>
-          <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-soft)]">{rows ? rows.length : ""}</span>
-        </button>
-        {rows === null && <p className="px-2 py-2 text-xs text-[var(--ink-faint)]">Đang tải…</p>}
-        {rows !== null && list.length === 0 && <p className="px-2 py-2 text-xs text-[var(--ink-faint)]">{q ? "Không có KTV khớp." : ngu ? `Không có KTV nào có đơn ở "${ngu.nhan}".` : "Không có KTV nào đang có đơn cần xử lý."}</p>}
-        {list.map((r) => {
-          const on = r.ktv === active;
-          return (
-            <button
-              key={r.ktv}
-              type="button"
-              onClick={() => pick(r.ktv)}
-              title={`${r.ten} · ${r.ktv}\n${r.so_don} ${dxTab ? "đề xuất" : "đơn"}${ngu ? ` · ${ngu.nhan}` : " đang chờ xử lý"}${r.so_dong !== r.so_don ? ` (${r.so_dong} dòng)` : ""}${r.qua_han > 0 ? `\n${r.qua_han} dòng quá hạn SLA 24h` : ""}${on ? "\n(bấm lần nữa để bỏ lọc)" : ""}`}
-              className={`focus-ring w-full flex items-center gap-1.5 rounded-md px-2 py-1 text-left text-[12.5px] ${on ? "bg-[var(--brand-50)] font-semibold text-[var(--accent-ink)] ring-1 ring-[var(--brand-200)]" : "text-[var(--ink-body)] hover:bg-[var(--surface-2)]"}`}
-            >
-              {r.qua_han > 0 && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--red-600)]" />}
-              <span className="min-w-0 flex-1 truncate">{r.ten}</span>
-              <span className={`shrink-0 rounded-full px-1.5 text-[11px] font-bold ${on ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-body)]"}`}>×{r.so_don}</span>
-            </button>
-          );
-        })}
-      </nav>
-      {active && (
-        <div className="border-t border-[var(--line)] px-2.5 py-1.5 text-[11px] text-[var(--ink-soft)]">
-          Đang lọc: <b className="text-[var(--ink)]">{displayName(active)}</b>{" "}
-          <button type="button" className="text-[var(--link)] underline" onClick={() => pick("")}>
-            Bỏ lọc
+      <button type="button" onClick={() => pick("")} className={`it${!active ? " on" : ""}`}>
+        <span className="l">Tất cả KTV</span>
+        <span className="n">{rows ? rows.length : ""}</span>
+      </button>
+      {rows === null && <p className="c2-trong">Đang tải…</p>}
+      {rows !== null && list.length === 0 && <p className="c2-trong">{q ? "Không có KTV khớp." : ngu ? `Không có KTV nào có đơn ở "${ngu.nhan}".` : "Không có KTV nào đang có đơn cần xử lý."}</p>}
+      {list.map((r) => {
+        const on = r.ktv === active;
+        return (
+          <button
+            key={r.ktv}
+            type="button"
+            onClick={() => pick(r.ktv)}
+            title={`${r.ten} · ${r.ktv}\n${r.so_don} ${dxTab ? "đề xuất" : "đơn"}${ngu ? ` · ${ngu.nhan}` : " đang chờ xử lý"}${r.so_dong !== r.so_don ? ` (${r.so_dong} dòng)` : ""}${r.qua_han > 0 ? `\n${r.qua_han} dòng quá hạn SLA 24h` : ""}${on ? "\n(bấm lần nữa để bỏ lọc)" : ""}`}
+            className={`it${on ? " on" : ""}`}
+          >
+            {r.qua_han > 0 && <span className="c2-cham" />}
+            <span className="l">{r.ten}</span>
+            <span className={`n${r.qua_han > 0 && !on ? " red" : ""}`}>×{r.so_don}</span>
           </button>
-        </div>
-      )}
-    </aside>
+        );
+      })}
+    </div>
   );
 }

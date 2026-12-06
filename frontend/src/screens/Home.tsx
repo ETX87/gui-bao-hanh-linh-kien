@@ -187,26 +187,27 @@ export function HomeScreen({ user }: { user: AppUser }) {
   return (
     <>
       {/* Hero (DESIGN_SYSTEM.md §4) - "Viec cua toi" noi bat nhat trang, chi hien muc co viec. */}
-      <section className="rounded-[14px] bg-hero text-white shadow-brand p-4 md:px-5 md:py-3">
-        <p className="text-sm md:text-xs text-white/80 capitalize">{todayLabel()}</p>
-        <h2 className="mt-0.5 text-xl md:text-lg font-bold">
+      <section className="rounded-2xl bg-white shadow-card p-4 md:px-5 md:py-3.5">
+        {/* v1.206 giao dien Apple: the trang (khong nen gradient), viec cua toi = vien thuoc xam + so do. */}
+        <p className="text-[12.5px] text-[var(--ink-soft)] capitalize">{todayLabel()}</p>
+        <h2 className="mt-0.5 text-[22px] md:text-[20px] font-bold tracking-[-0.022em] text-[var(--ink)]">
           {loading ? "Đang tải việc của bạn…" : total > 0 ? `🔥 Bạn có ${total} việc cần làm` : "✨ Không có việc nào đang chờ bạn"}
         </h2>
         {!loading && myWork.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {pills.map((k) => (
               <button
                 key={k}
                 onClick={() => nav(HASH_OF[k]!)}
-                className="focus-ring inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 ring-1 ring-inset ring-white/25 px-3.5 py-2 md:px-3 md:py-1 text-sm md:text-[13px] font-semibold transition-colors"
+                className="focus-ring inline-flex items-center gap-2 rounded-full bg-black/[.05] hover:bg-black/[.08] active:scale-[.97] px-3.5 py-2 md:px-3 md:py-1 text-sm md:text-[13px] font-medium text-[var(--ink)] transition"
               >
                 <span>{ICON_OF[k]}</span>
                 {LABELS[k]}
-                <span className="rounded-full bg-white text-[var(--accent-ink)] min-w-[22px] h-[22px] px-1.5 flex items-center justify-center text-xs font-extrabold">{counts[k]}</span>
+                <span className="rounded-full bg-[var(--red-500)] text-white min-w-[20px] h-[20px] px-1.5 flex items-center justify-center text-[11px] font-bold tabular-nums">{counts[k]}</span>
               </button>
             ))}
             {isMobile && myWork.length > MOBILE_LIMIT && (
-              <button onClick={() => setShowAll((v) => !v)} className="focus-ring rounded-full px-3.5 py-2 text-sm font-semibold text-white underline underline-offset-2">
+              <button onClick={() => setShowAll((v) => !v)} className="focus-ring rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--accent-ink)]">
                 {showAll ? "Thu gọn" : `Xem thêm ${myWork.length - MOBILE_LIMIT} mục`}
               </button>
             )}

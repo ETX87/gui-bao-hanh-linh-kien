@@ -10,6 +10,7 @@ import { Field, Input } from "../../ui/primitives";
 import type { AppUser } from "../../lib/types";
 import { MIEN_USER_OPTIONS } from "../../lib/mien";
 import { DoiTacTraXacBtn } from "./DoiTac";
+import { ThanhViec } from "../../components/ThanhViec";
 
 const ROLE_FLAGS: Array<{ flag: keyof AppUser; label: string }> = [
   { flag: "la_ktv_dvbh", label: "KTV" },
@@ -155,9 +156,7 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
         <h3 className="text-[15px] lg:text-sm font-bold text-[var(--ink)]">👥 Người dùng ({total})</h3>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
           <Input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Tìm theo email / tên…" className="sm:!w-56" />
-          <Btn variant="primary" onClick={() => setAddOpen(true)}>
-            + Thêm người dùng
-          </Btn>
+
         </div>
       </div>
 
@@ -168,21 +167,15 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
         <p className="py-6 text-center text-sm text-[var(--ink-faint)]">{soLoc || q ? "Không có người dùng nào khớp bộ lọc." : "Chưa có người dùng."}</p>
       )}
 
-      {pendingCount > 0 && (
-        <div className="flex items-center justify-between gap-3 mb-2 rounded-lg border border-[var(--brand-400)] bg-[var(--accent-soft)] px-3 py-2">
-          <span className="text-sm text-[var(--ink-body)]">
-            <b>{pendingCount}</b> thay đổi vai trò chưa lưu
-          </span>
-          <div className="flex gap-2">
-            <Btn onClick={() => setPending({})} disabled={saving}>
-              Huỷ
-            </Btn>
-            <Btn variant="primary" onClick={savePending} disabled={saving}>
-              Lưu thay đổi
-            </Btn>
-          </div>
-        </div>
-      )}
+      {/* v1.206: Them nguoi dung / Luu thay doi vai tro -> thanh viec day co dinh */}
+      <ThanhViec
+        buoc={pendingCount > 0 ? `${pendingCount} thay đổi chưa lưu` : "Người dùng"}
+        vaiTro="Quản trị"
+        buocXanh={pendingCount > 0}
+        moTa={pendingCount > 0 ? `${pendingCount} thay đổi vai trò chưa lưu — bấm Lưu để áp dụng` : "Gán vai trò, miền, duyệt tài khoản"}
+        chinh={pendingCount > 0 ? { label: "Lưu thay đổi", onClick: savePending, tat: saving } : { label: "+ Thêm người dùng", onClick: () => setAddOpen(true) }}
+        phu={pendingCount > 0 ? [{ label: "Huỷ thay đổi", onClick: () => !saving && setPending({}), nguyHiem: true }, { label: "+ Thêm người dùng", onClick: () => setAddOpen(true) }] : []}
+      />
 
       {isMobile ? (
         // Mobile (DESIGN_SYSTEM.md §6.5): ma tran 12 cot checkbox -> moi nguoi dung 1 the, co vai tro

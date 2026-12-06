@@ -13,7 +13,7 @@ import { consumePendingDeepLinkHash } from "./lib/deepLink";
 import { MoTheoId } from "./screens/shared/MoTheoId";
 import { WorkloadProvider } from "./hooks/useWorkload";
 import { ToastProvider } from "./ui/Toast";
-import { Shell } from "./layout/Shell";
+import { AppShell } from "./layout/AppShell";
 import { HomeScreen } from "./screens/Home";
 import { ThungHangScreen } from "./screens/chung/ThungHangScreen";
 import { DonBaoHanhScreen } from "./screens/chung/DonBaoHanhScreen";
@@ -94,21 +94,21 @@ function AuthedApp({ user }: { user: AppUser }) {
   }, []);
   return (
     <WorkloadProvider user={user}>
-      <Shell user={user}>
+      <AppShell user={user}>
         <Routed user={user} />
         <MoTheoId user={user} />
         <GiaiTrinhHost />
         <CanhBaoTon7Ngay user={user} />
         <NhacMaEo user={user} />
-      </Shell>
+      </AppShell>
     </WorkloadProvider>
   );
 }
 
 function Shell_Login() {
   return (
-    <div className="min-h-full flex items-center justify-center bg-gradient-to-br from-[var(--brand-100)] via-[var(--bg)] to-[var(--brand-50)] px-4">
-      <div className="w-full max-w-sm bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-pop p-8 text-center anim-in">
+    <div className="min-h-full flex items-center justify-center bg-[var(--bg)] px-4">
+      <div className="w-full max-w-sm bg-[var(--surface)] rounded-[22px] shadow-pop p-8 text-center anim-in">
         <div className="flex flex-col items-center gap-3 mb-6">
           <img src="/icon-192.png" alt="" className="w-16 h-16 rounded-2xl shadow-brand" />
           <div>
@@ -119,7 +119,7 @@ function Shell_Login() {
         <p className="text-sm text-[var(--ink-soft)] mb-6">Đăng nhập bằng tài khoản Google được cấp để tiếp tục.</p>
         <a
           href="/api/auth/login"
-          className="focus-ring inline-flex items-center justify-center gap-2 w-full rounded-lg bg-[var(--accent)] text-white font-semibold text-base lg:text-sm py-3 lg:py-2.5 shadow-brand hover:bg-[var(--accent-dark)] transition-colors"
+          className="focus-ring inline-flex items-center justify-center gap-2 w-full rounded-full bg-[var(--accent)] text-white font-semibold text-base lg:text-sm py-3 lg:py-2.5 shadow-brand hover:bg-[var(--accent-dark)] transition-colors"
         >
           Đăng nhập với Google
         </a>
@@ -131,8 +131,8 @@ function Shell_Login() {
 function StatusScreen({ title, body, tone }: { title: string; body: string; tone: "amber" | "coral" }) {
   const dot = tone === "amber" ? "bg-[var(--amber-500)]" : "bg-[var(--red-500)]";
   return (
-    <div className="min-h-full flex items-center justify-center bg-gradient-to-br from-[var(--brand-100)] via-[var(--bg)] to-[var(--brand-50)] px-4">
-      <div className="w-full max-w-sm bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-pop p-8 text-center anim-in">
+    <div className="min-h-full flex items-center justify-center bg-[var(--bg)] px-4">
+      <div className="w-full max-w-sm bg-[var(--surface)] rounded-[22px] shadow-pop p-8 text-center anim-in">
         <img src="/icon-192.png" alt="" className="w-16 h-16 rounded-2xl shadow-brand mx-auto mb-4" />
         <div className="flex items-center justify-center gap-2 mb-2">
           <span className={`w-2 h-2 rounded-full ${dot}`} />

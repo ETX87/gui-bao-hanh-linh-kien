@@ -20,6 +20,7 @@ import type { AppUser, DeXuatLk } from "../../lib/types";
 import { ExcelExportButton } from "../../ui/ExcelExport";
 import { deXuatExportCols } from "../shared/exportCols";
 import { CongNoNut, CongNoTag, LoaiKhacGoiY, XacNhanTieuHaoModal, choXacNhanTieuHao } from "../shared/TruCongNo";
+import { ThanhViec } from "../../components/ThanhViec";
 
 // Man "Cap linh kien sua chua" (Admin BH, 12/10/2026): de xuat linh kien cua NV (don con cua don vi bao
 // hanh). Admin len phieu xuat MISA roi bam "Cap" (1 hoac nhieu de xuat chung 1 ma MISA), hoac "Tu choi".
@@ -276,12 +277,13 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
             <button className="underline font-semibold" disabled={lkBusy} onClick={guiLaiLk}>{lkBusy ? "Đang gửi…" : "Gửi lại"}</button>
           </span>
         )}
-        <div className="flex flex-wrap gap-1">
+        {/* v1.206 giao dien Apple: tab vien thuoc cuon ngang, tab chon nen den chu trang (skill giao-dien-apple "Nhiều tab") */}
+        <div className="flex gap-1 overflow-x-auto max-w-full" style={{ scrollbarWidth: "none" }}>
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold border ${tab === t.key ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-white text-[var(--ink-body)] border-[var(--line)]"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[12.5px] font-medium transition active:scale-[.97] ${tab === t.key ? "bg-[#1d1d1f] text-white font-semibold" : "bg-black/[.05] text-[var(--ink)] hover:bg-black/[.08]"}`}
             >
               {t.label}
               {dem[t.key] && (PXK_TABS.includes(t.key) ? dem[t.key].pxk : dem[t.key].ca) > 0 && (
@@ -301,23 +303,24 @@ export function AdminDeXuatScreen({ user, ktOnly = false }: { user: AppUser; ktO
             Chọn tất cả đang hiển thị
           </label>
         )}
-        {selected.size > 0 && !pxkTab && (
-          <div className="ml-auto flex items-center gap-2">
-            <Badge tone="blue">{selected.size} đã chọn</Badge>
-            {choXn ? (
-              <Btn variant="success" onClick={() => setXnFor(rows.filter((r) => selected.has(r.id)))}>
-                ✔ Xác nhận tiêu hao {selected.size} lần cấp
-              </Btn>
-            ) : choKt ? (
-              <Btn variant="success" onClick={() => setKtFor(rows.filter((r) => selected.has(r.id)))}>
-                ✔ Duyệt {selected.size} đề xuất (nhập MISA)
-              </Btn>
-            ) : (
-              <Btn variant="success" onClick={() => setCapFor(rows.filter((r) => selected.has(r.id)))}>
-                ✔ Đồng ý cấp {selected.size} đề xuất
-              </Btn>
-            )}
-          </div>
+        {/* v1.206: thao tac hang loat -> thanh viec day co dinh */}
+        {!pxkTab && (
+          <ThanhViec
+            buoc={`Cấp linh kiện · ${TABS.find((t) => t.key === tab)?.label ?? tab}`}
+            vaiTro={choKt ? "Kế toán" : "Admin BH"}
+            buocXanh={selected.size > 0}
+            moTa={selected.size > 0 ? `${selected.size} dòng đã chọn` : rows.length ? "Tick chọn nhiều dòng để xử lý hàng loạt · bấm 1 dòng để xem chi tiết đơn" : "Không có dòng nào ở tab này"}
+            chinh={
+              selected.size > 0
+                ? choXn
+                  ? { label: `✔ Xác nhận tiêu hao ${selected.size} lần cấp`, onClick: () => setXnFor(rows.filter((r) => selected.has(r.id))) }
+                  : choKt
+                    ? { label: `✔ Duyệt ${selected.size} đề xuất (nhập MISA)`, onClick: () => setKtFor(rows.filter((r) => selected.has(r.id))) }
+                    : { label: `✔ Đồng ý cấp ${selected.size} đề xuất`, onClick: () => setCapFor(rows.filter((r) => selected.has(r.id))) }
+                : null
+            }
+            phu={selected.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []}
+          />
         )}
       </div>
       {tab === "cho_cap" && <p className="text-xs text-[var(--ink-soft)] mb-2">Đề xuất theo luồng cũ còn dở. Luồng Kế toán xác nhận ở app này đã đóng — bấm "→ App Đặt LK" để tạo đơn CÔNG NỢ SỬA CHỮA bên app Đặt linh kiện (Kế toán / Kho xử lý bên đó), hoặc "Từ chối".</p>}
@@ -547,23 +550,19 @@ function PxkGroups({
         <button className="text-[var(--link)] font-semibold" onClick={() => setOpen(allOpen ? new Set() : new Set(groups.map((g) => g.key)))}>
           {allOpen ? "▾ Thu gọn tất cả" : "▸ Mở tất cả"}
         </button>
-        {canAct && sel.size > 0 && (
-          <span className="ml-auto flex items-center gap-2">
-            <Badge tone="blue">{sel.size} phiếu PXK</Badge>
-            {tab === "cho_kho_in" ? (
-              <Btn size="sm" disabled={busy} onClick={() => onLam([...sel], "da_in")}>
-                🖨 Đã in {sel.size} phiếu
-              </Btn>
-            ) : (
-              <Btn size="sm" variant="ghost" disabled={busy} onClick={() => onLam([...sel], "chua_in")}>
-                ↩ Chưa in
-              </Btn>
-            )}
-            <Btn size="sm" variant="success" disabled={busy} onClick={() => onLam([...sel], "da_xuat")}>
-              📦 Đã xuất {sel.size} phiếu
-            </Btn>
-          </span>
-        )}
+        {/* v1.206: thao tac tren phieu PXK da chon -> thanh viec day co dinh */}
+        <ThanhViec
+          buoc={tab === "cho_kho_in" ? "Phiếu PXK chờ Kho in" : tab === "kho_da_in" ? "Kho đã in — chờ xuất" : "Phiếu PXK"}
+          vaiTro={canAct ? "Kho" : undefined}
+          buocXanh={sel.size > 0}
+          moTa={sel.size > 0 ? `${sel.size} phiếu PXK đã chọn` : canAct ? "Tick chọn phiếu PXK để đánh dấu Đã in / Đã xuất cho cả phiếu" : "Chỉ xem"}
+          chinh={canAct && sel.size > 0 ? { label: `📦 Đã xuất ${sel.size} phiếu`, onClick: () => onLam([...sel], "da_xuat"), tat: busy } : null}
+          phu={
+            canAct && sel.size > 0
+              ? [tab === "cho_kho_in" ? { label: `🖨 Đã in ${sel.size} phiếu`, onClick: () => !busy && onLam([...sel], "da_in") } : { label: "↩ Chưa in", onClick: () => !busy && onLam([...sel], "chua_in") }, { label: "Bỏ chọn", onClick: () => setSel(new Set()) }]
+              : []
+          }
+        />
       </div>
       {groups.map((g) => {
         const isOpen = open.has(g.key);

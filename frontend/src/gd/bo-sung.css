@@ -1,0 +1,179 @@
+/* v1.206 BO SUNG RIENG cua app Bao hanh 3T cho khung giao dien Apple (gd/demo.css chep tu skill khung-giao-dien-3t, doi mau xanh la).
+   Nap SAU demo.css. Chon loc tu kit/gd/bo-sung.css (bo cac dong "reset preflight" vi app nay van dung Tailwind cho noi dung trang)
+   + phan rieng: icon emoji o cot 1, cot 2 nhieu nhom, the / o con / nut kieu Tailwind cu ben trong vung noi dung. */
+
+/* ---------- tu kit (an toan voi Tailwind) ---------- */
+.gd .rl:disabled{opacity:.6}
+.gd .nav a[role=button]{cursor:pointer}
+.gd .mbar .av,.gd .logo{cursor:pointer}
+.gd-p a.btn{text-decoration:none}
+.gd-p table.tbl tbody tr{height:auto}
+.gd-p table.tbl thead th{vertical-align:middle;min-width:0}
+.gd-p table.tbl tbody td{vertical-align:middle}
+.gd .side a.it,.gd-p a.btn,.gd-p a.lnk{letter-spacing:normal}
+.gd-p .btn.primary{background:var(--brand);color:var(--brand-ink);font-weight:650}
+.gd-p .btn.danger{background:var(--coral-100);color:var(--coral-600)}
+.gd-p .btn.ghost{background:transparent;color:var(--brand-dk)}
+.gd-p .btn:disabled{opacity:.45;cursor:not-allowed}
+.gd button,.gd input,.gd select,.gd textarea{letter-spacing:normal}
+.rsheet .ft{flex-wrap:wrap}
+/* tim nhanh toan he thong: danh sach ket qua xo duoi o tim tren thanh tren */
+.gd .srch .tn-ds{position:absolute;right:0;top:calc(100% + 6px);width:440px;max-height:min(70vh,560px);overflow:auto;z-index:70;background:#fff;border-radius:14px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 18px 44px rgba(0,0,0,.16);padding:6px;text-align:left;cursor:default}
+.gd .srch .tn-nhom{font-size:10.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);padding:8px 10px 3px}
+.gd .srch .tn-muc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;background:none;border-radius:10px;padding:6px 10px;text-align:left;cursor:pointer;font:inherit}
+.gd .srch .tn-muc:hover{background:var(--brand-soft)}
+.gd .srch .tn-muc b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.gd .srch .tn-muc span{font-size:12px;color:var(--ink5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gd .srch .tn-rong{padding:10px 12px;font-size:13px;color:var(--ink5)}
+.gd .srch .tn-chan{border-top:1px solid #f0f0f3;margin-top:4px;padding:7px 10px 3px;font-size:11px;color:var(--ink4)}
+@media (max-width:979px){.gd .srch .tn-ds{left:0;right:0;width:auto;max-height:65vh}}
+.gd .srch input::-webkit-search-cancel-button{cursor:pointer}
+/* the so gon (chu he thong 03/12: uu tien bang danh sach) */
+.gd-p .kpi{padding:9px 14px;border-radius:14px}
+.gd-p .kpi b{font-size:21px;line-height:1.15;margin-top:1px}
+/* o cong cu bang chinh tren thanh tren */
+.gd .tb-tren{display:flex;align-items:center;min-width:0;flex:none}
+.gd .tb-tren:empty{display:none}
+.gd .tb-noi{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.gd .tb-noi .sec{margin:0;font-size:11.5px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.gd .tb-noi .cnt{font-size:12px;color:var(--ink5);margin-right:4px}
+.gd .tb-noi .btn.sm,.gd .tb-noi button{min-height:28px}
+@media (max-width:1400px){.gd .tb-noi .sec{display:none}.gd .srch input{width:170px}}
+@media (max-width:979px){.gd .tb-tren{display:none}}
+.gd .top .ttl{flex:0 100 auto;min-width:145px}
+.gd .top .tabs{flex:0 1 auto}
+
+/* ---------- cot 1: icon emoji cua app (bo icon dang dung) + nhan ngan ---------- */
+.gd .nav a .em{font-size:20px;line-height:22px;height:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.gd .nav a .nl{max-width:60px;text-align:center;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.gd .nav a .av{width:26px;height:26px;font-size:11px}
+.gd .nav .ver{font-size:9.5px;color:rgba(255,255,255,.7);margin-top:4px;font-variant-numeric:tabular-nums}
+.gd .mbar .em-ib{font-size:16px;line-height:1}
+.gd .mgrid .ic{font-size:26px}
+.gd .mgrid a{text-align:center;line-height:1.2}
+
+/* ---------- cot 2: nhieu nhom (tab man dang mo · KTV gui don · Buoc dang dung) ---------- */
+.gd .side .c2-sec{margin-top:4px}
+.gd .side .c2-grp{display:flex;align-items:center;gap:6px;padding-right:6px}
+.gd .side .c2-gbtn{border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd .side .c2-gbtn:hover{color:var(--ink)}
+.gd .side .c2-grp .n{text-transform:none;letter-spacing:0}
+.gd .side .c2-ib{width:22px;height:22px;font-size:12px}
+.gd .side .c2-tim{padding:2px 4px 6px}
+.gd .side .c2-tim .inp{padding:6px 10px;font-size:12.5px}
+.gd .side .c2-trong{font-size:12px;color:var(--ink4);padding:4px 12px;margin:0}
+.gd .side .c2-cham{width:6px;height:6px;border-radius:50%;background:var(--coral-500);flex:none}
+.gd .side .c2-so{font-size:11px;font-weight:700;color:var(--ink4);width:20px;flex:none;font-variant-numeric:tabular-nums}
+.gd .side .it.on .c2-so{color:var(--brand-dk)}
+.gd .side .it .n+.n{margin-left:2px}
+.gd .side .it .tb-b{font-size:10.5px;font-weight:700;color:var(--ink4);font-variant-numeric:tabular-nums;flex:none}
+.gd .side .it .n.cb{background:var(--coral-100);color:var(--coral-600);border-radius:99px;padding:0 6px;line-height:17px;font-weight:700}
+.gd .side .c2-ktv{display:none}
+.gd .app.c2none .c2t{display:none}
+@media (max-width:979px){
+  .gd .side .c2-sec,.gd .side .tab-hint{display:none}
+  .gd .side .c2-ktv{display:contents}
+  .gd .app.c2none .side{display:none}
+  .gd .side .it .tb-b{display:none}
+}
+
+/* ---------- noi dung trang (Tailwind cu) -> kieu Apple: o con nen xam KHONG vien, the trang bong mem ---------- */
+.gd-p [class*="border-[var(--line)]"][class*="bg-[var(--surface-2"]{border-color:transparent}
+.gd-p [class*="border-[var(--line)]"][class*="rounded-xl"]:not([class*="bg-[var(--surface-2"]):not(table):not(thead){border-color:transparent;box-shadow:var(--shadow)}
+.gd-p [class*="border-[var(--field-border)]"]{border-color:transparent}
+.gd-p input[type=checkbox],.gd-p input[type=radio],.gd input[type=checkbox]{accent-color:var(--brand)}
+.gd-p .tabular,.gd-p td{font-variant-numeric:tabular-nums}
+.gd-p h2,.gd-p h3{letter-spacing:-.015em}
+
+/* bang dung chung (ui/Table.tsx): khung .tw cua demo, the dien thoai .mcard */
+.gd-p .tw.tw-app{max-height:none}
+.gd-p .tbl td{max-width:340px}
+.gd-p .tbl td.o-full{max-width:none}
+.gd-p .tbl td button{min-height:0}
+.gd-p .tbl td .tbl-act{display:inline-flex;gap:6px;align-items:center}
+.gd-p .tbl th.c-ck,.gd-p .tbl td.c-ck{width:34px;padding-right:2px}
+.gd-p .tbl td.c-pad{width:100%;padding:0}
+.gd-p .mcard{cursor:default}
+.gd-p .mcard.ck{cursor:pointer}
+.gd-p .mcard .r1 .t{overflow-wrap:anywhere}
+.gd-p .mcard .r4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gd-p .mcard .r4>div{min-width:0;overflow-wrap:anywhere}
+.gd-p .mcard .r5{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f3}
+.gd-p .mcards.app{display:block}
+
+/* chip "dang loc" + hang loc tren dien thoai (ExcelToolbar) */
+.gd-p .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 2px 8px}
+.gd-p .chip.so{background:var(--ocean-100);color:var(--ocean-700)}
+.gd-p .chip.qchip{background:var(--brand-soft);color:var(--brand-dk)}
+.gd-p .mfil.app{display:none}
+@media (max-width:979px){.gd-p .mfil.app{display:flex;margin:0 -12px 10px}}
+.gd-p .mfil.app.luon{display:flex;margin:0 0 10px;padding:2px 0 4px}
+
+/* popup (ui/Modal.tsx) kieu Apple: lop phu mo + kinh mo, hop bo 22, dien thoai = tam truot tu duoi len */
+.ap-ovl{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
+.ap-dlg{background:#fff;border-radius:22px;box-shadow:var(--shadow-lg),0 0 0 .5px rgba(0,0,0,.08);display:flex;flex-direction:column;width:100%;max-height:90vh;animation:ap-in .22s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.ap-dlg.full{width:calc(100% - 32px);height:calc(100% - 32px);max-height:none}
+.ap-dlg.d95{width:95vw;height:95vh;max-height:none}
+.ap-hd{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;border-bottom:1px solid #f0f0f3;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);flex:none;position:relative}
+.ap-hd h3{flex:1;margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ap-x{width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.06);display:grid;place-items:center;font-size:14px;color:var(--ink6);flex:none;cursor:pointer}
+.ap-x:hover{background:rgba(0,0,0,.1)}
+.ap-bd{flex:1;overflow-y:auto;padding:16px 20px}
+.ap-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #f0f0f3;background:rgba(255,255,255,.9);flex:none}
+@keyframes ap-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes ap-up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media (max-width:979px){
+  .ap-ovl{align-items:flex-end;padding:0}
+  .ap-dlg,.ap-dlg.full,.ap-dlg.d95{width:100%;max-width:none!important;height:auto;max-height:92dvh;border-radius:22px 22px 0 0;animation:ap-up .26s cubic-bezier(.2,.8,.2,1)}
+  .ap-dlg.full,.ap-dlg.d95{height:94dvh}
+  .ap-hd{padding-top:20px}
+  .ap-hd::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(0,0,0,.18)}
+  .ap-bd{padding:14px 16px;font-size:15px}
+  .ap-ft .btn-app,.ap-ft>button{flex:1 1 auto}
+}
+
+/* thong bao nhanh (ui/Toast.tsx): vien thuoc den mo giua day, tren thanh viec */
+.ap-toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:200;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
+.ap-toast{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(29,29,31,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:ap-in .22s}
+.ap-toast i{width:8px;height:8px;border-radius:50%;flex:none;background:#fff}
+.ap-toast.ok i{background:#34c759}.ap-toast.error i{background:#ff453a}
+
+/* banner Che do test nam trong cot noi dung */
+.gd .main>.sticky{position:relative}
+
+/* thanh viec day: chua cho noi dung cuoi trang + the noi (bat lai thong bao) nam tren thanh */
+.gd .dock .btn.pri{white-space:nowrap}
+.gd .dock .msg b{color:var(--ink)}
+.gd .dock .stepp{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.gd .dock .dact .btn.sm{white-space:nowrap}
+@media (max-width:979px){.gd .dock .stepp{max-width:100%}}
+
+@media (prefers-reduced-motion:reduce){.ap-dlg,.ap-toast{animation:none!important}}
+
+/* vung noi dung: khoang cach giua cac khoi cua trang (Shell cu dung space-y-3) + be ngang toi da */
+.gd .scroll>*{max-width:1640px;margin-left:auto;margin-right:auto}
+.gd .scroll>*+*{margin-top:14px}
+.gd .scroll>.dock,.gd .scroll>.scrim,.gd .scroll>.rsheet,.gd .scroll>.ap-ovl{margin:0;max-width:none}
+@media (max-width:979px){.gd .side .c2-tabs{display:contents}.gd .side .it{white-space:nowrap}}
+
+/* luong buoc trong chi tiet don (UnitDetailModal .app-flow) - them trang thai bo qua / loi / tre so voi demo */
+.gd-p .flow.app-flow{margin:2px 0 4px}
+.gd-p .st.skip .dot{border-style:dashed;border-color:#c7c7cc;background:#f5f5f7;color:var(--ink4)}
+.gd-p .st.skip .nm{color:var(--ink4);text-decoration:line-through}
+.gd-p .st.err .dot{border-color:var(--coral-500);color:var(--coral-600);background:var(--coral-100)}
+.gd-p .st.late .dot{background:var(--coral-500);border-color:var(--coral-500);animation:pulse-do 2s infinite}
+.gd-p .st.late .nm{color:var(--coral-600)}
+.gd-p .st .tg.wait{background:var(--amber-100);color:var(--amber-700)}
+@keyframes pulse-do{0%{box-shadow:0 0 0 0 rgba(255,59,48,.45)}70%{box-shadow:0 0 0 10px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.ap-pulse{animation:pulse 2s infinite}
+.ap-pulse-do{animation:pulse-do 2s infinite}
+/* noi dung popup cung theo kieu Apple: o con khong vien, the bong mem (Tailwind cu) */
+/* thanh viec nam TRONG popup (man dung chung mo trong popup) -> hang nut ngay trong noi dung, khong ghim day */
+.gd-p .dock-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border-radius:14px;background:var(--s100)}
+.gd-p .dock-in .msg{font-size:12.5px;color:var(--ink6);flex:1;min-width:160px}
+
+/* hang tab / chip vien thuoc kieu cu (Tailwind) trong noi dung -> tab vien thuoc Apple: chon = nen den chu trang, chua chon = nen xam mo khong vien */
+.gd-p button[class*="rounded-full"][class*="bg-[var(--accent)]"][class*="border-[var(--accent)]"]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.gd-p button[class*="rounded-full"][class*="border-[var(--line)]"]:not([class*="bg-[var(--accent)]"]){border-color:transparent;background:rgba(0,0,0,.05)}
+.gd-p button[class*="rounded-full"][class*="border-[var(--line-strong)]"]:not([class*="bg-[var(--accent"]){border-color:transparent;background:rgba(0,0,0,.05)}
