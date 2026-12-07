@@ -16,6 +16,7 @@ import { syncPhieuTraMien } from "../lib/mien";
 import { pushBoxToKhovan } from "../lib/khovanPushClient";
 import { dxChuaNhan, xacNhanDaNhan } from "../lib/daNhanLk";
 import { lkDaVeChuaDung } from "../lib/thieuHang";
+import { caDangMo } from "../lib/scKho";
 
 // Man hinh NV sua chua - "Viec cua toi" + Chan doan. Anh luu dang data URL (base64) truc tiep trong
 // cot TEXT - dung quyet dinh "KHONG dung R2" da chot cho he nay (giong prototype fileToBase64()).
@@ -94,6 +95,8 @@ nvSuaChua.post("/don-vi/:id/chan-doan", async (c) => {
   const hoNv = u.nguoi_sua_chua !== user.email;
   const laQl = hoNv && qlNvDuoc(user, u); // v1.204: QL NV sua chua nop / dong ca thay NV trong mien
   if (hoNv && !laAdmin && !laQl) return c.json({ error: "FORBIDDEN" }, 403);
+  // v1.211: don vi dang sua tai kho qua app doi tac -> KHOA, chi doi tac bao ket qua (lib/scKho.ts). Admin muon lam tay thi "Gỡ khoá" truoc.
+  if (await caDangMo(c.env.DB, id)) return c.json({ error: "KHOA_SC_KHO", message: "Đơn đang sửa chữa tại kho (app đối tác) — chờ đối tác báo kết quả. Admin BH có thể \"Gỡ khoá\" nếu cần làm tay." }, 409);
 
   const body = await c.req.json<ChanDoanBody>().catch(() => ({}) as ChanDoanBody);
   if (body.ban_giao) body.ket_qua_chan_doan = "da_sua_xong";
@@ -192,7 +195,7 @@ export async function banGiaoKetThuc(db: D1Database, unitId: string, actor: stri
   return id;
 }
 
-async function dayThangSangKho(env: Env, unitId: string, actor: string): Promise<string | null> {
+export async function dayThangSangKho(env: Env, unitId: string, actor: string): Promise<string | null> {
   const db = env.DB;
   const u = await db
     .prepare(`SELECT u.loai_doi_tru, u.phieu_tra_id, g.nguoi_tao AS ktv FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE u.id = ?`)
@@ -249,6 +252,7 @@ export async function tuDongDongCaNv(env: Env, toiDa = 15): Promise<number> {
            u.updated_at) AS moc
          FROM phieu_sua_chua_bh_ct u
          WHERE u.trang_thai = 'cho_chan_doan' AND COALESCE(u.nguoi_sua_chua, '') <> '' AND u.phieu_tra_id IS NULL
+           AND NOT EXISTS (SELECT 1 FROM sc_kho_ca k WHERE k.unit_id = u.id AND k.trang_thai_ca IN ('cho_day', 'da_day'))
            AND NOT EXISTS (SELECT 1 FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.nguon IS NULL
              AND (d.trang_thai IN ('cho_cap', 'cho_ke_toan') OR (d.trang_thai = 'da_cap' AND COALESCE(d.kho_tt, 'cho_in') <> 'da_xuat')))
        ) x WHERE x.moc < ? ORDER BY x.moc LIMIT ?`,

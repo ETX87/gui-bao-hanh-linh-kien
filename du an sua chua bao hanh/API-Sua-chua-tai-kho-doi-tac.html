@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API Sửa chữa tại kho — hướng dẫn cho đối tác (App Bảo hành đổi trả 3T)</title>
+<style>
+:root{--bg:#f5f5f7;--surface:#fff;--line:#e8e8ed;--ink:#1d1d1f;--ink2:#3a3a3c;--ink3:#6e6e73;--ink4:#86868b;
+--blue:#0071e3;--blue1:#e8f1fc;--green:#2fb350;--green6:#1d8a3c;--green1:#e2f6e7;--orange:#ff9500;--orange7:#9c4f00;--orange1:#fff1dc;
+--red:#ff3b30;--red6:#d70015;--red1:#ffe7e5;--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 70px}
+.tag{display:inline-block;background:var(--blue1);color:var(--blue);font-weight:650;font-size:12px;padding:4px 12px;border-radius:999px;letter-spacing:.04em}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.025em;margin:12px 0 6px}
+.sub{color:var(--ink3);margin:0}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:22px 26px;margin:18px 0}
+h2{font-size:20px;letter-spacing:-.02em;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h2 .n{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:8px 0}
+code{font:13px/1.4 "SF Mono",Consolas,Menlo,monospace;background:#f2f2f5;border-radius:6px;padding:1px 6px}
+pre{font:12.5px/1.5 "SF Mono",Consolas,Menlo,monospace;background:#1d1d1f;color:#f5f5f7;border-radius:14px;padding:16px 18px;overflow:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafafc;font-weight:650;color:var(--ink2);white-space:nowrap}
+td code{white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:650}
+.p-b{background:var(--blue1);color:var(--blue)}.p-g{background:var(--green1);color:var(--green6)}.p-o{background:var(--orange1);color:var(--orange7)}.p-r{background:var(--red1);color:var(--red6)}
+.tldr{background:linear-gradient(135deg,#0071e3,#2a8cf0);color:#fff;border-radius:20px;padding:22px 26px;box-shadow:var(--shadow);margin-top:18px}
+.tldr b{font-weight:700}
+.flow{display:flex;gap:0;overflow-x:auto;padding:8px 2px 4px}
+.st{flex:1;min-width:130px;text-align:center;position:relative}
+.st:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 24px);right:calc(-50% + 24px);height:3px;background:var(--green);border-radius:2px}
+.st.lock:not(:last-child)::after{background:var(--orange)}
+.dot{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--green1);box-shadow:0 0 0 3px var(--green) inset}
+.st.lock .dot{background:var(--orange1);box-shadow:0 0 0 3px var(--orange) inset}
+.st .t{font-weight:650;font-size:13.5px;line-height:1.3}.st .d{font-size:12px;color:var(--ink3);line-height:1.35;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.mini{background:#fafafc;border-radius:14px;padding:12px 14px}
+.mini b{display:block;margin-bottom:2px}
+.note{background:var(--orange1);color:var(--orange7);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+.ok{background:var(--green1);color:var(--green6);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+@media (max-width:640px){.card{padding:18px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">API ĐỐI TÁC · PHIÊN BẢN 1 · từ App v1.212</span>
+  <h1>API Sửa chữa tại kho — hướng dẫn cho đối tác</h1>
+  <p class="sub">App Bảo hành đổi trả 3T (Worker <code>suachua</code>) ↔ App sửa chữa tại kho. Tài liệu này mô tả 2 chiều: bảo hành <b>bắn ca sang</b> đối tác, và đối tác <b>trả kết quả về</b>.</p>
+</header>
+
+<div class="tldr">
+  <b>Tóm tắt 1 câu:</b> khi Admin BH giao 1 linh kiện cho NV sửa chữa, App Bảo hành <b>khoá đơn đó</b> và <code>POST</code> toàn bộ dữ liệu đơn sang URL của đối tác để mở ca mới;
+  đối tác báo tiến độ / kết quả về cổng <code>POST /api/partner/sc-kho/ket-qua</code>; khi đối tác báo <b>kết quả cuối</b> (đã sửa xong / không sửa được / không lỗi / chỉ kiểm tra) thì đơn tự mở khoá và đi tiếp luồng.
+</div>
+
+<div class="card">
+  <h2><span class="n">1</span>Luồng tổng</h2>
+  <div class="flow">
+    <div class="st"><div class="dot">🧾</div><div class="t">Admin BH giao NV</div><div class="d">Hướng Sửa chữa / DV tính phí</div></div>
+    <div class="st lock"><div class="dot">📤</div><div class="t">Bắn "mo_ca"</div><div class="d">POST sang URL đối tác, đơn bị khoá 🔒</div></div>
+    <div class="st lock"><div class="dot">🔧</div><div class="t">Đối tác sửa</div><div class="d">Báo tiến độ: đã tiếp nhận, đang sửa, chờ LK…</div></div>
+    <div class="st"><div class="dot">✅</div><div class="t">Báo kết quả cuối</div><div class="d">Người sửa + ngày sửa xong + ghi chú</div></div>
+    <div class="st"><div class="dot">➡️</div><div class="t">Đi tiếp luồng</div><div class="d">Sửa xong → tự vào phiếu trả sang Kho; khác → Admin xác nhận</div></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div class="mini"><b>Mỗi lần giao = 1 "lượt"</b>Mã lượt <code>ma_luot</code> (số). Admin yêu cầu làm lại / lùi về NV → lượt mới, bắn "mo_ca" mới với <code>lan</code> tăng dần.</div>
+    <div class="mini"><b>Khoá trên App Bảo hành</b>Trong lúc lượt mở, NV / QL NV / Admin không nộp kết quả được, cron tự đóng ca bỏ qua. Chỉ đối tác báo kết quả mới mở khoá.</div>
+    <div class="mini"><b>Huỷ lượt</b>Admin BH "Gỡ khoá" hoặc lùi đơn → App Bảo hành bắn <code>huy_ca</code> sang đối tác. Sau đó cổng trả <code>CA_DA_DONG</code> cho lượt đó.</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>Kết nối & bảo mật</h2>
+  <table>
+    <tr><th>Mục</th><th>Giá trị</th></tr>
+    <tr><td>Bảo hành → Đối tác</td><td><code>POST &lt;URL đối tác&gt;</code> — URL do đối tác cung cấp, Admin hệ thống nhập ở <b>Cài đặt › 🏭 Sửa chữa tại kho (app đối tác)</b>. Bắt buộc <code>https://</code>.</td></tr>
+    <tr><td>Khoá gửi kèm</td><td>Header <code>X-API-Key: &lt;khoá A&gt;</code> (secret <code>SC_KHO_PUSH_KEY</code> bên bảo hành). Đối tác kiểm khoá này để chắc ban tin đến từ App Bảo hành.</td></tr>
+    <tr><td>Đối tác → Bảo hành</td><td><code>https://suachua.dichvu3t.workers.dev/api/partner/sc-kho/ket-qua</code></td></tr>
+    <tr><td>Khoá đối tác gửi</td><td>Header <code>X-API-Key: &lt;khoá B&gt;</code> (secret <code>SC_KHO_NHAN_KEY</code>). Sai / thiếu → <code>401 INVALID_KEY</code>. Hai khoá A, B khác nhau, trao qua kênh riêng (không ghi trong tài liệu).</td></tr>
+    <tr><td>Định dạng</td><td>JSON UTF-8, <code>Content-Type: application/json</code>. Giờ là <b>giờ Việt Nam</b> dạng <code>YYYY-MM-DD HH:mm:ss</code>.</td></tr>
+    <tr><td>Thời gian chờ</td><td>Đối tác trả lời trong 15 giây. Mã HTTP 2xx = nhận thành công. Khác 2xx / quá giờ → bảo hành tự gửi lại mỗi 15 phút (tối đa ~1 ngày), Admin có nút "📤 Đẩy lại".</td></tr>
+    <tr><td>Chống trùng</td><td>Mỗi bản tin có <code>ma_su_kien</code> cố định (VD <code>SCK-12-mo</code>) — bảo hành có thể gửi lại cùng bản tin, đối tác <b>không mở ca thứ 2</b> nếu đã có <code>ma_su_kien</code> / <code>ma_luot</code> đó.</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>Chiều 1 — Bảo hành bắn "mo_ca" sang đối tác</h2>
+  <p>Gói dữ liệu gồm <b>tất cả thông tin hiện có</b> của đơn; đối tác dùng trường nào thì lấy trường đó. Trường không có giá trị = <code>null</code>.</p>
+  <table>
+    <tr><th>Nhóm</th><th>Nội dung</th></tr>
+    <tr><td><code>su_kien</code>, <code>ma_su_kien</code>, <code>gui_luc</code>, <code>phien_ban_api</code></td><td><code>"mo_ca"</code>, mã chống trùng, giờ gửi, phiên bản (hiện = 1)</td></tr>
+    <tr><td><code>ca</code></td><td><b>ma_luot</b> (gửi lại khi báo kết quả), <b>ma_don_vi</b> (mã đơn vị <code>DH-xxxxxx-n</code> — khoá chính khi báo kết quả), lan, ma_don_cha, ma_case (case CRM hoặc mã Lada), loai_ma, ma_thung, nguoi_giao, giao_luc, link_app (mở chi tiết đơn trên App Bảo hành), cong_tra_ket_qua</td></tr>
+    <tr><td><code>tom_tat</code></td><td>Linh kiện KTV chọn / thực tế gửi về / đổi mới (mã + tên), mô tả lỗi, ghi chú KTV, còn/hết bảo hành, hướng xử lý, loại đối trừ, mail + mã phê duyệt, hãng, đối tác (có phải Karofi), loại cấp LK sửa chữa, NV được giao (email + tên), trạng thái trên app, miền, số lần + lý do yêu cầu làm lại</td></tr>
+    <tr><td><code>khach_hang</code></td><td>Tên, SĐT, địa chỉ, sản phẩm (đơn dịch vụ / khách lẻ; đơn theo case lấy tên từ CRM)</td></tr>
+    <tr><td><code>ktv</code></td><td>KTV gửi: email, tên, mã KTV, SĐT, vai trò, khu vực + bản ghi danh bạ đầy đủ</td></tr>
+    <tr><td><code>thung</code></td><td>Toàn bộ thông tin thùng gửi (ngày gửi, hình thức, nhà xe, vận đơn, Kho nhận lúc, Admin nhận lúc…) + trao đổi trong thùng</td></tr>
+    <tr><td><code>anh</code></td><td><code>ktv_gui</code>: link ảnh KTV chụp; <code>don_vi</code>: ảnh trước / sau / lỗi thực tế (link Google Drive)</td></tr>
+    <tr><td><code>case_crm</code></td><td>Bản chụp case CRM (khách hàng, ngày mua, hãng, đối tác…) — theo dữ liệu CRM</td></tr>
+    <tr><td><code>de_xuat_linh_kien</code></td><td>Các lần đề xuất / cấp linh kiện sửa chữa cho đơn</td></tr>
+    <tr><td><code>nhat_ky</code></td><td>Lịch sử thao tác đơn vị + đơn cha</td></tr>
+    <tr><td><code>du_lieu_goc</code></td><td>Bản ghi gốc nguyên vẹn của đơn vị + đơn cha (đủ mọi cột)</td></tr>
+  </table>
+  <h3>Ví dụ (rút gọn)</h3>
+<pre>POST https://doi-tac.example/api/mo-ca
+X-API-Key: &lt;khoá A&gt;
+Content-Type: application/json
+
+{
+  "phien_ban_api": 1,
+  "su_kien": "mo_ca",
+  "ma_su_kien": "SCK-12-mo",
+  "gui_luc": "2026-12-06 09:15:02",
+  "ca": {
+    "ma_luot": 12, "ma_don_vi": "DH-009204-1", "lan": 1,
+    "ma_don_cha": "DH-009204", "ma_case": "SC123456", "loai_ma": "case", "ma_thung": "BH-001234",
+    "nguoi_giao": "admin.bh@...", "giao_luc": "2026-12-06 09:15:00",
+    "link_app": "https://suachua.dichvu3t.workers.dev/DH-009204-1",
+    "cong_tra_ket_qua": "https://suachua.dichvu3t.workers.dev/api/partner/sc-kho/ket-qua"
+  },
+  "tom_tat": {
+    "linh_kien_ktv_chon": { "ma_lk": "LK006", "ten_lk": "Lõi lọc số 2 GAC" },
+    "linh_kien_thuc_te_gui_ve": { "ma_lk": "LK006", "ten_lk": "Lõi lọc số 2 GAC" },
+    "linh_kien_doi_moi": null,
+    "mo_ta_loi": "Bơm không chạy", "loai_bao_hanh": "trong_bh", "loai_bao_hanh_vi": "Trong BH",
+    "huong_xu_ly": "sua_chua", "huong_xu_ly_vi": "Sửa chữa", "hang": "Karofi", "doi_tac": "Karofi",
+    "loai_cap_linh_kien_sua_chua": "HỖ TRỢ SỬA CHỮA 0 ĐỒNG",
+    "nv_duoc_giao": { "email": "nv1@...", "ten": "NV Sửa Chữa D" },
+    "trang_thai_app": "cho_chan_doan", "mien": "MB", "lan_yeu_cau_lam_lai": 0
+  },
+  "khach_hang": { "ten": "Trần Thị Mẫu", "sdt": null, "dia_chi": null, "san_pham": null },
+  "ktv": { "email": "...", "ten": "KTV A", "ma_ktv": "KTV001", "sdt": "09...", "khu_vuc": "HN1" },
+  "thung": { "id": "BH-001234", "ngay_gui_xe": "...", "ma_van_don": "...", "trang_thai_vi": "...", "...": "..." },
+  "anh": { "ktv_gui": ["https://drive.google.com/..."], "don_vi": [] },
+  "case_crm": { "khach_hang": "Trần Thị Mẫu", "ngay_mua": "2026-08-01", "...": "..." },
+  "de_xuat_linh_kien": [],
+  "nhat_ky": { "don_vi": [ { "thoi_gian": "...", "den_trang_thai": "cho_chan_doan", "ghi_chu": "Admin BH phân loại: ..." } ], "don_cha": [] },
+  "du_lieu_goc": { "don_vi": { "...": "..." }, "don_cha": { "...": "..." } }
+}</pre>
+  <h3>Đối tác trả lời</h3>
+<pre>HTTP 200
+{ "ok": true, "ma_ca_doi_tac": "SCK-000777" }   ← tuỳ chọn: mã ca bên đối tác, App Bảo hành lưu và hiện lên đơn</pre>
+  <h3>Bản tin "huy_ca" (khi Admin BH gỡ khoá / lùi đơn)</h3>
+<pre>{ "phien_ban_api": 1, "su_kien": "huy_ca", "ma_su_kien": "SCK-12-huy", "gui_luc": "...",
+  "ca": { "ma_luot": 12, "ma_don_vi": "DH-009204-1", "lan": 1, "ma_ca_doi_tac": "SCK-000777" },
+  "ly_do": "Gỡ khoá: ...", "nguoi_huy": "admin.bh@..." }</pre>
+  <div class="note">Đối tác nên phân biệt 2 loại bản tin bằng <code>su_kien</code> (cùng 1 URL). Gặp <code>su_kien</code> lạ thì trả 200 và bỏ qua (để sau này thêm loại mới không làm lỗi).</div>
+  <p>Đối tác lỡ mất bản tin "mo_ca" có thể lấy lại: <code>GET /api/partner/sc-kho/ca/&lt;ma_don_vi&gt;</code> (header <code>X-API-Key: &lt;khoá B&gt;</code>) → trả cùng gói dữ liệu của lượt mới nhất + <code>trang_thai_ca</code>.</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span>Chiều 2 — Đối tác trả kết quả: <code>POST /api/partner/sc-kho/ket-qua</code></h2>
+  <table>
+    <tr><th>Trường</th><th>Bắt buộc</th><th>Mô tả</th></tr>
+    <tr><td><code>ma_don_vi</code></td><td>✅</td><td>Mã đơn vị nhận trong <code>ca.ma_don_vi</code></td></tr>
+    <tr><td><code>trang_thai</code></td><td>✅</td><td>1 mã trong bảng trạng thái bên dưới</td></tr>
+    <tr><td><code>ma_luot</code></td><td>nên có</td><td><code>ca.ma_luot</code> — nếu gửi mà không phải lượt đang mở → <code>409 SAI_LUOT</code> (tránh báo nhầm cho lượt cũ)</td></tr>
+    <tr><td><code>nguoi_sua</code></td><td>✅ khi kết quả cuối</td><td>Người thực tế sửa (tên / mã nhân viên bên đối tác)</td></tr>
+    <tr><td><code>ngay_sua_xong</code></td><td>✅ khi kết quả cuối</td><td><code>YYYY-MM-DD</code>, <code>YYYY-MM-DD HH:mm[:ss]</code> (giờ VN) hoặc ISO 8601 có múi giờ (<code>2026-12-06T09:30:00Z</code>, <code>…+07:00</code>)</td></tr>
+    <tr><td><code>ghi_chu</code></td><td></td><td>Ghi chú (nếu có), tối đa 2.000 ký tự</td></tr>
+    <tr><td><code>ma_ca_doi_tac</code></td><td></td><td>Mã ca bên đối tác (lưu để đối chiếu)</td></tr>
+    <tr><td><code>ma_su_kien</code></td><td>nên có</td><td>Mã duy nhất của lần báo — gửi lại cùng mã thì bảo hành trả <code>trung: true</code>, không xử lý lại</td></tr>
+    <tr><td><code>ban_giao</code></td><td></td><td><code>true</code> + <code>da_sua_xong</code> = đã bàn giao máy trực tiếp cho khách → kết thúc luôn, không qua Kho / Kế toán</td></tr>
+    <tr><td><code>anh</code></td><td></td><td>Mảng link ảnh <code>https://</code> (tối đa 10) — lưu vào đơn là ảnh "sau sửa"</td></tr>
+  </table>
+
+  <h3>Bảng trạng thái</h3>
+  <table>
+    <tr><th>Mã</th><th>Nghĩa</th><th>Loại</th><th>App Bảo hành làm gì</th></tr>
+    <tr><td><code>da_tiep_nhan</code></td><td>Đối tác đã tiếp nhận</td><td><span class="pill p-o">Tiến độ</span></td><td rowspan="5">Chỉ cập nhật hiện trên đơn ("Đối tác báo: …", người sửa, ghi chú). Đơn <b>vẫn khoá</b>. Gửi bao nhiêu lần cũng được.</td></tr>
+    <tr><td><code>dang_kiem_tra</code></td><td>Đang kiểm tra</td><td><span class="pill p-o">Tiến độ</span></td></tr>
+    <tr><td><code>dang_sua</code></td><td>Đang sửa</td><td><span class="pill p-o">Tiến độ</span></td></tr>
+    <tr><td><code>cho_linh_kien</code></td><td>Chờ linh kiện</td><td><span class="pill p-o">Tiến độ</span></td></tr>
+    <tr><td><code>tam_dung</code></td><td>Tạm dừng</td><td><span class="pill p-o">Tiến độ</span></td></tr>
+    <tr><td><code>da_sua_xong</code></td><td>Đã sửa xong</td><td><span class="pill p-g">Kết quả cuối</span></td><td>Mở khoá → đơn tự hoàn tất, tự vào phiếu trả sang Kho đóng gói gửi KTV (bỏ qua Admin xác nhận + Kế toán duyệt — như NV sửa xong). Có <code>ban_giao: true</code> → kết thúc luôn.</td></tr>
+    <tr><td><code>khong_sua_duoc</code></td><td>Không sửa được</td><td><span class="pill p-g">Kết quả cuối</span></td><td rowspan="3">Mở khoá → đơn sang "Chờ Admin xác nhận hoàn tất" (Admin BH quyết định đổi mới / trả lại / yêu cầu làm lại).</td></tr>
+    <tr><td><code>khong_loi</code></td><td>Không lỗi</td><td><span class="pill p-g">Kết quả cuối</span></td></tr>
+    <tr><td><code>kiem_tra_tu_van</code></td><td>Chỉ kiểm tra, tư vấn</td><td><span class="pill p-g">Kết quả cuối</span></td></tr>
+  </table>
+  <p>Khi nhận kết quả cuối, App Bảo hành còn: tự xác nhận "đã nhận" các lần cấp linh kiện chưa xác nhận, tự huỷ đề xuất linh kiện còn chờ cấp, ghi nhật ký "Đối tác SC tại kho báo kết quả…" với người sửa + ngày sửa xong.</p>
+
+  <h3>Ví dụ — báo tiến độ</h3>
+<pre>POST https://suachua.dichvu3t.workers.dev/api/partner/sc-kho/ket-qua
+X-API-Key: &lt;khoá B&gt;
+Content-Type: application/json
+
+{ "ma_don_vi": "DH-009204-1", "ma_luot": 12, "ma_su_kien": "DT-777-e1",
+  "trang_thai": "cho_linh_kien", "nguoi_sua": "Nguyễn Văn A", "ghi_chu": "Chờ bo mạch" }
+
+→ 200 { "ok": true, "ma_don_vi": "DH-009204-1", "ma_luot": 12, "trang_thai_app": "cho_chan_doan", "khoa": true }</pre>
+  <h3>Ví dụ — báo kết quả cuối</h3>
+<pre>{ "ma_don_vi": "DH-009204-1", "ma_luot": 12, "ma_su_kien": "DT-777-e2", "ma_ca_doi_tac": "SCK-000777",
+  "trang_thai": "da_sua_xong", "nguoi_sua": "Nguyễn Văn A", "ngay_sua_xong": "2026-12-06 16:30:00",
+  "ghi_chu": "Thay tụ nguồn", "anh": ["https://drive.google.com/..."] }
+
+→ 200 { "ok": true, "ma_don_vi": "DH-009204-1", "ma_luot": 12, "khoa": false,
+        "trang_thai_app": "san_sang_gom_phieu_tra", "phieu_tra_id": "TR-000107" }</pre>
+
+  <h3>Mã lỗi</h3>
+  <table>
+    <tr><th>HTTP</th><th><code>error</code></th><th>Khi nào</th><th>Đối tác nên</th></tr>
+    <tr><td>401</td><td><code>INVALID_KEY</code></td><td>Sai / thiếu <code>X-API-Key</code></td><td>Kiểm tra khoá B</td></tr>
+    <tr><td>400</td><td><code>INVALID_JSON</code></td><td>Body không phải JSON object</td><td>Sửa bản tin</td></tr>
+    <tr><td>400</td><td><code>THIEU_MA_DON_VI</code></td><td>Không có <code>ma_don_vi</code></td><td>Sửa bản tin</td></tr>
+    <tr><td>400</td><td><code>TRANG_THAI_KHONG_HOP_LE</code></td><td>Mã trạng thái không có trong bảng</td><td>Dùng đúng mã</td></tr>
+    <tr><td>400</td><td><code>THIEU_NGUOI_SUA</code> / <code>THIEU_NGAY_SUA_XONG</code></td><td>Kết quả cuối thiếu người sửa / ngày sửa xong</td><td>Bổ sung rồi gửi lại</td></tr>
+    <tr><td>400</td><td><code>NGAY_SAI_DINH_DANG</code></td><td><code>ngay_sua_xong</code> sai định dạng</td><td>Gửi đúng định dạng</td></tr>
+    <tr><td>404</td><td><code>KHONG_CO_CA</code></td><td>Đơn vị chưa từng chuyển sửa tại kho</td><td>Kiểm tra mã đơn vị</td></tr>
+    <tr><td>409</td><td><code>SAI_LUOT</code></td><td><code>ma_luot</code> không phải lượt đang mở</td><td>Đóng ca cũ bên đối tác, dùng lượt mới</td></tr>
+    <tr><td>409</td><td><code>CA_DA_DONG</code></td><td>Lượt đã huỷ (Admin gỡ khoá) hoặc đã báo kết quả khác</td><td>Không gửi lại; liên hệ Admin BH nếu cần</td></tr>
+    <tr><td>409</td><td><code>SAI_TRANG_THAI_DON</code></td><td>Đơn không còn ở bước sửa chữa</td><td>Liên hệ Admin BH</td></tr>
+  </table>
+  <div class="ok">Trả <code>200</code> với <code>"trung": true</code> = bản tin này đã được nhận trước đó (cùng <code>ma_su_kien</code>, hoặc ca đã đóng với cùng kết quả) — coi như thành công, không cần gửi lại.</div>
+  <p>Mọi lời gọi (đúng hay lỗi) đều được App Bảo hành lưu lại (bảng <code>sc_kho_su_kien</code>) để tra soát.</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">5</span>Giải thích theo 5W1H</h2>
+  <table>
+    <tr><th>Câu hỏi</th><th>Trả lời</th></tr>
+    <tr><td><b>Who</b> — Ai</td><td>Admin BH giao NV (kích hoạt). App sửa chữa tại kho (đối tác) nhận ca và báo kết quả. Admin hệ thống bật / tắt + nhập URL. Admin BH / NV / QL NV / Giám sát xem trạng thái đối tác trên chi tiết đơn. Admin BH có "Đẩy lại" / "Gỡ khoá".</td></tr>
+    <tr><td><b>When</b> — Khi nào</td><td>Bước 6 "Sửa chữa": ngay khi đơn vị vào "Chờ NV sửa" (phân loại hướng Sửa chữa / DV tính phí, xử lý nhanh, yêu cầu làm lại, lùi về NV) và cơ chế đang <b>bật</b>. Đơn đã ở bước NV trước lúc bật thì không bị ảnh hưởng.</td></tr>
+    <tr><td><b>Where</b> — Ở đâu</td><td>Cài đặt › "🏭 Sửa chữa tại kho (app đối tác)" (bật, URL, cổng nhận, 30 lượt gần nhất). Chi tiết đơn vị: băng xanh "🔒 Đang sửa chữa tại kho" ngay dưới thanh bước; băng xanh lá khi đối tác đã báo kết quả.</td></tr>
+    <tr><td><b>What</b> — Làm gì</td><td>Khoá đơn trên App Bảo hành, bắn toàn bộ dữ liệu đơn sang đối tác mở ca, nhận tiến độ + kết quả thực tế (trạng thái, người sửa, ngày sửa xong, ghi chú, ảnh), kết quả cuối thì tự đi tiếp luồng như NV nộp kết quả.</td></tr>
+    <tr><td><b>Why</b> — Tại sao</td><td>Việc sửa chữa thực tế làm trên app sửa chữa tại kho; nếu 2 app cùng cho thao tác thì trạng thái lệch nhau, NV phải nhập 2 lần. Khoá 1 phía + đồng bộ API giữ 1 nguồn sự thật, App Bảo hành vẫn theo dõi được tiến độ và tự chạy bước sau.</td></tr>
+    <tr><td><b>How</b> — Làm thế nào</td><td>1) Đối tác cung cấp URL nhận ca, hai bên trao khoá A / B. 2) Admin hệ thống nạp khoá (secret), nhập URL, tick "Bật", Lưu. 3) Admin BH giao NV như cũ → app tự bắn ca. 4) Đối tác gọi cổng báo tiến độ / kết quả. Lỗi đẩy: băng đỏ trên đơn + tự gửi lại 15 phút / lần, Admin bấm "📤 Đẩy lại"; đối tác không xử lý được: Admin "🔓 Gỡ khoá" (nhập lý do) → đơn về NV nội bộ.</td></tr>
+  </table>
+</div>
+
+<p class="sub" style="text-align:center;margin-top:24px">Tài liệu thuộc repo <code>gui-bao-hanh-linh-kien</code> · mã nguồn: <code>backend/src/lib/scKho.ts</code>, <code>backend/src/routes/partnerScKho.ts</code></p>
+</div>
+</body>
+</html>

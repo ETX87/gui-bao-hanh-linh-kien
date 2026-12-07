@@ -44,6 +44,7 @@ import { PhieuGuiDetailModal } from "../ktv/PhieuGuiDetailModal";
 import type { AppUser, DonCha, DonVi, GhiChuLog, LogRow } from "../../lib/types";
 import { UserName } from "../../hooks/useUserNames";
 import { ThongTinBhKv } from "./ThongTinBh";
+import { ScKhoBanner, scKhoDangKhoa, type ScKhoCa } from "./ScKhoBanner";
 import { Kv, SectionTitle, Section, SummaryBox, CopyBtn, DETAIL_MAX_W, useMoChiTiet, NutXemChiTiet, TaiLoi } from "../../ui/DetailParts";
 
 interface PhieuGuiTomTat {
@@ -111,6 +112,7 @@ interface DetailResponse {
   ktv_info?: KtvInfo | null;
   ghi_chu?: GhiChuLog[];
   co_the_trao_doi?: boolean;
+  sc_kho?: ScKhoCa | null; // v1.211: luot sua chua tai kho (app doi tac) moi nhat
 }
 
 type SubModal = "ktv-bo-sung" | "hoan-tac" | "phan-loai" | "fast" | "bo-sung" | "bao-cao-sai" | "xac-nhan" | "tra-ktv" | "tra-kho" | "chan-doan" | null;
@@ -231,7 +233,8 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   if (u.trang_thai === "cho_bo_sung_tt" && !isKhachLe && (user.la_giam_sat || user.la_qtri || (!!pg?.nguoi_tao_ho && pg.nguoi_tao_ho === user.email))) {
     buttons.push({ label: "✍️ Bổ sung thay KTV", onClick: () => setSub("ktv-bo-sung"), variant: "primary" });
   }
-  if (u.trang_thai === "cho_chan_doan") {
+  const khoaSc = scKhoDangKhoa(data.sc_kho); // v1.211: dang sua tai kho qua app doi tac -> khong nop ket qua tren app
+  if (u.trang_thai === "cho_chan_doan" && !khoaSc) {
     if (user.la_nv_sua_chua && u.nguoi_sua_chua === user.email) buttons.push({ label: "🔧 Nộp kết quả sửa chữa", onClick: () => setSub("chan-doan"), variant: "primary" });
     // 10/11/2026: Admin BH / qtri nop ket qua HO NV (giong "Đề xuất hộ NV").
     else if (user.la_admin_bh || user.la_qtri || (user.la_ql_nv && !!u.nguoi_sua_chua)) buttons.push({ label: "🔧 Nộp kết quả hộ NV", onClick: () => setSub("chan-doan"), variant: "primary" }); // v1.204: + QL NV sua chua
@@ -294,6 +297,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   let dangO: ReactNode;
   if (ketThuc) dangO = "Đã kết thúc";
   else if (tt === "cho_bo_sung_tt") dangO = <>KTV {ktvEmail ? <UserName email={ktvEmail} /> : ""} — bổ sung thông tin</>;
+  else if (tt === "cho_chan_doan" && khoaSc) dangO = <>Đối tác sửa chữa tại kho{data.sc_kho?.tt_doi_tac_vi ? ` — ${data.sc_kho.tt_doi_tac_vi}` : ""} (NV giao: {u.nguoi_sua_chua ? <UserName email={u.nguoi_sua_chua} /> : "—"})</>;
   else if (tt === "cho_chan_doan") dangO = <>NV {u.nguoi_sua_chua ? <UserName email={u.nguoi_sua_chua} /> : ""} — chẩn đoán / sửa</>;
   else if (tt === "cho_phan_loai" || tt === "admin_can_xem_lai") dangO = "Admin bảo hành — phân loại";
   else if (tt === "cho_admin_xac_nhan") dangO = "Admin bảo hành — xác nhận hoàn tất";
@@ -445,6 +449,8 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
             <NutXemChiTiet mo={moCt} onClick={doiMoCt} className="ml-auto" />
           </div>
         </div>
+
+        <ScKhoBanner unitId={u.id} ca={data.sc_kho} laAdmin={user.la_admin_bh || user.la_qtri} onChanged={() => { onChanged(); load(); }} />
 
         <div className={`grid gap-4 ${moCt ? "lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_440px]" : ""}`}>
           <div className="space-y-3 min-w-0">

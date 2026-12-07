@@ -24,6 +24,7 @@ import { pushBoxDoneToKhovan } from "../lib/khovanPushClient";
 import { lanTruocSql } from "../lib/lanTruoc";
 import { HANG_SQL, DOI_TAC_ID_SQL, COT_HANG_DOI_TAC, loaiDeXuatSuaChua } from "../lib/doiTac";
 import { kiemTraCase, ghiDoiCase } from "../lib/kiemTraCase";
+import { moCaScKho, dayCa, huyCaScKho, caMoiNhat, caDangMo, cauHinhScKho, luuCauHinhScKho, nhanTtDoiTac } from "../lib/scKho";
 
 // Man hinh Admin bao hanh - port dung toan bo luong tu prototype-html/index.html: tiep nhan noi bo,
 // xac nhan so luong (tach don vi con), phan loai (don le + hang loat), yeu cau bo sung, bao cao sai,
@@ -31,6 +32,17 @@ import { kiemTraCase, ghiDoiCase } from "../lib/kiemTraCase";
 // tinh phi, va bo 10 nut FAST (xem CLAUDE.md muc "Nut thao tac nhanh...").
 
 const adminBH = new Hono<{ Bindings: Env }>();
+
+// v1.211: sua chua tai kho qua app doi tac (lib/scKho.ts) - sau moi thao tac co the dua don vi vao cho_chan_doan: mo ca (neu co che dang bat)
+// + day sang doi tac nen (waitUntil, khong treo Admin). Don vi khong o cho_chan_doan / co che tat -> moCaScKho tu bo qua.
+async function moCaSauGiaoNv(c: Context<{ Bindings: Env }>, unitId: string, actor: string, lyDo: string): Promise<void> {
+  try {
+    const caId = await moCaScKho(c.env, unitId, actor, lyDo);
+    if (caId) c.executionCtx.waitUntil(dayCa(c.env, caId).then(() => undefined).catch((e) => console.error("[scKho day]", e instanceof Error ? e.message : e)));
+  } catch (e) {
+    console.error("[scKho mo]", e instanceof Error ? e.message : e);
+  }
+}
 adminBH.use("*", verifySessionMiddleware, loadUser);
 
 // la_qtri (Admin he thong) luon di qua duoc moi cong vai tro - phan hoi 04/09/2026 "Vai trò Admin
@@ -563,7 +575,10 @@ adminBH.get("/don-vi/:id", async (c) => {
 
   // 01/11/2026: 1 Khu vuc co nhieu GS - hien du danh sach GS cua Khu vuc chua KTV.
   const gsList = guiRow ? await gsListOfKtv(c.env.DB, guiRow.nguoi_tao) : [];
+  // v1.211: luot sua chua tai kho (app doi tac) moi nhat - FE hien bang khoa + trang thai doi tac.
+  const scKho = await caMoiNhat(c.env.DB, id);
   return c.json({
+    sc_kho: scKho ? { ...scKho, tt_doi_tac_vi: nhanTtDoiTac(scKho.tt_doi_tac) } : null,
     don_vi: u,
     don_cha: p,
     anh_em: anhEm.results,
@@ -575,6 +590,68 @@ adminBH.get("/don-vi/:id", async (c) => {
     ghi_chu: ghiChu.results,
     co_the_trao_doi: !!pFull?.phieu_gui_id && (canGhiChu || uRow.nguoi_sua_chua === user.email),
   });
+});
+
+// ---------- v1.211: Sua chua tai kho qua app doi tac (lib/scKho.ts) ----------
+
+// "📤 Đẩy lại": gui ngay ca dang cho day (loi mang / doi tac tam ngung). Ca da day roi -> gui lai ban tin mo_ca (doi tac chong trung theo ma_su_kien).
+adminBH.post("/don-vi/:id/sc-kho/day-lai", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const id = c.req.param("id");
+  const ca = await caDangMo(c.env.DB, id);
+  if (!ca) return c.json({ error: "KHONG_CO_CA_MO" }, 400);
+  if (ca.trang_thai_ca === "da_day") await c.env.DB.prepare("UPDATE sc_kho_ca SET trang_thai_ca = 'cho_day', updated_at = ? WHERE id = ?").bind(nowVN(), ca.id).run();
+  const kq = await dayCa(c.env, ca.id);
+  await addLog(c.env.DB, "phieu_sc_ct", id, null, null, user.email, `Đẩy lại ca sửa chữa tại kho sang đối tác (lượt ${ca.lan}): ${kq.ok ? "thành công" : `lỗi — ${kq.loi}`}`);
+  return c.json({ ok: kq.ok, loi: kq.loi ?? null });
+});
+
+// "🔓 Gỡ khoá": huy ca dang mo (bao doi tac huy_ca), don vi giu o "Chờ NV sửa" voi NV da giao -> NV / Admin nop ket qua tren app nhu cu.
+adminBH.post("/don-vi/:id/sc-kho/go-khoa", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const b = await c.req.json<{ ly_do?: string }>().catch(() => ({}) as { ly_do?: string });
+  const lyDo = (b.ly_do ?? "").trim();
+  if (lyDo.length < 3) return c.json({ error: "MISSING_LY_DO" }, 400);
+  const ok = await huyCaScKho(c.env, c.req.param("id"), user.email, `Gỡ khoá: ${lyDo}`);
+  if (!ok) return c.json({ error: "KHONG_CO_CA_MO" }, 400);
+  return c.json({ ok: true });
+});
+
+// Cau hinh (Cai dat): xem - Admin BH / qtri; sua - chi qtri. co_khoa_* = secret da dat chua (khong tra gia tri).
+adminBH.get("/sc-kho/cau-hinh", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const ch = await cauHinhScKho(c.env.DB);
+  const tk = await c.env.DB.prepare(
+    `SELECT SUM(trang_thai_ca = 'cho_day') AS cho_day, SUM(trang_thai_ca = 'da_day') AS da_day, SUM(trang_thai_ca = 'xong') AS xong, SUM(trang_thai_ca = 'huy') AS huy FROM sc_kho_ca`,
+  ).first<{ cho_day: number | null; da_day: number | null; xong: number | null; huy: number | null }>().catch(() => null);
+  const { results: ganDay } = await c.env.DB.prepare(
+    "SELECT id, unit_id, lan, trang_thai_ca, so_lan_day, loi_day, ma_ca_doi_tac, tt_doi_tac, nguoi_sua_thuc_te, ngay_sua_xong, ket_qua, created_at, updated_at FROM sc_kho_ca ORDER BY updated_at DESC LIMIT 30",
+  ).all().catch(() => ({ results: [] as Record<string, unknown>[] }));
+  return c.json({
+    ...ch,
+    sua_duoc: user.la_qtri,
+    co_khoa_gui: !!c.env.SC_KHO_PUSH_KEY,
+    co_khoa_nhan: !!c.env.SC_KHO_NHAN_KEY,
+    cong_nhan: `${c.env.FRONTEND_URL.replace(/\/$/, "")}/api/partner/sc-kho/ket-qua`,
+    thong_ke: { cho_day: tk?.cho_day ?? 0, da_day: tk?.da_day ?? 0, xong: tk?.xong ?? 0, huy: tk?.huy ?? 0 },
+    gan_day: ganDay.map((r) => ({ ...r, tt_doi_tac_vi: nhanTtDoiTac((r as { tt_doi_tac?: string | null }).tt_doi_tac) })),
+  });
+});
+
+adminBH.put("/sc-kho/cau-hinh", async (c) => {
+  const user = c.get("user");
+  if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
+  const b = await c.req.json<{ bat?: boolean; url?: string }>().catch(() => ({}) as { bat?: boolean; url?: string });
+  const url = (b.url ?? "").trim();
+  if (url && !/^https:\/\/[^\s]+$/i.test(url)) return c.json({ error: "URL_KHONG_HOP_LE", message: "URL phải bắt đầu bằng https://" }, 400);
+  if (b.bat && !url) return c.json({ error: "THIEU_URL", message: "Bật cơ chế phải có URL đối tác" }, 400);
+  const cu = await cauHinhScKho(c.env.DB);
+  await luuCauHinhScKho(c.env.DB, { bat: !!b.bat, url });
+  console.log("[scKho cau hinh]", user.email, JSON.stringify({ cu, moi: { bat: !!b.bat, url } }));
+  return c.json({ ok: true });
 });
 
 // ---------- 4. Phan loai (don le + hang loat) ----------
@@ -731,6 +808,7 @@ adminBH.post("/don-vi/:id/phan-loai", async (c) => {
   const body = await c.req.json<PhanLoaiBody>().catch(() => ({}) as PhanLoaiBody);
   const result = await applyPhanLoaiToUnit(c.env.DB, unit, body, user.email);
   if ("error" in result) return c.json(result, 400);
+  await moCaSauGiaoNv(c, id, user.email, "Admin BH giao NV");
   return c.json({ ok: true });
 });
 
@@ -783,6 +861,7 @@ adminBH.post("/don-vi/phan-loai-hang-loat", async (c) => {
       continue;
     }
     applied++;
+    await moCaSauGiaoNv(c, unit.id, user.email, "Admin BH giao NV (hàng loạt)");
     if (body.huong_xu_ly && HUONG_TAO_PHIEU_TRA.includes(body.huong_xu_ly)) {
       const ktvKey = await ktvKeyOfUnit(c.env.DB, unit.parent_id);
       await attachToOrCreatePhieuTra(c.env.DB, unit.id, ktvKey, loaiDoiTru, user.email);
@@ -1090,6 +1169,7 @@ adminBH.post("/don-vi/:id/yeu-cau-lam-lai", async (c) => {
     .bind((u.so_lan_yeu_cau_lam_lai || 0) + 1, body.ly_do.trim(), nowVN(), id)
     .run();
   await addLog(c.env.DB, "phieu_sc_ct", id, "cho_admin_xac_nhan", "cho_chan_doan", user.email, "Admin BH yêu cầu làm lại: " + body.ly_do.trim() + (body.ly_do_cham ? ` | Lý do chậm: ${body.ly_do_cham}` : ""));
+  await moCaSauGiaoNv(c, id, user.email, "Admin BH yêu cầu làm lại");
   return c.json({ ok: true });
 });
 
@@ -1163,8 +1243,13 @@ adminBH.post("/don-vi/:id/hoan-tac", async (c) => {
   const body = await c.req.json<{ ly_do?: string }>().catch(() => ({}) as { ly_do?: string });
   const lyDo = body.ly_do?.trim();
   if (!lyDo) return c.json({ error: "MISSING_LY_DO" }, 400);
-  const r = await hoanTacDonVi(c.env.DB, c.req.param("id"), user.email, lyDo);
+  const hid = c.req.param("id");
+  const truoc = await c.env.DB.prepare("SELECT trang_thai FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(hid).first<{ trang_thai: string }>();
+  const r = await hoanTacDonVi(c.env.DB, hid, user.email, lyDo);
   if (r.error) return c.json({ error: r.error }, r.error === "NOT_FOUND" ? 404 : 400);
+  // v1.211: lui khoi buoc NV -> huy ca sua tai kho dang mo (bao doi tac); lui VE buoc NV -> mo luot moi.
+  if (truoc?.trang_thai === "cho_chan_doan") await huyCaScKho(c.env, hid, user.email, `Admin BH lùi đơn: ${lyDo}`).catch(() => false);
+  if (r.den === "cho_chan_doan") await moCaSauGiaoNv(c, hid, user.email, "Admin BH lùi đơn về NV sửa");
   return c.json({ ok: true, trang_thai: r.den });
 });
 
@@ -1370,7 +1455,10 @@ adminBH.post("/don-vi/fast-hang-loat/:key", async (c) => {
   for (const id of ids) {
     const r = await applyFastToUnit(c.env.DB, meta, id, body, user.email);
     if ("error" in r) errors[id] = r.error;
-    else applied++;
+    else {
+      applied++;
+      await moCaSauGiaoNv(c, id, user.email, "Admin BH giao NV (xử lý nhanh)");
+    }
   }
   return c.json({ applied, errors });
 });
@@ -1391,6 +1479,7 @@ adminBH.post("/don-vi/:id/fast/:key", async (c) => {
   const body = await c.req.json<FastActionBody>().catch(() => ({}) as FastActionBody);
   const r = await applyFastToUnit(c.env.DB, meta, id, body, user.email);
   if ("error" in r) return c.json(r, r.error === "NOT_FOUND" ? 404 : 400);
+  await moCaSauGiaoNv(c, id, user.email, "Admin BH giao NV (xử lý nhanh)");
   return c.json(r);
 });
 

@@ -104,6 +104,19 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - **Thêm đơn vào thùng nháp không tạo trùng** (v1.175): server chèn đơn có điều kiện (không có đơn còn hiệu lực cùng case + linh kiện); app gặp báo trùng
   mà đơn trùng nằm trong chính thùng đang mở → coi như lần gửi trước đã lưu, tải lại danh sách.
 
+## 3B. Sửa chữa tại kho qua app đối tác (v1.212 — mặc định TẮT)
+
+- Cài đặt › "🏭 Sửa chữa tại kho (app đối tác)" (`sync_state` `sc_kho_cau_hinh` = bật + URL; Admin hệ thống sửa). Tắt = luồng NV nội bộ như cũ.
+- Bật: mỗi lượt đơn vị vào `cho_chan_doan` (phân loại / xử lý nhanh / hàng loạt / yêu cầu làm lại / lùi về NV) → 1 dòng `sc_kho_ca` + `POST` `mo_ca` (toàn bộ dữ liệu đơn) sang URL đối tác,
+  header khoá `SC_KHO_PUSH_KEY`; lỗi → cron 15 phút gửi lại (tối đa 96 lần). Đơn đã ở bước NV trước khi bật không bị ảnh hưởng.
+- Lượt mở (`cho_day` / `da_day`) = **đơn bị khoá**: `POST /api/nv/don-vi/:id/chan-doan` trả `KHOA_SC_KHO`, tự đóng ca 30 ngày bỏ qua, FE ẩn nút nộp kết quả. Vẫn đề xuất LK được.
+- Đối tác gọi `POST /api/partner/sc-kho/ket-qua` (khoá `SC_KHO_NHAN_KEY`): tiến độ `da_tiep_nhan` / `dang_kiem_tra` / `dang_sua` / `cho_linh_kien` / `tam_dung` chỉ cập nhật hiển thị;
+  kết quả cuối `da_sua_xong` / `khong_sua_duoc` / `khong_loi` / `kiem_tra_tu_van` (bắt buộc người sửa + ngày sửa xong) → lượt `xong`, áp như NV nộp: tự xác nhận đã nhận LK
+  (lỗi chỉ ghi nhật ký), huỷ đề xuất chờ cấp, `ghi_chu_nv` ghi người sửa / ngày / mã ca đối tác; sửa xong → tự vào phiếu trả sang Kho (người tạo phiếu = NV được giao),
+  `ban_giao` → kết thúc luôn; khác → Chờ Admin xác nhận. Chống trùng `ma_su_kien`; mọi lời gọi lưu `sc_kho_su_kien`.
+- Admin BH: "📤 Đẩy lại", "🔓 Gỡ khoá" (lý do; lượt `huy`, báo đối tác `huy_ca`, đơn ở lại NV nội bộ). Lùi đơn khỏi bước NV → tự huỷ lượt; lùi về NV → lượt mới.
+- Mã: `lib/scKho.ts`, `routes/partnerScKho.ts`; tài liệu đối tác `du an sua chua bao hanh/API-Sua-chua-tai-kho-doi-tac.html`.
+
 ## 4. Cấp linh kiện sửa chữa (từ 16/11/2026 xử lý hoàn toàn ở app Đặt linh kiện)
 
 - NV / Admin BH tạo đề xuất ở đây hoặc NV đặt trực tiếp trên app Đặt linh kiện; đơn bên app LK là nơi duy nhất Kế toán / Kho xử lý.
@@ -188,6 +201,7 @@ theo vai trò (push + chuông), tự đóng phiếu trả 14 ngày, tự đánh 
 | DVBH | Tra case CRM, API luồng gửi bảo hành của 1 ca (case-timeline — từ v1.169 kèm tiến độ trả xác từng đơn vị: trạng thái xác + thùng TX; v1.170 thêm xác linh kiện sau sửa chữa; DVBH hiện ở bước 7–8 Chi tiết ca), đẩy trạng thái đơn Odoo + tóm tắt gửi BH theo ca (`lib/tomTatCa.ts`: số LK, giai đoạn thấp nhất, lần gửi xe cuối, thời gian xử lý lâu nhất; bỏ đơn huỷ / từ chối; chỉ ca có thay đổi, cùng request 15 phút) |
 | Odoo | Kéo đơn bảo hành về, xuất file import kết quả |
 | khovan | Đẩy thùng khi gửi thật |
+| App sửa chữa tại kho (đối tác, v1.212) | Bắn ca `mo_ca` / `huy_ca` khi giao NV (đơn khoá); nhận tiến độ + kết quả cuối qua `/api/partner/sc-kho/ket-qua` — mục 3B |
 | ETX nhân sự | Tự duyệt / khoá tài khoản |
 | App Nhiệm vụ eOffice (Cổng nhiệm vụ `taskFeedNhan`, mã app `bao-hanh-quan-tri`, secret TASK_FEED_KEY) | Việc **quá SLA bước, chưa ai giải trình** (cùng luật màn "Cần giải trình"), gửi ảnh chụp đủ 30 phút / lần (`lib/viecGiaiTrinhCong.ts`). Người nhận: bước Kho / Admin BH / Kế toán → mọi tài khoản giữ vai đó cùng miền (chưa gán / Cả 2 miền thấy hết, đơn chưa khai báo miền hiện cho mọi miền); bước NV sửa → NV được giao (người kiêm Admin / Kho / KT nhận cả bước NV theo miền); bước KTV giữ quá SLA + thời gian chuyển GS → Giám sát khu vực của KTV. KTV và Admin hệ thống (chỉ cờ quản trị) không nhận. id việc = `GT-<mã thùng / đơn / phiếu trả>-<bước>`, link mở thẳng `/<mã>`, gấp (🔴) khi quá 3 × SLA. Ghi giải trình → gửi "xong" ngay. Cài đặt › "App Nhiệm vụ eOffice": xem trước, đẩy ngay |
 

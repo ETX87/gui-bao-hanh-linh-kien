@@ -8231,3 +8231,24 @@ Ghi nhận mở: Chế độ test vai trò KTV — danh sách thùng gồm cả 
 Nguyên văn: "Sửa luôn" (sau ghi nhận v1.210). Nguyên nhân: `routes/phieuGui.ts` `GET /:id` thiếu `nguoi_tao_ho === user.email` trong khi danh sách + `ownsPhieuGui` đã có
 → thêm. FE: `ui/DetailParts.tsx` `TaiLoi`; `PhieuGuiDetailModal` / `PhieuTraDetailModal` (`taiDau()` bắt lỗi lần tải đầu), `UnitDetailModal` (hiện `loadErr` đã có sẵn nhưng
 trước không render). Kiểm thử local: 403 → 200 cho thùng tạo hộ; giả lập lỗi → hiện "Không tải được chi tiết" + Thử lại.
+
+
+## Sửa chữa tại kho qua app đối tác — khoá đơn + API (07/12/2026) — v1.212
+
+Nguyên văn: "cơ chế chuyển nhân viên sửa chữa giờ chuyển API bắn sang cho app sửa chữa tại kho của sếp tôi. => khi 1 linh kiện chọn nv và chuyển sang sửa chữa => sẽ khóa trạng thái trên app và chỉ bắn API sang cho đối tác mở đơn mới + đồng thời nhận kết quả trạng thái thực tế về từ đối tác. cho đến khi đơn được xác định là sửa xong. sẽ đi tiếp luồng. => giờ tôi cần tạo 1 file hướng dẫn API sẽ bắn sang cho đối tác mở ca, bao gồm tất cả các thông tin hiện có. đối tác dùng dữ liệu gì thì họ tự lấy. => mở sẵn 1 cổng để đối tác trả kết quả sửa chữa về. gồm các trường hợp tin chúng ta cần. như trạng thái sửa chữa. người thực tế sửa. ngày sửa xong. ghi chú (nếu có). => mã khóa thực hiện đúng nguyên tắc đẩy lên etx87"
+
+Quyết định / thiết kế (tự chọn khi làm, chưa hỏi lại người dùng — ghi rõ để chốt sau):
+- Có công tắc bật / tắt ở Cài đặt (mặc định tắt) + URL đối tác, vì chưa có URL / khoá thật; tắt = luồng cũ, không khoá gì. Đơn đã ở bước NV trước lúc bật không bị khoá.
+- "Lượt" = mỗi lần đơn vị vào `cho_chan_doan`; bảng `sc_kho_ca` (trang_thai_ca cho_day / da_day / xong / huy) + `sc_kho_su_kien` (log lời gọi đối tác, unique `ma_su_kien`).
+- Khoá chỉ chặn nộp kết quả + tự đóng ca; đề xuất LK, sửa thông tin BH, lùi đơn vẫn được. Admin có lối thoát "Gỡ khoá" (bắt buộc lý do).
+- Kết quả cuối = đúng 4 kết quả NV (`KET_QUA_NV_VALUES`) để "đi tiếp luồng" dùng lại y logic NV nộp (`dayThangSangKho` / `banGiaoKetThuc` export từ `routes/nvSuaChua.ts`).
+  Khác NV: không hỏi lý do chậm / lý do không dùng LK báo thiếu; lần cấp LK chưa xác nhận → tự xác nhận, lỗi chỉ ghi nhật ký (đối tác là bên sửa thật, không chặn).
+- `phieu_tra_bh.nguoi_tao` FK `users` → phiếu trả tự tạo ghi NV được giao (hoặc người giao NV), nhật ký ghi "Đối tác SC tại kho (người sửa)".
+- Đẩy sang đối tác bằng `fetch()` thường (đối tác ngoài). Nếu app đối tác là Worker cùng tài khoản Cloudflare → lỗi 1042, phải thêm Service Binding.
+- Secret: `SC_KHO_PUSH_KEY` (gửi kèm sang đối tác), `SC_KHO_NHAN_KEY` (đối tác gọi cổng). Chưa nạp `SC_KHO_NHAN_KEY` → cổng trả 401 mọi request.
+
+Kiểm thử local (đối tác giả lập node): đủ kịch bản trong nhật ký v1.212. Lỗi phát hiện khi thử: FK phiếu trả (đã sửa), mã ca đối tác cũ trong ghi chú NV (đã sửa),
+tên khách lấy từ CRM là trường `khach_hang` (đã sửa).
+Ghi nhận ngoài phạm vi: `tuDongDongCaNv` (v1.205) gọi `banGiaoKetThuc` với người tạo "Hệ thống" — nếu không có user "Hệ thống" thì INSERT phiếu trả vướng FK như lỗi trên (chưa kiểm trên D1 thật).
+Mở: SLA bước 6 / giải trình / KPI khi đơn ở đối tác vẫn tính cho NV được giao; chưa chạy migration 0047 trên D1 thật, chưa deploy.
+

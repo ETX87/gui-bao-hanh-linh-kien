@@ -78,6 +78,11 @@ export interface Env {
   // 06/11/2026: dvbh goi vao GET /api/partner/v1/case-timeline (routes/partnerCase.ts) - secret dung chung 1-1,
   // PHAI giong het SUACHUA_APP_API_KEY ben dvbh. Chi quyen DOC.
   DVBH_PARTNER_API_KEY?: string;
+  // 06/12/2026 (v1.211): sua chua tai kho qua app doi tac (lib/scKho.ts). PUSH = khoa gui kem khi ban "mo_ca" / "huy_ca" sang doi tac
+  // (header X-API-Key, doi tac kiem); NHAN = khoa doi tac phai gui khi goi cong ket qua /api/partner/sc-kho/* (routes/partnerScKho.ts).
+  // Chua dat NHAN -> cong ket qua tu choi moi request (401).
+  SC_KHO_PUSH_KEY?: string;
+  SC_KHO_NHAN_KEY?: string;
   // Cua sau dang nhap CHI danh cho local dev (xem routes/auth.ts GET /dev-login), giong co che
   // dvbh/linh-kien-app.
   LOCAL_DEV_BYPASS_AUTH?: string;

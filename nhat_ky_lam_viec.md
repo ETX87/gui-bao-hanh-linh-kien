@@ -3,6 +3,26 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 07/12/2026 — v1.212: Sửa chữa tại kho chuyển sang app đối tác (khoá đơn + API mở ca + cổng nhận kết quả)
+
+- Yêu cầu (nguyên văn): "cơ chế chuyển nhân viên sửa chữa giờ chuyển API bắn sang cho app sửa chữa tại kho của sếp tôi. => khi 1 linh kiện chọn nv và chuyển sang sửa chữa => sẽ khóa trạng thái trên app và chỉ bắn API sang cho đối tác mở đơn mới + đồng thời nhận kết quả trạng thái thực tế về từ đối tác. cho đến khi đơn được xác định là sửa xong. sẽ đi tiếp luồng. => giờ tôi cần tạo 1 file hướng dẫn API sẽ bắn sang cho đối tác mở ca, bao gồm tất cả các thông tin hiện có. đối tác dùng dữ liệu gì thì họ tự lấy. => mở sẵn 1 cổng để đối tác trả kết quả sửa chữa về. gồm các trường hợp tin chúng ta cần. như trạng thái sửa chữa. người thực tế sửa. ngày sửa xong. ghi chú (nếu có). => mã khóa thực hiện đúng nguyên tắc đẩy lên etx87"
+- Đã làm:
+  - Cài đặt › "🏭 Sửa chữa tại kho (app đối tác)": bật / tắt + URL đối tác (chỉ Admin hệ thống sửa). **Mặc định TẮT** = luồng NV nội bộ như cũ.
+  - Bật: mỗi lượt đơn vị vào "Chờ NV sửa" (phân loại / xử lý nhanh / hàng loạt / yêu cầu làm lại / lùi về NV) → tạo 1 lượt `sc_kho_ca`, **khoá đơn**
+    (NV / QL NV / Admin không nộp kết quả, cron tự đóng ca bỏ qua) và `POST` bản tin `mo_ca` gồm toàn bộ dữ liệu đơn sang đối tác; lỗi thì cron 15 phút gửi lại.
+  - Cổng `POST /api/partner/sc-kho/ket-qua` (khoá riêng): 5 trạng thái tiến độ (chỉ hiện lên đơn) + 4 kết quả cuối (= 4 kết quả NV; bắt buộc người sửa + ngày sửa xong)
+    → mở khoá, đi tiếp luồng như NV nộp (sửa xong → tự vào phiếu trả sang Kho; khác → Admin xác nhận hoàn tất). Chống trùng theo `ma_su_kien`, lưu mọi lời gọi.
+    `GET /api/partner/sc-kho/ca/<mã đơn vị>` để đối tác lấy lại gói dữ liệu.
+  - Chi tiết đơn vị: băng "🔒 Đang sửa chữa tại kho" (trạng thái đẩy, đối tác báo gì, người sửa, ghi chú) + nút Admin "📤 Đẩy lại" / "🔓 Gỡ khoá" (huỷ lượt, báo đối tác `huy_ca`);
+    ẩn nút nộp kết quả khi đang khoá. Lùi đơn khỏi bước NV → tự huỷ lượt.
+  - Tài liệu cho đối tác: `du an sua chua bao hanh/API-Sua-chua-tai-kho-doi-tac.html` (2 chiều, bảng trường, trạng thái, mã lỗi, ví dụ, 5W1H). Migration `0047_sc_kho_doi_tac.sql`.
+- Kiểm thử (local, đối tác giả lập): typecheck + build; giao NV → đối tác nhận đủ gói dữ liệu + khoá; NV nộp bị chặn `KHOA_SC_KHO`; sai khoá 401; tiến độ; trùng `ma_su_kien`;
+  thiếu ngày / sai trạng thái 400; kết quả cuối (không lỗi → Chờ Admin xác nhận; sửa xong → phiếu trả TR tự tạo, lưu ảnh); gọi lại sau khi đóng → `trung`; gỡ khoá → đối tác nhận
+  `huy_ca`, cổng trả `CA_DA_DONG`, NV nộp lại được; lùi về NV → mở lượt 2. Lỗi phát hiện khi thử và đã sửa: phiếu trả cần người tạo là tài khoản thật (dùng NV được giao);
+  ghi chú NV lấy mã ca đối tác mới nhất.
+- Việc còn dở / mở: chưa chạy migration trên D1 thật, chưa deploy; chưa có URL + khoá thật của đối tác (chưa bật). Mở: SLA bước 6 khi đơn ở đối tác vẫn tính cho NV được giao
+  (giải trình / KPI) — chưa chốt có tách riêng không; số việc "chờ NV sửa" của NV vẫn đếm đơn đang khoá.
+
 ## 06/12/2026 — v1.211: Người tạo hộ thùng xem được chi tiết thùng + popup chi tiết báo lỗi khi tải thất bại
 
 - Yêu cầu (nguyên văn): "Sửa luôn" (lỗi ghi nhận ở v1.210: Chế độ test vai trò KTV — mở chi tiết thùng bị 403, popup quay vòng mãi).

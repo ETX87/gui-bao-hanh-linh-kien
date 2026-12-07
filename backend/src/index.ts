@@ -25,6 +25,8 @@ import khovanLookupRoutes from "./routes/khovanLookup";
 import khuVucRoutes from "./routes/khuVuc";
 import partnerKhoRoutes from "./routes/partnerKho";
 import partnerCaseRoutes from "./routes/partnerCase";
+import partnerScKhoRoutes from "./routes/partnerScKho";
+import { dayScKhoCho } from "./lib/scKho";
 import workloadRoutes from "./routes/workload";
 import odooDonRoutes from "./routes/odooDon";
 import mienRoutes from "./routes/mien";
@@ -107,6 +109,8 @@ app.route("/api/khu-vuc", khuVucRoutes);
 app.route("/api/partner/kho-action", partnerKhoRoutes);
 // 06/11/2026: dvbh doc luong gui bao hanh cua 1 ca (CaseDetail tab "Gui BH") - routes/partnerCase.ts.
 app.route("/api/partner/v1", partnerCaseRoutes);
+// v1.211: app doi tac "sửa chữa tại kho" bao tien do / ket qua sua (routes/partnerScKho.ts, khoa SC_KHO_NHAN_KEY).
+app.route("/api/partner/sc-kho", partnerScKhoRoutes);
 app.route("/api/workload", workloadRoutes);
 app.route("/api/odoo-don", odooDonRoutes);
 app.route("/api/mien", mienRoutes);
@@ -157,6 +161,8 @@ export default {
         .catch((e) => console.error("[thbSangDat]", e instanceof Error ? e.message : e)),
     );
     ctx.waitUntil(pushPhanLoaiPending(env).then(() => undefined).catch(() => undefined));
+    // v1.211: ca sua chua tai kho chua day duoc sang app doi tac -> gui lai.
+    ctx.waitUntil(dayScKhoCho(env).then((r) => { if (r.ok || r.loi) console.log("[scKho]", JSON.stringify(r)); }).catch((e) => console.error("[scKho]", e instanceof Error ? e.message : e)));
     // 12/11/2026: phieu cap linh kien -> don "SỬA CHỮA TẠI KHO" ben linh-kien-app (gui lai dong loi / bi lo).
     ctx.waitUntil(dayCapLkCho(env).then(() => undefined).catch((e) => console.error("[capLk]", e instanceof Error ? e.message : e)));
     // 16/11/2026 (v1.133): keo trang thai don cap linh kien sua chua (CÔNG NỢ SỬA CHỮA) ben linh-kien-app - ca don NV dat thang ben do.
