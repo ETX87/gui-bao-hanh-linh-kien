@@ -8296,3 +8296,10 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Mở: chưa có thao tác hàng loạt chọn xử lý xác cho NHIỀU đơn đã huỷ cùng lúc (hiện chọn từng đơn ở chi tiết, hoặc chọn khi huỷ hàng loạt).
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.215.
 
+## API Kho cho khovan — Giao nhận tại kho (07/12/2026) — v1.216
+
+- Nguyên văn (chủ hệ thống, repo khovan 06/12/2026): "mục đích của app này là: là nơi tập trung tất cả công việc của kho vận trên tất cả các dự án hiện có về chung 1 app, chỉ cần thao tác trên app này, kho vận không cần đăng nhập app khác vẫn có đủ chức năng và công cụ" + "nếu hàng về kho là hàng bảo hành => đẩy sang hệ thống bảo hành (xác nhận)". Duyệt kế hoạch 07/12: "Duyệt, làm theo".
+- Đã chốt (repo khovan `PHAN_TICH_TAP_TRUNG_KHO_VAN.md`): Kho thao tác trên khovan, khovan gọi API app này (bỏ hướng 10/09 "trung gian + link"); app này GIỮ nút Kho để dự phòng.
+- Route mới trong `routes/partnerKho.ts`: `GET /ping`, `GET /thung-dang-gui` (lọc `ktv` = mã KTV `ktv_lien_he_bh.ma_ktv` hoặc email trên `nguoi_tao` / `nguoi_tao_ho`; `mien` kèm thùng chưa khai miền; tối đa 100, cũ nhất trước; `qua_han` = `quaHanBuoc('thung_dang_gui')`), `GET /phieu-gui/trang-thai?ids=` (≤ 50 mã).
+- `POST /phieu-gui/:id/tiep-nhan`: `actor_email` → kiểm `users` (la_kho hoặc la_qtri, không bi_khoa) → ghi email; không có `actor_email` = đường cũ (tên hiển thị) cho khovan bản cũ. `bao_su_co.ly_do` → `su_co_tiep_nhan = 1` + dòng trao đổi "⚠ [Báo sự cố tiếp nhận]" như kho.ts `/bao-su-co`. Chưa hỗ trợ đổi miền khi tiếp nhận qua khovan.
+- Kiểm thử: xem nhật ký v1.216.

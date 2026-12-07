@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 07/12/2026 — v1.216: API Kho cho khovan (Giao nhận tại kho 1 lần thao tác)
+
+- Yêu cầu (nguyên văn, chủ hệ thống ở repo khovan): "mục đích của app này là: là nơi tập trung tất cả công việc của kho vận trên tất cả các dự án hiện có về chung 1 app, chỉ cần thao tác trên app này, kho vận không cần đăng nhập app khác vẫn có đủ chức năng và công cụ." → duyệt kế hoạch GĐ0 + GĐ1 ("Duyệt, làm theo"). Kế hoạch: repo khovan `KE_HOACH_GD0_GD1.md`.
+- Đã làm (`routes/partnerKho.ts`, cùng khoá `KHOVAN_PARTNER_API_KEY`, chỉ THÊM — khovan bản cũ vẫn chạy):
+  - `GET /api/partner/kho-action/ping` — khovan "Kiểm tra kết nối".
+  - `GET /thung-dang-gui?q=&ktv=&mien=` — thùng "Đang gửi về Kho" (mã KTV / tên, miền, ngày gửi, ĐVVC, mã vận đơn, số đơn / LK, cờ quá SLA bước 2) để Kho tick ở khovan.
+  - `GET /phieu-gui/trang-thai?ids=` — trạng thái thùng (Admin BH đã nhận / từ chối) để khovan đối chiếu 5 phút / lần.
+  - `POST /phieu-gui/:id/tiep-nhan` nhận thêm `actor_email` (phải là tài khoản Kho đang hoạt động, không tự tạo tài khoản → `UNKNOWN_ACTOR`) → `nguoi_nhan_kho` ghi **email** thay tên hiển thị (KPI / SLA bước Kho đúng người); `bao_su_co` {ly_do, ghi_chu} như nút "Báo sự cố"; `WRONG_STATE` trả kèm trạng thái hiện tại; UPDATE có điều kiện `trang_thai = 'da_gui'` chống bấm trùng.
+- Kiểm thử: typecheck 2 phía; local (khovan local ↔ app này local qua Service Binding): ping đúng khoá 200 / sai khoá 401, danh sách thùng, tiếp nhận báo `UNKNOWN_ACTOR` với email không phải Kho, `REQUIRE_LY_DO_CHAM` khi quá SLA → bổ sung lý do → tiếp nhận, `nguoi_nhan_kho` = email Kho, `trang-thai` trả đúng.
+- Việc còn dở: Kho cần tài khoản Kho (cùng email) ở app này để khovan báo được; chưa báo trạng thái huỷ / từ chối chủ động sang khovan (khovan tự đối chiếu).
+
 ## 07/12/2026 — v1.215: Đơn huỷ / từ chối được chọn lại hình thức xử lý xác (trả đối tác…)
 
 - Yêu cầu (nguyên văn): "1. Các đơn bị hủy hoặc từ chối chon phép Admin BH chọn lại hình thức trả xác. 2. Khi hủy hoặc từ chối 1 đơn BH, cho phép admin BH

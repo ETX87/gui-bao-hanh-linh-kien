@@ -21,22 +21,95 @@ partnerKho.use("*", async (c, next) => {
   await next();
 });
 
-// Mirror kho.ts POST /phieu-gui/:id/tiep-nhan ("da_gui" -> "da_tiep_nhan").
+// GET /ping - khovan "Kiểm tra kết nối" (07/12/2026): khoá đúng → 200; khoá sai → 401 ở middleware trên.
+partnerKho.get("/ping", (c) => c.json({ ok: true, he: "suachua" }));
+
+// GET /thung-dang-gui?q=&ktv=&mien= (07/12/2026, khovan "Giao nhận tại kho" - chốt Q5 "Cho phép kho chọn từ danh
+// sách thùng đang có của ktv"): thùng 'da_gui' (đang gửi về Kho) để khovan hiện cho Kho tick chọn khi nhận hàng.
+// ktv = mã KTV (ktv_lien_he_bh.ma_ktv) hoặc email; q = mã thùng / mã vận đơn / mã xe; mien = MB|MN (kèm thùng chưa khai miền).
+partnerKho.get("/thung-dang-gui", async (c) => {
+  const q = (c.req.query("q") || "").trim();
+  const ktv = (c.req.query("ktv") || "").trim();
+  const mien = c.req.query("mien");
+  const where: string[] = ["g.trang_thai = 'da_gui'"];
+  const binds: unknown[] = [];
+  if (q) {
+    const like = `%${q.replace(/[!%_]/g, (m) => "!" + m)}%`;
+    where.push("(g.id LIKE ? ESCAPE '!' OR g.ma_van_don LIKE ? ESCAPE '!' OR g.ma_xe_hoac_tai_xe LIKE ? ESCAPE '!')");
+    binds.push(like, like, like);
+  }
+  if (ktv) {
+    where.push(`(g.nguoi_tao = ? OR g.nguoi_tao_ho = ? OR g.nguoi_tao IN (SELECT k.email_dang_nhap FROM ktv_lien_he_bh k WHERE k.ma_ktv = ?))`);
+    binds.push(ktv, ktv, ktv);
+  }
+  if (mien === "MB" || mien === "MN") { where.push("(g.mien = ? OR g.mien IS NULL)"); binds.push(mien); }
+  const { results } = await c.env.DB.prepare(
+    `SELECT g.id, g.nguoi_tao, g.nguoi_tao_ho, g.mien, g.updated_at AS ngay_gui, g.hinh_thuc_gui, g.don_vi_van_chuyen, g.ma_van_don,
+            g.ma_xe_hoac_tai_xe, g.kho_tc_lan,
+            (SELECT k.ma_ktv FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = g.nguoi_tao LIMIT 1) AS ma_ktv,
+            COALESCE((SELECT k.ten_hien_thi FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = g.nguoi_tao LIMIT 1), (SELECT u.ten FROM users u WHERE u.email = g.nguoi_tao)) AS ten_ktv,
+            (SELECT COUNT(*) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id) AS so_don,
+            (SELECT COALESCE(SUM(p.so_luong_khai), 0) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id) AS so_lk
+       FROM phieu_gui_bh g WHERE ${where.join(" AND ")} ORDER BY g.updated_at ASC LIMIT 100`,
+  ).bind(...binds).all<{ ngay_gui: string } & Record<string, unknown>>();
+  const thung = await Promise.all(results.map(async (r) => ({ ...r, qua_han: await quaHanBuoc(c.env.DB, "thung_dang_gui", r.ngay_gui) })));
+  return c.json({ thung });
+});
+
+// GET /phieu-gui/trang-thai?ids=BH-1,BH-2 (07/12/2026): trạng thái hiện tại của các thùng khovan đã nhận — khovan đối chiếu
+// định kỳ để biết Admin BH đã nhận / từ chối / thùng bị huỷ (không phụ thuộc lệnh đẩy). Tối đa 50 mã / lần.
+partnerKho.get("/phieu-gui/trang-thai", async (c) => {
+  const ids = (c.req.query("ids") || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50);
+  if (!ids.length) return c.json({ thung: [] });
+  const { results } = await c.env.DB.prepare(
+    `SELECT id, trang_thai, admin_tiep_nhan, admin_nguoi_nhan, admin_thoi_gian_nhan, tu_choi_tt, tu_choi_ly_do, tu_choi_luc,
+            nguoi_nhan_kho, thoi_gian_nhan_kho, updated_at FROM phieu_gui_bh WHERE id IN (${ids.map(() => "?").join(",")})`,
+  ).bind(...ids).all();
+  return c.json({ thung: results });
+});
+
+// POST /phieu-gui/:id/tiep-nhan ("da_gui" -> "da_tiep_nhan") - mirror kho.ts /tiep-nhan + /bao-su-co.
+// 07/12/2026: khovan gửi actor_email = email Kho thật → ghi nguoi_nhan_kho bằng EMAIL (trước ghi tên hiển thị → KPI / SLA
+// bước Kho không khớp người). Email phải là tài khoản Kho đang hoạt động ở app này, không tự tạo tài khoản. bao_su_co tuỳ chọn
+// (vẫn tiếp nhận + ghi sự cố, như Kho bấm "Báo sự cố" trên app). Lỗi WRONG_STATE kèm trạng thái hiện tại để khovan báo đúng.
+// Vẫn nhận actor_label cũ (khovan bản cũ) khi không có actor_email.
 partnerKho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
   const id = c.req.param("id");
-  const body = await c.req.json<{ actor_label?: string; ly_do_cham?: string }>().catch(() => ({}) as { actor_label?: string; ly_do_cham?: string });
-  const actor = body.actor_label?.trim() || "Kho (qua khovan)";
+  type Body = { actor_label?: string; actor_email?: string; ly_do_cham?: string; bao_su_co?: { ly_do?: string; ghi_chu?: string } };
+  const body = await c.req.json<Body>().catch(() => ({}) as Body);
+  let actor = body.actor_label?.trim() || "Kho (qua khovan)";
+  const email = body.actor_email?.trim().toLowerCase();
+  if (email) {
+    const u = await c.env.DB.prepare("SELECT email, la_kho, la_qtri, bi_khoa FROM users WHERE lower(email) = ?").bind(email)
+      .first<{ email: string; la_kho: number; la_qtri: number; bi_khoa: number }>();
+    if (!u || u.bi_khoa || !(u.la_kho || u.la_qtri)) return c.json({ error: "UNKNOWN_ACTOR", detail: `${email} chưa là tài khoản Kho đang hoạt động trên app Bảo hành` }, 400);
+    actor = u.email;
+  }
 
-  const g = await c.env.DB.prepare("SELECT trang_thai, updated_at FROM phieu_gui_bh WHERE id = ?").bind(id).first<{ trang_thai: string; updated_at: string }>();
+  const g = await c.env.DB.prepare("SELECT trang_thai, updated_at, nguoi_nhan_kho, thoi_gian_nhan_kho, admin_tiep_nhan FROM phieu_gui_bh WHERE id = ?").bind(id)
+    .first<{ trang_thai: string; updated_at: string; nguoi_nhan_kho: string | null; thoi_gian_nhan_kho: string | null; admin_tiep_nhan: number }>();
   if (!g) return c.json({ error: "NOT_FOUND" }, 404);
-  if (g.trang_thai !== "da_gui") return c.json({ error: "WRONG_STATE" }, 400);
+  if (g.trang_thai !== "da_gui") {
+    return c.json({ error: "WRONG_STATE", trang_thai: g.trang_thai, nguoi_nhan_kho: g.nguoi_nhan_kho, thoi_gian_nhan_kho: g.thoi_gian_nhan_kho, admin_tiep_nhan: g.admin_tiep_nhan }, 400);
+  }
   if ((await quaHanBuoc(c.env.DB, "thung_dang_gui", g.updated_at)) && !body.ly_do_cham?.trim()) return c.json({ error: "REQUIRE_LY_DO_CHAM" }, 400);
 
   const now = nowVN();
-  await c.env.DB.prepare("UPDATE phieu_gui_bh SET trang_thai = 'da_tiep_nhan', nguoi_nhan_kho = ?, thoi_gian_nhan_kho = ?, updated_at = ? WHERE id = ?")
-    .bind(actor, now, now, id)
+  const suCo = body.bao_su_co?.ly_do?.trim();
+  const r = await c.env.DB.prepare(
+    `UPDATE phieu_gui_bh SET trang_thai = 'da_tiep_nhan', nguoi_nhan_kho = ?, thoi_gian_nhan_kho = ?, updated_at = ?
+       ${suCo ? ", su_co_tiep_nhan = 1, su_co_ly_do = ?, su_co_ghi_chu = ?" : ""} WHERE id = ? AND trang_thai = 'da_gui'`,
+  )
+    .bind(...(suCo ? [actor, now, now, suCo, body.bao_su_co?.ghi_chu?.trim() || "", id] : [actor, now, now, id]))
     .run();
-  await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", actor, "Kho xác nhận đã nhận (qua Kho vận)" + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
+  if (!r.meta.changes) return c.json({ error: "WRONG_STATE" }, 400);
+  if (suCo) {
+    await c.env.DB.prepare("INSERT INTO phieu_gui_bh_ghi_chu (phieu_gui_id, tac_gia, thoi_gian, noi_dung) VALUES (?, ?, ?, ?)")
+      .bind(id, actor, now, `⚠ [Báo sự cố tiếp nhận] ${suCo}${body.bao_su_co?.ghi_chu?.trim() ? ": " + body.bao_su_co.ghi_chu.trim() : ""}`)
+      .run();
+  }
+  await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", actor,
+    (suCo ? "Kho báo sự cố tiếp nhận (qua Kho vận): " + suCo : "Kho xác nhận đã nhận (qua Kho vận)") + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
   return c.json({ ok: true });
 });
 
