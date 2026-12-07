@@ -14,6 +14,8 @@
   - Phân loại / xử lý nhanh / đổi linh kiện hàng loạt chỉ lấy đơn vị đã tick (bỏ qua đơn cha lẫn trong lựa chọn). Đổi trang đơn cha → bỏ chọn.
 - Kiểm thử (local, 1440 px): typecheck; DH-000004 / 000005 có ô tick; tick 2 → nút "✔ Xác nhận SL (2 đã chọn)" → bảng "… — 2 đơn đã chọn" đúng 2 dòng → xác nhận
   → 2 đơn tách thành đơn vị (tổng 72 → 74), ô tick tự bỏ.
+- Đã lên bản thật 07/12/2026 · v1.214 · commit d290af0 · Worker version 48002440. Kiểm bản thật: JS ghi 1.214, có nút "Xác nhận SL (n đã chọn)".
+  Lúc deploy cất tạm (git stash) thay đổi dở chưa commit của `partnerKho.ts` (không thuộc đợt này) rồi trả lại nguyên — bản thật KHÔNG chứa đoạn đó.
 - Việc còn dở: không.
 
 ## 07/12/2026 — Dữ liệu: ghi bù nhật ký huỷ cho 104 đơn vị nhập từ AppSheet (không đổi code, không deploy)
