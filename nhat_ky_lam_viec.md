@@ -12,6 +12,7 @@
   - `GET /phieu-gui/trang-thai?ids=` — trạng thái thùng (Admin BH đã nhận / từ chối) để khovan đối chiếu 5 phút / lần.
   - `POST /phieu-gui/:id/tiep-nhan` nhận thêm `actor_email` (phải là tài khoản Kho đang hoạt động, không tự tạo tài khoản → `UNKNOWN_ACTOR`) → `nguoi_nhan_kho` ghi **email** thay tên hiển thị (KPI / SLA bước Kho đúng người); `bao_su_co` {ly_do, ghi_chu} như nút "Báo sự cố"; `WRONG_STATE` trả kèm trạng thái hiện tại; UPDATE có điều kiện `trang_thai = 'da_gui'` chống bấm trùng.
 - Kiểm thử: typecheck 2 phía; local (khovan local ↔ app này local qua Service Binding): ping đúng khoá 200 / sai khoá 401, danh sách thùng, tiếp nhận báo `UNKNOWN_ACTOR` với email không phải Kho, `REQUIRE_LY_DO_CHAM` khi quá SLA → bổ sung lý do → tiếp nhận, `nguoi_nhan_kho` = email Kho, `trang-thai` trả đúng.
+- Đã lên bản thật 07/12/2026 (giờ VN) · v1.216 · commit 084495c · Worker version 85e2230a. Kiểm bản thật: JS ghi 1.216, /api/partner/kho-action/ping không khoá trả 401.
 - Việc còn dở: Kho cần tài khoản Kho (cùng email) ở app này để khovan báo được; chưa báo trạng thái huỷ / từ chối chủ động sang khovan (khovan tự đối chiếu).
 
 ## 07/12/2026 — v1.215: Đơn huỷ / từ chối được chọn lại hình thức xử lý xác (trả đối tác…)
