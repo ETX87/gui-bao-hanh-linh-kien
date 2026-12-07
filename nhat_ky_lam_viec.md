@@ -20,6 +20,8 @@
   đơn Đổi mới PATCH null → `REQUIRE_XU_LY_XAC` (vẫn bắt buộc); phân loại Huỷ + "Trả đối tác" → lưu `tra_doi_tac` + nhật ký "Xử lý xác (chọn khi huỷ)";
   phân loại Huỷ không chọn → NULL như cũ. Giao diện 1440 px — form Phân loại chọn "Huỷ đơn bảo hành" hiện ô nhắc cam mặc định "Không xử lý xác";
   chi tiết đơn huỷ có ô "Xử lý xác" + "Trả xác: Chờ gom thùng trả xác".
+- Đã lên bản thật 07/12/2026 · v1.215 · commit db8fe97 · Worker version 9e39b58f. Kiểm bản thật: JS ghi 1.215, có ô nhắc xác khi huỷ.
+  Deploy cất tạm `partnerKho.ts` đang dở (không thuộc đợt này) rồi trả lại nguyên.
 - Việc còn dở: không.
 
 ## 07/12/2026 — v1.214: Tick chọn đơn chờ Xác nhận SL để xác nhận hàng loạt đúng các đơn đã chọn
