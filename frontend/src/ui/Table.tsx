@@ -45,7 +45,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt }: 
     const metaCols = labelled.filter((c) => !badgeCols.includes(c) && !subCols.includes(c));
     const rong = (v: ReactNode) => v === null || v === undefined || v === "" || v === "—" || v === false;
     return (
-      <div className="mcards app">
+      <div className="mcards mc-the">
         {rows.map((row) => {
           const subs = subCols.map((c) => c.render(row)).filter((v) => !rong(v));
           const badges = badgeCols.map((c) => ({ c, v: c.render(row) })).filter((x) => !rong(x.v));

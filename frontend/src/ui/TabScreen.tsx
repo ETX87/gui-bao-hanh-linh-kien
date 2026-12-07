@@ -59,11 +59,28 @@ export function TabScreen({ user, tabs, title, actions, nhomNhan = "Theo giai đ
   // v1.206 giao dien Apple / khung 3 cot: tieu de len thanh tren, danh sach tab = 1 nhom trong COT 2 (menu phu: ten trai - so phai,
   // muc chon vach xanh); dien thoai cot 2 thanh hang vien thuoc cuon ngang. Giu nguyen: so viec, "B<so buoc>", ⏰ so don qua SLA buoc,
   // ⚠ canh bao phu, tooltip giai thich tab, ?tab= tren URL. Nut "actions" (vd File import Odoo) dat tren thanh tren.
-  useThanhTren({ tieuDe: title.replace(/^\p{Extended_Pictographic}️?\s*/u, ""), sau: actions || undefined }, [title, actions]);
+  // v1.213 (chu he thong 07/12/2026 "Thu gon thanh menu 2. 1 so tab day len tab topbaner"): tab HANG DOI VIEC (co dem so viec / gan buoc)
+  // o lai cot 2; tab TRA CUU / KET THUC (khong dem, khong buoc - vd Moi giai doan, Don xong, Don huy) len TAB CHU tren thanh tren.
+  // Man khong co tab hang doi nao (vd Quan tri - danh muc) giu nguyen ca bo o cot 2.
+  const laHangDoi = (t: TabDef) => !!(t.countKeys?.length || t.buoc?.length || t.warnKeys?.length);
+  const coHangDoi = vis.some(laHangDoi);
+  const tabCot2 = coHangDoi ? vis.filter(laHangDoi) : vis;
+  const tabTren = coHangDoi ? vis.filter((t) => !laHangDoi(t)) : [];
+  const khoaTren = tabTren.map((t) => t.key + ":" + t.label).join("|");
+  useThanhTren(
+    {
+      tieuDe: title.replace(/^\p{Extended_Pictographic}️?\s*/u, ""),
+      sau: actions || undefined,
+      tabs: tabTren.length ? tabTren.map((t) => ({ k: t.key, l: t.label })) : undefined,
+      tab: active?.key,
+      onTab: go,
+    },
+    [title, actions, khoaTren, active?.key, path, query.get("ktv")],
+  );
   const c2 = active ? (
     <div className="c2-tabs">
       <div className="grp tab-hint">{nhomNhan}</div>
-      {vis.map((t) => {
+      {tabCot2.map((t) => {
         const n = countOf(t);
         const on = t.key === active.key;
         const soBuoc = t.buoc?.length ? [...new Set(t.buoc.map((g) => buocOf(g)?.so).filter(Boolean))].join("/") : "";

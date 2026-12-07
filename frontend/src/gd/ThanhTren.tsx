@@ -94,6 +94,8 @@ export function useMayTinh() {
   useEffect(() => { if (!mq) return; const h = () => setOk(mq.matches); mq.addEventListener("change", h); return () => mq.removeEventListener("change", h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return ok;
 }
+/** v1.213: o #tb-tren doi cho (thanh tren <-> dai thu 2 khi trang co tab chu) -> bao bang chinh ve lai de portal vao o moi */
+export const baoTbDoi = () => tbNghe.forEach((g) => g());
 export function useChiemTb(id: string, bat: boolean): HTMLElement | null {
   const [, ve] = useState(0);
   useEffect(() => {

@@ -587,7 +587,7 @@ export function ExcelToolbar({
       )}
       {(isMobile || colButtons) && nutCot.length > 0 && (
         // Dien thoai / che do nhom: khong co tieu de cot -> hang chip loc / sap xep theo cot (demo .mfil).
-        <div className={`mfil app${colButtons ? " luon" : ""}`}>
+        <div className={`mfil mf-loc${colButtons ? " luon" : ""}`}>
           {nutCot.map((c) => {
             const loc = !!c.filter && isActive(flt, c.filter);
             const sap = !!c.sortKey && flt.sort === c.sortKey;

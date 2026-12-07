@@ -8252,3 +8252,11 @@ tên khách lấy từ CRM là trường `khach_hang` (đã sửa).
 Ghi nhận ngoài phạm vi: `tuDongDongCaNv` (v1.205) gọi `banGiaoKetThuc` với người tạo "Hệ thống" — nếu không có user "Hệ thống" thì INSERT phiếu trả vướng FK như lỗi trên (chưa kiểm trên D1 thật).
 Mở: SLA bước 6 / giải trình / KPI khi đơn ở đối tác vẫn tính cho NV được giao; chưa chạy migration 0047 trên D1 thật, chưa deploy.
 
+## Hàng lọc cột vỡ khung + cột 2 gọn, tab tra cứu lên thanh trên (07/12/2026) — v1.213
+
+- Nguyên văn: "1. bug hiện thị. 2. Thu gọn thành menu 2. 1 số tab đẩy lên tab topbaner" (kèm ảnh Đơn bảo hành › Chờ phân loại, chế độ "Theo linh kiện": hàng lọc cột thành khoảng trống lớn, chữ trôi giữa màn)
+- Nguyên nhân lỗi: class `app` của `ColumnFilter` (`mfil app`) / `Table` (`mcards app`) trùng `.gd .app` của demo.css (lưới khung cao 100dvh). Đổi `mf-loc` / `mc-the`
+  (CSS ở `gd/bo-sung.css`). Luật: KHÔNG đặt tên class trùng thành phần khung kit (`app, nav, side, main, top, scroll, dock, rsheet, tabs`…).
+- Đã chốt: `TabScreen` chia tab theo `laHangDoi` = có `countKeys` / `buoc` / `warnKeys` → cột 2; còn lại → `useThanhTren({tabs})`. Không có tab hàng đợi nào → giữ cả bộ ở cột 2.
+  AppShell: `tren.tabs` có → ô `#tb-tren` render thành dải `.tb-tren.hang2` dưới thanh trên; `baoTbDoi()` (gd/ThanhTren) báo bảng chính portal lại vào ô mới.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.213.

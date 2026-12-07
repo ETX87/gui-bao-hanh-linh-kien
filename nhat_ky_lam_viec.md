@@ -3,6 +3,20 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 07/12/2026 — v1.213: Sửa hàng lọc cột vỡ khung + thu gọn cột 2 (tab tra cứu lên thanh trên)
+
+- Yêu cầu (nguyên văn): "1. bug hiện thị. 2. Thu gọn thành menu 2. 1 số tab đẩy lên tab topbaner" (kèm ảnh Đơn bảo hành › Chờ phân loại, chế độ "Theo linh kiện": hàng lọc cột thành khoảng trống lớn, chữ trôi giữa màn)
+- Đã làm:
+  - **Lỗi hiển thị**: hàng nút lọc cột (`ColumnFilter`) và thẻ điện thoại (`Table`) dùng class `app` — trùng class khung của bộ kit (`.gd .app` = lưới cao 100% màn hình)
+    → hàng lọc phình cao cả màn. Đổi tên `mf-loc` / `mc-the`; máy tính hiện hàng nút dạng viên thuốc (đang lọc màu cam).
+  - **Cột 2 gọn**: màn có tab (Đơn bảo hành, Thùng hàng, Phiếu trả, Trả xác) — tab **hàng đợi việc** (có đếm số việc / gắn bước / cảnh báo) ở lại cột 2;
+    tab **tra cứu / kết thúc** (vd Mọi giai đoạn, Đơn xong trong ngày, Đơn xong, Đơn huỷ; KT đã xử lý, Đã kết thúc, Tất cả; Kho nhận gần đây; Kiểm soát xác, Tất cả xác, Đã duyệt, Đã xử lý khác)
+    lên **tab chữ trên thanh trên**. Khi có tab chữ, công cụ bảng chính (số dòng, Excel, Cột…) xuống dải mỏng thứ 2 ngay dưới thanh trên (đúng luật skill).
+    Quản trị (toàn danh mục, không có hàng đợi) giữ nguyên ở cột 2. Điện thoại: tab chữ thành hàng cuộn trong thanh trên, hàng viên thuốc chỉ còn hàng đợi.
+- Kiểm thử (local): typecheck; 1440 px — Đơn BH cột 2 còn 5 tab, thanh trên 4 tab, bấm "Đơn xong" mở đúng `?tab=da_xong`; dải thứ 2 hiện "72 đơn · Tải Excel";
+  hàng lọc cột cao 34 px (trước: cả màn); 375 px — hàng tab chữ + hàng viên thuốc đúng; quét Thùng / Phiếu trả / Trả xác / Quản trị đúng phân chia.
+- Việc còn dở: không.
+
 ## 07/12/2026 — v1.212: Sửa chữa tại kho chuyển sang app đối tác (khoá đơn + API mở ca + cổng nhận kết quả)
 
 - Yêu cầu (nguyên văn): "cơ chế chuyển nhân viên sửa chữa giờ chuyển API bắn sang cho app sửa chữa tại kho của sếp tôi. => khi 1 linh kiện chọn nv và chuyển sang sửa chữa => sẽ khóa trạng thái trên app và chỉ bắn API sang cho đối tác mở đơn mới + đồng thời nhận kết quả trạng thái thực tế về từ đối tác. cho đến khi đơn được xác định là sửa xong. sẽ đi tiếp luồng. => giờ tôi cần tạo 1 file hướng dẫn API sẽ bắn sang cho đối tác mở ca, bao gồm tất cả các thông tin hiện có. đối tác dùng dữ liệu gì thì họ tự lấy. => mở sẵn 1 cổng để đối tác trả kết quả sửa chữa về. gồm các trường hợp tin chúng ta cần. như trạng thái sửa chữa. người thực tế sửa. ngày sửa xong. ghi chú (nếu có). => mã khóa thực hiện đúng nguyên tắc đẩy lên etx87"
