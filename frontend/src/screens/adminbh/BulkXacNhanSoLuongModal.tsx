@@ -20,7 +20,8 @@ interface RowState {
   lyDo: string;
 }
 
-export function BulkXacNhanSoLuongModal({ query, onClose, onDone }: { query: string; onClose: () => void; onDone: () => void }) {
+// 07/12/2026: `chon` = cac don cha Admin da tick tren bang -> chi hien / xac nhan dung cac don do (khong tai lai theo bo loc).
+export function BulkXacNhanSoLuongModal({ query, chon, onClose, onDone }: { query: string; chon?: DonCha[] | null; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
   const isMobile = useIsMobile();
   const { nameOf } = useLkName();
@@ -29,6 +30,11 @@ export function BulkXacNhanSoLuongModal({ query, onClose, onDone }: { query: str
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (chon && chon.length) {
+      setList(chon);
+      setRows(Object.fromEntries(chon.map((p) => [p.id, { include: true, sl: String(p.so_luong_khai), lyDo: "" }])));
+      return;
+    }
     api
       .get<{ don_cha: DonCha[] }>(`/admin/don-cha?limit=200&offset=0${query ? "&" + query : ""}`)
       .then((r) => {
@@ -114,7 +120,7 @@ export function BulkXacNhanSoLuongModal({ query, onClose, onDone }: { query: str
 
   return (
     <Modal
-      title="Xác nhận số lượng thực nhận hàng loạt"
+      title={chon && chon.length ? `Xác nhận số lượng thực nhận — ${chon.length} đơn đã chọn` : "Xác nhận số lượng thực nhận hàng loạt"}
       onClose={onClose}
       maxWidthClass="max-w-4xl"
       footerActions={

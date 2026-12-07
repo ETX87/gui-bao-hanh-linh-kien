@@ -3,6 +3,19 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 07/12/2026 — v1.214: Tick chọn đơn chờ Xác nhận SL để xác nhận hàng loạt đúng các đơn đã chọn
+
+- Yêu cầu (nguyên văn): "sao các đơn này không có thao tác hàng loạt" (ảnh Đơn bảo hành cần xử lý, đơn DH-009149…154 "Chờ xác nhận SL (khai 1)" không có ô tick)
+  → sau khi giải thích nút "Xác nhận SL hàng loạt" ở thanh việc đáy, người dùng chọn "Thêm ô tick".
+- Đã làm (`AdminUnifiedTable`, `PhanLoai`, `BulkXacNhanSoLuongModal`):
+  - Đơn cha chờ xác nhận SL có ô tick (bảng máy tính, thẻ điện thoại, chế độ Theo KTV / Theo linh kiện); ô tick tiêu đề "Chọn tất cả" gồm cả đơn cha + đơn vị.
+  - Tick đơn cha → thanh việc đáy: nút chính "✔ Xác nhận SL (n đã chọn)" → bảng xác nhận chỉ gồm các đơn đã chọn (SL điền sẵn = SL khai, lệch ghi lý do).
+    Tick cả đơn vị → nút chính vẫn "Phân loại hàng loạt", "Xác nhận SL (n đã chọn)" ở nút phụ. Không tick gì → như cũ ("Xác nhận SL hàng loạt (N)" cho mọi đơn đang lọc).
+  - Phân loại / xử lý nhanh / đổi linh kiện hàng loạt chỉ lấy đơn vị đã tick (bỏ qua đơn cha lẫn trong lựa chọn). Đổi trang đơn cha → bỏ chọn.
+- Kiểm thử (local, 1440 px): typecheck; DH-000004 / 000005 có ô tick; tick 2 → nút "✔ Xác nhận SL (2 đã chọn)" → bảng "… — 2 đơn đã chọn" đúng 2 dòng → xác nhận
+  → 2 đơn tách thành đơn vị (tổng 72 → 74), ô tick tự bỏ.
+- Việc còn dở: không.
+
 ## 07/12/2026 — Dữ liệu: ghi bù nhật ký huỷ cho 104 đơn vị nhập từ AppSheet (không đổi code, không deploy)
 
 - Yêu cầu (nguyên văn): "sao đơn này hủy nhưng lại không có ghi chú hủy và log hủy" (ảnh DH-001183-1, hướng xử lý Huỷ đơn bảo hành,

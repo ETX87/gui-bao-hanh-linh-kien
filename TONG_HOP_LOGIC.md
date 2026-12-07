@@ -30,7 +30,8 @@
 ```
 KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng case + linh kiện) → xác nhận gửi xe / giao trực tiếp
   → Kho tiếp nhận thùng (có thể đổi miền; thực tế chưa nhận được hàng → Kho từ chối, thùng về nháp KTV + cảnh báo đỏ)  → Admin BH xác nhận nhận từ Kho (hoặc từ chối thùng → Kho / KTV phản hồi, quá 7 ngày tự huỷ)
-  → từng đơn vị: xác nhận SL → Admin phân loại Trong / Ngoài BH → hướng xử lý:
+  → xác nhận SL (đơn cha; lẻ từng đơn, hoặc hàng loạt: tick các đơn cha → "✔ Xác nhận SL (n đã chọn)", không tick → "Xác nhận SL hàng loạt" cho mọi đơn đang lọc;
+     SL điền sẵn = SL KTV khai, lệch phải ghi lý do) → từng đơn vị: Admin phân loại Trong / Ngoài BH → hướng xử lý:
        Sửa chữa (giao NV — bắt buộc đủ Hãng, Đối tác, còn / hết BH) | Đổi mới | Từ chối / huỷ BH | Chuyển kho
        NV: Không lỗi | Sửa được | Đề xuất đổi mới (Admin duyệt) | Trả xác  → Admin xác nhận hoàn tất (có thể lùi về NV)
   → Admin lên phiếu trả theo KTV (sửa được tới khi Kế toán duyệt) → Kế toán duyệt → Kho đóng gói / in / gửi

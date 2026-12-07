@@ -370,6 +370,9 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
         return (
           <div key={p.id} onClick={() => onOpenXacNhanSl(p)} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-card p-3.5 space-y-1.5 active:bg-[var(--accent-soft)]">
             <div className="flex flex-wrap items-center gap-1.5">
+              <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+                <input type="checkbox" className="w-5 h-5" checked={selected.has(p.id)} onChange={(e) => onToggleSelect(p.id, e.target.checked)} />
+              </span>
               <span className="font-mono text-xs font-semibold text-[var(--link)]">{p.id}</span>
               {f.trangthai}
               <span className="ml-auto">{f.sla}</span>
@@ -423,7 +426,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
   );
 
   const totalRows = parents.length + units.length;
-  const visibleSelectable = units.filter((u) => u.trang_thai !== "cho_bo_sung_tt").map((u) => u.id);
+  const visibleSelectable = [...parents.map((p) => p.id), ...units.filter((u) => u.trang_thai !== "cho_bo_sung_tt").map((u) => u.id)];
   const allVisibleSelected = visibleSelectable.length > 0 && visibleSelectable.every((id) => selected.has(id));
 
   return (
@@ -441,7 +444,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
               }}
               onChange={(e) => onToggleAll(visibleSelectable, e.target.checked)}
             />
-            Chọn tất cả {visibleSelectable.length} đơn vị đang hiển thị
+            Chọn tất cả {visibleSelectable.length} đơn đang hiển thị
           </label>
         )}
       </div>
@@ -467,7 +470,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
                 <th className="">
                   <input
                     type="checkbox"
-                    title="Chọn tất cả đơn vị đang hiển thị"
+                    title="Chọn tất cả đơn đang hiển thị (đơn chờ xác nhận SL + đơn vị)"
                     checked={allVisibleSelected}
                     ref={(el) => {
                       if (el) el.indeterminate = !allVisibleSelected && visibleSelectable.some((id) => selected.has(id));
@@ -513,7 +516,10 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
                 const f = parentFields(p);
                 return (
                   <tr key={p.id} onClick={() => onOpenXacNhanSl(p)} className="border-b border-[var(--line)] last:border-0 cursor-pointer hover:bg-[var(--accent-soft)] transition-colors">
-                    <td />
+                    {/* 07/12/2026: tick don cha cho xac nhan SL -> "Xac nhan SL (n da chon)" o thanh viec day */}
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <input type="checkbox" title="Chọn để xác nhận SL hàng loạt" checked={selected.has(p.id)} onChange={(e) => onToggleSelect(p.id, e.target.checked)} />
+                    </td>
                     <td className="font-semibold font-mono text-xs text-[var(--link)]">{p.id}</td>
                     <td className="" onClick={(e) => e.stopPropagation()}>
                       <Btn variant="tint" onClick={() => onOpenXacNhanSl(p)}>

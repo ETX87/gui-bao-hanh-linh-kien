@@ -8272,3 +8272,12 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   `nguoi_thuc_hien='Hệ thống'`, `tu_trang_thai=NULL`, `den_trang_thai='ket_thuc_tu_choi'`, `thoi_gian=u.updated_at`. 104 dòng (91 + 13). Sau khi chạy: 0 đơn vị huỷ thiếu log.
 - Lưu ý: dòng ghi bù có `tu_trang_thai` NULL nên không bị UI chi tiết coi là mốc "Phân loại" (`plLog` cần từ `cho_phan_loai` / `admin_can_xem_lai`).
 
+## Tick chọn đơn chờ Xác nhận SL (07/12/2026) — v1.214
+
+- Nguyên văn: "sao các đơn này không có thao tác hàng loạt" → chọn "Thêm ô tick".
+- Đã chốt: đơn cha chờ xác nhận SL dùng CHUNG tập `selected` với đơn vị (mã đơn cha `DH-xxxxxx` không trùng mã đơn vị `DH-xxxxxx-n`); `PhanLoai` tách
+  `selectedCha` / `selectedUnits`. Có đơn cha tick → `BulkXacNhanSoLuongModal` nhận prop `chon` (danh sách DonCha đã chọn, không tải lại theo bộ lọc);
+  không tick → như cũ (tải `/admin/don-cha` theo bộ lọc). Bulk phân loại đổi `unitIds` từ `Array.from(selected)` sang `selectedUnits` (tránh gửi mã đơn cha).
+  Không đổi backend (`POST /admin/don-cha/xac-nhan-so-luong-hang-loat` vốn nhận danh sách `items`).
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.214.
+

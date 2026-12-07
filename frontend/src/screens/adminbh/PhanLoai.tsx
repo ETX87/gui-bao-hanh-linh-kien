@@ -78,8 +78,18 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
   const [bulkFastOpen, setBulkFastOpen] = useState(false);
   const [bulkLkOpen, setBulkLkOpen] = useState(false);
   // Chon hang loat chi trong trang dang xem (doi trang -> bo chon, tranh ap nham don khong nhin thay).
-  useEffect(() => setSelected(new Set()), [donViPage, qs, mode]);
+  useEffect(() => setSelected(new Set()), [donViPage, donChaPage, qs, mode]);
   const selectedUnits = donVi.filter((u) => selected.has(u.id));
+  // 07/12/2026: "sao các đơn này không có thao tác hàng loạt" -> don cha cho xac nhan SL cung tick duoc (chung tap `selected`, ma don cha
+  // DH-xxxxxx khong trung ma don vi DH-xxxxxx-n); tick -> nut "Xac nhan SL (n da chon)" chi xac nhan dung cac don da chon.
+  const selectedCha = donCha.filter((p) => selected.has(p.id));
+  const nU = selectedUnits.length;
+  const nC = selectedCha.length;
+  const [bulkSlChon, setBulkSlChon] = useState<DonCha[] | null>(null);
+  const moXacNhanSl = (chon: DonCha[] | null) => {
+    setBulkSlChon(chon);
+    setBulkSlOpen(true);
+  };
 
   const [xacNhanSlFor, setXacNhanSlFor] = useState<DonCha | null>(null);
   const [donDichVuOpen, setDonDichVuOpen] = useState(false);
@@ -136,6 +146,7 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
             </Btn>
           ),
           onClick: () => setXacNhanSlFor(p),
+          selectable: true,
         })),
         ...donVi.map((u) => ({
           id: u.id,
@@ -184,33 +195,38 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
             {/* v1.206 (skill khung-giao-dien-3t): moi thao tac hang loat cua man -> thanh viec day co dinh. Co tick = thao tac tren
                 don vi da chon (Phan loai / Xu ly nhanh / Doi linh kien); khong tick = Xac nhan SL hang loat cho moi don cha dang cho + Tao don thu cong. */}
             <ThanhViec
-              buoc={selected.size > 0 ? `Chờ phân loại · ${selected.size} đã chọn` : "Chờ phân loại"}
+              buoc={nU > 0 ? `Chờ phân loại · ${nU} đã chọn` : nC > 0 ? `Xác nhận SL · ${nC} đã chọn` : "Chờ phân loại"}
               vaiTro="Admin BH"
-              buocXanh={selected.size > 0}
+              buocXanh={nU + nC > 0}
               moTa={
-                selected.size > 0
+                nU > 0
                   ? "Phân loại / xử lý nhanh / đổi linh kiện cho các đơn vị đã chọn"
-                  : donChaTotal > 0
-                    ? `${donChaTotal} đơn cha chờ xác nhận số lượng thực nhận · tick đơn vị để phân loại hàng loạt`
-                    : "Tick chọn đơn vị để phân loại hàng loạt · bấm 1 dòng để xem chi tiết"
+                  : nC > 0
+                    ? `Xác nhận số lượng thực nhận cho ${nC} đơn cha đã chọn`
+                    : donChaTotal > 0
+                      ? `${donChaTotal} đơn cha chờ xác nhận số lượng thực nhận · tick đơn để xử lý hàng loạt`
+                      : "Tick chọn đơn vị để phân loại hàng loạt · bấm 1 dòng để xem chi tiết"
               }
               chinh={
-                selected.size > 0
-                  ? { label: `Phân loại hàng loạt (${selected.size})`, ngan: `Phân loại (${selected.size})`, onClick: () => setBulkOpen(true) }
-                  : donChaTotal > 0
-                    ? { label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, ngan: `✔ Xác nhận SL (${donChaTotal})`, onClick: () => setBulkSlOpen(true), title: "SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần" }
-                    : { label: "+ Tạo đơn thủ công", ngan: "+ Tạo đơn", onClick: () => setDonDichVuOpen(true) }
+                nU > 0
+                  ? { label: `Phân loại hàng loạt (${nU})`, ngan: `Phân loại (${nU})`, onClick: () => setBulkOpen(true) }
+                  : nC > 0
+                    ? { label: `✔ Xác nhận SL (${nC} đã chọn)`, ngan: `✔ Xác nhận SL (${nC})`, onClick: () => moXacNhanSl(selectedCha), title: "SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần" }
+                    : donChaTotal > 0
+                      ? { label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, ngan: `✔ Xác nhận SL (${donChaTotal})`, onClick: () => moXacNhanSl(null), title: "SL thực nhận điền sẵn = SL KTV khai, chỉ sửa đơn sai rồi xác nhận 1 lần" }
+                      : { label: "+ Tạo đơn thủ công", ngan: "+ Tạo đơn", onClick: () => setDonDichVuOpen(true) }
               }
               phu={[
-                ...(selected.size > 0
+                ...(nU > 0
                   ? [
                       { label: "⚡ Xử lý nhanh hàng loạt", onClick: () => setBulkFastOpen(true), title: "Đổi mới / Trừ công nợ / Sửa chữa... cho cả nhóm, chọn 1 lần" },
                       { label: "🔩 Đổi linh kiện", onClick: () => setBulkLkOpen(true), title: "Đổi linh kiện thực tế gửi về (B) / đổi mới (C) cho các đơn đã chọn" },
                     ]
                   : []),
-                ...(selected.size > 0 && donChaTotal > 0 ? [{ label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, onClick: () => setBulkSlOpen(true) }] : []),
-                ...(selected.size > 0 || donChaTotal > 0 ? [{ label: "+ Tạo đơn thủ công", onClick: () => setDonDichVuOpen(true) }] : []),
-                ...(selected.size > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []),
+                ...(nU > 0 && nC > 0 ? [{ label: `✔ Xác nhận SL (${nC} đã chọn)`, onClick: () => moXacNhanSl(selectedCha) }] : []),
+                ...(nU + nC > 0 && donChaTotal > 0 && nC === 0 ? [{ label: `✔ Xác nhận SL hàng loạt (${donChaTotal})`, onClick: () => moXacNhanSl(null) }] : []),
+                ...(nU + nC > 0 || donChaTotal > 0 ? [{ label: "+ Tạo đơn thủ công", onClick: () => setDonDichVuOpen(true) }] : []),
+                ...(nU + nC > 0 ? [{ label: "Bỏ chọn", onClick: () => setSelected(new Set()) }] : []),
               ]}
             />
           </div>
@@ -285,9 +301,11 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
       {bulkSlOpen && (
         <BulkXacNhanSoLuongModal
           query={qs}
+          chon={bulkSlChon}
           onClose={() => setBulkSlOpen(false)}
           onDone={() => {
             setBulkSlOpen(false);
+            setSelected((prev) => new Set([...prev].filter((id) => !donCha.some((p) => p.id === id))));
             afterChange();
           }}
         />
@@ -317,7 +335,7 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
       )}
       {bulkOpen && (
         <BulkPhanLoaiModal
-          unitIds={Array.from(selected)}
+          unitIds={selectedUnits.map((u) => u.id)}
           units={selectedUnits}
           onClose={() => setBulkOpen(false)}
           onDone={() => {
