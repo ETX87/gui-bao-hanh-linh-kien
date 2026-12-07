@@ -8262,3 +8262,13 @@ Mở: SLA bước 6 / giải trình / KPI khi đơn ở đối tác vẫn tính 
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.213.
 07/12/2026: người dùng gửi 2 khoá trong chat + yêu cầu "Thêm lên etx87 và tài liệu hướng dẫn gửi đối tác" → đã nạp secret lên Worker; KHÔNG đưa khoá lên repo (luật 5),
 bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao hanh/Gui-doi-tac-KEM-KHOA/` (gitignore `*KEM-KHOA*`).
+
+## Ghi bù nhật ký huỷ cho đơn vị nhập từ AppSheet (07/12/2026) — chỉ thao tác dữ liệu, không đổi code
+
+- Nguyên văn: "sao đơn này hủy nhưng lại không có ghi chú hủy và log hủy" (DH-001183-1) → người dùng chọn "Ghi bù log".
+- Nguyên nhân: script nhập AppSheet (19/10, 01/11) chỉ ghi log "Nhập từ AppSheet" cho thùng / đơn cha / phiếu trả, không ghi cho đơn vị; đơn vị huỷ được gán thẳng
+  `ket_thuc_tu_choi` với lý do quy đổi ("Từ chối bảo hành (hủy bỏ xác linh kiện)", "Hủy đơn do không có hàng thực tế"). `ghi_chu_huy` có từ v1.099 nên đơn cũ trống.
+- Đã làm trên D1 thật: `INSERT INTO logs_bh … SELECT` cho đơn vị `ket_thuc_tu_choi` chưa có log `phieu_sc_ct` nào và đơn cha có log `Nhập từ AppSheet%`;
+  `nguoi_thuc_hien='Hệ thống'`, `tu_trang_thai=NULL`, `den_trang_thai='ket_thuc_tu_choi'`, `thoi_gian=u.updated_at`. 104 dòng (91 + 13). Sau khi chạy: 0 đơn vị huỷ thiếu log.
+- Lưu ý: dòng ghi bù có `tu_trang_thai` NULL nên không bị UI chi tiết coi là mốc "Phân loại" (`plLog` cần từ `cho_phan_loai` / `admin_can_xem_lai`).
+

@@ -3,6 +3,19 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 07/12/2026 — Dữ liệu: ghi bù nhật ký huỷ cho 104 đơn vị nhập từ AppSheet (không đổi code, không deploy)
+
+- Yêu cầu (nguyên văn): "sao đơn này hủy nhưng lại không có ghi chú hủy và log hủy" (ảnh DH-001183-1, hướng xử lý Huỷ đơn bảo hành,
+  lý do "Từ chối bảo hành (hủy bỏ xác linh kiện)") → sau khi giải thích, người dùng chọn "Ghi bù log".
+- Nguyên nhân: đơn nhập từ AppSheet (đợt 19/10 và 01/11/2026). Lúc nhập, đơn vị huỷ được gán thẳng `ket_thuc_tu_choi` + lý do quy đổi, chỉ thùng /
+  đơn cha / phiếu trả có dòng "Nhập từ AppSheet", đơn vị không có dòng nhật ký. Ô "Ghi chú huỷ" có từ v1.099 (09/11) và là ô tuỳ chọn → đơn cũ để trống.
+  Mã app không lỗi: đường huỷ duy nhất (`applyPhanLoaiToUnit`) luôn ghi nhật ký.
+- Đã làm (D1 thật, chỉ INSERT `logs_bh`, có chặn trùng): mọi đơn vị `ket_thuc_tu_choi` chưa có dòng nhật ký nào mà đơn cha có log "Nhập từ AppSheet" → thêm 1 dòng
+  người thực hiện "Hệ thống", thời gian = `updated_at` của đơn vị, nội dung "Huỷ trên AppSheet (đơn nhập từ hệ cũ…) | Lý do huỷ: … | Ghi bù nhật ký 07/12/2026".
+  104 dòng: 91 lý do "Từ chối bảo hành (hủy bỏ xác linh kiện)" + 13 lý do "Hủy đơn do không có hàng thực tế".
+- Kiểm thử: DH-001183-1 đã có dòng nhật ký; đếm lại đơn vị huỷ không có nhật ký = 0.
+- Việc còn dở: không.
+
 ## 07/12/2026 — v1.213: Sửa hàng lọc cột vỡ khung + thu gọn cột 2 (tab tra cứu lên thanh trên)
 
 - Yêu cầu (nguyên văn): "1. bug hiện thị. 2. Thu gọn thành menu 2. 1 số tab đẩy lên tab topbaner" (kèm ảnh Đơn bảo hành › Chờ phân loại, chế độ "Theo linh kiện": hàng lọc cột thành khoảng trống lớn, chữ trôi giữa màn)
