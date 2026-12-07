@@ -8281,3 +8281,18 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   Không đổi backend (`POST /admin/don-cha/xac-nhan-so-luong-hang-loat` vốn nhận danh sách `items`).
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.214.
 
+## Đơn huỷ / từ chối chọn lại hình thức xử lý xác (07/12/2026) — v1.215
+
+- Nguyên văn: "1. Các đơn bị hủy hoặc từ chối chon phép Admin BH chọn lại hình thức trả xác. 2. Khi hủy hoặc từ chối 1 đơn BH, cho phép admin BH chọn lại hình
+  thức trả xác (mặc định vẫn như hiện tại - chỉ hiện nhắc nhở cảnh báo có chọn lại hay không thôi)" — bối cảnh: Import BBBG báo DH-010353-1 / 010354-1 "Không phải
+  xác trả đối tác" vì hướng Từ chối, trong khi đối tác vẫn nhận xác thực.
+- Đã chốt:
+  - Hướng `tu_choi`: `xu_ly_xac` tuỳ chọn, mặc định NULL (= "Không xử lý xác", như trước). Không bắt buộc ở bất kỳ form nào; ô nhắc chỉ là cảnh báo.
+  - Đơn huỷ chọn "Trả đối tác" → vào `XAC_CHO_GOM` (bỏ `ket_thuc_tu_choi` khỏi danh sách loại trừ, `HUONG_GOM_XAC_SQL` = Đổi mới + Trừ nợ + Từ chối), loại xác `huy`,
+    gom thùng / BBBG / kết quả xác như xác Đổi mới. "Tiêu huỷ" / "Lưu kho" chỉ ghi phương án, không vào danh sách chờ gom (giống đơn Đổi mới).
+  - Đổi / bỏ chọn ở chi tiết đơn (`PATCH /admin/don-vi/:id/xu-ly-xac`, null = bỏ, chỉ cho đơn huỷ); xác đã trong thùng → phải bỏ khỏi thùng trước (`XAC_TRONG_THUNG`),
+    lùi đơn huỷ vẫn bị chặn khi xác trong thùng (sẵn có).
+  - `XAC_CU_CHUA_DANH_DAU` (đơn trước 01/11 tự "xử lý ngoài") giữ chỉ cho Đổi mới / Trừ nợ — đơn huỷ cũ Admin chủ động chọn trả thì tôn trọng.
+- Mở: chưa có thao tác hàng loạt chọn xử lý xác cho NHIỀU đơn đã huỷ cùng lúc (hiện chọn từng đơn ở chi tiết, hoặc chọn khi huỷ hàng loạt).
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.215.
+

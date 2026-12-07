@@ -36,6 +36,10 @@ export const HUONG_TAO_PHIEU_TRA: readonly HuongXuLy[] = ["doi_moi", "tra_lai_kt
 export const HUONG_CO_XAC: readonly HuongXuLy[] = ["doi_moi", "xac_nhan_tru_no"];
 export const coXac = (h: string | null | undefined): boolean => !!h && (HUONG_CO_XAC as readonly string[]).includes(h);
 export const HUONG_CO_XAC_SQL = HUONG_CO_XAC.map((h) => `'${h}'`).join(",");
+// 07/12/2026: "Các đơn bị hủy hoặc từ chối cho phép Admin BH chọn lại hình thức trả xác" - huong Tu choi / huy: xac KHONG bat buoc
+// (mac dinh khong xu ly xac nhu cu), Admin BH chon duoc luc huy hoac sau khi huy. Da chon "Tra doi tac" -> vao "Xac cho gom" nhu Doi moi.
+export const coXacTuyChon = (h: string | null | undefined): boolean => h === "tu_choi";
+export const HUONG_GOM_XAC_SQL = [...HUONG_CO_XAC, "tu_choi"].map((h) => `'${h}'`).join(",");
 
 // Ma dinh danh "khach le" dung lam khoa nhom trong danh sach tao phieu tra (KHONG phai email that).
 export const KHACH_LE_KEY = "__khach_le__";

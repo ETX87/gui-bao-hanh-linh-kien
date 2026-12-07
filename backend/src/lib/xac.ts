@@ -1,8 +1,10 @@
-import { HUONG_CO_XAC_SQL } from "./constants";
+import { HUONG_CO_XAC_SQL, HUONG_GOM_XAC_SQL } from "./constants";
 
 // Xac du dieu kien gom (chua vao thung, chua xu ly ngoai). Alias u = don vi. v1.166: ca don Xac nhan tru cong no (HUONG_CO_XAC).
-export const XAC_CHO_GOM = `u.huong_xu_ly IN (${HUONG_CO_XAC_SQL}) AND u.xu_ly_xac = 'tra_doi_tac' AND u.thung_xac_id IS NULL AND u.xac_tt IS NULL
-  AND u.trang_thai NOT IN ('ket_thuc_tu_choi','ket_thuc_chuyen_kho','cho_phan_loai','admin_can_xem_lai','cho_bo_sung_tt')`;
+// 07/12/2026 (v1.215): + don Huy / tu choi (ket_thuc_tu_choi) Admin BH da chon xu ly xac "Tra doi tac" (coXacTuyChon). Don huy chua chon
+// (xu_ly_xac NULL - mac dinh) van ngoai danh sach nhu cu.
+export const XAC_CHO_GOM = `u.huong_xu_ly IN (${HUONG_GOM_XAC_SQL}) AND u.xu_ly_xac = 'tra_doi_tac' AND u.thung_xac_id IS NULL AND u.xac_tt IS NULL
+  AND u.trang_thai NOT IN ('ket_thuc_chuyen_kho','cho_phan_loai','admin_can_xem_lai','cho_bo_sung_tt')`;
 
 // 16/11/2026: xac linh kien sau sua chua - de xuat cap linh kien da xuat (luong cu: Kho da xuat; luong CÔNG NỢ SỬA CHỮA
 // ben linh-kien-app: da giao xong). Alias d = de_xuat_linh_kien_bh.

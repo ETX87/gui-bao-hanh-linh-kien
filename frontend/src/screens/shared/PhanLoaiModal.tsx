@@ -11,7 +11,7 @@ import { useNvList } from "../../hooks/useNvList";
 import { useLinhKien, lkOptions, lkLabel } from "../../hooks/useLinhKien";
 import { useSlaGate, LyDoChamGateField } from "./LyDoChamGateField";
 import { CaseLookupAuto } from "./CaseLookupPreviewCard";
-import { XuLyXacField } from "./XuLyXacField";
+import { XuLyXacField, XacKhiHuyField } from "./XuLyXacField";
 import { ktvChangeLines, confirmKtvChange } from "../../lib/ktvDeXuat";
 import type { DonVi } from "../../lib/types";
 
@@ -73,7 +73,7 @@ export function PhanLoaiModal({ unit, onClose, onDone }: { unit: DonVi; onClose:
         // "" = bo (B ve giong A, C ve giong B).
         ma_lk_nhan: maLkNhan && maLkNhan !== unit.ma_lk ? maLkNhan : "",
         ma_lk_thuc_te: maLkThucTe && maLkThucTe !== maLkNhan ? maLkThucTe : "",
-        xu_ly_xac: needsXuLyXac ? xuLyXac : undefined,
+        xu_ly_xac: needsXuLyXac ? xuLyXac : needsTuChoi ? xuLyXac || undefined : undefined,
         ly_do_cham: overdue ? lyDoCham : undefined,
         hang: hang.trim() || null,
         doi_tac_id: doiTacId,
@@ -165,7 +165,14 @@ export function PhanLoaiModal({ unit, onClose, onDone }: { unit: DonVi; onClose:
 
         <SectionLabel>Xử lý & phân công</SectionLabel>
         <Field label="Hướng xử lý" required>
-          <Select value={huongXuLy} onChange={(e) => setHuongXuLy(e.target.value)}>
+          <Select
+            value={huongXuLy}
+            onChange={(e) => {
+              setHuongXuLy(e.target.value);
+              // 07/12/2026: chuyen sang Huy -> xu ly xac ve mac dinh "khong xu ly" (khong mang lua chon cua huong Doi moi sang).
+              if (e.target.value === "tu_choi") setXuLyXac(unit.huong_xu_ly === "tu_choi" ? unit.xu_ly_xac || "" : "");
+            }}
+          >
             <option value="">— Chọn hướng xử lý —</option>
             {HUONG_OPTIONS.map((v) => (
               <option key={v} value={v}>
@@ -204,6 +211,7 @@ export function PhanLoaiModal({ unit, onClose, onDone }: { unit: DonVi; onClose:
           </Field>
         )}
         {needsXuLyXac && <XuLyXacField value={xuLyXac} onChange={setXuLyXac} />}
+        {needsTuChoi && <XacKhiHuyField value={xuLyXac} onChange={setXuLyXac} />}
         <SectionLabel>Linh kiện</SectionLabel>
         <p className="text-xs text-[var(--ink-soft)]">
           KTV chọn: <b className="text-[var(--ink)]">{unit.ma_lk ? lkName(unit.ma_lk) : "—"}</b>

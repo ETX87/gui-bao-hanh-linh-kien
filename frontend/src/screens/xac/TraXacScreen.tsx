@@ -35,7 +35,7 @@ import { ThanhViec } from "../../components/ThanhViec";
 
 export interface XacRow {
   id: string; // ma don vi (xac Doi moi) hoac ma de xuat DX-... (xac sua chua)
-  loai: "doi_moi" | "tru_no" | "sua_chua"; // v1.166: tru_no = don Xac nhan tru cong no
+  loai: "doi_moi" | "tru_no" | "sua_chua" | "huy"; // v1.166: tru_no = don Xac nhan tru cong no; v1.215: huy = don huy / tu choi Admin chon tra xac
   unit_id: string; // don vi bao hanh chua xac (mo UI chi tiet)
   so_luong: number;
   xac_xl_boi: string | null;
@@ -249,7 +249,7 @@ function xacExportCols(nameOf: (m: string | null | undefined) => string, tatCa?:
     : [];
   return [...them,
     { header: "Mã xác", value: (r) => r.id, width: 16 },
-    { header: "Loại", value: (r) => (r.loai === "sua_chua" ? "Sau sửa chữa" : r.loai === "tru_no" ? "Trừ công nợ" : "Đổi mới"), width: 14 },
+    { header: "Loại", value: (r) => (r.loai === "sua_chua" ? "Sau sửa chữa" : r.loai === "tru_no" ? "Trừ công nợ" : r.loai === "huy" ? "Huỷ / từ chối" : "Đổi mới"), width: 14 },
     { header: "Đơn vị BH", value: (r) => r.unit_id, width: 16 },
     { header: "Mã LK xác (B)", value: (r) => r.ma_lk_xac, width: 14 },
     { header: "Linh kiện xác (B)", value: (r) => nameOf(r.ma_lk_xac), width: 34 },
@@ -286,7 +286,7 @@ const THUNG_EXPORT: ExportCol<ThungXac>[] = [
 ];
 
 function LoaiBadge({ r }: { r: XacRow }) {
-  return r.loai === "sua_chua" ? <Badge tone="violet">Sau sửa chữa</Badge> : r.loai === "tru_no" ? <Badge tone="amber">Trừ công nợ</Badge> : <Badge tone="blue">Đổi mới</Badge>;
+  return r.loai === "sua_chua" ? <Badge tone="violet">Sau sửa chữa</Badge> : r.loai === "tru_no" ? <Badge tone="amber">Trừ công nợ</Badge> : r.loai === "huy" ? <Badge tone="red">Huỷ / từ chối</Badge> : <Badge tone="blue">Đổi mới</Badge>;
 }
 
 // ---- Bang xac don gian (chi tiet thung) ----
@@ -351,7 +351,7 @@ function XacBrowser({
         caseId: r.case_id,
         slDat: r.so_luong ?? 1,
         moTa: [r.khach_hang, r.mo_ta_loi].filter(Boolean).join(" · ") || null,
-        status: r.loai === "sua_chua" ? <span className="text-xs text-[var(--ink-soft)]">Sửa chữa · {r.unit_id}</span> : r.loai === "tru_no" ? <span className="text-xs text-[var(--ink-faint)]">Trừ công nợ KTV</span> : r.ma_lk_thuc_te && r.ma_lk_thuc_te !== r.ma_lk_xac ? <span className="text-xs" title="Linh kiện đổi mới (C)">Đổi: {r.ma_lk_thuc_te}</span> : <span className="text-xs text-[var(--ink-faint)]">Đổi mới = B</span>,
+        status: r.loai === "sua_chua" ? <span className="text-xs text-[var(--ink-soft)]">Sửa chữa · {r.unit_id}</span> : r.loai === "tru_no" ? <span className="text-xs text-[var(--ink-faint)]">Trừ công nợ KTV</span> : r.loai === "huy" ? <span className="text-xs text-[var(--ink-faint)]">Đơn huỷ — Admin chọn trả xác</span> : r.ma_lk_thuc_te && r.ma_lk_thuc_te !== r.ma_lk_xac ? <span className="text-xs" title="Linh kiện đổi mới (C)">Đổi: {r.ma_lk_thuc_te}</span> : <span className="text-xs text-[var(--ink-faint)]">Đổi mới = B</span>,
         sla: <span className="text-xs">{r.ngay_xl ? fmtDate(r.ngay_xl) : "—"}</span>,
         actions: extra ? extra.render(r) : undefined,
         selectable: !!sel,

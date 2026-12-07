@@ -3,6 +3,25 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 07/12/2026 — v1.215: Đơn huỷ / từ chối được chọn lại hình thức xử lý xác (trả đối tác…)
+
+- Yêu cầu (nguyên văn): "1. Các đơn bị hủy hoặc từ chối chon phép Admin BH chọn lại hình thức trả xác. 2. Khi hủy hoặc từ chối 1 đơn BH, cho phép admin BH
+  chọn lại hình thức trả xác (mặc định vẫn như hiện tại - chỉ hiện nhắc nhở cảnh báo có chọn lại hay không thôi)" (kèm ảnh Import BBBG: DH-010353-1 / 010354-1
+  kết luận "Không phải xác trả đối tác", ghi chú "Hướng xử lý: Từ chối").
+- Đã làm:
+  - BE: hướng `tu_choi` có xử lý xác TUỲ CHỌN (`coXacTuyChon`, `HUONG_GOM_XAC_SQL`). Phân loại / nút nhanh / hàng loạt nhận `xu_ly_xac` khi huỷ (không gửi = không xử lý xác,
+    như cũ; ghi nhật ký "Xử lý xác (chọn khi huỷ)"). `PATCH /admin/don-vi/:id/xu-ly-xac` nhận cả đơn huỷ, cho bỏ chọn (null). `XAC_CHO_GOM` gồm đơn huỷ đã chọn
+    "Trả đối tác" (bỏ loại trừ `ket_thuc_tu_choi`); danh sách xác loại mới `huy`; đối chiếu BBBG coi đơn huỷ + "Trả đối tác" là xác trả, đơn huỷ chưa chọn ghi
+    hướng dẫn "muốn trả: mở đơn, chọn xử lý xác Trả đối tác". Luật đơn trước 01/11 (tự đánh dấu xử lý ngoài) KHÔNG áp cho đơn huỷ.
+  - FE: form huỷ (Phân loại, Xử lý nhanh "Từ chối" / "Huỷ do không có hàng", Phân loại hàng loạt) có ô nhắc màu cam "Xác linh kiện của đơn huỷ…" mặc định
+    "Không xử lý xác (mặc định)"; chi tiết đơn huỷ có ô chọn "Xử lý xác" (Không xử lý xác / Trả đối tác / Tiêu huỷ / Lưu kho) + dòng "Trả xác" khi chọn trả đối tác;
+    màn Trả xác có nhãn loại "Huỷ / từ chối".
+- Kiểm thử (local): typecheck; API — đơn huỷ PATCH "Trả đối tác" → có trong `/tra-xac/xac` (chờ gom) loại `huy`; PATCH null → bỏ chọn, nhật ký ghi 2 chiều;
+  đơn Đổi mới PATCH null → `REQUIRE_XU_LY_XAC` (vẫn bắt buộc); phân loại Huỷ + "Trả đối tác" → lưu `tra_doi_tac` + nhật ký "Xử lý xác (chọn khi huỷ)";
+  phân loại Huỷ không chọn → NULL như cũ. Giao diện 1440 px — form Phân loại chọn "Huỷ đơn bảo hành" hiện ô nhắc cam mặc định "Không xử lý xác";
+  chi tiết đơn huỷ có ô "Xử lý xác" + "Trả xác: Chờ gom thùng trả xác".
+- Việc còn dở: không.
+
 ## 07/12/2026 — v1.214: Tick chọn đơn chờ Xác nhận SL để xác nhận hàng loạt đúng các đơn đã chọn
 
 - Yêu cầu (nguyên văn): "sao các đơn này không có thao tác hàng loạt" (ảnh Đơn bảo hành cần xử lý, đơn DH-009149…154 "Chờ xác nhận SL (khai 1)" không có ô tick)

@@ -6,7 +6,7 @@ import { Btn, Field, Input, Select, SectionLabel, Textarea } from "../../ui/prim
 import { coXac, HUONG_XU_LY_LABELS, LOAI_BAO_HANH_LABELS, LOAI_DOI_TRU_LABELS, HUONG_CAN_NV } from "../../lib/constants";
 import { useLyDoTuChoi, useLyDoCham } from "../../hooks/useSettings";
 import { useNvList } from "../../hooks/useNvList";
-import { XuLyXacField } from "../shared/XuLyXacField";
+import { XuLyXacField, XacKhiHuyField } from "../shared/XuLyXacField";
 import { ktvChangeLines, confirmKtvChange } from "../../lib/ktvDeXuat";
 import type { DonVi } from "../../lib/types";
 
@@ -35,6 +35,7 @@ export function BulkPhanLoaiModal({ unitIds, units = [], onClose, onDone }: { un
   const [ghiChuHuy, setGhiChuHuy] = useState("");
   const [lyDoTuChoi, setLyDoTuChoi] = useState("");
   const [xuLyXac, setXuLyXac] = useState("");
+  const [xacHuy, setXacHuy] = useState(""); // 07/12/2026: xu ly xac tuy chon khi Huy (mac dinh khong xu ly)
   const [lyDoCham, setLyDoCham] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -57,7 +58,7 @@ export function BulkPhanLoaiModal({ unitIds, units = [], onClose, onDone }: { un
         nguoi_sua_chua: needsNv ? nguoiSuaChua : undefined,
         ly_do_tu_choi: needsTuChoi ? lyDoTuChoi : undefined,
         ghi_chu_huy: needsTuChoi ? ghiChuHuy : undefined,
-        xu_ly_xac: needsXuLyXac ? xuLyXac : undefined,
+        xu_ly_xac: needsXuLyXac ? xuLyXac : needsTuChoi ? xacHuy || undefined : undefined,
         ly_do_cham: lyDoCham || undefined,
       });
       const errCount = Object.keys(r.errors).length;
@@ -177,6 +178,7 @@ export function BulkPhanLoaiModal({ unitIds, units = [], onClose, onDone }: { un
           </Field>
         )}
         {needsXuLyXac && <XuLyXacField value={xuLyXac} onChange={setXuLyXac} count={unitIds.length} />}
+        {needsTuChoi && <XacKhiHuyField value={xacHuy} onChange={setXacHuy} count={unitIds.length} />}
       </div>
     </Modal>
   );

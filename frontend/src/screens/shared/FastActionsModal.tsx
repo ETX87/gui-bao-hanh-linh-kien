@@ -8,6 +8,7 @@ import { isOverdue } from "../../lib/format";
 import { useNvList } from "../../hooks/useNvList";
 import { useLyDoTuChoi } from "../../hooks/useSettings";
 import { LyDoChamGateField } from "./LyDoChamGateField";
+import { XacKhiHuyField } from "./XuLyXacField";
 import { ktvChangeLines, confirmKtvChange } from "../../lib/ktvDeXuat";
 import type { DonVi, FastActionMeta } from "../../lib/types";
 
@@ -94,6 +95,7 @@ function FastActionForm({ units, meta, onClose, onDone, onBack }: { units: DonVi
   const [lyDoTuChoi, setLyDoTuChoi] = useState(meta.lyDoTuChoi || "");
   const [ghiChuHuy, setGhiChuHuy] = useState("");
   const xuLyXac = "";
+  const [xacHuy, setXacHuy] = useState(""); // 07/12/2026: xu ly xac tuy chon khi Huy (mac dinh khong xu ly)
   const [busy, setBusy] = useState(false);
 
   const needsForm = needsNv || needsMailPd || needsLyDoTuChoi || needsXuLyXac || overdue;
@@ -113,7 +115,7 @@ function FastActionForm({ units, meta, onClose, onDone, onBack }: { units: DonVi
       ly_do_cham: overdue ? lyDoCham : undefined,
       ly_do_tu_choi: needsLyDoTuChoi ? lyDoTuChoi : undefined,
       ghi_chu_huy: needsLyDoTuChoi ? ghiChuHuy : undefined,
-      xu_ly_xac: needsXuLyXac ? xuLyXac : undefined,
+      xu_ly_xac: needsXuLyXac ? xuLyXac : needsLyDoTuChoi ? xacHuy || undefined : undefined,
     };
     try {
       if (bulk) {
@@ -175,6 +177,7 @@ function FastActionForm({ units, meta, onClose, onDone, onBack }: { units: DonVi
             <Textarea rows={2} value={ghiChuHuy} onChange={(e) => setGhiChuHuy(e.target.value)} placeholder="Mô tả thêm lý do huỷ / từ chối…" />
           </Field>
         )}
+        {needsLyDoTuChoi && <XacKhiHuyField value={xacHuy} onChange={setXacHuy} count={units.length} />}
         {needsMailPd && (
           <>
             <Field label="Thông tin mail phê duyệt" required>

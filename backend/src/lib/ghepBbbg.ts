@@ -66,7 +66,8 @@ const XL: Record<string, string> = { tra_doi_tac: "Trả đối tác", tieu_huy:
 const HUONG: Record<string, string> = { doi_moi: "Đổi mới", tu_choi: "Từ chối", xac_nhan_tru_no: "Xác nhận trừ nợ", sua_chua: "Sửa chữa", tra_lai_ktv: "Trả lại KTV", dich_vu_tinh_phi: "Dịch vụ tính phí", chuyen_kho: "Chuyển kho" };
 
 // v1.166: xac don vi = huong Doi moi hoac Xac nhan tru cong no, xu ly xac "Tra doi tac".
-const laXacTraDoiTac = (x: XacUngVien) => x.id.startsWith("DX-") || ((x.huong_xu_ly === "doi_moi" || x.huong_xu_ly === "xac_nhan_tru_no") && x.xu_ly_xac === "tra_doi_tac");
+// 07/12/2026 (v1.215): + don Huy / tu choi Admin BH chon lai xu ly xac "Tra doi tac".
+const laXacTraDoiTac = (x: XacUngVien) => x.id.startsWith("DX-") || ((x.huong_xu_ly === "doi_moi" || x.huong_xu_ly === "xac_nhan_tru_no" || x.huong_xu_ly === "tu_choi") && x.xu_ly_xac === "tra_doi_tac");
 
 export function ketLuan(x: XacUngVien, theoAc: boolean): KetLuan {
   const laXacTra = laXacTraDoiTac(x);
@@ -80,7 +81,11 @@ export function ketLuan(x: XacUngVien, theoAc: boolean): KetLuan {
 export function moTaXac(x: XacUngVien): string {
   if (x.thung_xac_id) return `Thùng ${x.thung_xac_id}`;
   if (!laXacTraDoiTac(x))
-    return x.huong_xu_ly === "doi_moi" || x.huong_xu_ly === "xac_nhan_tru_no" ? `${HUONG[x.huong_xu_ly] || "Đổi mới"}, xử lý xác: ${XL[x.xu_ly_xac || ""] || x.xu_ly_xac || "chưa chọn"}` : `Hướng xử lý: ${HUONG[x.huong_xu_ly || ""] || x.huong_xu_ly || "chưa phân loại"}`;
+    return x.huong_xu_ly === "doi_moi" || x.huong_xu_ly === "xac_nhan_tru_no"
+      ? `${HUONG[x.huong_xu_ly] || "Đổi mới"}, xử lý xác: ${XL[x.xu_ly_xac || ""] || x.xu_ly_xac || "chưa chọn"}`
+      : x.huong_xu_ly === "tu_choi"
+        ? `Từ chối, xử lý xác: ${XL[x.xu_ly_xac || ""] || "chưa chọn"} — muốn trả: mở đơn, chọn xử lý xác "Trả đối tác"`
+        : `Hướng xử lý: ${HUONG[x.huong_xu_ly || ""] || x.huong_xu_ly || "chưa phân loại"}`;
   if (x.xac_tt) return `Kết quả: ${x.xac_tt}`;
   if (!x.cho_gom) return `Trạng thái: ${x.trang_thai || ""}`;
   return "";

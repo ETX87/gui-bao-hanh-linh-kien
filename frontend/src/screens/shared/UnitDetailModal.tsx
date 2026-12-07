@@ -665,13 +665,14 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
                   )}
                   {ketQuaLabel(u) && <Kv k="Kết quả NV" v={ketQuaLabel(u)} />}
                   {u.ghi_chu_nv && <Kv k="Ghi chú NV" v={<span className="whitespace-pre-wrap">{u.ghi_chu_nv}</span>} wide />}
-                  {coXac(u.huong_xu_ly) && (user.la_admin_bh || user.la_qtri) ? (
-                    <Kv k="Xử lý xác" v={<XuLyXacInline unitId={u.id} value={u.xu_ly_xac} onSaved={load} />} />
+                  {/* 07/12/2026 (v1.215): don Huy / tu choi cung chon lai xu ly xac (mac dinh "Không xử lý xác"). */}
+                  {(coXac(u.huong_xu_ly) || u.huong_xu_ly === "tu_choi") && (user.la_admin_bh || user.la_qtri) ? (
+                    <Kv k="Xử lý xác" v={<XuLyXacInline unitId={u.id} value={u.xu_ly_xac} tuyChon={u.huong_xu_ly === "tu_choi"} onSaved={load} />} />
                   ) : (
                     u.xu_ly_xac && <Kv k="Xử lý xác" v={XU_LY_XAC_LABELS[u.xu_ly_xac] ?? u.xu_ly_xac} />
                   )}
                   {/* 13/11/2026: trang thai tra xac (module Tra xac linh kien, #/tra-xac). */}
-                  {coXac(u.huong_xu_ly) && u.xu_ly_xac === "tra_doi_tac" && (
+                  {(coXac(u.huong_xu_ly) || u.huong_xu_ly === "tu_choi") && u.xu_ly_xac === "tra_doi_tac" && (
                     <Kv
                       k="Trả xác"
                       v={u.thung_xac_id ? `${u.xac_tt === "da_tra" ? "Đã trả đối tác" : "Trong thùng"} ${u.thung_xac_id}` : ({ ngoai: "Đã xử lý ngoài hệ thống", tieu_huy: "Xác đã tiêu huỷ", that_lac: "Xác thất lạc", khong_co: "Không có xác" } as Record<string, string>)[u.xac_tt || ""] || "Chờ gom thùng trả xác"}
@@ -899,14 +900,15 @@ function SuaLinhKienModal({ unitId, maLkKtv, maLkNhan, maLkThucTe, onClose, onDo
 }
 
 // 20/10/2026: FAST "Doi moi" tu ghi xu ly xac = tra doi tac - "Admin bh có thể thay đổi sau" ngay tai day.
-function XuLyXacInline({ unitId, value, onSaved }: { unitId: string; value: string | null; onSaved: () => void }) {
+// 07/12/2026 (v1.215): tuyChon = don Huy / tu choi - co lua chon "Không xử lý xác" (mac dinh) va bo chon duoc.
+function XuLyXacInline({ unitId, value, tuyChon, onSaved }: { unitId: string; value: string | null; tuyChon?: boolean; onSaved: () => void }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const change = async (v: string) => {
-    if (!v || v === value) return;
+    if ((!v && !tuyChon) || v === (value || "")) return;
     setBusy(true);
     try {
-      await api.patch(`/admin/don-vi/${unitId}/xu-ly-xac`, { xu_ly_xac: v });
+      await api.patch(`/admin/don-vi/${unitId}/xu-ly-xac`, { xu_ly_xac: v || null });
       toast("Đã đổi xử lý xác.", "ok");
       onSaved();
     } catch (e) {
@@ -922,7 +924,7 @@ function XuLyXacInline({ unitId, value, onSaved }: { unitId: string; value: stri
       disabled={busy}
       onChange={(e) => change(e.target.value)}
     >
-      {!value && <option value="">— Chọn —</option>}
+      {tuyChon ? <option value="">Không xử lý xác</option> : !value && <option value="">— Chọn —</option>}
       {Object.entries(XU_LY_XAC_LABELS).map(([k, l]) => (
         <option key={k} value={k}>
           {l}

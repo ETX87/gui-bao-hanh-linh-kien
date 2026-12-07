@@ -11,7 +11,7 @@ import { addLog } from "../lib/logs";
 import { gsListOfKtv } from "../lib/gs";
 import { NGAY_LV, slaCutoffVn } from "../lib/sla";
 import { quaHanBuoc } from "../lib/buoc";
-import { LBL, HUONG_CAN_NV, coXac, HUONG_TAO_PHIEU_TRA, KHACH_LE_KEY, type HuongXuLy, type LoaiBaoHanh, type LoaiDoiTru } from "../lib/constants";
+import { LBL, HUONG_CAN_NV, coXac, coXacTuyChon, HUONG_TAO_PHIEU_TRA, KHACH_LE_KEY, type HuongXuLy, type LoaiBaoHanh, type LoaiDoiTru } from "../lib/constants";
 import { parsePage } from "../lib/pagination";
 import { syncCaseSnapshots } from "../lib/caseSnapshot";
 import { nhanHoThung } from "../lib/nhanHo";
@@ -730,6 +730,9 @@ async function applyPhanLoaiToUnit(db: D1Database, unit: UnitRow, body: PhanLoai
   if (HUONG_CAN_NV.includes(body.huong_xu_ly) && !body.nguoi_sua_chua) return { error: "REQUIRE_NV" };
   if (body.huong_xu_ly === "tu_choi" && !body.ly_do_tu_choi) return { error: "REQUIRE_LY_DO_TU_CHOI" };
   if (coXac(body.huong_xu_ly) && !XU_LY_XAC_VALUES.includes(body.xu_ly_xac || "")) return { error: "REQUIRE_XU_LY_XAC" };
+  // 07/12/2026 (v1.215): huy / tu choi - xu ly xac TUY CHON (khong gui / rong = khong xu ly xac, mac dinh nhu cu).
+  const xlxHuy = coXacTuyChon(body.huong_xu_ly) && XU_LY_XAC_VALUES.includes(body.xu_ly_xac || "") ? body.xu_ly_xac! : null;
+  if (coXacTuyChon(body.huong_xu_ly) && body.xu_ly_xac && !xlxHuy) return { error: "REQUIRE_XU_LY_XAC" };
   if ((await quaHanBuoc(db, unit.trang_thai, unit.updated_at)) && !body.ly_do_cham?.trim()) return { error: "REQUIRE_LY_DO_CHAM" };
   // 16/11/2026 (v1.142): "khi đẩy 1 đơn sang nv sửa chữa, bắt buộc phải chọn đủ Hãng, Đối tác, còn bảo hành/hết bảo hành" (con / het bao hanh =
   // loai_bao_hanh, da bat buoc o tren). Huong khac: chi ghi neu Admin co gui.
@@ -773,7 +776,7 @@ async function applyPhanLoaiToUnit(db: D1Database, unit: UnitRow, body: PhanLoai
       body.ma_lk_thuc_te ?? null,
       body.ma_lk_nhan ?? null,
       body.ma_lk_nhan ?? null,
-      coXac(body.huong_xu_ly) ? body.xu_ly_xac : null,
+      coXac(body.huong_xu_ly) ? body.xu_ly_xac : xlxHuy,
       trangThaiMoi,
       nowVN(),
       unit.id,
@@ -789,6 +792,7 @@ async function applyPhanLoaiToUnit(db: D1Database, unit: UnitRow, body: PhanLoai
     `Admin BH phân loại: ${LBL[body.loai_bao_hanh] || body.loai_bao_hanh} / ${LBL[body.huong_xu_ly] || body.huong_xu_ly} / Đối trừ: ${LBL[body.loai_doi_tru] || body.loai_doi_tru}` +
       (body.huong_xu_ly === "tu_choi" ? ` | Lý do huỷ: ${body.ly_do_tu_choi}` + (body.ghi_chu_huy?.trim() ? ` | Ghi chú: ${body.ghi_chu_huy.trim().slice(0, 2000)}` : "") : "") +
       (coXac(body.huong_xu_ly) ? ` | Xử lý xác: ${LBL[body.xu_ly_xac ?? ""] || body.xu_ly_xac}` : "") +
+      (xlxHuy ? ` | Xử lý xác (chọn khi huỷ): ${LBL[xlxHuy] || xlxHuy}` : "") +
       (body.ma_lk_nhan ? ` | LK thực tế gửi về: ${body.ma_lk_nhan}` : "") +
       (body.ma_lk_thuc_te ? ` | LK đổi mới: ${body.ma_lk_thuc_te}` : "") +
       (body.ly_do_cham ? ` | Lý do chậm: ${body.ly_do_cham}` : "") +
@@ -1026,16 +1030,19 @@ adminBH.patch("/don-vi/:id/xu-ly-xac", async (c) => {
   const user = c.get("user");
   if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
   const id = c.req.param("id");
-  const body = await c.req.json<{ xu_ly_xac?: string }>().catch(() => ({}) as { xu_ly_xac?: string });
-  if (!XU_LY_XAC_VALUES.includes(body.xu_ly_xac || "")) return c.json({ error: "REQUIRE_XU_LY_XAC" }, 400);
+  const body = await c.req.json<{ xu_ly_xac?: string | null }>().catch(() => ({}) as { xu_ly_xac?: string | null });
   const u = await c.env.DB.prepare("SELECT trang_thai, huong_xu_ly, xu_ly_xac, thung_xac_id FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(id).first<{ trang_thai: string; huong_xu_ly: string | null; xu_ly_xac: string | null; thung_xac_id: string | null }>();
   if (!u) return c.json({ error: "NOT_FOUND" }, 404);
-  if (!coXac(u.huong_xu_ly)) return c.json({ error: "WRONG_STATE" }, 400);
+  // 07/12/2026 (v1.215): don Huy / tu choi cung chon lai duoc; rieng don huy cho bo chon (null / "" = khong xu ly xac - mac dinh cu).
+  const tuyChon = coXacTuyChon(u.huong_xu_ly);
+  if (!coXac(u.huong_xu_ly) && !tuyChon) return c.json({ error: "WRONG_STATE" }, 400);
+  const moi = tuyChon && !body.xu_ly_xac ? null : body.xu_ly_xac || "";
+  if (moi !== null && !XU_LY_XAC_VALUES.includes(moi)) return c.json({ error: "REQUIRE_XU_LY_XAC" }, 400);
   // 13/11/2026: xac da vao thung tra xac -> bo khoi thung truoc moi doi duoc xu ly xac.
-  if (u.thung_xac_id && u.xu_ly_xac !== body.xu_ly_xac) return c.json({ error: "XAC_TRONG_THUNG" }, 400);
-  if (u.xu_ly_xac === body.xu_ly_xac) return c.json({ ok: true });
-  await c.env.DB.prepare("UPDATE phieu_sua_chua_bh_ct SET xu_ly_xac = ?, updated_at = updated_at WHERE id = ?").bind(body.xu_ly_xac, id).run();
-  await addLog(c.env.DB, "phieu_sc_ct", id, u.trang_thai, u.trang_thai, user.email, `Đổi xử lý xác: ${LBL[u.xu_ly_xac ?? ""] || u.xu_ly_xac || "—"} → ${LBL[body.xu_ly_xac!] || body.xu_ly_xac}`);
+  if (u.thung_xac_id && u.xu_ly_xac !== moi) return c.json({ error: "XAC_TRONG_THUNG" }, 400);
+  if (u.xu_ly_xac === moi) return c.json({ ok: true });
+  await c.env.DB.prepare("UPDATE phieu_sua_chua_bh_ct SET xu_ly_xac = ?, updated_at = updated_at WHERE id = ?").bind(moi, id).run();
+  await addLog(c.env.DB, "phieu_sc_ct", id, u.trang_thai, u.trang_thai, user.email, `Đổi xử lý xác${tuyChon ? " (đơn huỷ / từ chối)" : ""}: ${LBL[u.xu_ly_xac ?? ""] || u.xu_ly_xac || "Không xử lý xác"} → ${moi ? LBL[moi] || moi : "Không xử lý xác"}`);
   return c.json({ ok: true });
 });
 
