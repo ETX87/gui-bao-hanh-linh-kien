@@ -15,6 +15,7 @@
     Quản trị (toàn danh mục, không có hàng đợi) giữ nguyên ở cột 2. Điện thoại: tab chữ thành hàng cuộn trong thanh trên, hàng viên thuốc chỉ còn hàng đợi.
 - Kiểm thử (local): typecheck; 1440 px — Đơn BH cột 2 còn 5 tab, thanh trên 4 tab, bấm "Đơn xong" mở đúng `?tab=da_xong`; dải thứ 2 hiện "72 đơn · Tải Excel";
   hàng lọc cột cao 34 px (trước: cả màn); 375 px — hàng tab chữ + hàng viên thuốc đúng; quét Thùng / Phiếu trả / Trả xác / Quản trị đúng phân chia.
+- Đã lên bản thật 07/12/2026 07:43 (giờ VN) · v1.213 · commit 4d57fe4 · Worker version 7ade29bf. Kiểm bản thật: JS ghi 1.213.
 - Việc còn dở: không.
 
 ## 07/12/2026 — v1.212: Sửa chữa tại kho chuyển sang app đối tác (khoá đơn + API mở ca + cổng nhận kết quả)
