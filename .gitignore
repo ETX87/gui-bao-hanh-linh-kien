@@ -21,3 +21,6 @@ Thumbs.db
 # Editor
 .vscode/
 .tmp_gd/
+
+# v1.212: ban tai lieu API gui doi tac CO KEM KHOA that - chi o may, khong day len repo
+*KEM-KHOA*

@@ -8260,3 +8260,5 @@ Mở: SLA bước 6 / giải trình / KPI khi đơn ở đối tác vẫn tính 
 - Đã chốt: `TabScreen` chia tab theo `laHangDoi` = có `countKeys` / `buoc` / `warnKeys` → cột 2; còn lại → `useThanhTren({tabs})`. Không có tab hàng đợi nào → giữ cả bộ ở cột 2.
   AppShell: `tren.tabs` có → ô `#tb-tren` render thành dải `.tb-tren.hang2` dưới thanh trên; `baoTbDoi()` (gd/ThanhTren) báo bảng chính portal lại vào ô mới.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.213.
+07/12/2026: người dùng gửi 2 khoá trong chat + yêu cầu "Thêm lên etx87 và tài liệu hướng dẫn gửi đối tác" → đã nạp secret lên Worker; KHÔNG đưa khoá lên repo (luật 5),
+bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao hanh/Gui-doi-tac-KEM-KHOA/` (gitignore `*KEM-KHOA*`).

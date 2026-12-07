@@ -37,7 +37,9 @@
   ghi chú NV lấy mã ca đối tác mới nhất.
 - Đã lên bản thật 07/12/2026 (giờ VN) · v1.212 · commit 07be814 · Worker version 70468486 · migration 0047 đã áp D1 thật. Deploy từ git worktree sạch đúng commit
   (thư mục làm việc có thay đổi chưa commit của phiên khác — không đưa lên). Kiểm bản thật: JS ghi 1.212, cổng `/api/partner/sc-kho/ket-qua` trả 401 khi chưa có khoá.
-- Việc còn dở / mở: chưa có URL + khoá thật của đối tác (cơ chế đang TẮT, chưa nạp 2 secret). Mở: SLA bước 6 khi đơn ở đối tác vẫn tính cho NV được giao
+- 07/12/2026: đã nạp 2 secret `SC_KHO_NHAN_KEY` / `SC_KHO_PUSH_KEY` lên Worker (kiểm cổng bản thật: đúng khoá → qua, khoá khác → 401). Bản tài liệu gửi đối tác
+  KÈM KHOÁ: `du an sua chua bao hanh/Gui-doi-tac-KEM-KHOA/` — chỉ ở máy, `.gitignore` chặn (`*KEM-KHOA*`), không lên repo / etx87 (luật 5).
+- Việc còn dở / mở: chưa có URL đối tác (cơ chế đang TẮT). Mở: SLA bước 6 khi đơn ở đối tác vẫn tính cho NV được giao
   (giải trình / KPI) — chưa chốt có tách riêng không; số việc "chờ NV sửa" của NV vẫn đếm đơn đang khoá.
 
 ## 06/12/2026 — v1.211: Người tạo hộ thùng xem được chi tiết thùng + popup chi tiết báo lỗi khi tải thất bại
