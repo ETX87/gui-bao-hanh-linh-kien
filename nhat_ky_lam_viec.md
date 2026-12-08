@@ -18,6 +18,7 @@
 - Kiểm thử (local): typecheck; 1440px — Chờ phân loại 20 nút, Mọi giai đoạn 56, Thùng 10, Phiếu trả 2, Xác chờ gom 4, Điểm nghẽn 108, đọc đúng mã (VD `DH-000009-8`,
   `BH-000009`, `CASE-2026-0009` không kèm tên khách); bấm nút ở bảng Thùng → chép `BH-000113`, hiện ✓, KHÔNG mở popup; tiêu đề popup thùng / đơn có nút;
   375px — thẻ thùng 9 nút, luôn hiện, không tràn ngang.
+- Đã lên bản thật 08/12/2026 · v1.220 · commit f4e2df4 · Worker version 3e0c4087. Kiểm bản thật: JS ghi 1.220, có nút `.ma-sao`.
 - Việc còn dở: các nút liên kết dạng chip trong chi tiết đơn (Phiếu gửi …, Đơn cha …) chưa có nút sao chép riêng (là nút mở — không lồng nút được).
 
 ## 08/12/2026 — Luật chung: công cụ luôn trên 1 dòng thanh trên (không đổi code app)
