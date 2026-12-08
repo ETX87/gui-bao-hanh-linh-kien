@@ -19,6 +19,7 @@
 - Kiểm thử (local): typecheck BE + FE; API `/users` sort tên tăng / giảm đúng, khoá sort lạ bị bỏ qua, lọc Miền + Duyệt nhiều giá trị đúng; giao diện 1440 px — Người dùng lọc
   cột Duyệt "Chờ duyệt" 31 → 3 (tiêu đề tô cam, thanh lọc trên đồng bộ); Phiếu trả lọc chữ cột ID → "Đang lọc: 0 / 1 đơn", Xoá lọc trả lại; Báo cáo BO sắp theo Số ca,
   Tổng cộng giữ cuối; Điểm nghẽn / KPI / Trả xác / Cài đặt hiện nút lọc, không lỗi console.
+- Đã lên bản thật 08/12/2026 · v1.217 · commit 04e8ef0 · Worker version 296e8186. Kiểm bản thật: JS ghi 1.217, có dòng "Đang lọc:".
 - Việc còn dở: 3 bảng phụ ở màn Trả xác ngoài danh sách 15 bảng đã chốt (bảng xác trong chi tiết thùng; 2 bảng tổng hợp "Kiểm soát xác" — đã có sắp xếp riêng) chưa có lọc tiêu đề cột.
 
 ## 07/12/2026 — v1.216: API Kho cho khovan (Giao nhận tại kho 1 lần thao tác)
