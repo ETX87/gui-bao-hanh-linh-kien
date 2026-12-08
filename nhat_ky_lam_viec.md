@@ -13,6 +13,7 @@
   - `useLocTaiCho` thêm tham số sắp xếp mặc định. Bộ lọc "Loại xác" thêm nhãn "Huỷ / từ chối" (loại mới từ v1.215).
 - Kiểm thử (local, 1440 px): typecheck; Kiểm soát xác 2 bảng hiện nút lọc, bảng đối tác mặc định "Chưa trả ▼", bảng miền sắp "Trên 3 tháng" giảm dần → 2, 2, 1, Tổng cuối;
   chi tiết thùng TX-000005 (▾ Xem chi tiết) bảng xác có nút lọc, lọc "Loại" hiện lựa chọn từ dữ liệu thùng.
+- Đã lên bản thật 08/12/2026 · v1.218 · commit 106b968 · Worker version 9ae510af. Kiểm bản thật: JS ghi 1.218.
 - Việc còn dở: không.
 
 ## 08/12/2026 — v1.217: Lọc + sắp xếp kiểu Excel cho 15 bảng còn thiếu (popup, báo cáo, quản trị)
