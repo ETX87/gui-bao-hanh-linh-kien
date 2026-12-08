@@ -15,6 +15,7 @@
 - Kiểm thử (local): typecheck; đo thanh trên (cao 57px, không xuống dòng) ở 10 màn — 1440px: Đơn BH, Thùng, Phiếu trả, Kiểm soát xác, Báo cáo BO / KPI / Điểm nghẽn, Người dùng
   đủ chỗ, Trả xác › Xác chờ gom hụt 6px (tab cuối cuộn); 1920px tất cả đủ chỗ; 1280px Đơn BH / Trả xác / Báo cáo BO phải cuộn ngang tab chữ / công cụ bên trong thanh trên;
   375px không tràn ngang, giữ như cũ.
+- Đã lên bản thật 08/12/2026 · v1.219 · commit fe14408 · Worker version c2a6510e. Kiểm bản thật: JS ghi 1.219.
 - Việc còn dở: màn hình ≤ 1366px có 3 màn (Đơn BH, Trả xác, Báo cáo BO) tab chữ / công cụ cuộn ngang trong thanh trên — thu cột 2 (») để đủ chỗ.
 
 ## 08/12/2026 — v1.218: Lọc + sắp xếp tiêu đề cột cho 3 bảng phụ màn Trả xác
