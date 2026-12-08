@@ -8327,6 +8327,7 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   (sau `.sp`, trước ↻). `baoTbDoi` giữ nguyên (vô hại). Thanh trên không xuống dòng: thiếu chỗ thì `.tabs` (co 4) và `.tb-tren` (co 1) cuộn ngang bên trong.
   Nhãn rút gọn bằng span ẩn trong `.top`: `.tai` ("Tải "), `.gt-nhan` (" Giải thích"), `.seg .nh` (chữ cạnh biểu tượng chế độ xem, ≤ 1500px), `.rl .gio` (giờ tải lại, ≤ 1500px).
 - Lưu ý: luật chung `~/.claude/CLAUDE.md` + skill `khung-giao-dien-3t` còn ghi "màn có tab trên thanh trên: dải mỏng thứ 2 ngay dưới" — mâu thuẫn với yêu cầu này; ở app này yêu cầu
-  08/12/2026 là đúng (mới hơn). Cập nhật luật chung / skill: "mở" (chưa được chủ hệ thống xác nhận).
+  08/12/2026 là đúng (mới hơn). 08/12/2026 chủ hệ thống chọn "Cập nhật luật chung" → đã sửa `~/.claude/CLAUDE.md` (mục Vị trí công cụ), skill `khung-giao-dien-3t`
+  (SKILL.md + mẫu `mau-app/AppShell.tsx` + `kit/gd/bo-sung.css`) và skill `giao-dien-apple` (bảng vị trí công cụ): công cụ luôn trên 1 dòng thanh trên, không dải thứ 2.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.219.
 

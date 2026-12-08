@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 08/12/2026 — Luật chung: công cụ luôn trên 1 dòng thanh trên (không đổi code app)
+
+- Yêu cầu (nguyên văn): "Cập nhật luật chung" (sau v1.219 — luật chung còn ghi "màn có tab trên thanh trên: dải mỏng thứ 2 ngay dưới").
+- Đã làm (ngoài repo, thư mục cấu hình Claude của máy): `~/.claude/CLAUDE.md` mục "Vị trí công cụ" → gộp chung vào đúng 1 dòng thanh trên kể cả màn có tab chữ, không thêm
+  dải / dòng thứ 2, hẹp thì rút gọn nhãn / cuộn ngang bên trong; skill `khung-giao-dien-3t` (SKILL.md, mẫu AppShell luôn đặt `#tb-tren` trong `header.top`, CSS bỏ `.tb-tren.hang2`
+  + thêm bộ gọn thanh trên 980–1700px) và skill `giao-dien-apple` (bảng vị trí công cụ).
+- Kiểm thử: rà lại không còn chỗ nào ghi "dải mỏng thứ 2" / `.tb-tren.hang2` trong 3 nơi trên (chỉ còn chú thích ghi đã bỏ).
+- Việc còn dở: các app khác đã dựng theo bản cũ (VD EO Mua hàng) vẫn còn dải thứ 2 cho tới khi sửa riêng từng app.
+
 ## 08/12/2026 — v1.219: Gộp dải công cụ thứ 2 lên thanh trên (bỏ dòng thừa chiếm diện tích)
 
 - Yêu cầu (nguyên văn): "kiểm tra các màn giao diện, xử lý các giao diện bị tràn chiếm diện tích thế này, gộp hết chung về các dòng hiện có" (ảnh Đơn bảo hành:
