@@ -1,4 +1,5 @@
 import { NGAY_LV } from "../../lib/buoc";
+import { SaoMa } from "../../ui/SaoMa";
 import { useMemo, type ReactNode } from "react";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { Badge, Input, Select } from "../../ui/primitives";
@@ -234,7 +235,7 @@ export function ReturnUnitTable({
                       {khach && <p className="truncate text-[13px] text-[var(--ink-body)]">👤 {khach}</p>}
                       {u.mo_ta_loi && <p className="truncate text-xs text-[var(--ink-soft)]">{u.mo_ta_loi}</p>}
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-faint)]">
-                        <span className="font-mono">{u.id}</span>
+                        <span className="font-mono">{u.id}</span><SaoMa text={u.id} />
                         {!simple && u.huong_xu_ly && <Badge tone="gray">{HUONG_XU_LY_LABELS[u.huong_xu_ly] || u.huong_xu_ly}</Badge>}
                         {!simple && <Badge tone={u.loai_doi_tru === "tru_cong_no" ? "violet" : "blue"}>{LOAI_DOI_TRU_LABELS[u.loai_doi_tru || "doi_tra"]}</Badge>}
                         {!simple && <SlaBadge since={u.updated_at} />}
@@ -331,7 +332,7 @@ export function ReturnUnitTable({
                         </td>
                       )}
                       <td className={`whitespace-nowrap ${grouped ? "!pl-5" : ""}`}>
-                        <span className="font-mono text-xs font-semibold text-[var(--link)]">{u.id}</span>
+                        <span className="font-mono text-xs font-semibold text-[var(--link)]">{u.id}</span><SaoMa text={u.id} />
                         {u.odoo_id ? <Badge tone="blue" className="ml-1">Odoo</Badge> : null}
                       </td>
                       {rowExtra && <td onClick={(e) => e.stopPropagation()}>{rowExtra.render(u)}</td>}
@@ -358,7 +359,7 @@ export function ReturnUnitTable({
                       {!simple && <td className="whitespace-nowrap text-xs">{[kq, u.xu_ly_xac ? `Xác: ${XU_LY_XAC_LABELS[u.xu_ly_xac] || u.xu_ly_xac}` : null].filter(Boolean).join(" · ") || "—"}</td>}
                       <td className="max-w-[200px]">
                         <div className="truncate text-xs" title={[u.case_id, u.case_khach_hang || u.ten_khach_hang].filter(Boolean).join(" · ")}>
-                          <span className="font-mono">{u.case_id || "—"}</span>
+                          <span className="font-mono">{u.case_id || "—"}</span>{u.case_id && <SaoMa text={u.case_id} />}
                           {(u.case_khach_hang || u.ten_khach_hang) && <span className="text-[var(--ink-soft)]"> · {u.case_khach_hang || u.ten_khach_hang}</span>}
                         </div>
                       </td>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SaoMa } from "../../ui/SaoMa";
 import { api, errorMessage } from "../../lib/api";
 import { useToast } from "../../ui/Toast";
 import { Modal } from "../../ui/Modal";
@@ -145,7 +146,7 @@ export function OdooImportExportModal({ onClose }: { onClose: () => void }) {
               <tbody>
                 {L.rows.slice(0, 200).map((x) => (
                   <tr key={x.odoo_id} className="border-t">
-                    <td className="p-2 whitespace-nowrap">{x.ma_don ?? x.odoo_id}</td>
+                    <td className="p-2 whitespace-nowrap">{x.ma_don ?? x.odoo_id}<SaoMa text={String(x.ma_don ?? x.odoo_id)} /></td>
                     <td className="p-2 whitespace-nowrap">{x.trang_thai_odoo_hien_tai} → <b>{x.trang_thai}</b></td>
                     <td className="p-2 whitespace-nowrap">{x.ngay_hoan_thanh}</td>
                     <td className="p-2">{x.ghi_chu}</td>

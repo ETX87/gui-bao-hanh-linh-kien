@@ -3,6 +3,23 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 08/12/2026 — v1.220: Nút sao chép ⧉ cạnh mọi giá trị mã / ID
+
+- Yêu cầu (nguyên văn): "các vị trí có chứa giá trị ID thêm nút copy bên cạnh. => lưu vào skill giao diện apple"
+- Đã làm:
+  - Skill `giao-dien-apple` (ngoài repo): thêm dòng "Mã / ID (nút sao chép)" vào bảng thành phần + mục kiểm trước bàn giao.
+  - Thành phần chung `ui/SaoMa.tsx`: nút ⧉ nhỏ; biết mã thì truyền `text`, không thì tự đọc mã trong ô chứa nó (chuỗi đầu tiên có chữ số — `DH-…`, `BH-…`, `TX-…`,
+    `CASE-…`, `SC…`; bỏ phần "· tên khách"); ô trống tự ẩn; bấm chép đúng mã, đổi ✓ 1,2 giây, không mở dòng / popup.
+  - Gắn tự động: bảng chung `Table` (cột có khoá / tiêu đề là mã: ID, Mã…, Case, Serial, Số phiếu, MISA, EO, PXK, Odoo, Thùng, Phiếu, Lần cấp, Đối tượng; cả thẻ điện thoại),
+    ô thông tin chi tiết `Kv` có nhãn là mã, tiêu đề popup có mã (`XX-123…`). Gắn tay: bảng Chờ phân loại (mã đơn vị / đơn cha / nhóm, cột Mã đơn cha / Mã phiếu gửi),
+    chế độ xem nhóm, đơn trong phiếu trả (mã + case), Import BBBG (mã case + mã xác), Import xác, Odoo, Điểm nghẽn (cột Đối tượng), Xác nhận tiêu hao, Sửa chữa tại kho.
+    Chi tiết đơn bỏ nút sao chép riêng ở đầu popup (đã có nút ở tiêu đề).
+  - Bảng máy tính: nút mờ, rõ khi rê chuột vào dòng; điện thoại luôn rõ.
+- Kiểm thử (local): typecheck; 1440px — Chờ phân loại 20 nút, Mọi giai đoạn 56, Thùng 10, Phiếu trả 2, Xác chờ gom 4, Điểm nghẽn 108, đọc đúng mã (VD `DH-000009-8`,
+  `BH-000009`, `CASE-2026-0009` không kèm tên khách); bấm nút ở bảng Thùng → chép `BH-000113`, hiện ✓, KHÔNG mở popup; tiêu đề popup thùng / đơn có nút;
+  375px — thẻ thùng 9 nút, luôn hiện, không tràn ngang.
+- Việc còn dở: các nút liên kết dạng chip trong chi tiết đơn (Phiếu gửi …, Đơn cha …) chưa có nút sao chép riêng (là nút mở — không lồng nút được).
+
 ## 08/12/2026 — Luật chung: công cụ luôn trên 1 dòng thanh trên (không đổi code app)
 
 - Yêu cầu (nguyên văn): "Cập nhật luật chung" (sau v1.219 — luật chung còn ghi "màn có tab trên thanh trên: dải mỏng thứ 2 ngay dưới").

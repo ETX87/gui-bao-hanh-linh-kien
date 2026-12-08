@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef } from "react";
 export const TrongPopup = createContext(false);
 export const useTrongPopup = () => useContext(TrongPopup);
 import { createPortal } from "react-dom";
+import { SaoMa } from "./SaoMa";
 
 // Tailwind chi sinh CSS cho ten lop VIET NGUYEN VAN trong ma nguon - truoc day ghep chuoi "md:"+x luc
 // chay nen md:max-w-* khong ton tai, moi modal "nho" bi keo gian het chieu ngang (phat hien 05/10/2026).
@@ -90,7 +91,11 @@ export function Modal({
     >
       <div className={`ap-dlg gd-p${rong}`} role="dialog" aria-label={title} style={maxW ? { maxWidth: maxW } : undefined}>
         <div className="ap-hd">
-          <h3 title={title}>{title}</h3>
+          <h3 title={title}>
+            {title}
+            {/* v1.220: tieu de co ma (DH-…, TX-…, BH-…, TR-…) -> nut ⧉ sao chep ma */}
+            {/[A-Z]{2,}-\d{2,}/.test(title) && <SaoMa />}
+          </h3>
           {headerActions && <div className="flex items-center gap-2 shrink-0">{headerActions}</div>}
           <button onClick={onClose} className="ap-x focus-ring" aria-label="Đóng">
             ✕

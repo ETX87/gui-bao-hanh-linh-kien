@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
+import { SaoMa, laCotMa } from "../../ui/SaoMa";
 import { MienBadge } from "../../ui/MienBadge";
 import { StatusBadge, UNIT_STATUS } from "../../ui/StatusBadge";
 import { Badge, Btn } from "../../ui/primitives";
@@ -273,6 +274,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
         </td>
         <td className={`font-semibold font-mono text-xs text-[var(--link)] ${indented ? "!pl-8" : ""}`}>
           {u.id}
+          <SaoMa text={u.id} />
           {u.trang_thai === "admin_can_xem_lai" && (
             <Badge tone="red" className="ml-1.5">
               NV trả lại
@@ -308,6 +310,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
         {visibleCols.map((k) => (
           <td key={k} className="align-middle">
             {f[k]}
+            {laCotMa(k, ADMIN_COLS_DEF[k].label) && <SaoMa />}
           </td>
         ))}
       </tr>
@@ -347,7 +350,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
           )}
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs font-semibold text-[var(--link)]">{u.id}</span>
+              <span className="font-mono text-xs font-semibold text-[var(--link)]">{u.id}</span><SaoMa text={u.id} />
               {f.trangthai}
               <span className="ml-auto">{f.sla}</span>
             </div>
@@ -407,7 +410,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
               </span>
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-xs font-semibold text-[var(--link)]">{pid}</span>
+                  <span className="font-mono text-xs font-semibold text-[var(--link)]">{pid}</span><SaoMa text={pid} />
                   <Badge tone="gray">×{list.length}</Badge>
                   <span className="ml-auto">
                     <SlaBadge since={groupWorstSla(list)} />
@@ -520,7 +523,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
                     <td onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" title="Chọn để xác nhận SL hàng loạt" checked={selected.has(p.id)} onChange={(e) => onToggleSelect(p.id, e.target.checked)} />
                     </td>
-                    <td className="font-semibold font-mono text-xs text-[var(--link)]">{p.id}</td>
+                    <td className="font-semibold font-mono text-xs text-[var(--link)]">{p.id}<SaoMa text={p.id} /></td>
                     <td className="" onClick={(e) => e.stopPropagation()}>
                       <Btn variant="tint" onClick={() => onOpenXacNhanSl(p)}>
                         Xác nhận SL
@@ -529,6 +532,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
                     {visibleCols.map((k) => (
                       <td key={k} className="align-middle">
                         {f[k]}
+                        {laCotMa(k, ADMIN_COLS_DEF[k].label) && <SaoMa />}
                       </td>
                     ))}
                   </tr>
@@ -557,6 +561,7 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
                           <span className="inline-flex items-center gap-1.5">
                             <span className="text-[var(--ink-faint)]">{isOpen ? "▾" : "▸"}</span>
                             {pid}
+                            <SaoMa text={pid} />
                             <Badge tone="gray">×{list.length}</Badge>
                           </span>
                         </td>

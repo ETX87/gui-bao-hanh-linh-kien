@@ -3,6 +3,7 @@ import { EmptyState } from "./primitives";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { ColHeader, colActive, type ColFilter } from "./ColumnFilter";
 import type { ListFilters } from "./FilterBar";
+import { SaoMa, laCotMa } from "./SaoMa";
 
 // Bang du lieu dung chung.
 // - Desktop (>=768px): 1 dong khong xuong dong (nowrap + cuon ngang), click dong mo chi tiet.
@@ -55,7 +56,10 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt }: 
             <div key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={`mcard${onRowClick ? " ck" : ""}`}>
               {head && (
                 <div className="r1">
-                  <div className="t">{head.render(row)}</div>
+                  <div className="t">
+                    {head.render(row)}
+                    {laCotMa(head.key, head.header || "id") && <SaoMa />}
+                  </div>
                 </div>
               )}
               {subs.length > 0 && (
@@ -130,7 +134,15 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt }: 
             <tr key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={onRowClick ? "ck" : undefined}>
               {ordered.map((c) => (
                 <td key={c.key} className={c.className || undefined}>
-                  {c.render(row)}
+                  {/* v1.220: cot ma / ID -> nut ⧉ sao chep canh gia tri (ui/SaoMa) */}
+                  {(c === first || c.header) && laCotMa(c.key, c.header) ? (
+                    <span className="inline-flex max-w-full items-center">
+                      <span className="min-w-0">{c.render(row)}</span>
+                      <SaoMa />
+                    </span>
+                  ) : (
+                    c.render(row)
+                  )}
                 </td>
               ))}
               <td className="c-pad" aria-hidden="true" />

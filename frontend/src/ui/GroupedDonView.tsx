@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { SaoMa } from "./SaoMa";
 import { EmptyState } from "./primitives";
 import { Pagination } from "./Pagination";
 import { useClientPage } from "../hooks/useClientPage";
@@ -288,7 +289,7 @@ export function GroupedDonView({
                           {hasSelect && r.selectable && (
                             <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={selected!.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => onToggle!([r.id], e.target.checked)} />
                           )}
-                          <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span>
+                          <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span><SaoMa text={r.id} />
                           {r.badge}
                           <span className="ml-auto">{r.status}</span>
                         </div>
@@ -403,7 +404,7 @@ export function GroupedDonView({
                             </td>
                           )}
                           <td className="!pl-10">
-                            <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span> {r.badge}
+                            <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span><SaoMa text={r.id} /> {r.badge}
                           </td>
                           {hasActions && (
                             <td onClick={(e) => e.stopPropagation()}>

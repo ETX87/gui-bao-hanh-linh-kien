@@ -8331,3 +8331,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   (SKILL.md + mẫu `mau-app/AppShell.tsx` + `kit/gd/bo-sung.css`) và skill `giao-dien-apple` (bảng vị trí công cụ): công cụ luôn trên 1 dòng thanh trên, không dải thứ 2.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.219.
 
+## Nút sao chép ⧉ cạnh mọi mã / ID (08/12/2026) — v1.220
+
+- Nguyên văn: "các vị trí có chứa giá trị ID thêm nút copy bên cạnh. => lưu vào skill giao diện apple".
+- Đã chốt: thành phần duy nhất `ui/SaoMa.tsx` (`SaoMa`, `layMa`, `laCotMa`). `layMa` = chuỗi đầu tiên có chữ số dài ≥ 3 (`/[A-Za-z0-9][A-Za-z0-9._/-]*\d[A-Za-z0-9._/-]*/`).
+  Tự gắn ở `Table` (desktop + thẻ điện thoại), `Kv` (DetailParts), tiêu đề `Modal` (`/[A-Z]{2,}-\d{2,}/`). `CopyBtn` cũ vẫn dùng cho chỗ chép nội dung khác (tổng hợp, serial trong bằng chứng case).
+  CSS `.ma-sao` (bo-sung.css): trong `.tbl tbody` mờ .35, rõ khi hover dòng; `(hover:none)` luôn rõ. Luật lưu ở skill `giao-dien-apple` (bảng thành phần + checklist).
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.220.
+

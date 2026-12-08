@@ -51,6 +51,7 @@ KTV / CTV / Trạm, KTV triển khai, Kho, Admin bảo hành, NV sửa chữa, K
   v1.209: menu trái gom 7 nhóm (Trang chủ, KTV, Thùng & Đơn, Linh kiện, Trả về, Báo cáo, Quản trị), mục con ở cột 2; Trang chủ cột 2 = Việc cần làm.
   v1.208: chỉ 1 nút chính xanh mỗi vùng (nút trên dòng kiểu "tint"); số dòng / Excel / bộ lọc báo cáo ở thanh trên; điện thoại: luồng bước gọn 1 hàng, nhãn nút đáy ngắn.
   v1.207 (rà soát ~100 màn): ô lọc theo dữ liệu chọn nhiều (khoảng thời gian / mốc giữ chọn 1); popup chi tiết đơn / thùng / phiếu trả có luồng ngang + "▾ Xem chi tiết".
+- Mọi giá trị mã / ID (bảng, thẻ, chi tiết, tiêu đề popup) có nút sao chép ⧉ bên cạnh (v1.220).
 - Bảng 1 dòng / ô cắt "…", lọc + sắp xếp kiểu Excel trên mọi bảng (v1.217: cả bảng trong popup / báo cáo / quản trị — lọc tại chỗ trên dữ liệu đã tải, bảng phân trang server thì gửi server), phân trang 20 dòng; tìm không dấu theo case / khách / linh kiện.
 - Link mở thẳng theo ID (`/DH-…`, `/BH-…`, `/TR-…`).
 - Thông báo tổng hợp 1 lần / ngày lúc 12h theo vai trò (push + chuông).

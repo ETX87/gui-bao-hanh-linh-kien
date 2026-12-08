@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SaoMa } from "../../ui/SaoMa";
 import { Modal } from "../../ui/Modal";
 import { Btn, Badge } from "../../ui/primitives";
 import { useToast } from "../../ui/Toast";
@@ -241,7 +242,7 @@ export function ImportXacModal({ listPath, onClose, onDone }: { listPath: string
                   {hien.map((r) => (
                     <tr key={r.dong} className={r.ok ? "" : "bg-[var(--red-50)]"}>
                       <td>{r.dong}</td>
-                      <td className="font-mono">{r.ma}</td>
+                      <td className="font-mono">{r.ma}<SaoMa text={r.ma} /></td>
                       <td>{r.kq ? KQ_NHAN[r.kq] || r.kq : "—"}</td>
                       <td>{r.thung || ""}</td>
                       <td className="max-w-[200px] truncate" title={r.ghi_chu || ""}>{r.ghi_chu || ""}</td>

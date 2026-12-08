@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { SaoMa, laCotMa } from "./SaoMa";
 
 // Khoi dung chung cho moi "UI chi tiet" (don bao hanh / phieu gui / phieu tra) - thiet ke lai 10/10/2026
 // (phan hoi "UI chi tiet ... dang trong va thua qua nhieu vung", roi "xu ly lai toan bo cac giao dien UI
@@ -66,7 +67,11 @@ export function Kv({ k, v, wide }: { k: string; v: ReactNode; wide?: boolean }) 
   return (
     <div className={`min-w-0 ${wide ? "col-span-full" : ""}`}>
       <dt className="text-[11px] font-semibold uppercase tracking-[.06em] text-[var(--ink-faint)]">{k}</dt>
-      <dd className="text-[13.5px] font-medium text-[var(--ink)] break-words">{v ?? "—"}</dd>
+      <dd className="text-[13.5px] font-medium text-[var(--ink)] break-words">
+        {v ?? "—"}
+        {/* v1.220: nhan la ma / ID (Mã case, Serial, Số phiếu, MISA…) -> nut ⧉ sao chep */}
+        {v != null && laCotMa(undefined, k) && <SaoMa />}
+      </dd>
     </div>
   );
 }

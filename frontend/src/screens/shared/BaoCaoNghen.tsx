@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { SaoMa, laCotMa } from "../../ui/SaoMa";
 import type { AppUser } from "../../lib/types";
 import { api, errorMessage } from "../../lib/api";
 import { BEN_LABEL, VAI_GT_LABEL, buocOf, fmtGio, useBuoc, CHU_BUOC_LABEL } from "../../lib/buoc";
@@ -138,6 +139,7 @@ function MiniTable<T>({ rows, cols, rowKey, onRow, empty, tim = true }: { rows: 
                 {cols.map((c) => (
                   <td key={c.key} className={c.right ? "text-right tabular-nums" : ""}>
                     {c.render(r)}
+                    {laCotMa(c.key, c.header) && <SaoMa />}
                   </td>
                 ))}
               </tr>

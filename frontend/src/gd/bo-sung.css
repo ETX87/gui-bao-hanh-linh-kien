@@ -278,3 +278,8 @@
 @media (min-width:980px) and (max-width:1500px){.gd .top .rl .gio,.gd .top .seg .nh{display:none}.gd .tabs button{padding-left:6px;padding-right:6px}.gd .tabs button.on::after{left:6px;right:6px}}
 /* v1.219: o nhap / chon trong o cong cu thanh tren (VD Tu ngay - den ngay, chon thang) cao bang nut - thanh tren khong bi day cao */
 .gd .top .tb-noi input,.gd .top .tb-noi select{height:32px;min-height:0;padding-top:0;padding-bottom:0}
+/* v1.220 nut ⧉ sao chep ma / ID (ui/SaoMa): bang may tinh mo, ro khi re chuot vao dong; dien thoai / man cham luon ro */
+.gd-p .tbl tbody .ma-sao{opacity:.35;transition:opacity .15s}
+.gd-p .tbl tbody tr:hover .ma-sao,.gd-p .tbl tbody .ma-sao:focus-visible{opacity:1}
+@media (hover:none){.gd-p .tbl tbody .ma-sao{opacity:1}}
+.ap-hd h3 .ma-sao{font-size:12px;vertical-align:middle}

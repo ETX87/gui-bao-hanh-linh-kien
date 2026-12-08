@@ -45,7 +45,7 @@ import type { AppUser, DonCha, DonVi, GhiChuLog, LogRow } from "../../lib/types"
 import { UserName } from "../../hooks/useUserNames";
 import { ThongTinBhKv } from "./ThongTinBh";
 import { ScKhoBanner, scKhoDangKhoa, type ScKhoCa } from "./ScKhoBanner";
-import { Kv, SectionTitle, Section, SummaryBox, CopyBtn, DETAIL_MAX_W, useMoChiTiet, NutXemChiTiet, TaiLoi } from "../../ui/DetailParts";
+import { Kv, SectionTitle, Section, SummaryBox, DETAIL_MAX_W, useMoChiTiet, NutXemChiTiet, TaiLoi } from "../../ui/DetailParts";
 
 interface PhieuGuiTomTat {
   id: string;
@@ -391,7 +391,6 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
         maxWidthClass={DETAIL_MAX_W}
         headerActions={
           <div className="flex items-center gap-2">
-            <CopyBtn text={u.id} title="Sao chép mã đơn" />
             <StatusBadge kind="unit" value={u.trang_thai} />
             <SlaBadge since={u.updated_at} entityType="phieu_sc_ct" entityId={u.id} clickable={user.la_admin_bh || user.la_nv_sua_chua || user.la_qtri} />
           </div>

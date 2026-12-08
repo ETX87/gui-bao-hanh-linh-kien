@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SaoMa } from "../../ui/SaoMa";
 import { api, errorMessage } from "../../lib/api";
 import { fmtDate } from "../../lib/format";
 import { useToast } from "../../ui/Toast";
@@ -124,7 +125,7 @@ export function ScKhoCard() {
             <tbody>
               {L.rows.map((r) => (
                 <tr key={r.id}>
-                  <td><a className="text-[var(--link)] font-semibold" href={`/${r.unit_id}`}>{r.unit_id}</a></td>
+                  <td><a className="text-[var(--link)] font-semibold" href={`/${r.unit_id}`}>{r.unit_id}</a><SaoMa text={r.unit_id} /></td>
                   <td className="text-center">{r.lan}</td>
                   <td className="whitespace-nowrap" title={r.loi_day ?? undefined}>{TT_CA[r.trang_thai_ca] ?? r.trang_thai_ca}{r.loi_day ? ` · lỗi (${r.so_lan_day} lần)` : ""}</td>
                   <td className="whitespace-nowrap">{r.tt_doi_tac_vi ?? "—"}{r.ma_ca_doi_tac ? ` · ${r.ma_ca_doi_tac}` : ""}</td>

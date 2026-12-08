@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { SaoMa } from "../../ui/SaoMa";
 import { Modal } from "../../ui/Modal";
 import { Badge, Btn, Input, Textarea, Field } from "../../ui/primitives";
 import { useToast } from "../../ui/Toast";
@@ -276,7 +277,7 @@ export function XacNhanTieuHaoModal({ list, onClose, onDone, sua }: { list: DeXu
                 return (
                   <tr key={d.id}>
                     <td>
-                      <span className="font-mono font-semibold text-[var(--link)]">{d.id}</span>
+                      <span className="font-mono font-semibold text-[var(--link)]">{d.id}</span><SaoMa text={d.id} />
                       <span className="block text-[11px] text-[var(--ink-faint)]">{d.unit_id}{d.lk_ddh_id ? ` · ${d.lk_ddh_id}` : ""}</span>
                     </td>
                     <td className="max-w-[240px]"><span className="block truncate" title={nameOf(d.ma_lk)}>{nameOf(d.ma_lk)}</span><LoaiKhacGoiY d={d} /></td>

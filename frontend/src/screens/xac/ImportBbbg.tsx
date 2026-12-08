@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { SaoMa } from "../../ui/SaoMa";
 import { Modal } from "../../ui/Modal";
 import { Btn, Badge, Select } from "../../ui/primitives";
 import { useToast } from "../../ui/Toast";
@@ -273,11 +274,11 @@ export function ImportBbbgModal({ onClose, onDone }: { onClose: () => void; onDo
                   {hien.map((r, i) => (
                     <tr key={`${r.dong}-${r.ma}-${i}`} className={r.gom ? "" : "bg-[var(--surface-2)]"}>
                       <td>{r.dong}</td>
-                      <td className="font-mono">{r.ma}</td>
+                      <td className="font-mono">{r.ma}<SaoMa text={r.ma} /></td>
                       <td className="font-mono" title={nameOf(r.ma_hang)}>{r.ma_hang}</td>
                       <td>{r.kien || ""}</td>
                       <td><Badge tone={r.loi ? "red" : TONE[r.kl] || "gray"}>{r.kl_nhan}</Badge>{r.gom && <span className="ml-1 text-[var(--green-700)]">✓ vào thùng</span>}</td>
-                      <td className="font-mono">{r.xac_id || ""}</td>
+                      <td className="font-mono">{r.xac_id || ""}{r.xac_id && <SaoMa text={r.xac_id} />}</td>
                       <td className="font-mono" title={r.lk_b ? nameOf(r.lk_b) : ""}>{r.lk_b && r.lk_b !== r.ma_hang ? r.lk_b : r.lk_b ? "=" : ""}</td>
                       <td className="max-w-[360px] truncate" title={r.loi || r.mo_ta || VIEC[r.kl]}>{r.loi || r.mo_ta || (r.gom ? "" : VIEC[r.kl])}</td>
                     </tr>
