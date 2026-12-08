@@ -4,6 +4,7 @@ import { useRoute } from "../../router/Router";
 import { Badge, Btn, Card } from "../../ui/primitives";
 import { useToast } from "../../ui/Toast";
 import { fmtDate } from "../../lib/format";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // Canh bao don ton theo tung vai tro + thoi gian xu ly trung binh tung giai doan (12/10/2026). Du lieu
 // tu GET /api/canh-bao (backend/src/lib/canhBao.ts) - chi cac giai doan thuoc vai tro nguoi xem.
@@ -51,6 +52,72 @@ const MUC_DOT: Record<CanhBaoRow["muc"], string> = {
   qua_han: "bg-[var(--amber-500,#f59e0b)]",
   nguy_hiem: "bg-[var(--red-600)]",
 };
+
+// 08/12/2026 (v1.217): bang 1 nhom vai tro (may tinh) - loc + sap xep tieu de cot (tai cho).
+const MUC_NHAN: Record<CanhBaoRow["muc"], string> = { ok: "Trong hạn", qua_han: "Có quá hạn", nguy_hiem: "Nguy hiểm" };
+const COT_TON: CotLoc<CanhBaoRow>[] = [
+  { key: "gd", label: "Giai đoạn", kieu: "text", get: (r) => r.label },
+  { key: "muc", label: "Mức", kieu: "multi", get: (r) => MUC_NHAN[r.muc] },
+  { key: "sl", label: "Đang tồn", kieu: "number", get: (r) => r.so_luong },
+  { key: "qua", label: "Quá hạn", kieu: "number", get: (r) => r.qua_han },
+  { key: "nguy", label: "Nguy hiểm", kieu: "number", get: (r) => r.nguy_hiem },
+  { key: "lau", label: "Lâu nhất", kieu: "number", get: (r) => (r.so_luong ? r.lau_nhat_gio : null) },
+  { key: "tb", label: "TB xử lý 30 ngày", kieu: "number", get: (r) => r.tb_gio },
+];
+function BangNhomTon({ rows, nav }: { rows: CanhBaoRow[]; nav: (h: string) => void }) {
+  const L = useLocTaiCho(rows, COT_TON);
+  return (
+    <>
+      <DongLoc L={L} donVi="giai đoạn" />
+      <div className="tw tw-app">
+        <table className="tbl">
+          <thead>
+            <tr className="text-left text-[var(--ink-soft)]">
+              <ThLoc L={L} k="gd" className="w-[38%]" />
+              <ThLoc L={L} k="muc" />
+              <ThLoc L={L} k="sl" className="text-right" />
+              <ThLoc L={L} k="qua" className="text-right" />
+              <ThLoc L={L} k="nguy" className="text-right" />
+              <ThLoc L={L} k="lau" className="text-right" />
+              <ThLoc L={L} k="tb" className="text-right" />
+            </tr>
+          </thead>
+          <tbody>
+            {L.rows.map((r) => (
+              <tr key={r.key} onClick={r.hash ? () => nav(r.hash!) : undefined} className={r.hash ? "cursor-pointer hover:bg-[var(--surface-2)]" : ""}>
+                <td>
+                  <span className="inline-flex items-center gap-2">
+                    {r.label}
+                    {coNguongRieng(r) && (
+                      <span className="text-[11px] text-[var(--ink-faint)]" title={r.gio_lich ? "Tính theo ngày lịch (cả Chủ nhật)" : r.gio_lv ? "Giờ làm việc: không tính Chủ nhật và chiều thứ 7 (từ 12:00)" : "Giờ SLA, không tính Chủ nhật"}>
+                        (cảnh báo &gt; {fmtNguong(r.nguong_qua, 24)})
+                      </span>
+                    )}
+                  </span>
+                </td>
+                <td>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-soft)]">
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${MUC_DOT[r.muc]}`} />
+                    {MUC_NHAN[r.muc]}
+                  </span>
+                </td>
+                <td className={`text-right font-semibold ${r.so_luong ? "text-[var(--ink)]" : "text-[var(--ink-faint)]"}`}>
+                  {r.so_luong} {r.don_vi}
+                </td>
+                <td className={`text-right ${r.qua_han ? "font-semibold text-[var(--amber-800)]" : "text-[var(--ink-faint)]"}`} title={`Quá ${fmtNguong(r.nguong_qua, 24)}`}>{r.qua_han}</td>
+                <td className={`text-right ${r.nguy_hiem ? "font-bold text-[var(--red-600)]" : "text-[var(--ink-faint)]"}`} title={`Quá ${fmtNguong(r.nguong_nguy, 72)}`}>{r.nguy_hiem}</td>
+                <td className={`text-right ${r.so_luong ? "" : "text-[var(--ink-faint)]"}`}>{r.so_luong ? fmtGio(r.lau_nhat_gio) : "—"}</td>
+                <td className="text-right text-[var(--ink-soft)]" title={r.tb_mau ? `Tính trên ${r.tb_mau} lần xử lý` : "Chưa đủ dữ liệu"}>
+                  {fmtGio(r.tb_gio)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
 
 export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
   const { nav } = useRoute();
@@ -113,45 +180,8 @@ export function CanhBaoTonDon({ canTinhLai }: { canTinhLai?: boolean }) {
               {g.label} <span className="font-medium normal-case tracking-normal text-[var(--ink-faint)]">· {g.pham_vi}</span>
             </p>
             {/* Desktop: bang gon 1 dong / giai doan; mobile: the xep doc. */}
-            <div className="hidden md:block tw tw-app">
-              <table className="tbl">
-                <thead>
-                  <tr className="text-left text-[var(--ink-soft)]">
-                    <th className="w-[38%]">Giai đoạn</th>
-                    <th className="text-right">Đang tồn</th>
-                    <th className="text-right" title="Mặc định quá 24h (giờ SLA); giai đoạn có ngưỡng riêng ghi ở số">Quá hạn</th>
-                    <th className="text-right" title="Mặc định quá 72h (giờ SLA); giai đoạn có ngưỡng riêng ghi ở số">Nguy hiểm</th>
-                    <th className="text-right">Lâu nhất</th>
-                    <th className="text-right" title="Thời gian xử lý trung bình 30 ngày gần nhất (giờ SLA, bỏ Chủ nhật)">TB xử lý 30 ngày</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {g.rows.map((r) => (
-                    <tr key={r.key} onClick={r.hash ? () => nav(r.hash!) : undefined} className={r.hash ? "cursor-pointer hover:bg-[var(--surface-2)]" : ""}>
-                      <td>
-                        <span className="inline-flex items-center gap-2">
-                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${MUC_DOT[r.muc]}`} />
-                          {r.label}
-                          {coNguongRieng(r) && (
-                            <span className="text-[11px] text-[var(--ink-faint)]" title={r.gio_lich ? "Tính theo ngày lịch (cả Chủ nhật)" : r.gio_lv ? "Giờ làm việc: không tính Chủ nhật và chiều thứ 7 (từ 12:00)" : "Giờ SLA, không tính Chủ nhật"}>
-                              (cảnh báo &gt; {fmtNguong(r.nguong_qua, 24)})
-                            </span>
-                          )}
-                        </span>
-                      </td>
-                      <td className={`text-right font-semibold ${r.so_luong ? "text-[var(--ink)]" : "text-[var(--ink-faint)]"}`}>
-                        {r.so_luong} {r.don_vi}
-                      </td>
-                      <td className={`text-right ${r.qua_han ? "font-semibold text-[var(--amber-800)]" : "text-[var(--ink-faint)]"}`} title={`Quá ${fmtNguong(r.nguong_qua, 24)}`}>{r.qua_han}</td>
-                      <td className={`text-right ${r.nguy_hiem ? "font-bold text-[var(--red-600)]" : "text-[var(--ink-faint)]"}`} title={`Quá ${fmtNguong(r.nguong_nguy, 72)}`}>{r.nguy_hiem}</td>
-                      <td className={`text-right ${r.so_luong ? "" : "text-[var(--ink-faint)]"}`}>{r.so_luong ? fmtGio(r.lau_nhat_gio) : "—"}</td>
-                      <td className="text-right text-[var(--ink-soft)]" title={r.tb_mau ? `Tính trên ${r.tb_mau} lần xử lý` : "Chưa đủ dữ liệu"}>
-                        {fmtGio(r.tb_gio)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="hidden md:block">
+              <BangNhomTon rows={g.rows} nav={nav} />
             </div>
             <div className="md:hidden space-y-1.5">
               {g.rows.filter((r) => r.so_luong > 0).map((r) => (

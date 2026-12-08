@@ -61,6 +61,8 @@ export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"] }
   );
 }
 
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "./LocTaiCho";
+
 export interface GroupRow {
   id: string;
   parentId?: string; // don cha - tong SL dat cua nhom chi cong 1 lan / don cha
@@ -79,6 +81,10 @@ export interface GroupRow {
   lyDo?: ReactNode;
   status?: ReactNode;
   sla?: ReactNode;
+  // 08/12/2026 (v1.217): gia tri CHU cho bo loc tieu de cot (status / lyDo / sla la ReactNode nen khong loc duoc truc tiep).
+  statusText?: string;
+  lyDoText?: string;
+  moc?: string | null; // moc thoi gian cot SLA / Cap nhat (loc theo ngay)
   actions?: ReactNode; // nut thao tac tren dong (tu chan click lan len dong)
   selectable?: boolean;
   badge?: ReactNode; // nhan phu canh ID (VD "Odoo", "×3")
@@ -90,6 +96,20 @@ interface Group {
   rows: GroupRow[];
   subs: { key: string; rows: GroupRow[] }[];
 }
+
+const COT_NHOM: CotLoc<GroupRow>[] = [
+  { key: "id", label: "ID đơn", kieu: "text", get: (r) => r.id },
+  { key: "tt", label: "Trạng thái", kieu: "multi", get: (r) => r.statusText || "" },
+  { key: "case", label: "Mã case", kieu: "text", get: (r) => r.caseId || "" },
+  { key: "sl", label: "SL đặt", kieu: "number", get: (r) => r.slDat ?? null },
+  { key: "sld", label: "SL duyệt", kieu: "number", get: (r) => r.slDuyet ?? null },
+  { key: "serial", label: "Serial", kieu: "text", get: (r) => r.serial || "" },
+  { key: "mua", label: "Ngày mua", kieu: "date", get: (r) => r.ngayMua || "" },
+  { key: "sx", label: "Ngày SX", kieu: "date", get: (r) => r.ngaySx || "" },
+  { key: "mota", label: "Mô tả lỗi", kieu: "text", get: (r) => r.moTa || "" },
+  { key: "lydo", label: "Lý do huỷ / từ chối", kieu: "multi", get: (r) => r.lyDoText || "" },
+  { key: "moc", label: "SLA", kieu: "date", get: (r) => r.moc || "" },
+];
 
 const ktvKey = (r: GroupRow) => r.ktv || KHACH_LE_KEY;
 const lkKey = (r: GroupRow) => r.lk || "";
@@ -183,7 +203,9 @@ export function GroupedDonView({
 }) {
   const isMobile = useIsMobile();
   const { nameOf } = useLkName();
-  const groups = useMemo(() => buildGroups(rows, mode), [rows, mode]);
+  // 08/12/2026 (v1.217): loc + sap xep tren tieu de cot (tai cho, tren cac dong da tai) roi moi nhom.
+  const L = useLocTaiCho(rows, COT_NHOM);
+  const groups = useMemo(() => buildGroups(L.rows, mode), [L.rows, mode]);
   const { pageItems, page, pageCount, total, setPage } = useClientPage(groups);
   const [closed, setClosed] = useState<Set<string>>(new Set());
   useEffect(() => setClosed(new Set()), [mode]);
@@ -302,36 +324,40 @@ export function GroupedDonView({
   const hasLyDo = !xac && rows.some((r) => r.lyDo !== undefined);
   const nCols = (hasSelect ? 1 : 0) + (xac ? 7 : 11) + (hasLyDo ? 1 : 0) + (rows.some((r) => r.actions) ? 1 : 0);
   const hasActions = rows.some((r) => r.actions);
+  const coTt = rows.some((r) => r.statusText);
+  const coLyDo = rows.some((r) => r.lyDoText);
+  const coMoc = rows.some((r) => r.moc);
   return (
     <div>
       {toolbar}
+      <DongLoc L={L} donVi={xac ? "xác" : "đơn"} />
       <div className="tw tw-app">
         <table className="tbl">
           <thead>
             <tr>
               {hasSelect && <th className="w-8" />}
-              <th>ID đơn</th>
+              <ThLoc L={L} k="id" />
               {hasActions && <th>Thao tác</th>}
               {xac ? (
                 <>
-                  <th>Đổi mới (C)</th>
-                  <th className="text-right">SL</th>
-                  <th>Mã case</th>
-                  <th>Khách · Mô tả lỗi</th>
-                  <th>Cập nhật</th>
+                  {coTt ? <ThLoc L={L} k="tt">Đổi mới (C)</ThLoc> : <th>Đổi mới (C)</th>}
+                  <ThLoc L={L} k="sl" className="text-right">SL</ThLoc>
+                  <ThLoc L={L} k="case" />
+                  <ThLoc L={L} k="mota">Khách · Mô tả lỗi</ThLoc>
+                  {coMoc ? <ThLoc L={L} k="moc">Cập nhật</ThLoc> : <th>Cập nhật</th>}
                 </>
               ) : (
                 <>
-              <th>Trạng thái</th>
-              <th>Mã case</th>
-              <th className="text-right">SL đặt</th>
-              <th className="text-right">SL duyệt</th>
-              <th>Serial</th>
-              <th>Ngày mua</th>
-              <th>Ngày SX</th>
-              <th>Mô tả lỗi</th>
-              {hasLyDo && <th>Lý do huỷ / từ chối</th>}
-              <th>SLA</th>
+              {coTt ? <ThLoc L={L} k="tt" /> : <th>Trạng thái</th>}
+              <ThLoc L={L} k="case" />
+              <ThLoc L={L} k="sl" className="text-right" />
+              <ThLoc L={L} k="sld" className="text-right" />
+              <ThLoc L={L} k="serial" />
+              <ThLoc L={L} k="mua" />
+              <ThLoc L={L} k="sx" />
+              <ThLoc L={L} k="mota" />
+              {hasLyDo && (coLyDo ? <ThLoc L={L} k="lydo" /> : <th>Lý do huỷ / từ chối</th>)}
+              {coMoc ? <ThLoc L={L} k="moc" /> : <th>SLA</th>}
                 </>
               )}
               <th className="w-full" />

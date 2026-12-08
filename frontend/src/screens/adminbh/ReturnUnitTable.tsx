@@ -12,6 +12,7 @@ import { hoursSince } from "../../lib/format";
 import type { DonVi } from "../../lib/types";
 import { ChonNhieuLoc } from "../../ui/ChonNhieuLoc";
 import { useTimTren } from "../../ui/TimTren";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // Don vi cho tao phieu tra / trong phieu tra - dang bang (19/10/2026: "hien danh sach theo dang list KTV
 // (x123) -> don 1, don 2 (cac cot lien quan)... co the tich chon 1 hoac nhieu don de tao phieu tra").
@@ -155,16 +156,36 @@ export function ReturnUnitTable({
 }) {
   const { nameOf, phanLoaiOf } = useLkName();
   const isMobile = useIsMobile();
+  // 08/12/2026 (v1.217): loc + sap xep tren tieu de cot (tai cho) - chong them len bo loc nhanh co san cua man (VA).
+  const cots = useMemo<CotLoc<ReturnUnit>[]>(
+    () => [
+      { key: "id", label: "ID", kieu: "text", get: (u) => `${u.id} ${u.phieu_gui_id || ""}` },
+      { key: "lk", label: xacMode ? "Linh kiện xác (gửi về)" : "Linh kiện trả", kieu: "text", get: (u) => {
+        const b = u.ma_lk_nhan || u.ma_lk;
+        const lk = xacMode ? b : u.ma_lk_thuc_te || b;
+        return `${nameOf(lk)} ${lk || ""}`;
+      } },
+      { key: "huong", label: "Hướng xử lý", kieu: "multi", get: (u) => (u.huong_xu_ly ? HUONG_XU_LY_LABELS[u.huong_xu_ly] || u.huong_xu_ly : "") },
+      { key: "doitru", label: "Đối trừ", kieu: "multi", get: (u) => LOAI_DOI_TRU_LABELS[u.loai_doi_tru || "doi_tra"] },
+      { key: "kq", label: "Kết quả / xử lý xác", kieu: "multi", get: (u) => [ketQuaLabel(u), u.xu_ly_xac ? `Xác: ${XU_LY_XAC_LABELS[u.xu_ly_xac] || u.xu_ly_xac}` : null].filter(Boolean).join(" · ") },
+      { key: "case", label: "Case · khách", kieu: "text", get: (u) => `${u.case_id || ""} ${u.case_khach_hang || u.ten_khach_hang || ""}` },
+      { key: "mota", label: "Mô tả lỗi", kieu: "text", get: (u) => u.mo_ta_loi || "" },
+      { key: "mien", label: "Miền", kieu: "multi", get: (u) => u.mien || "" },
+      { key: "cho", label: "Chờ", kieu: "date", get: (u) => u.updated_at },
+    ],
+    [nameOf, xacMode],
+  );
+  const L = useLocTaiCho(units, cots);
   const groups = useMemo(() => {
-    if (!grouped) return [["", units] as [string, ReturnUnit[]]];
+    if (!grouped) return [["", L.rows] as [string, ReturnUnit[]]];
     const m = new Map<string, ReturnUnit[]>();
-    for (const u of units) {
+    for (const u of L.rows) {
       const k = u.ktv_key || "";
       if (!m.has(k)) m.set(k, []);
       m.get(k)!.push(u);
     }
     return [...m.entries()];
-  }, [units, grouped]);
+  }, [L.rows, grouped]);
   const sel = !!selected && !!onToggle;
   const nCols = (simple ? 4 : 9) + (sel ? 1 : 0) + (rowExtra ? 1 : 0);
 
@@ -235,28 +256,35 @@ export function ReturnUnitTable({
   }
 
   return (
+    <>
+    <DongLoc L={L} donVi="đơn" />
     <div className="overflow-x-auto rounded-lg border border-[var(--line)]">
       <table className="tbl w-full text-left">
         <thead className="bg-[var(--surface-2)] text-[var(--ink-soft)] [&_th]:whitespace-nowrap">
           <tr>
             {sel && (
               <th className="w-8">
-                <input type="checkbox" aria-label="Chọn tất cả" checked={units.length > 0 && units.every((u) => selected!.has(u.id))} onChange={() => checkAll(units.map((u) => u.id))} />
+                <input type="checkbox" aria-label="Chọn tất cả đơn đang hiện" checked={L.rows.length > 0 && L.rows.every((u) => selected!.has(u.id))} onChange={() => checkAll(L.rows.map((u) => u.id))} />
               </th>
             )}
-            <th>ID</th>
+            <ThLoc L={L} k="id" />
             {rowExtra && <th>{rowExtra.header}</th>}
-            <th>{xacMode ? "Linh kiện xác (gửi về)" : "Linh kiện trả"}</th>
-            {!simple && <th>Hướng xử lý</th>}
-            {!simple && <th>Đối trừ</th>}
-            {!simple && <th>Kết quả / xử lý xác</th>}
-            <th>Case · khách</th>
-            <th>Mô tả lỗi</th>
-            {!simple && <th>Miền</th>}
-            {!simple && <th>Chờ</th>}
+            <ThLoc L={L} k="lk" />
+            {!simple && <ThLoc L={L} k="huong" />}
+            {!simple && <ThLoc L={L} k="doitru" />}
+            {!simple && <ThLoc L={L} k="kq" />}
+            <ThLoc L={L} k="case" />
+            <ThLoc L={L} k="mota" />
+            {!simple && <ThLoc L={L} k="mien" />}
+            {!simple && <ThLoc L={L} k="cho" />}
           </tr>
         </thead>
         <tbody>
+          {L.rows.length === 0 && (
+            <tr>
+              <td colSpan={nCols} className="py-4 text-center text-sm text-[var(--ink-soft)]">Không có đơn nào khớp bộ lọc cột.</td>
+            </tr>
+          )}
           {groups.map(([key, gUnits]) => {
             const ids = gUnits.map((u) => u.id);
             const nSel = sel ? ids.filter((id) => selected!.has(id)).length : 0;
@@ -348,6 +376,7 @@ export function ReturnUnitTable({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

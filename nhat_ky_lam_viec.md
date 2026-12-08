@@ -3,6 +3,24 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 08/12/2026 — v1.217: Lọc + sắp xếp kiểu Excel cho 15 bảng còn thiếu (popup, báo cáo, quản trị)
+
+- Yêu cầu (nguyên văn): "1. các table thiếu chức năng filter" → sau khi rà, người dùng chọn "Làm hết 15 bảng".
+- Đã làm:
+  - Thành phần dùng chung mới `ui/LocTaiCho.tsx` (`useLocTaiCho` + `ThLoc` + `DongLoc`): lọc / sắp xếp TẠI CHỖ trên dữ liệu đã tải, dùng lại nguyên ô lọc tiêu đề cột
+    của bảng server (chữ không dấu · chọn nhiều có ô tìm / Chọn tất cả · ngày 1 ngày / khoảng / mốc nhanh · số từ–đến), cột đang lọc tô cam, dòng "Đang lọc: x / y" + "× Xoá lọc".
+  - 15 bảng: Kết quả đối chiếu Import BBBG · Import kết quả xác · Đơn chờ tạo / trong phiếu trả · Xác nhận SL hàng loạt · Chế độ xem Theo KTV / Theo linh kiện / Theo SC ·
+    Xem trước Import / xuất Odoo · Báo cáo BO theo tháng · BC KPIs tháng (bảng miền × người, Admin theo từng việc, tồn bộ phận × số ngày) · Điểm nghẽn & trách nhiệm
+    (mọi bảng nhỏ) · Cảnh báo đơn tồn (thêm cột Mức) · Xác nhận tiêu hao (trừ công nợ) · Người dùng · Đối tác · Xem trước việc giải trình (Cài đặt) · Sửa chữa tại kho.
+  - **Người dùng phân trang server** → tiêu đề cột nối thẳng bộ lọc server sẵn có (Người dùng = ô tìm, Duyệt / Miền chọn nhiều, Khoá, mỗi cột vai trò = "có vai trò này");
+    backend `GET /users` thêm `?sort=ten|trang_thai|mien|khoa|tao&dir=` (chỉ nhận khoá trong danh sách).
+  - Quy tắc riêng: Xác nhận SL hàng loạt đang lọc → CHỈ xác nhận các đơn đang hiện + đang tick (có dòng nhắc); Xác nhận tiêu hao lọc chỉ để tìm, vẫn gửi đủ các lần cấp;
+    báo cáo có dòng TỔNG thì dòng TỔNG giữ nguyên, tính trên toàn bộ.
+- Kiểm thử (local): typecheck BE + FE; API `/users` sort tên tăng / giảm đúng, khoá sort lạ bị bỏ qua, lọc Miền + Duyệt nhiều giá trị đúng; giao diện 1440 px — Người dùng lọc
+  cột Duyệt "Chờ duyệt" 31 → 3 (tiêu đề tô cam, thanh lọc trên đồng bộ); Phiếu trả lọc chữ cột ID → "Đang lọc: 0 / 1 đơn", Xoá lọc trả lại; Báo cáo BO sắp theo Số ca,
+  Tổng cộng giữ cuối; Điểm nghẽn / KPI / Trả xác / Cài đặt hiện nút lọc, không lỗi console.
+- Việc còn dở: 3 bảng phụ ở màn Trả xác ngoài danh sách 15 bảng đã chốt (bảng xác trong chi tiết thùng; 2 bảng tổng hợp "Kiểm soát xác" — đã có sắp xếp riêng) chưa có lọc tiêu đề cột.
+
 ## 07/12/2026 — v1.216: API Kho cho khovan (Giao nhận tại kho 1 lần thao tác)
 
 - Yêu cầu (nguyên văn, chủ hệ thống ở repo khovan): "mục đích của app này là: là nơi tập trung tất cả công việc của kho vận trên tất cả các dự án hiện có về chung 1 app, chỉ cần thao tác trên app này, kho vận không cần đăng nhập app khác vẫn có đủ chức năng và công cụ." → duyệt kế hoạch GĐ0 + GĐ1 ("Duyệt, làm theo"). Kế hoạch: repo khovan `KE_HOACH_GD0_GD1.md`.

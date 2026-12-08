@@ -353,6 +353,8 @@ function XacBrowser({
         moTa: [r.khach_hang, r.mo_ta_loi].filter(Boolean).join(" · ") || null,
         status: r.loai === "sua_chua" ? <span className="text-xs text-[var(--ink-soft)]">Sửa chữa · {r.unit_id}</span> : r.loai === "tru_no" ? <span className="text-xs text-[var(--ink-faint)]">Trừ công nợ KTV</span> : r.loai === "huy" ? <span className="text-xs text-[var(--ink-faint)]">Đơn huỷ — Admin chọn trả xác</span> : r.ma_lk_thuc_te && r.ma_lk_thuc_te !== r.ma_lk_xac ? <span className="text-xs" title="Linh kiện đổi mới (C)">Đổi: {r.ma_lk_thuc_te}</span> : <span className="text-xs text-[var(--ink-faint)]">Đổi mới = B</span>,
         sla: <span className="text-xs">{r.ngay_xl ? fmtDate(r.ngay_xl) : "—"}</span>,
+        statusText: r.loai === "sua_chua" ? "Sau sửa chữa" : r.loai === "tru_no" ? "Trừ công nợ" : r.loai === "huy" ? "Huỷ / từ chối" : r.ma_lk_thuc_te && r.ma_lk_thuc_te !== r.ma_lk_xac ? "Đổi khác B" : "Đổi mới = B",
+        moc: r.ngay_xl,
         actions: extra ? extra.render(r) : undefined,
         selectable: !!sel,
         badge: (

@@ -10,6 +10,7 @@ import { taiTheoLoc, tenFile, type ExportCol } from "../../ui/ExcelExport";
 import { displayName } from "../../hooks/useUserNames";
 import { useLkName } from "../../hooks/useLinhKien";
 import { fmtDate } from "../../lib/format";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // 16/11/2026 - nguyen van: "thêm tính năng import hàng loạt (có file mẫu kèm sheet hướng dẫn chi tiết có dữ liệu các lựa
 // chọn mặc định cần setup theo)" - chot: import KET QUA XAC (man Tra xac). Backend: POST /api/tra-xac/import.
@@ -61,6 +62,15 @@ export const KQ_HUONG_DAN: [string, string, string, string][] = [
   ["Đưa lại chờ gom", "dua_lai", "Huỷ kết quả đã ghi trước đó (tab Đã xử lý khác) — xác về lại danh sách chờ gom", "Để trống"],
 ];
 const KQ_NHAN: Record<string, string> = Object.fromEntries(KQ_HUONG_DAN.map(([n, k]) => [k, n]));
+// 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho).
+const COT_XEM_TRUOC: CotLoc<PreviewRow>[] = [
+  { key: "dong", label: "Dòng", kieu: "number", get: (r) => r.dong },
+  { key: "ma", label: "Mã xác", kieu: "text", get: (r) => r.ma },
+  { key: "kq", label: "Kết quả", kieu: "multi", get: (r) => (r.kq ? KQ_NHAN[r.kq] || r.kq : "") },
+  { key: "thung", label: "Thùng", kieu: "multi", get: (r) => r.thung || "" },
+  { key: "ghi", label: "Ghi chú", kieu: "text", get: (r) => r.ghi_chu || "" },
+  { key: "kt", label: "Kiểm tra", kieu: "multi", get: (r) => (r.ok ? "✓ Hợp lệ" : r.loi || "Lỗi") },
+];
 const TT_THUNG: Record<string, string> = { nhap: "Nháp", cho_ke_toan: "Chờ KT duyệt" };
 
 export function ImportXacModal({ listPath, onClose, onDone }: { listPath: string; onClose: () => void; onDone: () => void }) {
@@ -175,7 +185,8 @@ export function ImportXacModal({ listPath, onClose, onDone }: { listPath: string
     }
   };
 
-  const hien = pv ? (chiLoi ? pv.rows.filter((r) => !r.ok) : pv.rows) : [];
+  const L = useLocTaiCho(pv ? (chiLoi ? pv.rows.filter((r) => !r.ok) : pv.rows) : [], COT_XEM_TRUOC);
+  const hien = L.rows;
   return (
     <Modal
       title="⬆ Import kết quả xác hàng loạt"
@@ -220,10 +231,11 @@ export function ImportXacModal({ listPath, onClose, onDone }: { listPath: string
                 </label>
               )}
             </div>
+            <DongLoc L={L} />
             <div className="max-h-[45vh] overflow-auto rounded-lg border border-[var(--line)]">
               <table className="tbl w-full whitespace-nowrap text-xs">
                 <thead className="bg-[var(--surface-2)] text-left sticky top-0">
-                  <tr><th>Dòng</th><th>Mã xác</th><th>Kết quả</th><th>Thùng</th><th>Ghi chú</th><th>Kiểm tra</th></tr>
+                  <tr>{COT_XEM_TRUOC.map((c) => <ThLoc key={c.key} L={L} k={c.key} />)}</tr>
                 </thead>
                 <tbody>
                   {hien.map((r) => (

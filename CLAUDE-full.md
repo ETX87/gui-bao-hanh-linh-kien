@@ -8303,3 +8303,20 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Route mới trong `routes/partnerKho.ts`: `GET /ping`, `GET /thung-dang-gui` (lọc `ktv` = mã KTV `ktv_lien_he_bh.ma_ktv` hoặc email trên `nguoi_tao` / `nguoi_tao_ho`; `mien` kèm thùng chưa khai miền; tối đa 100, cũ nhất trước; `qua_han` = `quaHanBuoc('thung_dang_gui')`), `GET /phieu-gui/trang-thai?ids=` (≤ 50 mã).
 - `POST /phieu-gui/:id/tiep-nhan`: `actor_email` → kiểm `users` (la_kho hoặc la_qtri, không bi_khoa) → ghi email; không có `actor_email` = đường cũ (tên hiển thị) cho khovan bản cũ. `bao_su_co.ly_do` → `su_co_tiep_nhan = 1` + dòng trao đổi "⚠ [Báo sự cố tiếp nhận]" như kho.ts `/bao-su-co`. Chưa hỗ trợ đổi miền khi tiếp nhận qua khovan.
 - Kiểm thử: xem nhật ký v1.216.
+
+## Lọc + sắp xếp kiểu Excel cho 15 bảng còn thiếu (08/12/2026) — v1.217
+
+- Nguyên văn: "1. các table thiếu chức năng filter" → "Làm hết 15 bảng".
+- Đã chốt:
+  - Bảng dữ liệu đã tải hết về máy (popup, báo cáo, danh mục nhỏ) → `ui/LocTaiCho.tsx`: `useLocTaiCho(rows, cots)` tạo 1 đối tượng `ListFilters` giả (values / sort / loc lấy từ
+    chính các dòng) để dùng lại `ColHeader` / `FilterPopover`; `CotLoc` = {key, label, kieu text|multi|date|number, get, nhan?, sapXep?}. `ThLoc` / `DongLoc` nhận `LocCoBan`.
+    Ngày nhận "YYYY-MM-DD…" hoặc "…DD/MM/YYYY"; mốc nhanh (hôm nay / 7n / 30n / tháng này / tháng trước / cũ hơn 30n) tính theo giờ VN.
+  - Bảng phân trang server (Người dùng) → KHÔNG lọc tại chỗ; tiêu đề cột ghi vào đúng state bộ lọc server; sort mới ở backend (danh sách khoá cố định, `ten_tay` là cờ 0/1 nên sort tên
+    theo `ten` rồi `email`).
+  - `GroupedDonView` thêm `statusText` / `lyDoText` / `moc` (chuỗi) vì `status` / `lyDo` / `sla` là ReactNode; nơi gọi (Chờ phân loại, Tra cứu, Trả xác) điền.
+  - `MiniTable` (Điểm nghẽn) tự suy kiểu lọc: có `text` → ≤ 15 giá trị khác nhau thì chọn nhiều, nhiều hơn thì tìm chữ; chỉ có `sort` → số / ngày / chữ; sắp xếp dùng `sort` gốc (`sapXep`).
+  - Bảng có dòng nhóm / TỔNG (BO, KPI): lọc trên dòng cấp 1; dòng TỔNG giữ nguyên (tính toàn bộ). KPI đang lọc / sắp xếp → hiện dòng từng người kèm cột Miền, ẩn dòng nhóm miền.
+  - Popup có thao tác hàng loạt: Xác nhận SL — đang lọc chỉ gửi đơn đang hiện + đang tick; Xác nhận tiêu hao — lọc chỉ để tìm, vẫn gửi đủ.
+- Mở: 3 bảng phụ màn Trả xác (xác trong chi tiết thùng, 2 bảng tổng hợp Kiểm soát xác) chưa có lọc tiêu đề cột.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.217.
+

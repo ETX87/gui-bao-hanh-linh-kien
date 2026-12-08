@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Modal } from "../../ui/Modal";
 import { Badge, Btn, Input, Textarea, Field } from "../../ui/primitives";
 import { useToast } from "../../ui/Toast";
@@ -7,6 +7,7 @@ import { useLkName } from "../../hooks/useLinhKien";
 import { UserName } from "../../hooks/useUserNames";
 import { fmtDate } from "../../lib/format";
 import type { DeXuatLk } from "../../lib/types";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // 16/11/2026 - Tru cong no sua chua cho NV sua chua (backend routes/deXuat.ts POST /xac-nhan-tieu-hao, lib/truCongNo.ts). Nguyen van chot:
 // "1. Thất lạc có trừ hay không sẽ cho admin BH lựa chọn 2. Có 3. trừ luôn cho nv sửa chữa, xác sẽ tiếp tục theo dõi đến khi trả xác thành
@@ -186,6 +187,20 @@ export function XacNhanTieuHaoModal({ list, onClose, onDone, sua }: { list: DeXu
     return { dung, tra: d.so_luong - dung, tru: xac === "that_lac" && !v.tru_that_lac ? 0 : dung, xac };
   };
   const tong = list.reduce((a, d) => { const t = tinh(d); return { tru: a.tru + t.tru, tra: a.tra + t.tra }; }, { tru: 0, tra: 0 });
+  // 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho) - CHI de tim dong; bam Xac nhan van gui TAT CA lan cap trong popup.
+  const cots = useMemo<CotLoc<DeXuatLk>[]>(
+    () => [
+      { key: "id", label: "Lần cấp", kieu: "text", get: (d) => `${d.id} ${d.unit_id || ""} ${d.lk_ddh_id || ""}` },
+      { key: "lk", label: "Linh kiện", kieu: "multi", get: (d) => d.ma_lk || "", nhan: (v) => nameOf(v) },
+      { key: "nhan", label: "Nhận", kieu: "number", get: (d) => d.so_luong },
+      { key: "dung", label: "Đã dùng", kieu: "number", get: (d) => Number(nhap[d.id]?.sl_dung) },
+      { key: "xac", label: "Xác", kieu: "multi", get: (d) => { const t = tinh(d); return t.dung === 0 ? "Không có xác" : XAC_KQ_TIEU_HAO.find((x) => x.value === t.xac)?.label || t.xac; } },
+      { key: "kq", label: "Kết quả", kieu: "multi", get: (d) => (laHoTroSc(d) ? "Hỗ trợ 0đ" : "Công nợ") },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nhap, nameOf],
+  );
+  const L = useLocTaiCho(list, cots);
   const submit = async () => {
     setBusy(true);
     if (sua) {
@@ -240,13 +255,22 @@ export function XacNhanTieuHaoModal({ list, onClose, onDone, sua }: { list: DeXu
             </button>
           ))}
         </div>
+        <DongLoc L={L} donVi="lần cấp" />
+        {L.dangLoc && <p className="text-xs text-[var(--amber-800,#9a3412)]">Lọc chỉ để tìm dòng — bấm Xác nhận vẫn gửi đủ {list.length} lần cấp trong popup.</p>}
         <div className="overflow-x-auto rounded-lg border border-[var(--line)]">
           <table className="tbl w-full whitespace-nowrap text-xs">
             <thead className="bg-[var(--surface-2)] text-left">
-              <tr><th>Lần cấp</th><th>Linh kiện</th><th className="text-right">Nhận</th><th>Đã dùng</th><th>Xác</th><th>Kết quả</th></tr>
+              <tr>
+                <ThLoc L={L} k="id" />
+                <ThLoc L={L} k="lk" />
+                <ThLoc L={L} k="nhan" className="text-right" />
+                <ThLoc L={L} k="dung" />
+                <ThLoc L={L} k="xac" />
+                <ThLoc L={L} k="kq" />
+              </tr>
             </thead>
             <tbody>
-              {list.map((d) => {
+              {L.rows.map((d) => {
                 const v = nhap[d.id];
                 const t = tinh(d);
                 return (

@@ -5,6 +5,7 @@ import { buildXlsx, downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import { ThanhViec } from "../../components/ThanhViec";
 import { CongCuTren, GiaiThich } from "../../ui/CongCuTren";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc, type LocCoBan } from "../../ui/LocTaiCho";
 
 // Bao cao ket qua lam viec tung vai tro BO theo thang (13/11/2026). Du lieu: GET /api/bao-cao-bo (lib/baoCaoBo.ts).
 // 13/11/2026 ("format chung cho cả table báo cáo. cho phép gộp lại theo phòng ban, tách ra theo nhân viên"):
@@ -176,6 +177,21 @@ interface DongNv {
   con: { key: string; label: string; t: ThongKe }[];
 }
 
+const cotSo = <T,>(get: (r: T) => ThongKe): CotLoc<T>[] => [
+  { key: "so_ca", label: "Số ca", kieu: "number", get: (r) => get(r).so_ca },
+  { key: "tb", label: "TB xử lý", kieu: "number", get: (r) => get(r).tb_gio },
+  { key: "nhanh", label: "Nhanh nhất", kieu: "number", get: (r) => get(r).nhanh_gio },
+  { key: "lau", label: "Lâu nhất", kieu: "number", get: (r) => get(r).lau_gio },
+  { key: "sla", label: "Trong SLA", kieu: "number", get: (r) => get(r).ty_le_sla },
+  { key: "as", label: "Từ AppSheet", kieu: "number", get: (r) => get(r).ca_appsheet },
+];
+const COT_PB: CotLoc<Nhom>[] = [{ key: "ten", label: "Phòng ban / Nhân viên / Công việc", kieu: "multi", get: (g) => g.label }, ...cotSo<Nhom>((g) => g.tong)];
+const COT_NV: CotLoc<DongNv>[] = [
+  { key: "ten", label: "Nhân viên / Công việc", kieu: "multi", get: (d) => d.nguoi, nhan: (v) => displayName(v) },
+  { key: "pb", label: "Phòng ban", kieu: "multi", get: (d) => d.phong_ban.join(", ") },
+  ...cotSo<DongNv>((d) => d.tong),
+];
+
 export function BaoCaoBoScreen() {
   useUserNames();
   const opts = useMemo(thangOptions, []);
@@ -259,6 +275,11 @@ export function BaoCaoBoScreen() {
     () => (data ? gop(data.map((g) => g.tong)) : null),
     [data],
   );
+  // 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho) tren dong cap 1 - Theo phong ban: dong phong ban; Theo nhan vien: dong nhan vien.
+  // Dong con (nhan vien trong phong ban / cong viec) khong loc rieng. Dong "Tong cong" van tinh tren TOAN BO du lieu.
+  const Lpb = useLocTaiCho(data ?? [], COT_PB);
+  const Lnv = useLocTaiCho(nhanVien, COT_NV);
+  const L: LocCoBan = cheDo === "phong_ban" ? Lpb : Lnv;
   const coAs = !!tongAll && tongAll.ca_appsheet > 0;
   const tatCaKey = useMemo(
     () =>
@@ -422,35 +443,23 @@ export function BaoCaoBoScreen() {
       {!data && !err && <Spinner />}
       {data && tongAll && (
         <div className="overflow-x-auto">
+          <DongLoc L={L} donVi={cheDo === "phong_ban" ? "phòng ban" : "nhân viên"} />
           <table className="tbl w-full whitespace-nowrap">
             <thead>
               <tr>
-                <th className="text-left">
-                  {cheDo === "phong_ban"
-                    ? "Phòng ban / Nhân viên / Công việc"
-                    : "Nhân viên / Công việc"}
-                </th>
-                {cheDo === "nhan_vien" && (
-                  <th className="text-left">Phòng ban</th>
-                )}
-                <th className="text-right">Số ca</th>
-                <th className="text-right">TB xử lý</th>
-                <th className="text-right">Nhanh nhất</th>
-                <th className="text-right">Lâu nhất</th>
-                <th className="text-right">Trong SLA</th>
-                {coAs && (
-                  <th
-                    className="text-right"
-                    title="Ca bắt đầu chờ từ dữ liệu nhập AppSheet (ngày gốc) — chỉ đếm, không tính thời gian / SLA"
-                  >
-                    Từ AppSheet
-                  </th>
-                )}
+                <ThLoc L={L} k="ten" className="text-left" />
+                {cheDo === "nhan_vien" && <ThLoc L={L} k="pb" className="text-left" />}
+                <ThLoc L={L} k="so_ca" className="text-right" />
+                <ThLoc L={L} k="tb" className="text-right" />
+                <ThLoc L={L} k="nhanh" className="text-right" />
+                <ThLoc L={L} k="lau" className="text-right" />
+                <ThLoc L={L} k="sla" className="text-right" />
+                {coAs && <ThLoc L={L} k="as" className="text-right" />}
               </tr>
             </thead>
             <tbody>
               {cheDo === "phong_ban" &&
-                data.map((g) => {
+                Lpb.rows.map((g) => {
                   const openG = mo.has(g.vai_tro);
                   return (
                     <Fragment key={g.vai_tro}>
@@ -511,7 +520,7 @@ export function BaoCaoBoScreen() {
                   );
                 })}
               {cheDo === "nhan_vien" &&
-                nhanVien.map((d) => {
+                Lnv.rows.map((d) => {
                   const open = mo.has(d.nguoi);
                   return (
                     <Fragment key={d.nguoi}>

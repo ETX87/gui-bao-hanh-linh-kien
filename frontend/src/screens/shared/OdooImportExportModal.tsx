@@ -4,6 +4,7 @@ import { useToast } from "../../ui/Toast";
 import { Modal } from "../../ui/Modal";
 import { Btn, Field, Input } from "../../ui/primitives";
 import { buildXlsx, downloadBlob } from "../../lib/xlsx";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // Tai file ket qua gui sua de IMPORT NGUOC Odoo (09/10/2026, backend lib/odooImportExport.ts).
 // Sheet 1 dung 4 cot ten truong Odoo: ID (External ID), Trạng thái, Ngày hoàn thành, Ghi chú.
@@ -24,6 +25,14 @@ interface Row {
   cap_nhat_luc: string | null;
 }
 
+// 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho) cho bang xem truoc.
+const COT_ODOO: CotLoc<Row>[] = [
+  { key: "ma", label: "Mã đơn", kieu: "text", get: (x) => `${x.ma_don ?? x.odoo_id} ${x.case_id || ""}` },
+  { key: "tt", label: "Odoo hiện tại → Import", kieu: "multi", get: (x) => `${x.trang_thai_odoo_hien_tai} → ${x.trang_thai}` },
+  { key: "ngay", label: "Ngày HT", kieu: "date", get: (x) => x.ngay_hoan_thanh },
+  { key: "ghi", label: "Ghi chú", kieu: "text", get: (x) => x.ghi_chu },
+];
+
 const daysAgo = (n: number) => new Date(Date.now() + 7 * 3600 * 1000 - n * 86400 * 1000).toISOString().slice(0, 10);
 
 export function OdooImportExportModal({ onClose }: { onClose: () => void }) {
@@ -34,6 +43,7 @@ export function OdooImportExportModal({ onClose }: { onClose: () => void }) {
   const [chiXong, setChiXong] = useState(true); // 01/11/2026: mac dinh chi don da xu ly xong
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ rows: Row[]; thieu_id: number } | null>(null);
+  const L = useLocTaiCho(preview?.rows ?? [], COT_ODOO);
 
   const load = async () => {
     const q = new URLSearchParams({ tu, den, chi_can_cap_nhat: chiCanCapNhat ? "1" : "0", chi_xong: chiXong ? "1" : "0" });
@@ -122,18 +132,18 @@ export function OdooImportExportModal({ onClose }: { onClose: () => void }) {
             {preview.rows.length} đơn
             {preview.thieu_id > 0 && <span className="text-[var(--red-700)]"> · {preview.thieu_id} đơn chưa có ID import (chưa đồng bộ xong, bỏ qua)</span>}
           </p>
+          <DongLoc L={L} donVi="đơn" />
           <div className="max-h-72 overflow-auto border rounded-lg">
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-[var(--surface-2)]">
                 <tr>
-                  <th className="text-left p-2">Mã đơn</th>
-                  <th className="text-left p-2">Odoo hiện tại → Import</th>
-                  <th className="text-left p-2">Ngày HT</th>
-                  <th className="text-left p-2">Ghi chú</th>
+                  {COT_ODOO.map((c) => (
+                    <ThLoc key={c.key} L={L} k={c.key} className="text-left p-2" />
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {preview.rows.slice(0, 200).map((x) => (
+                {L.rows.slice(0, 200).map((x) => (
                   <tr key={x.odoo_id} className="border-t">
                     <td className="p-2 whitespace-nowrap">{x.ma_don ?? x.odoo_id}</td>
                     <td className="p-2 whitespace-nowrap">{x.trang_thai_odoo_hien_tai} → <b>{x.trang_thai}</b></td>

@@ -13,6 +13,8 @@ import { DoiTacTraXacBtn } from "./DoiTac";
 import { ThanhViec } from "../../components/ThanhViec";
 import { useTimTren } from "../../ui/TimTren";
 import { ChonNhieuLoc } from "../../ui/ChonNhieuLoc";
+import { ColHeader, colActive, type FilterCol } from "../../ui/ColumnFilter";
+import type { ListFilters } from "../../ui/FilterBar";
 
 const ROLE_FLAGS: Array<{ flag: keyof AppUser; label: string }> = [
   { flag: "la_ktv_dvbh", label: "KTV" },
@@ -46,14 +48,64 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
     return () => clearTimeout(t);
   }, [qInput]);
   const [loc, setLoc] = useState<UserLoc>(LOC_RONG);
+  // 08/12/2026 (v1.217): sap xep tren tieu de cot -> gui server (?sort=&dir=, bang phan trang server).
+  const [sortSt, setSortSt] = useState<{ k: string; d: "asc" | "desc" }>({ k: "", d: "asc" });
   const qs = useMemo(() => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     for (const [k, v] of Object.entries(loc)) if (v) p.set(k, v);
+    if (sortSt.k) {
+      p.set("sort", sortSt.k);
+      p.set("dir", sortSt.d);
+    }
     const str = p.toString();
     return str ? `?${str}` : "";
-  }, [q, loc]);
+  }, [q, loc, sortSt]);
   const soLoc = Object.values(loc).filter(Boolean).length;
+  // 08/12/2026 (v1.217): tieu de cot loc kieu Excel noi THANG vao bo loc server san co (cung state `loc` voi thanh loc tren): Người dùng = o tim,
+  // Duyệt / Miền = chon nhieu, Khoá = 1 gia tri, moi cot vai tro = "có vai trò này" (cac cot vai tro gop thanh ?vai_tro=a,b - khop 1 trong cac vai tro).
+  const vaiTroDs = loc.vai_tro.split(",").filter(Boolean);
+  const fltUser: ListFilters = {
+    q: "",
+    setQ: () => {},
+    qInput: "",
+    values: { ...loc, ten: qInput, ...Object.fromEntries(ROLE_FLAGS.map((r) => [`vt_${String(r.flag)}`, vaiTroDs.includes(String(r.flag)) ? "1" : ""])) },
+    set: (k, v) => {
+      if (k === "ten") return setQInput(v);
+      if (k.startsWith("vt_")) {
+        const f = k.slice(3);
+        return setLoc((s) => {
+          const ds = s.vai_tro.split(",").filter((x) => x && x !== f);
+          return { ...s, vai_tro: (v ? [...ds, f] : ds).join(",") };
+        });
+      }
+      setLoc((s) => ({ ...s, [k]: v }));
+    },
+    setMany: (v) => Object.entries(v).forEach(([k, x]) => fltUser.set(k, x)),
+    clear: () => {
+      setLoc(LOC_RONG);
+      setQInput("");
+      setSortSt({ k: "", d: "asc" });
+    },
+    active: soLoc + (qInput ? 1 : 0),
+    query: "",
+    loc: {},
+    reloadLoc: () => {},
+    sort: sortSt.k,
+    dir: sortSt.d,
+    setSort: (k, dir) =>
+      setSortSt((s) => {
+        if (dir === "") return { k: "", d: "asc" };
+        if (dir) return { k, d: dir };
+        if (s.k !== k) return { k, d: "asc" };
+        return s.d === "asc" ? { k, d: "desc" } : { k: "", d: "asc" };
+      }),
+  };
+  const thUser = (col: FilterCol, className: string, label?: string) => (
+    <th key={col.key} className={`${className} ${col.filter && colActive(fltUser, col.filter) ? "act" : ""}`}>
+      <ColHeader col={col} flt={fltUser}>{label}</ColHeader>
+    </th>
+  );
   const { items: users, total, page, pageCount, setPage, loading, reload } = usePagedApi<AppUser>(`/users${qs}`, "users");
   const [addOpen, setAddOpen] = useState(false);
   const [pending, setPending] = useState<PendingFlags>({});
@@ -254,15 +306,16 @@ export function QtriNguoiDungScreen({ currentEmail }: { currentEmail: string }) 
           <table className="tbl w-full whitespace-nowrap">
             <thead>
               <tr className="bg-[var(--surface-2)] border-b border-[var(--line)]">
-                <th className="text-left text-xs font-semibold text-[var(--ink-soft)]">Người dùng</th>
-                <th className="text-left text-xs font-semibold text-[var(--ink-soft)]">Duyệt</th>
-                <th className="text-left text-xs font-semibold text-[var(--ink-soft)]">Miền</th>
-                <th className="text-left text-xs font-semibold text-[var(--ink-soft)]">Khoá</th>
-                {ROLE_FLAGS.map((r) => (
-                  <th key={r.flag} className="text-center text-xs font-semibold text-[var(--ink-soft)]">
-                    {r.label}
-                  </th>
-                ))}
+                {thUser(COL_USER.ten, "text-left text-xs font-semibold text-[var(--ink-soft)]")}
+                {thUser(COL_USER.trang_thai, "text-left text-xs font-semibold text-[var(--ink-soft)]")}
+                {thUser(COL_USER.mien, "text-left text-xs font-semibold text-[var(--ink-soft)]")}
+                {thUser(COL_USER.khoa, "text-left text-xs font-semibold text-[var(--ink-soft)]")}
+                {ROLE_FLAGS.map((r) =>
+                  thUser(
+                    { key: `vt_${String(r.flag)}`, label: r.label, filter: { type: "single", def: { key: `vt_${String(r.flag)}`, label: r.label, static: [{ value: "1", label: `Có vai trò ${r.label}` }] } } },
+                    "text-center text-xs font-semibold text-[var(--ink-soft)]",
+                  ),
+                )}
                 <th className="text-left text-xs font-semibold text-[var(--ink-soft)]">Đối tác trả xác</th>
                 <th className="" />
               </tr>
@@ -395,6 +448,13 @@ function EtxTag({ u }: { u: AppUser }) {
 }
 
 // 16/10/2026: bo loc danh sach nhan su (yeu cau "them cac cong cu filter o danh sach nhan su") - loc o server (GET /users).
+const COL_USER: Record<"ten" | "trang_thai" | "mien" | "khoa", FilterCol> = {
+  ten: { key: "ten", label: "Người dùng", filter: { type: "text", key: "ten", placeholder: "Email / tên / mã KTV…" }, sortKey: "ten" },
+  trang_thai: { key: "trang_thai", label: "Duyệt", filter: { type: "multi", def: { key: "trang_thai", label: "Duyệt", static: [{ value: "Cho duyet", label: "Chờ duyệt" }, { value: "Da duyet", label: "Đã duyệt" }, { value: "Tu choi", label: "Từ chối" }] } }, sortKey: "trang_thai" },
+  mien: { key: "mien", label: "Miền", filter: { type: "multi", def: { key: "mien", label: "Miền", static: [{ value: "MB", label: "Miền Bắc" }, { value: "MN", label: "Miền Nam" }, { value: "ALL", label: "Cả 2 miền" }, { value: "none", label: "(Chưa gán)" }] } }, sortKey: "mien" },
+  khoa: { key: "khoa", label: "Khoá", filter: { type: "single", def: { key: "khoa", label: "Khoá", static: [{ value: "0", label: "Đang hoạt động" }, { value: "1", label: "Đã khoá" }, { value: "etx", label: "Tự khoá do nghỉ việc (ETX)" }] } }, sortKey: "khoa" },
+};
+
 interface UserLoc {
   trang_thai: string;
   khoa: string;

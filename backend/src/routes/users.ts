@@ -66,12 +66,22 @@ users.get("/", async (c) => {
   else if (etx === "off") where += ` AND ${ETX_ST} = 'off'`;
   else if (etx === "none") where += ` AND ${ETX_ST} IS NULL`;
   else if (etx === "off_mo") where += ` AND ${ETX_ST} = 'off' AND COALESCE(bi_khoa, 0) = 0`;
+  // 08/12/2026 (v1.217): sap xep tren tieu de cot (bang kieu Excel) - chi nhan khoa trong danh sach (khong ghep chuoi tu do vao SQL).
+  const SORT_USER: Record<string, string> = {
+    ten: "LOWER(COALESCE(NULLIF(ten, ''), email))", // ten_tay la co 0/1 (Admin khai tay), khong phai ten
+    trang_thai: "trang_thai_duyet",
+    mien: "COALESCE(mien, '')",
+    khoa: "COALESCE(bi_khoa, 0)",
+    tao: "created_at",
+  };
+  const sortCol = SORT_USER[c.req.query("sort") || ""];
+  const orderBy = sortCol ? `${sortCol} ${c.req.query("dir") === "desc" ? "DESC" : "ASC"}, created_at DESC` : "created_at DESC";
   const [{ results }, totalRow] = await Promise.all([
     c.env.DB.prepare(`SELECT email, ten, ten_tay, bi_khoa, khoa_boi_etx, trang_thai_duyet, mien, ${ROLE_FLAGS.join(", ")}, created_at,
        (SELECT MAX(e.trang_thai_lam_viec) FROM etx_nhan_su_bh e WHERE e.gmail = LOWER(users.email)) AS etx_trang_thai,
        (SELECT json_group_array(json_object('ma', k.ma_ktv, 'ten', k.ten_hien_thi)) FROM ktv_lien_he_bh k WHERE LOWER(k.email_dang_nhap) = LOWER(users.email)) AS ktv_json,
        (SELECT json_group_array(ud.doi_tac_id) FROM user_doi_tac_bh ud WHERE ud.email = users.email) AS doi_tac_json
-       FROM users WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+       FROM users WHERE ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`)
       .bind(...binds, limit, offset)
       .all(),
     c.env.DB.prepare(`SELECT COUNT(*) as cnt FROM users WHERE ${where}`).bind(...binds).first<{ cnt: number }>(),

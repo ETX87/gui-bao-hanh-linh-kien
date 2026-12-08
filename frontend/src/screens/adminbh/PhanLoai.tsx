@@ -27,6 +27,7 @@ import { BaoCaoSaiModal } from "../shared/BaoCaoSaiModal";
 import type { AppUser, DonCha, DonVi } from "../../lib/types";
 import { GroupedDonView, DonViewToggle, useDonViewMode, type GroupRow } from "../../ui/GroupedDonView";
 import { StatusBadge } from "../../ui/StatusBadge";
+import { TRANG_THAI_UNIT_LABELS } from "../../lib/constants";
 import { ExcelExportButton } from "../../ui/ExcelExport";
 import { donViExportCols } from "../shared/exportCols";
 import type { ExportCol } from "../../ui/ExcelExport";
@@ -139,6 +140,8 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
           ngaySx: p.case_ngay_sx,
           moTa: p.mo_ta_loi,
           status: <Badge tone="amber">Chờ xác nhận SL</Badge>,
+          statusText: "Chờ xác nhận SL",
+          moc: p.created_at,
           sla: <SlaBadge since={p.created_at} entityType="phieu_sc" entityId={p.id} clickable />,
           actions: (
             <Btn size="sm" variant="tint" onClick={() => setXacNhanSlFor(p)}>
@@ -162,6 +165,8 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
           ngaySx: u.case_ngay_sx,
           moTa: u.mo_ta_loi,
           status: <StatusBadge kind="unit" value={u.trang_thai} />,
+          statusText: TRANG_THAI_UNIT_LABELS[u.trang_thai] || u.trang_thai,
+          moc: u.updated_at,
           sla: <SlaBadge since={u.updated_at} entityType="phieu_sc_ct" entityId={u.id} clickable />,
           selectable: true,
           badge: u.case_xac_minh === 1 ? <Badge tone="amber">Case chưa xác minh</Badge> : u.case_xac_minh === 2 ? <Badge tone="red">Sai case</Badge> : undefined,

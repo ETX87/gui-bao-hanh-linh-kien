@@ -12,6 +12,7 @@ import { PhieuTraDetailModal } from "./PhieuTraDetailModal";
 import { PhieuGuiDetailModal } from "../ktv/PhieuGuiDetailModal";
 import { ThanhViec } from "../../components/ThanhViec";
 import { CongCuTren, GiaiThich } from "../../ui/CongCuTren";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // 15/11/2026 - Bao cao "Diem nghen & trach nhiem" (backend lib/baoCaoNghen.ts). Tra loi: dang ket o buoc nao, cham do ben nao,
 // ai dang giu viec qua han, viec nao qua han chua giai trinh, xu huong 8 tuan. Moi bang: bam tieu de cot de sap xep + o tim.
@@ -82,19 +83,32 @@ interface Col<T> {
   text?: (r: T) => string;
   right?: boolean;
 }
+// 08/12/2026 (v1.217): + loc kieu Excel tren tieu de cot (ui/LocTaiCho) - kieu loc tu suy tu cot: co `text` -> it gia tri (<= 15) thi tich chon
+// nhieu, nhieu gia tri thi tim chu; chi co `sort` -> so (number) / ngay (chuoi YYYY-MM-DD) / chu. Sap xep chuyen sang tieu de cot dung chung.
 function MiniTable<T>({ rows, cols, rowKey, onRow, empty, tim = true }: { rows: T[]; cols: Col<T>[]; rowKey: (r: T, i: number) => string; onRow?: (r: T) => void; empty: string; tim?: boolean }) {
-  const [sort, setSort] = useState<{ k: string; asc: boolean } | null>(null);
   const [q, setQ] = useState("");
-  const shown = useMemo(() => {
-    let out = rows;
+  const timRows = useMemo(() => {
     const kw = normalizeVi(q).split(/\s+/).filter(Boolean);
-    if (kw.length) out = out.filter((r) => { const t = normalizeVi(cols.map((c) => (c.text ? c.text(r) : "")).join(" ")); return kw.every((w) => t.includes(w)); });
-    if (sort) {
-      const c = cols.find((x) => x.key === sort.k);
-      if (c?.sort) out = [...out].sort((a, b) => { const va = c.sort!(a), vb = c.sort!(b); return (va < vb ? -1 : va > vb ? 1 : 0) * (sort.asc ? 1 : -1); });
-    }
-    return out;
-  }, [rows, cols, q, sort]);
+    if (!kw.length) return rows;
+    return rows.filter((r) => { const t = normalizeVi(cols.map((c) => (c.text ? c.text(r) : "")).join(" ")); return kw.every((w) => t.includes(w)); });
+  }, [rows, cols, q]);
+  const cots = useMemo<CotLoc<T>[]>(
+    () =>
+      cols
+        .filter((c) => c.text || c.sort)
+        .map((c): CotLoc<T> => {
+          if (c.text) {
+            const khac = new Set(rows.map((r) => c.text!(r))).size;
+            return { key: c.key, label: c.header, kieu: khac <= 15 ? "multi" : "text", get: c.text, sapXep: c.sort };
+          }
+          const mau = rows.length ? c.sort!(rows[0]) : 0;
+          const kieu = typeof mau === "number" ? "number" : /^\d{4}-\d{2}-\d{2}/.test(String(mau)) ? "date" : "text";
+          return { key: c.key, label: c.header, kieu, get: c.sort! };
+        }),
+    [rows, cols],
+  );
+  const L = useLocTaiCho(timRows, cots);
+  const shown = L.rows;
   if (!rows.length) return <EmptyState text={empty} />;
   return (
     <div>
@@ -104,20 +118,18 @@ function MiniTable<T>({ rows, cols, rowKey, onRow, empty, tim = true }: { rows: 
           <span className="text-xs text-[var(--ink-soft)]">{shown.length} / {rows.length}</span>
         </div>
       )}
+      <DongLoc L={L} />
       <div className="overflow-x-auto">
         <table className="tbl w-full text-sm">
           <thead>
             <tr>
-              {cols.map((c) => (
-                <th
-                  key={c.key}
-                  onClick={() => c.sort && setSort((s) => (s?.k === c.key ? { k: c.key, asc: !s.asc } : { k: c.key, asc: false }))}
-                  className={`whitespace-nowrap ${c.right ? "text-right" : "text-left"} ${c.sort ? "cursor-pointer select-none hover:text-[var(--accent-ink)]" : ""}`}
-                >
-                  {c.header}
-                  {sort?.k === c.key ? (sort.asc ? " ▲" : " ▼") : c.sort ? <span className="text-[var(--ink-faint)]"> ↕</span> : null}
-                </th>
-              ))}
+              {cols.map((c) =>
+                c.text || c.sort ? (
+                  <ThLoc key={c.key} L={L} k={c.key} className={`whitespace-nowrap ${c.right ? "text-right" : "text-left"}`} />
+                ) : (
+                  <th key={c.key} className={`whitespace-nowrap ${c.right ? "text-right" : "text-left"}`}>{c.header}</th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>

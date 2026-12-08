@@ -3,6 +3,7 @@ import { api, errorMessage } from "../../lib/api";
 import { fmtDate } from "../../lib/format";
 import { useToast } from "../../ui/Toast";
 import { Card, Btn, Input } from "../../ui/primitives";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // v1.211 (06/12/2026): Cai dat > "Sửa chữa tại kho (app đối tác)" - bat / tat co che + URL doi tac nhan ban tin mo ca (backend lib/scKho.ts).
 // Tat = luong NV sua chua noi bo nhu cu. Chi Admin he thong sua; Admin BH xem.
@@ -30,6 +31,15 @@ interface CauHinh {
   gan_day: CaGanDay[];
 }
 const TT_CA: Record<string, string> = { cho_day: "🟠 Chờ đẩy", da_day: "🔵 Đối tác đang sửa", xong: "🟢 Đã báo kết quả", huy: "⚪ Đã huỷ" };
+// 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho).
+const COT_CA: CotLoc<CaGanDay>[] = [
+  { key: "dv", label: "Đơn vị", kieu: "text", get: (r) => r.unit_id },
+  { key: "lan", label: "Lượt", kieu: "number", get: (r) => r.lan },
+  { key: "tt", label: "Trạng thái", kieu: "multi", get: (r) => (TT_CA[r.trang_thai_ca] ?? r.trang_thai_ca) + (r.loi_day ? " · lỗi" : "") },
+  { key: "dt", label: "Đối tác báo", kieu: "multi", get: (r) => r.tt_doi_tac_vi ?? "" },
+  { key: "ns", label: "Người sửa", kieu: "multi", get: (r) => r.nguoi_sua_thuc_te ?? "" },
+  { key: "cn", label: "Cập nhật", kieu: "date", get: (r) => r.updated_at },
+];
 
 export function ScKhoCard() {
   const toast = useToast();
@@ -61,6 +71,7 @@ export function ScKhoCard() {
       setBusy(false);
     }
   };
+  const L = useLocTaiCho(st?.gan_day ?? [], COT_CA);
   if (!st) return null;
   const doi = bat !== st.bat || url.trim() !== st.url;
   return (
@@ -96,20 +107,22 @@ export function ScKhoCard() {
         </div>
       </div>
       {st.gan_day.length > 0 && (
+        <>
+        <DongLoc L={L} donVi="lượt" className="mt-3" />
         <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-[var(--line)]">
           <table className="tbl w-full">
             <thead>
               <tr>
-                <th className="text-left">Đơn vị</th>
-                <th>Lượt</th>
-                <th className="text-left">Trạng thái</th>
-                <th className="text-left">Đối tác báo</th>
-                <th className="text-left">Người sửa</th>
-                <th className="text-left">Cập nhật</th>
+                <ThLoc L={L} k="dv" className="text-left" />
+                <ThLoc L={L} k="lan" />
+                <ThLoc L={L} k="tt" className="text-left" />
+                <ThLoc L={L} k="dt" className="text-left" />
+                <ThLoc L={L} k="ns" className="text-left" />
+                <ThLoc L={L} k="cn" className="text-left" />
               </tr>
             </thead>
             <tbody>
-              {st.gan_day.map((r) => (
+              {L.rows.map((r) => (
                 <tr key={r.id}>
                   <td><a className="text-[var(--link)] font-semibold" href={`/${r.unit_id}`}>{r.unit_id}</a></td>
                   <td className="text-center">{r.lan}</td>
@@ -122,6 +135,7 @@ export function ScKhoCard() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );

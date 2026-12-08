@@ -5,6 +5,7 @@ import { Card, Btn, Input, Badge } from "../../ui/primitives";
 import { Modal } from "../../ui/Modal";
 import { normalizeVi } from "../../lib/normalizeVi";
 import { useTimTren } from "../../ui/TimTren";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // 16/11/2026 (v1.142, migration 0041) - Danh muc "Đối tác" cua don bao hanh (chot: "Danh mục trong Cài đặt" - tu nap tu CRM, Admin them / sua,
 // danh dau doi tac Karofi). Dung chung: Cai dat (DoiTacCard), o chon Doi tac khi phan loai / sua thong tin don, gan doi tac cho vai tro "Tra xac".
@@ -59,6 +60,13 @@ export function DoiTacSelect({ value, onChange, className = "" }: { value: numbe
   );
 }
 
+const COT_DOI_TAC: CotLoc<DoiTac>[] = [
+  { key: "ten", label: "Đối tác", kieu: "text", get: (d) => d.ten },
+  { key: "karofi", label: "Karofi", kieu: "multi", get: (d) => (d.la_karofi ? "Karofi" : "Không") },
+  { key: "bat", label: "Bật", kieu: "multi", get: (d) => (d.bat_tat ? "Đang bật" : "Đã tắt") },
+  { key: "tx", label: "Trả xác", kieu: "number", get: (d) => d.so_nguoi_tra_xac ?? 0 },
+];
+
 export function DoiTacCard() {
   const toast = useToast();
   const [ds, setDs] = useState<DoiTac[]>([]);
@@ -70,10 +78,13 @@ export function DoiTacCard() {
     tai();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const loc = useMemo(() => {
+  const locTim = useMemo(() => {
     const k = normalizeVi(q.trim());
     return k ? ds.filter((d) => normalizeVi(d.ten).includes(k)) : ds;
   }, [ds, q]);
+  // 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho), chong len o tim tren thanh tren.
+  const L = useLocTaiCho(locTim, COT_DOI_TAC);
+  const loc = L.rows;
   const sua = async (id: number, b: Record<string, unknown>) => {
     try {
       await api.patch(`/doi-tac/${id}`, b);
@@ -107,14 +118,15 @@ export function DoiTacCard() {
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm đối tác…" />
         </div>
       )}
+      <DongLoc L={L} donVi="đối tác" />
       <div className="max-h-80 overflow-y-auto rounded-lg border border-[var(--line)]">
         <table className="tbl w-full whitespace-nowrap text-sm">
           <thead>
             <tr className="bg-[var(--surface-2)]">
-              <th className="text-left text-xs">Đối tác</th>
-              <th className="text-center text-xs">Karofi</th>
-              <th className="text-center text-xs">Bật</th>
-              <th className="text-right text-xs">Trả xác</th>
+              <ThLoc L={L} k="ten" className="text-left text-xs" />
+              <ThLoc L={L} k="karofi" className="text-center text-xs" />
+              <ThLoc L={L} k="bat" className="text-center text-xs" />
+              <ThLoc L={L} k="tx" className="text-right text-xs" />
             </tr>
           </thead>
           <tbody>

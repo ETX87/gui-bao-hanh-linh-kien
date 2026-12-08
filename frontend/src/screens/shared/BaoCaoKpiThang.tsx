@@ -5,6 +5,7 @@ import { downloadBlob } from "../../lib/xlsx";
 import { Btn, Card, EmptyState, Select, Spinner } from "../../ui/primitives";
 import { ThanhViec } from "../../components/ThanhViec";
 import { CongCuTren, GiaiThich } from "../../ui/CongCuTren";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 import {
   BO_PHAN, MUC_TUOI, datLuatKpi, demAd, demCa, demKho, demNv, luatKpi, mienKey, moCaAd, mocTxt, quaTxt, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
   type BanChot, type Dem, type DongThang, type MetaBanChot,
@@ -59,29 +60,51 @@ function TheKpi({ label, t, don }: { label: string; t: Dem; don: string }) {
 }
 
 // Bang KPI tren man (giong sheet Excel): dong nhom (mien) dam + dong nguoi thut vao + dong TONG.
-function BangKpi({ dong, cotNguoi, datL, quaL, coKx, mocL }: { dong: { label: string; t: Dem; cap: 0 | 1 | 2 }[]; cotNguoi: string; datL: string; quaL: string; coKx?: boolean; mocL: string }) {
+type DongKpi = { label: string; t: Dem; cap: 0 | 1 | 2; nhom?: string };
+// 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho). Dang loc / sap xep -> chi hien dong tung NGUOI (kem mien) theo thu tu loc,
+// an dong nhom mien; dong TONG luon giu nguyen (tinh tren toan bo, khong theo loc).
+function BangKpi({ dong, cotNguoi, datL, quaL, coKx, mocL }: { dong: DongKpi[]; cotNguoi: string; datL: string; quaL: string; coKx?: boolean; mocL: string }) {
   const so = (n: number) => (n ? n.toLocaleString("vi-VN") : "—");
+  const cots = useMemo<CotLoc<DongKpi>[]>(
+    () => [
+      { key: "ten", label: cotNguoi, kieu: "text", get: (d) => d.label },
+      { key: "nhom", label: "Miền", kieu: "multi", get: (d) => d.nhom || "" },
+      { key: "dat", label: datL, kieu: "number", get: (d) => d.t.dat },
+      { key: "qua", label: quaL, kieu: "number", get: (d) => d.t.qua },
+      { key: "kx", label: "Không xét", kieu: "number", get: (d) => d.t.khong_xet },
+      { key: "xet", label: "Tổng xét", kieu: "number", get: (d) => d.t.xet },
+      { key: "tyle", label: "Tỷ lệ đạt", kieu: "number", get: (d) => d.t.ty_le },
+      { key: "tb", label: "TB giờ", kieu: "number", get: (d) => d.t.tb_gio },
+      { key: "cho", label: "Đang chờ quá hạn", kieu: "number", get: (d) => d.t.cho_qua },
+    ],
+    [cotNguoi, datL, quaL],
+  );
+  const L = useLocTaiCho(useMemo(() => dong.filter((d) => d.cap === 1), [dong]), cots);
+  const theoLoc = L.dangLoc || !!L.flt.sort;
+  const hien: DongKpi[] = theoLoc ? [...L.rows, ...dong.filter((d) => d.cap === 2)] : dong;
   return (
+    <>
+    <DongLoc L={L} donVi="người" />
     <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
       <table className="tbl w-full whitespace-nowrap">
         <thead>
           <tr className="bg-[var(--surface-2)]">
-            <th className="text-left">{cotNguoi}</th>
+            <ThLoc L={L} k="ten" className="text-left" />
             <th className="text-center" title="Mốc SLA đang so (từ 12/2026: SLA từng bước, giờ làm việc; trước đó 24 giờ liên tục bỏ Chủ nhật)">Mốc SLA</th>
-            <th className="text-right">{datL}</th>
-            <th className="text-right">{quaL}</th>
-            {coKx && <th className="text-right" title="Quá hạn nhưng có giải trình ngoại cảnh ở bước Admin">Không xét</th>}
-            <th className="text-right">Tổng xét</th>
-            <th className="text-right">Tỷ lệ đạt</th>
-            <th className="text-right">TB giờ</th>
-            <th className="text-right" title="Tại mốc chốt còn đang chờ, đã quá hạn (không tính vào tỷ lệ)">Đang chờ quá hạn</th>
-            <th className="w-full" aria-hidden="true" />
+            <ThLoc L={L} k="dat" className="text-right" />
+            <ThLoc L={L} k="qua" className="text-right" />
+            {coKx && <ThLoc L={L} k="kx" className="text-right" />}
+            <ThLoc L={L} k="xet" className="text-right" />
+            <ThLoc L={L} k="tyle" className="text-right" />
+            <ThLoc L={L} k="tb" className="text-right" />
+            <ThLoc L={L} k="cho" className="text-right" />
+            <ThLoc L={L} k="nhom" className="w-full text-left" />
           </tr>
         </thead>
         <tbody>
-          {dong.map((d, i) => (
+          {hien.map((d, i) => (
             <tr key={i} className={`border-t border-[var(--line)] ${d.cap === 0 ? "bg-[var(--surface-2)] font-semibold" : d.cap === 2 ? "font-bold" : ""}`}>
-              <td className={d.cap === 1 ? "pl-6" : ""}>{d.label}</td>
+              <td className={d.cap === 1 && !theoLoc ? "pl-6" : ""}>{d.label}</td>
               <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{mocL}</td>
               <td className="text-right tabular-nums text-[var(--green-700)]">{so(d.t.dat)}</td>
               <td className="text-right tabular-nums text-[var(--red-600)]">{so(d.t.qua)}</td>
@@ -92,24 +115,141 @@ function BangKpi({ dong, cotNguoi, datL, quaL, coKx, mocL }: { dong: { label: st
               </td>
               <td className="text-right tabular-nums">{d.t.tb_gio == null ? "—" : d.t.tb_gio.toLocaleString("vi-VN")}</td>
               <td className={`text-right tabular-nums ${d.t.cho_qua ? "font-semibold text-[var(--red-600)]" : ""}`}>{so(d.t.cho_qua)}</td>
-              <td aria-hidden="true" />
+              <td className="text-xs text-[var(--ink-soft)]">{d.cap === 1 ? d.nhom : ""}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+    </>
+  );
+}
+
+// 08/12/2026 (v1.217): bang "Admin BH theo tung viec" - loc + sap xep tieu de cot (tai cho).
+type DongViec = { key: string; label: string; tu_den: string; moc: string; t: Dem };
+function BangViecAdmin({ caAd, mocCua }: { caAd: CaAd[]; mocCua: (k: string) => string }) {
+  const dong = useMemo<DongViec[]>(
+    () => VIEC_ADMIN.filter((v) => caAd.some((c) => c.task === v.key)).map((v) => ({ key: v.key, label: v.label, tu_den: v.tu_den, moc: mocCua(v.key), t: demCa(caAd.filter((c) => c.task === v.key)) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [caAd],
+  );
+  const L = useLocTaiCho(dong, COT_VIEC);
+  return (
+    <>
+      <DongLoc L={L} donVi="việc" />
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
+        <table className="tbl w-full whitespace-nowrap">
+          <thead>
+            <tr className="bg-[var(--surface-2)]">
+              <ThLoc L={L} k="viec" className="text-left" />
+              <ThLoc L={L} k="tuden" className="text-left" />
+              <ThLoc L={L} k="moc" className="text-center" />
+              <ThLoc L={L} k="dat" className="text-right" />
+              <ThLoc L={L} k="qua" className="text-right" />
+              <ThLoc L={L} k="xet" className="text-right" />
+              <ThLoc L={L} k="tyle" className="text-right" />
+              <ThLoc L={L} k="tb" className="text-right" />
+              <th className="w-full" aria-hidden="true" />
+            </tr>
+          </thead>
+          <tbody>
+            {L.rows.map(({ key, label, tu_den, moc, t }) => (
+              <tr key={key} className="border-t border-[var(--line)]">
+                <td className="font-semibold">{label}</td>
+                <td className="text-xs text-[var(--ink-soft)]">{tu_den}</td>
+                <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{moc}</td>
+                <td className="text-right tabular-nums text-[var(--green-700)]">{t.dat.toLocaleString("vi-VN")}</td>
+                <td className="text-right tabular-nums text-[var(--red-600)]">{t.qua ? t.qua.toLocaleString("vi-VN") : "—"}</td>
+                <td className="text-right tabular-nums">{t.xet.toLocaleString("vi-VN")}</td>
+                <td className="text-right">
+                  <TyLe v={t.ty_le} />
+                </td>
+                <td className="text-right tabular-nums">{t.tb_gio == null ? "—" : t.tb_gio.toLocaleString("vi-VN")}</td>
+                <td aria-hidden="true" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+const COT_VIEC: CotLoc<DongViec>[] = [
+  { key: "viec", label: "Việc", kieu: "multi", get: (d) => d.label },
+  { key: "tuden", label: "Tính từ → đến", kieu: "text", get: (d) => d.tu_den },
+  { key: "moc", label: "Mốc SLA", kieu: "multi", get: (d) => d.moc },
+  { key: "dat", label: "Đạt", kieu: "number", get: (d) => d.t.dat },
+  { key: "qua", label: "Quá hạn", kieu: "number", get: (d) => d.t.qua },
+  { key: "xet", label: "Tổng việc", kieu: "number", get: (d) => d.t.xet },
+  { key: "tyle", label: "Tỷ lệ đạt", kieu: "number", get: (d) => d.t.ty_le },
+  { key: "tb", label: "TB giờ", kieu: "number", get: (d) => d.t.tb_gio },
+];
+
+// 08/12/2026 (v1.217): bang "Ton tai moc chot - bo phan x so ngay" - loc + sap xep tieu de cot (tai cho); dong TONG giu nguyen.
+type DongTon = { bp: string; muc: number[]; tong: number };
+function BangTon({ ton }: { ton: DongThang[] }) {
+  const dong = useMemo<DongTon[]>(
+    () =>
+      BO_PHAN.map((bp) => {
+        const ds = ton.filter((d) => d.bo_phan === bp);
+        return { bp, muc: MUC_TUOI.map((m) => tongSl(ds.filter((d) => d.muc_tuoi === m))), tong: tongSl(ds) };
+      }),
+    [ton],
+  );
+  const cots = useMemo<CotLoc<DongTon>[]>(
+    () => [
+      { key: "bp", label: "Bộ phận đang giữ", kieu: "multi", get: (d) => d.bp },
+      ...MUC_TUOI.map((m, i): CotLoc<DongTon> => ({ key: `m${i}`, label: m, kieu: "number", get: (d) => d.muc[i] })),
+      { key: "tong", label: "Tổng", kieu: "number", get: (d) => d.tong },
+    ],
+    [],
+  );
+  const L = useLocTaiCho(dong, cots);
+  const tongDong: DongTon = { bp: "TỔNG", muc: MUC_TUOI.map((m) => tongSl(ton.filter((d) => d.muc_tuoi === m))), tong: tongSl(ton) };
+  return (
+    <>
+      <DongLoc L={L} donVi="bộ phận" />
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
+        <table className="tbl w-full whitespace-nowrap">
+          <thead>
+            <tr className="bg-[var(--surface-2)]">
+              <ThLoc L={L} k="bp" className="text-left" />
+              {MUC_TUOI.map((m, i) => (
+                <ThLoc key={m} L={L} k={`m${i}`} className="text-right" />
+              ))}
+              <ThLoc L={L} k="tong" className="text-right" />
+              <th className="w-full" aria-hidden="true" />
+            </tr>
+          </thead>
+          <tbody>
+            {[...L.rows, tongDong].map((d) => (
+              <tr key={d.bp} className={`border-t border-[var(--line)] ${d.bp === "TỔNG" ? "font-bold" : ""}`}>
+                <td>{d.bp}</td>
+                {d.muc.map((v, i) => (
+                  <td key={i} className={`text-right tabular-nums ${v && i >= 3 ? "font-semibold text-[var(--red-600)]" : v && i === 2 ? "text-[var(--amber-700)]" : ""}`}>
+                    {v ? v.toLocaleString("vi-VN") : "—"}
+                  </td>
+                ))}
+                <td className="text-right font-semibold tabular-nums">{d.tong.toLocaleString("vi-VN")}</td>
+                <td aria-hidden="true" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
 const MIEN_TEN: Record<string, string> = { MB: "Miền Bắc", MN: "Miền Nam", Khac: "Chưa rõ miền" };
 function dongTheoMien(rows: DongThang[], dem: (r: DongThang[]) => Dem, nguoi: (d: DongThang) => string | null, trong: string) {
-  const out: { label: string; t: Dem; cap: 0 | 1 | 2 }[] = [];
+  const out: DongKpi[] = [];
   for (const m of ["MB", "MN", "Khac"]) {
     const ds = rows.filter((d) => mienKey(d.mien) === m);
     if (!ds.length) continue;
     out.push({ label: MIEN_TEN[m], t: dem(ds), cap: 0 });
     const g = nhomTheo(ds, (d) => nguoi(d) ?? "");
-    for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: k ? displayName(k) : trong, t: dem(g.get(k)!), cap: 1 });
+    for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: k ? displayName(k) : trong, t: dem(g.get(k)!), cap: 1, nhom: MIEN_TEN[m] });
   }
   out.push({ label: "TỔNG", t: dem(rows), cap: 2 });
   return out;
@@ -117,14 +257,14 @@ function dongTheoMien(rows: DongThang[], dem: (r: DongThang[]) => Dem, nguoi: (d
 
 // Admin theo tung viec (v1.198): mien x nguoi.
 function dongCaTheoMien(ca: CaAd[]) {
-  const out: { label: string; t: Dem; cap: 0 | 1 | 2 }[] = [];
+  const out: DongKpi[] = [];
   for (const m of ["MB", "MN", "Khac"]) {
     const ds = ca.filter((c) => mienKey(c.mien) === m);
     if (!ds.length) continue;
     out.push({ label: MIEN_TEN[m], t: demCa(ds), cap: 0 });
     const g = new Map<string, CaAd[]>();
     for (const c of ds) (g.get(c.nguoi) ?? g.set(c.nguoi, []).get(c.nguoi)!).push(c);
-    for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: displayName(k), t: demCa(g.get(k)!), cap: 1 });
+    for (const k of [...g.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b), "vi"))) out.push({ label: displayName(k), t: demCa(g.get(k)!), cap: 1, nhom: MIEN_TEN[m] });
   }
   out.push({ label: "TỔNG", t: demCa(ca), cap: 2 });
   return out;
@@ -279,43 +419,7 @@ export function BaoCaoKpiThangScreen() {
                 <BangKpi dong={dongCaTheoMien(caAd)} cotNguoi="Miền / Admin BH" datL={`Đạt (${mocTxt("viec")})`} quaL={quaTxt("viec")} mocL={mocTxt("viec")} />
               </Card>
               <Card title="🧩 Admin BH — theo từng việc (mốc SLA đang so)">
-                <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
-                  <table className="tbl w-full whitespace-nowrap">
-                    <thead>
-                      <tr className="bg-[var(--surface-2)]">
-                        <th className="text-left">Việc</th>
-                        <th className="text-left">Tính từ → đến</th>
-                        <th className="text-center">Mốc SLA</th>
-                        <th className="text-right">Đạt</th>
-                        <th className="text-right">Quá hạn</th>
-                        <th className="text-right">Tổng việc</th>
-                        <th className="text-right">Tỷ lệ đạt</th>
-                        <th className="text-right">TB giờ</th>
-                        <th className="w-full" aria-hidden="true" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {VIEC_ADMIN.filter((v) => caAd.some((c) => c.task === v.key)).map((v) => {
-                        const t = demCa(caAd.filter((c) => c.task === v.key));
-                        return (
-                          <tr key={v.key} className="border-t border-[var(--line)]">
-                            <td className="font-semibold">{v.label}</td>
-                            <td className="text-xs text-[var(--ink-soft)]">{v.tu_den}</td>
-                            <td className="text-center text-xs font-semibold text-[var(--ink-soft)]">{mocTxt("viec", v.key)}</td>
-                            <td className="text-right tabular-nums text-[var(--green-700)]">{t.dat.toLocaleString("vi-VN")}</td>
-                            <td className="text-right tabular-nums text-[var(--red-600)]">{t.qua ? t.qua.toLocaleString("vi-VN") : "—"}</td>
-                            <td className="text-right tabular-nums">{t.xet.toLocaleString("vi-VN")}</td>
-                            <td className="text-right">
-                              <TyLe v={t.ty_le} />
-                            </td>
-                            <td className="text-right tabular-nums">{t.tb_gio == null ? "—" : t.tb_gio.toLocaleString("vi-VN")}</td>
-                            <td aria-hidden="true" />
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <BangViecAdmin caAd={caAd} mocCua={(k) => mocTxt("viec", k)} />
                 <p className="mt-1 text-[11px] text-[var(--ink-faint)]">Hạn SLA = mốc bắt đầu + SLA của việc ({luatKpi().lv ? "giờ làm việc" : "24 giờ, bỏ Chủ nhật"}). Chi tiết từng việc (bắt đầu, xong, hạn SLA, vượt bao nhiêu giờ) ở sheet "Tốc độ Admin BH" của file Excel.</p>
               </Card>
             </>
@@ -343,42 +447,7 @@ export function BaoCaoKpiThangScreen() {
             <BangKpi dong={dongTheoMien(rows.filter((d) => d.kho_kq), demKho, (d) => d.kho_gui, "(Chưa gửi / không rõ người gửi)")} cotNguoi="Miền / Người gửi" datL="Đúng hạn" quaL="Quá hạn" mocL={mocTxt("kho")} />
           </Card>
           <Card title={`📦 Tồn tại mốc chốt (${mocLabel(data.moc_chot)}) — bộ phận × số ngày từ lúc về Kho`}>
-            <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
-              <table className="tbl w-full whitespace-nowrap">
-                <thead>
-                  <tr className="bg-[var(--surface-2)]">
-                    <th className="text-left">Bộ phận đang giữ</th>
-                    {MUC_TUOI.map((m) => (
-                      <th key={m} className="text-right">
-                        {m}
-                      </th>
-                    ))}
-                    <th className="text-right">Tổng</th>
-                    <th className="w-full" aria-hidden="true" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...BO_PHAN, "TỔNG"].map((bp) => {
-                    const dsBp = bp === "TỔNG" ? ton : ton.filter((d) => d.bo_phan === bp);
-                    return (
-                      <tr key={bp} className={`border-t border-[var(--line)] ${bp === "TỔNG" ? "font-bold" : ""}`}>
-                        <td>{bp}</td>
-                        {MUC_TUOI.map((m, i) => {
-                          const v = tongSl(dsBp.filter((d) => d.muc_tuoi === m));
-                          return (
-                            <td key={m} className={`text-right tabular-nums ${v && i >= 3 ? "font-semibold text-[var(--red-600)]" : v && i === 2 ? "text-[var(--amber-700)]" : ""}`}>
-                              {v ? v.toLocaleString("vi-VN") : "—"}
-                            </td>
-                          );
-                        })}
-                        <td className="text-right font-semibold tabular-nums">{tongSl(dsBp).toLocaleString("vi-VN")}</td>
-                        <td aria-hidden="true" />
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <BangTon ton={ton} />
             <p className="mt-1 text-[11px] text-[var(--ink-faint)]">Chi tiết theo người, miền, giai đoạn và từng linh kiện có trong file Excel.</p>
           </Card>
         </>

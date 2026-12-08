@@ -7,6 +7,7 @@ import { readSheetFileFull, type SheetMerge } from "../../lib/xlsxRead";
 import { normalizeVi } from "../../lib/normalizeVi";
 import { buildXlsx, downloadBlob } from "../../lib/xlsx";
 import { useLkName } from "../../hooks/useLinhKien";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // 26/11/2026 (v1.162) - Import Bien ban ban giao (BBBG) tra xac lap tay theo ma case + ma hang.
 // Nguyen van: "Làm cả 3" - phuong an (3) "Import BBBG theo mã case + mã hàng: app ghép tự động theo logic §2, hiện bảng xem trước theo kết luận,
@@ -33,6 +34,18 @@ interface KqDong {
   gom: boolean;
   loi?: string;
 }
+// 08/12/2026 (v1.217): loc + sap xep tren tieu de cot (tai cho, ui/LocTaiCho.tsx) - chung voi chip ket luan o tren (VA).
+const COT_BBBG: CotLoc<KqDong>[] = [
+  { key: "dong", label: "Dòng", kieu: "number", get: (r) => r.dong },
+  { key: "ma", label: "Mã case", kieu: "text", get: (r) => r.ma },
+  { key: "ma_hang", label: "Mã hàng BBBG", kieu: "text", get: (r) => r.ma_hang },
+  { key: "kien", label: "Kiện", kieu: "multi", get: (r) => r.kien || "" },
+  { key: "kl", label: "Kết luận", kieu: "multi", get: (r) => r.kl_nhan },
+  { key: "xac", label: "Mã xác app", kieu: "text", get: (r) => r.xac_id || "" },
+  { key: "lk_b", label: "Mã B app", kieu: "text", get: (r) => r.lk_b || "" },
+  { key: "ghi", label: "Ghi chú / việc cần làm", kieu: "text", get: (r) => r.loi || r.mo_ta || "" },
+];
+
 interface Kq {
   rows: KqDong[];
   app_thieu: { id: string; case_id: string; lk_b: string | null; mien: string | null }[];
@@ -188,7 +201,9 @@ export function ImportBbbgModal({ onClose, onDone }: { onClose: () => void; onDo
     downloadBlob(buildXlsx([{ name: "Tong hop", rows: tom, widths: [36, 10, 90] }, { name: "Chi tiet", rows: ct, widths: [9, 16, 14, 36, 10, 28, 10, 16, 16, 16, 34, 60] }, { name: "App co - BBBG thieu", rows: th, widths: [16, 16, 30, 40, 8] }]), `doi-chieu-BBBG_${file.replace(/\.[^.]+$/, "")}.xlsx`);
   };
 
-  const hien = useMemo(() => (kq ? (loc.size ? kq.rows.filter((r) => loc.has(r.kl)) : kq.rows) : []), [kq, loc]);
+  const hienChip = useMemo(() => (kq ? (loc.size ? kq.rows.filter((r) => loc.has(r.kl)) : kq.rows) : []), [kq, loc]);
+  const L = useLocTaiCho(hienChip, COT_BBBG);
+  const hien = L.rows;
   const toggle = (k: string) => setLoc((s) => { const x = new Set(s); if (x.has(k)) x.delete(k); else x.add(k); return x; });
 
   return (
@@ -248,10 +263,11 @@ export function ImportBbbgModal({ onClose, onDone }: { onClose: () => void; onDo
               {kq.loi_thung > 0 && <span className="text-[var(--red-700)]"> · {kq.loi_thung} xác khớp nhưng sai luật thùng (khác miền / đối tác)</span>}
               {kq.app_thieu.length > 0 && <span className="text-[var(--amber-700)]"> · {kq.app_thieu.length} xác chờ gom của các case này không có trong BBBG (xem file kết quả)</span>}
             </p>
+            <DongLoc L={L} />
             <div className="max-h-[45vh] overflow-auto rounded-lg border border-[var(--line)]">
               <table className="tbl w-full whitespace-nowrap text-xs">
                 <thead className="bg-[var(--surface-2)] text-left sticky top-0">
-                  <tr><th>Dòng</th><th>Mã case</th><th>Mã hàng BBBG</th><th>Kiện</th><th>Kết luận</th><th>Mã xác app</th><th>Mã B app</th><th>Ghi chú / việc cần làm</th></tr>
+                  <tr>{COT_BBBG.map((c) => <ThLoc key={c.key} L={L} k={c.key} />)}</tr>
                 </thead>
                 <tbody>
                   {hien.map((r, i) => (

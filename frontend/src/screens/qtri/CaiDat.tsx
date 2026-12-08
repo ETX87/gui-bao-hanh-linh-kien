@@ -9,7 +9,8 @@ import type { SettingItem } from "../../lib/types";
 import { refreshLinhKien } from "../../hooks/useLinhKien";
 import { OdooImportExportModal } from "../shared/OdooImportExportModal";
 import { ScKhoCard } from "./ScKhoCard";
-import { UserName } from "../../hooks/useUserNames";
+import { UserName, displayName } from "../../hooks/useUserNames";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 import { BEN_LABEL, CHU_BUOC_LABEL, KHUNG_GIO_MAC_DINH, khungGio, loadBuoc, NGAY_LV, useBuoc } from "../../lib/buoc";
 
 // "Cai dat he thong" (qtri) - gop 2 danh muc "Ly do cham"/"Ly do huy" ve 1 trang.
@@ -550,6 +551,12 @@ function AnhDriveCard() {
 }
 
 // 23/11/2026: viec can giai trinh qua han -> App Nhiem vu eOffice (Cong nhiem vu, ma app bao-hanh-quan-tri).
+const COT_XEM_GT: CotLoc<{ email: string; so: number; khan: number; mau: string[] }>[] = [
+  { key: "nguoi", label: "Người nhận", kieu: "multi", get: (r) => r.email, nhan: (v) => displayName(v) },
+  { key: "so", label: "Việc", kieu: "number", get: (r) => r.so },
+  { key: "khan", label: "Gấp", kieu: "number", get: (r) => r.khan },
+  { key: "mau", label: "Ví dụ", kieu: "text", get: (r) => r.mau.join(" | ") },
+];
 type CongLast = { ok: boolean; loi?: string; so_nguoi_co_viec?: number; so_viec?: number; viecMoi?: number; khongRo?: number; luc: string };
 function CongNhiemVuCard() {
   const toast = useToast();
@@ -557,6 +564,8 @@ function CongNhiemVuCard() {
   const [busy, setBusy] = useState("");
   const load = (xem = false) => api.get<typeof st>(`/buoc/cong-nhiem-vu${xem ? "?xem_truoc=1" : ""}`).then(setSt).catch(() => undefined);
   useEffect(() => { void load(); }, []);
+  // 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho) cho bang xem truoc.
+  const L = useLocTaiCho(st?.xem_truoc ?? [], COT_XEM_GT);
   const day = async () => {
     setBusy("day");
     try {
@@ -590,12 +599,13 @@ function CongNhiemVuCard() {
           Lần gần nhất {l.luc}: {l.ok ? `${l.so_viec} việc / ${l.so_nguoi_co_viec} người, ${l.viecMoi ?? 0} việc mới được báo${l.khongRo ? `, ${l.khongRo} người không tra ra trên eOffice` : ""}` : `lỗi ${l.loi}`}
         </div>
       )}
+      {st?.xem_truoc && <DongLoc L={L} donVi="người" className="mt-2" />}
       {st?.xem_truoc && (
         <div className="mt-2 max-h-72 overflow-auto rounded-lg border border-[var(--line)]">
           <table className="tbl w-full">
-            <thead><tr><th className="text-left">Người nhận</th><th>Việc</th><th>Gấp</th><th className="text-left">Ví dụ</th></tr></thead>
+            <thead><tr><ThLoc L={L} k="nguoi" className="text-left" /><ThLoc L={L} k="so" /><ThLoc L={L} k="khan" /><ThLoc L={L} k="mau" className="text-left" /></tr></thead>
             <tbody>
-              {st.xem_truoc.map((r) => (
+              {L.rows.map((r) => (
                 <tr key={r.email}>
                   <td><UserName email={r.email} /></td>
                   <td className="text-center">{r.so}</td>

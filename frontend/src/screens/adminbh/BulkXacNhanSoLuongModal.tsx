@@ -4,7 +4,8 @@ import { useToast } from "../../ui/Toast";
 import { Modal } from "../../ui/Modal";
 import { Btn, Badge, Spinner } from "../../ui/primitives";
 import { useLkName } from "../../hooks/useLinhKien";
-import { UserName } from "../../hooks/useUserNames";
+import { UserName, displayName } from "../../hooks/useUserNames";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import type { DonCha } from "../../lib/types";
 
@@ -50,11 +51,26 @@ export function BulkXacNhanSoLuongModal({ query, chon, onClose, onDone }: { quer
 
   const set = (id: string, patch: Partial<RowState>) => setRows((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
 
+  // 08/12/2026 (v1.217): loc + sap xep tieu de cot (tai cho). Dang loc -> CHI xac nhan cac don dang hien + dang tick (thay gi xac nhan nay).
+  const cots = useMemo<CotLoc<DonCha>[]>(
+    () => [
+      { key: "id", label: "ID", kieu: "text", get: (p) => p.id },
+      { key: "sl", label: "SL thực nhận", kieu: "number", get: (p) => parseInt(rows[p.id]?.sl ?? "", 10) },
+      { key: "khai", label: "SL khai", kieu: "number", get: (p) => p.so_luong_khai },
+      { key: "ktv", label: "Người gửi", kieu: "multi", get: (p) => p.ktv || "", nhan: (v) => displayName(v) },
+      { key: "lk", label: "Linh kiện", kieu: "multi", get: (p) => p.ma_lk || "", nhan: (v) => nameOf(v) },
+      { key: "mota", label: "Mô tả lỗi", kieu: "text", get: (p) => p.mo_ta_loi || "" },
+    ],
+    [rows, nameOf],
+  );
+  const L = useLocTaiCho(list || [], cots);
+  const hienList = L.rows;
+
   const info = useMemo(() => {
     let chon = 0;
     let lech = 0;
     let loi = 0;
-    for (const p of list || []) {
+    for (const p of hienList) {
       const r = rows[p.id];
       if (!r?.include) continue;
       chon++;
@@ -66,14 +82,17 @@ export function BulkXacNhanSoLuongModal({ query, chon, onClose, onDone }: { quer
       }
     }
     return { chon, lech, loi };
-  }, [list, rows]);
+  }, [hienList, rows]);
 
-  const allIncluded = !!list && list.length > 0 && list.every((p) => rows[p.id]?.include);
-  const toggleAll = (v: boolean) => setRows((prev) => Object.fromEntries(Object.entries(prev).map(([k, r]) => [k, { ...r, include: v }])));
+  const allIncluded = hienList.length > 0 && hienList.every((p) => rows[p.id]?.include);
+  const toggleAll = (v: boolean) => {
+    const ids = new Set(hienList.map((p) => p.id));
+    setRows((prev) => Object.fromEntries(Object.entries(prev).map(([k, r]) => [k, ids.has(k) ? { ...r, include: v } : r])));
+  };
 
   const submit = async () => {
     if (!list) return;
-    const items = list
+    const items = hienList
       .filter((p) => rows[p.id]?.include)
       .map((p) => {
         const n = parseInt(rows[p.id].sl, 10);
@@ -147,11 +166,13 @@ export function BulkXacNhanSoLuongModal({ query, chon, onClose, onDone }: { quer
           </p>
           <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
             <input type="checkbox" className="w-4 h-4" checked={allIncluded} onChange={(e) => toggleAll(e.target.checked)} />
-            Chọn tất cả {list.length} đơn
+            Chọn tất cả {hienList.length} đơn{L.dangLoc ? " đang hiện" : ""}
           </label>
+          <DongLoc L={L} donVi="đơn" />
+          {L.dangLoc && <p className="text-xs text-[var(--amber-800,#9a3412)]">Đang lọc: chỉ xác nhận các đơn đang hiện và đang tick — đơn bị ẩn không xác nhận lần này.</p>}
           {isMobile ? (
             <div className="space-y-2">
-              {list.map((p) => (
+              {hienList.map((p) => (
                 <div key={p.id} className={`rounded-xl border border-[var(--line)] p-3 space-y-1.5 ${rows[p.id].include ? "" : "opacity-50"}`}>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" className="w-5 h-5" checked={rows[p.id].include} onChange={(e) => set(p.id, { include: e.target.checked })} />
@@ -172,16 +193,13 @@ export function BulkXacNhanSoLuongModal({ query, chon, onClose, onDone }: { quer
                 <thead>
                   <tr className="bg-[var(--surface-2)] border-b border-[var(--line)] text-xs text-[var(--ink-soft)]">
                     <th className="px-2 py-2" />
-                    <th className="text-left px-3 py-2">ID</th>
-                    <th className="text-left px-3 py-2">SL thực nhận</th>
-                    <th className="text-left px-3 py-2">SL khai</th>
-                    <th className="text-left px-3 py-2">Người gửi</th>
-                    <th className="text-left px-3 py-2">Linh kiện</th>
-                    <th className="text-left px-3 py-2">Mô tả lỗi</th>
+                    {cots.map((c) => (
+                      <ThLoc key={c.key} L={L} k={c.key} className="text-left px-3 py-2" />
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {list.map((p) => (
+                  {hienList.map((p) => (
                     <tr key={p.id} className={`border-b border-[var(--line)] last:border-0 ${rows[p.id].include ? "" : "opacity-50"}`}>
                       <td className="px-2 py-2">
                         <input type="checkbox" checked={rows[p.id].include} onChange={(e) => set(p.id, { include: e.target.checked })} />
