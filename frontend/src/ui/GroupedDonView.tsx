@@ -52,9 +52,14 @@ export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"] }
           aria-selected={value === m.key}
           onClick={() => onChange(m.key)}
           className={value === m.key ? "on" : ""}
+          title={m.label}
         >
           <span className="hidden sm:inline">{m.label}</span>
-          <span className="sm:hidden">{m.short}</span>
+          {/* v1.219: tach bieu tuong / chu de thanh tren hep (<= 1500px) chi hien bieu tuong (title giu ten day du) */}
+          <span className="sm:hidden">
+            {m.short.split(" ")[0]}
+            <span className="nh"> {m.short.split(" ").slice(1).join(" ")}</span>
+          </span>
         </button>
       ))}
     </div>

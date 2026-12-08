@@ -68,7 +68,7 @@ export function ExcelExportButton({ sources, file, disabled, label = "⬇ Tải 
   };
   return (
     <Btn size={size} variant="secondary" onClick={run} disabled={disabled || !!dl} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
-      {dl || label}
+      {dl || (label === "⬇ Tải Excel" ? <>⬇ <span className="tai">Tải </span>Excel</> : label)}
     </Btn>
   );
 }

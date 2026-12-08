@@ -3,6 +3,20 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 08/12/2026 — v1.219: Gộp dải công cụ thứ 2 lên thanh trên (bỏ dòng thừa chiếm diện tích)
+
+- Yêu cầu (nguyên văn): "kiểm tra các màn giao diện, xử lý các giao diện bị tràn chiếm diện tích thế này, gộp hết chung về các dòng hiện có" (ảnh Đơn bảo hành:
+  dải riêng "115 đơn · ⬇ Tải Excel" nằm dưới thanh trên).
+- Nguyên nhân: v1.213 cho màn có tab chữ trên thanh trên đẩy công cụ bảng chính xuống 1 dải thứ 2; v1.210 công cụ báo cáo (Báo cáo BO, KPI, Điểm nghẽn) cũng ở dải thứ 2 riêng.
+- Đã làm: `AppShell` luôn đặt ô `#tb-tren` (công cụ bảng chính) + `#tb-tren2` (công cụ báo cáo) TRONG thanh trên, bỏ 2 dải hàng 2. CSS máy tính 980–1700px gọn thanh trên:
+  tab chữ 13px sát hơn, khoảng cách 10px, ô tìm 160px, tiêu đề tối thiểu 120px, ưu tiên giữ ô công cụ; "⬇ Tải Excel" → "⬇ Excel", "ⓘ Giải thích" → "ⓘ" (title giữ tên đủ);
+  ≤ 1500px nút tải lại chỉ "↻" (giờ ở title), chế độ xem DS / KTV / LK / SC chỉ biểu tượng; ô nhập / chọn trong thanh trên cao 32px. Báo cáo BO đổi nhãn "Theo phòng ban / Theo nhân viên".
+  Điện thoại giữ nguyên (công cụ hiện tại chỗ).
+- Kiểm thử (local): typecheck; đo thanh trên (cao 57px, không xuống dòng) ở 10 màn — 1440px: Đơn BH, Thùng, Phiếu trả, Kiểm soát xác, Báo cáo BO / KPI / Điểm nghẽn, Người dùng
+  đủ chỗ, Trả xác › Xác chờ gom hụt 6px (tab cuối cuộn); 1920px tất cả đủ chỗ; 1280px Đơn BH / Trả xác / Báo cáo BO phải cuộn ngang tab chữ / công cụ bên trong thanh trên;
+  375px không tràn ngang, giữ như cũ.
+- Việc còn dở: màn hình ≤ 1366px có 3 màn (Đơn BH, Trả xác, Báo cáo BO) tab chữ / công cụ cuộn ngang trong thanh trên — thu cột 2 (») để đủ chỗ.
+
 ## 08/12/2026 — v1.218: Lọc + sắp xếp tiêu đề cột cho 3 bảng phụ màn Trả xác
 
 - Yêu cầu (nguyên văn): "Làm tiếp 3 bảng" (3 bảng còn dở của v1.217).

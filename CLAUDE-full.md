@@ -8320,3 +8320,13 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - 3 bảng phụ màn Trả xác (xác trong chi tiết thùng, 2 bảng tổng hợp Kiểm soát xác): làm ở v1.218 — `XacTable` truyền `flt` giả từ `useLocTaiCho` vào `Table` chung, khoá cột lọc trùng khoá bộ lọc server của `useXacCols`; bảng đối tác dùng `sapMacDinh` = Chưa trả giảm dần.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.217.
 
+## Gộp dải công cụ thứ 2 lên thanh trên (08/12/2026) — v1.219
+
+- Nguyên văn: "kiểm tra các màn giao diện, xử lý các giao diện bị tràn chiếm diện tích thế này, gộp hết chung về các dòng hiện có".
+- Đã chốt (thay quyết định v1.210 / v1.213 "dải mỏng thứ 2 ngay dưới thanh trên"): ô công cụ bảng chính `#tb-tren` và công cụ báo cáo `#tb-tren2` LUÔN nằm trong `header.top`
+  (sau `.sp`, trước ↻). `baoTbDoi` giữ nguyên (vô hại). Thanh trên không xuống dòng: thiếu chỗ thì `.tabs` (co 4) và `.tb-tren` (co 1) cuộn ngang bên trong.
+  Nhãn rút gọn bằng span ẩn trong `.top`: `.tai` ("Tải "), `.gt-nhan` (" Giải thích"), `.seg .nh` (chữ cạnh biểu tượng chế độ xem, ≤ 1500px), `.rl .gio` (giờ tải lại, ≤ 1500px).
+- Lưu ý: luật chung `~/.claude/CLAUDE.md` + skill `khung-giao-dien-3t` còn ghi "màn có tab trên thanh trên: dải mỏng thứ 2 ngay dưới" — mâu thuẫn với yêu cầu này; ở app này yêu cầu
+  08/12/2026 là đúng (mới hơn). Cập nhật luật chung / skill: "mở" (chưa được chủ hệ thống xác nhận).
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.219.
+

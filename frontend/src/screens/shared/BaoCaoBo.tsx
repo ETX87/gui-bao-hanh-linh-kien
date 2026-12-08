@@ -369,8 +369,8 @@ export function BaoCaoBoScreen() {
           <div className="seg" role="tablist" aria-label="Chế độ xem">
             {(
               [
-                ["phong_ban", "🏢 Gộp theo phòng ban"],
-                ["nhan_vien", "👤 Tách theo nhân viên"],
+                ["phong_ban", "🏢 Theo phòng ban"],
+                ["nhan_vien", "👤 Theo nhân viên"],
               ] as const
             ).map(([k, l]) => (
               <button
@@ -405,7 +405,7 @@ export function BaoCaoBoScreen() {
             {mo.size ? "▸ Thu gọn" : "▾ Mở hết"}
           </Btn>
           <Btn size="sm" onClick={taiXlsx} disabled={!data}>
-            ⬇ Tải Excel
+            ⬇ <span className="tai">Tải </span>Excel
           </Btn>
         <GiaiThich tieuDe="Cách tính Báo cáo BO">
         <p>

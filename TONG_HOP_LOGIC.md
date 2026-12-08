@@ -262,9 +262,9 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   ô tìm màn tự viết → `useTimTren`; công cụ báo cáo → `CongCuTren` + `GiaiThich`. Lọc Người dùng (Duyệt / Vai trò / Miền) chọn nhiều — backend `/users` nhận "a,b" (vai trò = HOẶC).
 - v1.209: cột 1 = **7 nhóm** (`layout/routes.ts` `NHOM_MENU` / `nhomMenu`, mỗi mục khai `nhom`): Trang chủ · KTV · Thùng & Đơn · Linh kiện · Trả về · Báo cáo · Quản trị; số nhóm = `totalOf`
   các mục con (Trang chủ = tổng mọi việc); bấm nhóm → mục con đầu có việc. Cột 2 = MỤC của nhóm (Trang chủ: VIỆC CẦN LÀM) → tab giai đoạn → KTV → Bước. Quyền xem từng mục không đổi.
-- v1.213: màn có tab — tab hàng đợi việc (đếm số / gắn bước / cảnh báo) ở cột 2, tab tra cứu / kết thúc là tab chữ trên thanh trên (công cụ bảng chính xuống dải thứ 2); màn không có hàng đợi (Quản trị) giữ cả bộ ở cột 2.
+- v1.213: màn có tab — tab hàng đợi việc (đếm số / gắn bước / cảnh báo) ở cột 2, tab tra cứu / kết thúc là tab chữ trên thanh trên (v1.219: công cụ bảng chính vẫn ở ngay trên thanh trên, không còn dải thứ 2); màn không có hàng đợi (Quản trị) giữ cả bộ ở cột 2.
 - v1.211: chi tiết thùng (`GET /api/phieu-gui/:id`) xem được bởi người tạo, **người tạo hộ**, Kho, Admin BH, Admin hệ thống, Giám sát, View; popup chi tiết tải lỗi → báo lỗi + Thử lại.
-- v1.210: công cụ báo cáo (CongCuTren) ở dải mỏng thứ 2 dưới thanh trên (`#tb-tren2`); bảng chính đặt thẳng trên nền xám (thẻ bọc bảng trong suốt, tiêu đề xanh VIẾT HOA) như demo.
+- v1.219: công cụ báo cáo (CongCuTren, `#tb-tren2`) nằm TRONG thanh trên cạnh ô công cụ bảng — bỏ dải mỏng thứ 2; máy tính 980–1700px thanh trên tự gọn (tab chữ nhỏ, ô tìm 160px, "⬇ Excel", "ⓘ", chế độ xem chỉ biểu tượng ≤ 1500px), thiếu chỗ thì cuộn ngang bên trong, không xuống dòng; bảng chính đặt thẳng trên nền xám (thẻ bọc bảng trong suốt, tiêu đề xanh VIẾT HOA) như demo.
   Hướng dẫn sử dụng theo giao diện mới: `du an sua chua bao hanh/Huong-dan-v1.210/` (KTV, Admin BH, Trả xác — HTML + PDF).
 - Nguồn màu / thành phần: `frontend/src/gd/demo.css` (chép từ skill, đổi màu bằng `scripts/doi_mau_demo_css.mjs`) + `gd/bo-sung.css`; token `styles/tokens.css`.
 

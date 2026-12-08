@@ -293,9 +293,12 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
               )}
               <div className="sp" />
               {tren?.sau && <div className="tren-sau">{tren.sau}</div>}
-              {!tren?.tabs && <div className="tb-tren" id="tb-tren" />}
-              <button className="rl" onClick={taiLai} title="Tải lại dữ liệu đang xem + số việc trên menu">
-                ↻ {taiLuc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
+              {/* v1.219 ("xử lý các giao diện bị tràn chiếm diện tích... gộp hết chung về các dòng hiện có"): o cong cu bang chinh (#tb-tren) + cong cu bao cao
+                  (#tb-tren2) LUON nam trong thanh tren, ke ca man co tab chu - bo 2 dai hang 2 (v1.210 / v1.213). O co lai + cuon ngang ben trong khi hep. */}
+              <div className="tb-tren" id="tb-tren" />
+              <div className="tb-tren" id="tb-tren2" />
+              <button className="rl" onClick={taiLai} title={`Tải lại dữ liệu đang xem + số việc trên menu (lần tải: ${taiLuc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })})`}>
+                ↻ <span className="gio">{taiLuc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
               </button>
               <label className="srch">
                 <svg viewBox="0 0 24 24">
@@ -326,10 +329,6 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
                 ≡<span>BỘ LỌC</span>
               </button>
             </header>
-            {/* v1.210 (skill khung-giao-dien-3t "dai mong thu 2 ngay duoi thanh tren"): cong cu loc / xem nhieu cua bao cao (CongCuTren) - an khi rong */}
-            {/* v1.213 (skill: "trang co tab chu -> o #tb-tren thanh dai mong thu 2"): tab chu chiem thanh tren -> cong cu bang chinh xuong dai duoi */}
-            {tren?.tabs && <div className="tb-tren hang2 gd-p" id="tb-tren" />}
-            <div className="tb-tren hang2 gd-p" id="tb-tren2" />
             <div className="scroll gd-p">{children}</div>
           </main>
         </div>

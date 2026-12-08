@@ -7,7 +7,7 @@ import { TamTruot, useMayTinh } from "../gd/ThanhTren";
  * -> dua len o #tb-tren cua thanh tren (may tinh >= 980px). Dien thoai: hien tai cho (hang nut cuon). Skill khung-giao-dien-3t "tim / loc / xem o TREN".
  */
 export function CongCuTren({ children }: { children: ReactNode }) {
-  // v1.210: dua len DAI MONG THU 2 ngay duoi thanh tren (#tb-tren2) - bao cao nhieu cong cu khong chen o tim / BO LOC va khong bi an trong vung cuon
+  // v1.210: dai mong thu 2 (#tb-tren2). v1.219: #tb-tren2 nay NAM TRONG thanh tren (canh o cong cu bang) - khong con dai rieng chiem 1 dong.
   const may = useMayTinh();
   const [, ve] = useState(0);
   useEffect(() => {
@@ -27,7 +27,7 @@ export function GiaiThich({ tieuDe = "Giải thích số liệu", children }: { 
   return (
     <>
       <button type="button" className="btn sm" onClick={() => setMo(true)} title={tieuDe}>
-        ⓘ Giải thích
+        ⓘ<span className="gt-nhan"> Giải thích</span>
       </button>
       {mo && (
         <TamTruot tieuDe={tieuDe} onClose={() => setMo(false)}>

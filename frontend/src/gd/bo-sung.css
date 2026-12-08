@@ -208,7 +208,8 @@
 .gd .tb-tren{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
 .gd .tb-tren::-webkit-scrollbar{display:none}
 .gd .top .srch,.gd .top .fbtn,.gd .top .rl{flex:none}
-@media (max-width:1700px){.gd .tb-noi .seg .sm\:inline{display:none}.gd .tb-noi .seg .sm\:hidden{display:inline}}
+/* v1.219: che do xem trong o cong cu thanh tren luon dung nhan ngan (truoc chi <= 1700px) */
+.gd .tb-noi .seg .sm\:inline{display:none}.gd .tb-noi .seg .sm\:hidden{display:inline}
 
 /* ---------- v1.208 dot A + B (danh gia giao dien 06/12/2026) ---------- */
 /* V11: ranh chon kieu segmented tu viet (role=tablist + nen surface-2) cung mau nen trang -> ranh xam iOS rgba(118,118,128,.12) cho nhin thay */
@@ -247,11 +248,7 @@
 .gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .tw) > div:first-child h3{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ocean-600)}
 .gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .tw) > div:first-child h3 *{letter-spacing:normal;text-transform:none}
 @media (max-width:979px){.gd .scroll [class~="rounded-2xl"][class~="shadow-card"]:has(> .mcards){background:transparent;box-shadow:none;padding-left:0;padding-right:0}}
-/* v1.210 dai mong thu 2 duoi thanh tren (cong cu bao cao) - cung nen kinh mo + vien voi thanh tren, an khi rong, an tren dien thoai */
-.gd .tb-tren.hang2{padding:6px 22px 7px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid rgba(0,0,0,.07);position:relative;z-index:4;flex:none;overflow:visible}
-.gd .tb-tren.hang2 .tb-noi{flex-wrap:wrap}
-.gd .tb-tren.hang2 .tb-noi .sec{display:block;max-width:none}
+/* v1.219: bo dai mong thu 2 (.tb-tren.hang2) - o cong cu bang / bao cao luon nam trong thanh tren */
 /* v1.210: o loc trong tam truot "≡ Bo loc" (rong 560px) - xep 2 cot, nhan tren o (truoc: luoi 4-5 cot cua trang rong bi ep chong chu) */
 .gd .rsheet .fbar>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 14px}
 .gd .rsheet .fbar>.grid>div{flex-direction:column!important;align-items:stretch!important;gap:4px}
@@ -263,3 +260,21 @@
 .gd-p .mfil.mf-loc.luon button:hover{background:#fafafa}
 .gd-p .mfil.mf-loc.luon button.on{background:var(--amber-100);color:var(--amber-700);font-weight:650;box-shadow:0 0 0 1px rgba(255,149,0,.35)}
 .gd-p .mfil.mf-loc.luon button.so{background:var(--brand-soft);color:var(--brand-dk);font-weight:650}
+/* v1.219 ("xử lý các giao diện bị tràn chiếm diện tích... gộp hết chung về các dòng hiện có"): o cong cu bang / bao cao da vao thanh tren ke ca man co tab chu
+   -> may tinh hep (980-1700px) gon thanh tren de du cho: tab chu nho + sat, khoang cach 10px, o tim 160px, nut tai lai chi con ↻ khi <= 1500px (gio o title), tieu de toi thieu 120px.
+   Uu tien giu o cong cu (co cham hon tab chu); van thieu cho thi tab chu / o cong cu cuon ngang ben trong - thanh tren khong bao gio xuong dong. */
+@media (min-width:980px) and (max-width:1700px){
+  .gd .top{gap:10px}
+  .gd .top .ttl{min-width:120px}
+  .gd .tabs{flex-shrink:4!important}
+  .gd .tabs button{padding:6px 8px 12px;font-size:13px}
+  .gd .tabs button.on::after{left:8px;right:8px}
+  .gd .top .tb-tren{flex-shrink:1}
+  .gd .top .tb-noi button{padding-left:9px;padding-right:9px}
+  .gd .top .srch input{width:160px}
+  /* nhan nut dai trong o cong cu thanh tren: "⬇ Tải Excel" -> "⬇ Excel", "ⓘ Giải thích" -> "ⓘ" (title giu ten day du) */
+  .gd .top .tai,.gd .top .gt-nhan{display:none}
+}
+@media (min-width:980px) and (max-width:1500px){.gd .top .rl .gio,.gd .top .seg .nh{display:none}.gd .tabs button{padding-left:6px;padding-right:6px}.gd .tabs button.on::after{left:6px;right:6px}}
+/* v1.219: o nhap / chon trong o cong cu thanh tren (VD Tu ngay - den ngay, chon thang) cao bang nut - thanh tren khong bi day cao */
+.gd .top .tb-noi input,.gd .top .tb-noi select{height:32px;min-height:0;padding-top:0;padding-bottom:0}

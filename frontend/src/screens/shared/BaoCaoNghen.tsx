@@ -234,7 +234,7 @@ export function BaoCaoNghenScreen({ user }: { user: AppUser }) {
             <label className="text-xs text-[var(--ink-soft)]">đến</label>
             <Input type="date" value={den} min={tu} max={homNay} onChange={(e) => e.target.value && setDen(e.target.value)} className="!w-auto" />
             <Btn size="sm" onClick={taiExcel} disabled={!data}>
-              ⬇ Tải Excel
+              ⬇ <span className="tai">Tải </span>Excel
             </Btn>
             </CongCuTren>
             {/* v1.207: Tinh lai (tac dong) -> thanh viec day co dinh */}
