@@ -8317,6 +8317,6 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   - `MiniTable` (Điểm nghẽn) tự suy kiểu lọc: có `text` → ≤ 15 giá trị khác nhau thì chọn nhiều, nhiều hơn thì tìm chữ; chỉ có `sort` → số / ngày / chữ; sắp xếp dùng `sort` gốc (`sapXep`).
   - Bảng có dòng nhóm / TỔNG (BO, KPI): lọc trên dòng cấp 1; dòng TỔNG giữ nguyên (tính toàn bộ). KPI đang lọc / sắp xếp → hiện dòng từng người kèm cột Miền, ẩn dòng nhóm miền.
   - Popup có thao tác hàng loạt: Xác nhận SL — đang lọc chỉ gửi đơn đang hiện + đang tick; Xác nhận tiêu hao — lọc chỉ để tìm, vẫn gửi đủ.
-- Mở: 3 bảng phụ màn Trả xác (xác trong chi tiết thùng, 2 bảng tổng hợp Kiểm soát xác) chưa có lọc tiêu đề cột.
+- 3 bảng phụ màn Trả xác (xác trong chi tiết thùng, 2 bảng tổng hợp Kiểm soát xác): làm ở v1.218 — `XacTable` truyền `flt` giả từ `useLocTaiCho` vào `Table` chung, khoá cột lọc trùng khoá bộ lọc server của `useXacCols`; bảng đối tác dùng `sapMacDinh` = Chưa trả giảm dần.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.217.
 

@@ -27,6 +27,7 @@ import { taiBbbg } from "../../lib/bbbgXlsx";
 import { ImportBbbgModal } from "./ImportBbbg";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { ThanhViec } from "../../components/ThanhViec";
+import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 
 // 13/11/2026 - Module quan ly tra xac linh kien. Nguyen van: "linh kiện được gửi về bh, admin bh duyệt đổi mới =>
 // xác nhận trạng thái trả xác => admin bh định kỳ sẽ gom nhiều xác linh kiện và trả về 1 đợt cho nhà máy => tạo
@@ -123,7 +124,7 @@ const LK_XAC_DEF: FilterDef = { ...LK_B_DEF, label: "LK xác (B)" };
 // 16/11/2026: loc giong Don BH - LK A (KTV chon) / B (xac thuc te gui ve) / C (doi moi), KTV gui, mien, thoi gian
 // + loc chu tren cot ID / case / mo ta loi + sap xep (backend routes/xac.ts TXT_UNIT / SORT_UNIT).
 export const XAC_KQ_LABEL: Record<string, string> = { ngoai: "Đã xử lý ngoài hệ thống", tieu_huy: "Xác đã tiêu huỷ", that_lac: "Xác thất lạc", khong_co: "Không có xác", luu_kho: "Lưu kho" }; // v1.159: them luu_kho (= BE lib/xac.ts XAC_KQ_LABEL)
-const LOAI_DEF: FilterDef = { key: "loai", label: "Loại xác", kind: "map", labels: { doi_moi: "Đổi mới (KTV gửi về)", tru_no: "Trừ công nợ (KTV gửi về)", sua_chua: "Sau sửa chữa (LK cấp)" } };
+const LOAI_DEF: FilterDef = { key: "loai", label: "Loại xác", kind: "map", labels: { doi_moi: "Đổi mới (KTV gửi về)", tru_no: "Trừ công nợ (KTV gửi về)", sua_chua: "Sau sửa chữa (LK cấp)", huy: "Huỷ / từ chối (Admin chọn trả xác)" } };
 const KQ_DEF: FilterDef = { key: "kq", label: "Kết quả", kind: "map", labels: XAC_KQ_LABEL };
 const NV_DEF: FilterDef = { key: "nv", label: "NV sửa chữa", kind: "person", noneLabel: "Chưa gán" };
 // 16/11/2026 ("Bộ lọc nhanh thêm lọc theo từ ngày đến ngày xử lý"): ngay xu ly = luc danh dau ket qua (tieu huy / that lac...)
@@ -290,9 +291,36 @@ function LoaiBadge({ r }: { r: XacRow }) {
 }
 
 // ---- Bang xac don gian (chi tiet thung) ----
+// 08/12/2026 (v1.218): bang xac trong chi tiet thung - loc + sap xep tieu de cot TAI CHO (du lieu thung da tai het). Khoa bo loc trung khoa bo loc server
+// cua cot (useXacCols: f_id, loai, lk_b, lk, nguoi_gui, f_case, mien, doi_tac, xl, kq, tt, ps) nen o loc / nhan giu nguyen; khoa sap xep = sortKey cua cot.
+const COT_XAC_THUNG: CotLoc<XacRow>[] = [
+  { key: "f_id", label: "ID đơn", kieu: "text", get: (r) => `${r.id} ${r.unit_id}` },
+  { key: "id", label: "ID đơn", kieu: "text", get: (r) => r.id },
+  { key: "loai", label: "Loại", kieu: "multi", get: (r) => r.loai },
+  { key: "lk_b", label: "Linh kiện xác (B)", kieu: "multi", get: (r) => r.ma_lk_xac || "" },
+  { key: "lk", label: "Đổi mới (C)", kieu: "multi", get: (r) => r.ma_lk_thuc_te || "" },
+  { key: "c", label: "Đổi mới (C)", kieu: "text", get: (r) => r.ma_lk_thuc_te || "" },
+  { key: "sl", label: "SL", kieu: "number", get: (r) => r.so_luong ?? 1 },
+  { key: "nguoi_gui", label: "KTV gửi", kieu: "multi", get: (r) => r.ktv || "" },
+  { key: "ktv", label: "KTV gửi", kieu: "text", get: (r) => (r.ktv ? displayName(r.ktv) : "") },
+  { key: "f_case", label: "Case · Khách", kieu: "text", get: (r) => `${r.case_id || ""} ${r.khach_hang || ""}` },
+  { key: "case", label: "Case · Khách", kieu: "text", get: (r) => r.case_id || "" },
+  { key: "mien", label: "Miền", kieu: "multi", get: (r) => r.mien || "" },
+  { key: "doi_tac", label: "Đối tác", kieu: "multi", get: (r) => r.doi_tac || "" },
+  { key: "xl", label: "Ngày xử lý", kieu: "date", get: (r) => r.ngay_xl || "" },
+  { key: "kq", label: "Kết quả", kieu: "multi", get: (r) => r.xac_tt || "" },
+  { key: "tt", label: "Tình trạng", kieu: "multi", get: (r) => r.tinh_trang || "" },
+  { key: "ps", label: "Phát sinh · tồn", kieu: "date", get: (r) => r.ngay_ps || "" },
+];
 function XacTable({ rows, selected, onToggle, onOpen, extra, extras }: { rows: XacRow[]; selected?: Set<string>; onToggle?: (id: string) => void; onOpen?: (r: XacRow) => void; extra?: Column<XacRow>; extras?: Column<XacRow>[] }) {
   const cols = useXacCols(selected, onToggle);
-  return <Table columns={[...cols, ...(extras || []), ...(extra ? [extra] : [])]} rows={rows} rowKey={(r) => r.id} onRowClick={onOpen} emptyText="Không có xác nào." />;
+  const L = useLocTaiCho(rows, COT_XAC_THUNG);
+  return (
+    <>
+      <DongLoc L={L} donVi="xác" />
+      <Table flt={L.flt} columns={[...cols, ...(extras || []), ...(extra ? [extra] : [])]} rows={L.rows} rowKey={(r) => r.id} onRowClick={onOpen} emptyText={L.dangLoc ? "Không có xác nào khớp bộ lọc cột." : "Không có xác nào."} />
+    </>
+  );
 }
 
 type SetSel = (fn: (s: Set<string>) => Set<string>) => void;
@@ -1052,15 +1080,46 @@ const MIEN_ROWS: [string, string][] = [["MB", "Miền Bắc"], ["MN", "Miền Na
 const boDau = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
 const fmtSo = (v: number | null | undefined, donVi: string) => (v == null ? "—" : `${String(v).replace(".", ",")} ${donVi}`);
 
+type DongMienKs = { mv: string; ten: string; moc: number[]; tong: number };
+const COT_MIEN_KS: CotLoc<DongMienKs>[] = [
+  { key: "mien", label: "Miền", kieu: "multi", get: (r) => r.ten },
+  ...MOC_KEYS.map((m, i): CotLoc<DongMienKs> => ({ key: `m${i}`, label: MOC_XAC_LABEL[m], kieu: "number", get: (r) => r.moc[i] })),
+  { key: "tong", label: "Tổng chưa xử lý", kieu: "number", get: (r) => r.tong },
+];
+type DongDtKs = KiemSoatResp["theo_doi_tac"][number];
+const COT_DT_KS: CotLoc<DongDtKs>[] = [
+  { key: "dt", label: "Hãng / đối tác", kieu: "multi", get: (r) => r.dt || "Chưa có đối tác" },
+  { key: "chua_tra", label: "Chưa trả", kieu: "number", get: (r) => r.chua_tra },
+  { key: "cho_kt", label: "Chờ KT duyệt", kieu: "number", get: (r) => r.cho_kt },
+  { key: "da_tra", label: "Đã trả", kieu: "number", get: (r) => r.da_tra },
+  { key: "da_tra_30", label: "Đã trả 30 ngày", kieu: "number", get: (r) => r.da_tra_30 },
+  { key: "tb_ngay_tra", label: "TB phát sinh → trả", kieu: "number", get: (r) => r.tb_ngay_tra },
+  { key: "lau_nhat", label: "Xác chưa trả lâu nhất", kieu: "number", get: (r) => r.lau_nhat },
+];
+
 function KiemSoatXac() {
   const { nav } = useRoute();
   const [d, setD] = useState<KiemSoatResp | null>(null);
   const [loi, setLoi] = useState("");
   const [timDt, setTimDt] = useState("");
-  const [sx, setSx] = useState<{ k: keyof KiemSoatResp["theo_doi_tac"][number]; dir: 1 | -1 }>({ k: "chua_tra", dir: -1 });
   useEffect(() => {
     api.get<KiemSoatResp>("/tra-xac/kiem-soat").then(setD).catch((e) => setLoi(err(e)));
   }, []);
+  // 08/12/2026 (v1.218): 2 bang tong hop dung loc + sap xep tieu de cot chung (ui/LocTaiCho) thay sap xep tu viet. Hook dat TRUOC cac return som.
+  const dongMien = useMemo<DongMienKs[]>(() => {
+    if (!d) return [];
+    const demD = (f: (r: KiemSoatResp["theo_tt"][number]) => boolean) => d.theo_tt.filter(f).reduce((s, r) => s + r.n, 0);
+    return MIEN_ROWS.map(([mv, ten]) => {
+      const cua = (r: KiemSoatResp["theo_tt"][number]) => (mv === "__none__" ? !r.mien : r.mien === mv);
+      return { mv, ten, moc: MOC_KEYS.map((m) => demD((r) => cua(r) && r.moc === m)), tong: demD((r) => cua(r) && !!r.moc) };
+    });
+  }, [d]);
+  const Lm = useLocTaiCho(dongMien, COT_MIEN_KS);
+  const dtTim = useMemo(() => {
+    const kw = boDau(timDt);
+    return (d?.theo_doi_tac ?? []).filter((r) => !kw || boDau(r.dt || "chưa có đối tác").includes(kw));
+  }, [d, timDt]);
+  const Ldt = useLocTaiCho(dtTim, COT_DT_KS, { k: "chua_tra", d: "desc" });
   if (loi) return <Banner tone="red">{loi}</Banner>;
   if (!d) return <Spinner />;
   const dem = (f: (r: KiemSoatResp["theo_tt"][number]) => boolean) => d.theo_tt.filter(f).reduce((s, r) => s + r.n, 0);
@@ -1069,23 +1128,7 @@ function KiemSoatXac() {
   const tt = (t: string) => dem((r) => r.tt === t);
   const mo = (q: Record<string, string>) => nav(`/tra-xac?tab=tat_ca&${new URLSearchParams(q).toString()}`);
   const dtVal = (dt: string | null) => dt ?? "__none__";
-  const k = boDau(timDt);
-  const rows = d.theo_doi_tac
-    .filter((r) => !k || boDau(r.dt || "chưa có đối tác").includes(k))
-    .sort((a, b) => {
-      const x = a[sx.k];
-      const y = b[sx.k];
-      if (x == null && y == null) return 0;
-      if (x == null) return 1;
-      if (y == null) return -1;
-      return (typeof x === "string" ? x.localeCompare(String(y), "vi") : (x as number) - (y as number)) * sx.dir;
-    });
-  const Th = ({ k: key, children, right }: { k: typeof sx.k; children: string; right?: boolean }) => (
-    <th className={`cursor-pointer select-none whitespace-nowrap ${right ? "text-right" : ""}`} onClick={() => setSx((s) => ({ k: key, dir: s.k === key ? (s.dir === 1 ? -1 : 1) : -1 }))} title="Bấm để sắp xếp">
-      {children}
-      <span className={sx.k === key ? "text-[var(--accent)]" : "text-[var(--ink-faint)]"}> {sx.k === key ? (sx.dir === 1 ? "▲" : "▼") : "↕"}</span>
-    </th>
-  );
+  const rows = Ldt.rows;
   const SoLink = ({ n, q, tone }: { n: number; q: Record<string, string>; tone?: string }) =>
     n ? (
       <button type="button" className={`font-semibold tabular-nums ${tone || "text-[var(--link)]"}`} onClick={() => mo(q)}>
@@ -1104,31 +1147,28 @@ function KiemSoatXac() {
           ))}
         </div>
         {/* v1.191: bao cao nhanh ton theo moc tuoi x mien + tong; bam o -> Tat ca xac loc san (tt chua tra + moc + mien). */}
+        <DongLoc L={Lm} donVi="miền" className="mt-3" />
         <div className="mt-3 overflow-x-auto">
           <table className="tbl w-full text-[13px]">
             <thead>
               <tr className="text-left text-[var(--ink-soft)] whitespace-nowrap">
-                <th>Miền</th>
-                {MOC_KEYS.map((m) => (
-                  <th key={m} className="text-right">{MOC_ICON[m]} {MOC_XAC_LABEL[m]}</th>
+                <ThLoc L={Lm} k="mien" />
+                {MOC_KEYS.map((m, i) => (
+                  <ThLoc key={m} L={Lm} k={`m${i}`} className="text-right">{MOC_ICON[m]} {MOC_XAC_LABEL[m]}</ThLoc>
                 ))}
-                <th className="text-right">Tổng chưa xử lý</th>
+                <ThLoc L={Lm} k="tong" className="text-right" />
               </tr>
             </thead>
             <tbody>
-              {MIEN_ROWS.map(([mv, ten]) => {
-                const cua = (r: KiemSoatResp["theo_tt"][number]) => (mv === "__none__" ? !r.mien : r.mien === mv);
-                const tong = dem((r) => cua(r) && !!r.moc);
-                return (
-                  <tr key={mv} className="whitespace-nowrap">
-                    <td className="font-semibold">{ten}</td>
-                    {MOC_KEYS.map((m) => (
-                      <td key={m} className="text-right"><SoLink n={dem((r) => cua(r) && r.moc === m)} q={{ tt: CHUA_TRA, moc: m, mien: mv }} tone={m === "tren_3t" ? "text-[var(--red-600)]" : undefined} /></td>
-                    ))}
-                    <td className="text-right"><SoLink n={tong} q={{ tt: CHUA_TRA, mien: mv }} /></td>
-                  </tr>
-                );
-              })}
+              {Lm.rows.map(({ mv, ten, moc: so, tong }) => (
+                <tr key={mv} className="whitespace-nowrap">
+                  <td className="font-semibold">{ten}</td>
+                  {MOC_KEYS.map((m, i) => (
+                    <td key={m} className="text-right"><SoLink n={so[i]} q={{ tt: CHUA_TRA, moc: m, mien: mv }} tone={m === "tren_3t" ? "text-[var(--red-600)]" : undefined} /></td>
+                  ))}
+                  <td className="text-right"><SoLink n={tong} q={{ tt: CHUA_TRA, mien: mv }} /></td>
+                </tr>
+              ))}
               <tr className="whitespace-nowrap border-t-2 border-[var(--line)] font-bold">
                 <td>Tổng</td>
                 {MOC_KEYS.map((m) => (
@@ -1190,17 +1230,18 @@ function KiemSoatXac() {
             </li>
           ))}
         </ul>
+        <DongLoc L={Ldt} donVi="hãng / đối tác" className="hidden md:flex my-1.5" />
         <div className="hidden md:block overflow-x-auto">
           <table className="tbl w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[var(--ink-soft)]">
-                <Th k="dt">Hãng / đối tác</Th>
-                <Th k="chua_tra" right>Chưa trả</Th>
-                <Th k="cho_kt" right>Chờ KT duyệt</Th>
-                <Th k="da_tra" right>Đã trả</Th>
-                <Th k="da_tra_30" right>Đã trả 30 ngày</Th>
-                <Th k="tb_ngay_tra" right>TB phát sinh → trả</Th>
-                <Th k="lau_nhat" right>Xác chưa trả lâu nhất</Th>
+              <tr className="text-left text-[var(--ink-soft)] whitespace-nowrap">
+                <ThLoc L={Ldt} k="dt" />
+                <ThLoc L={Ldt} k="chua_tra" className="text-right" />
+                <ThLoc L={Ldt} k="cho_kt" className="text-right" />
+                <ThLoc L={Ldt} k="da_tra" className="text-right" />
+                <ThLoc L={Ldt} k="da_tra_30" className="text-right" />
+                <ThLoc L={Ldt} k="tb_ngay_tra" className="text-right" />
+                <ThLoc L={Ldt} k="lau_nhat" className="text-right" />
               </tr>
             </thead>
             <tbody>

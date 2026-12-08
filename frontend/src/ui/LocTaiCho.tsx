@@ -72,9 +72,10 @@ function khopNgay(v: unknown, loc: string): boolean {
 
 const chuoi = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
-export function useLocTaiCho<T>(rows: T[], cots: CotLoc<T>[]): LocTaiCho<T> {
+// sapMacDinh: sap xep ban dau (VD bang tong hop dang mac dinh "Chưa trả" giam dan); Xoa loc tra ve khong sap xep.
+export function useLocTaiCho<T>(rows: T[], cots: CotLoc<T>[], sapMacDinh?: { k: string; d: "asc" | "desc" }): LocTaiCho<T> {
   const [values, setValues] = useState<Record<string, string>>({});
-  const [sortSt, setSortSt] = useState<{ k: string; d: "asc" | "desc" }>({ k: "", d: "asc" });
+  const [sortSt, setSortSt] = useState<{ k: string; d: "asc" | "desc" }>(sapMacDinh ?? { k: "", d: "asc" });
   const byKey = useMemo(() => Object.fromEntries(cots.map((c) => [c.key, c])), [cots]);
 
   // Lua chon cho o tich chon = cac gia tri co trong du lieu (ca dong dang bi cot khac loc - giong Excel don gian).
