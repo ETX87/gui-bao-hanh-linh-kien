@@ -35,6 +35,7 @@ KTV / CTV / Trạm, KTV triển khai, Kho, Admin bảo hành, NV sửa chữa, K
 - Giao NV sửa: bắt buộc Hãng, Đối tác, còn / hết bảo hành. Huỷ / từ chối / trả lại: bắt buộc lý do.
 - Sửa chữa tại kho qua app đối tác (v1.212, bật ở Cài đặt): giao NV → đơn khoá, chỉ đối tác báo kết quả qua API; kết quả cuối bắt buộc người thực tế sửa + ngày sửa xong (ghi chú tuỳ chọn); Gỡ khoá bắt buộc lý do.
 - Phân loại hướng **Đổi mới** hoặc **Xác nhận trừ công nợ** bắt buộc chọn xử lý xác (Trả đối tác / Tiêu huỷ / Lưu kho); xác "Trả đối tác" của cả hai hướng vào Xác chờ gom (v1.166 — trừ nợ là trừ công nợ KTV, xác vẫn có).
+- Trả xác độc lập với sửa chữa (09/12/2026): xác linh kiện thay ra trả được khi sản phẩm chưa sửa xong (Admin BH xác nhận tiêu hao ở tab "NV đang giữ"); xác chạy luồng trả xác bình thường, đơn sửa chữa vẫn chạy tiếp, hai bên không chặn nhau.
 - Thùng trả xác gửi Kế toán / Kế toán duyệt: bắt buộc mã EO + ≥ 1 xác; 1 thùng 1 miền 1 đối tác (cả khi import Excel).
 - Kiểm soát xác (v1.174, mốc + bảng theo miền v1.191): xem xác chưa xử lý theo mốc < 1 tháng / 1 – 2 tháng / 2 – 3 tháng / > 3 tháng, chia Miền Bắc / Miền Nam / chưa khai báo + tổng (bấm ô mở danh sách lọc sẵn), đã trả, chờ KT duyệt, tốc độ trả theo hãng, tốc độ KT duyệt TB (giờ làm việc); mọi số bấm mở danh sách xác lọc sẵn, tải Excel theo bộ lọc để đối soát.
 - Cảnh báo tồn trả xác: xác chờ gom quá 30 ngày → cảnh báo Admin BH; thùng trả xác chờ Kế toán quá 16h → cảnh báo Kế toán; thùng trả xác nháp đã có xác mà chưa gửi Kế toán quá 16h giờ làm việc → cảnh báo Admin BH (thẻ "Cảnh báo đơn tồn").

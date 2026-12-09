@@ -83,6 +83,7 @@ ol li,ul li{margin:4px 0}
 <tr><td><b>Sau sửa chữa</b> (LK cấp)</td><td>Lần cấp linh kiện sửa chữa đã được Admin BH <b>xác nhận tiêu hao</b> với xác <b>"Trả đối tác"</b> và số đã dùng &gt; 0 (luồng cũ: phiếu cấp Kho đã xuất).</td><td>Linh kiện cấp, SL = số đã dùng</td></tr>
 </table>
 <div class="note">Không vào danh sách: xử lý xác "Tiêu huỷ" / "Lưu kho"; lần cấp MUA HÀNG SỬA CHỮA; đơn tạo trước 01/11/2026 (thời AppSheet) — được coi là <b>đã xử lý ngoài hệ thống</b> và nằm sẵn ở tab "Đã xử lý khác".</div>
+<div class="ok"><b>Trả xác không cần chờ sửa xong.</b> Luồng trả xác chạy riêng với luồng sửa chữa: sản phẩm chưa sửa xong nhưng đã có xác linh kiện thay ra thì Admin BH vào <b>Cấp LK › tab "NV đang giữ"</b> → <b>Xác nhận tiêu hao</b> lần cấp đó với xác <b>"Trả đối tác"</b> → xác vào ngay "Xác chờ gom" và đi tiếp gom thùng → Kế toán duyệt như mọi xác. NV vẫn sửa tiếp, nộp kết quả, đóng đơn bình thường — trạng thái xác không chặn đơn, đơn chưa xong không chặn xác.</div>
 <div class="warn">Xác đã vào thùng thì <b>không đổi được xử lý xác, không lùi đơn, không sửa / huỷ xác nhận tiêu hao</b> (báo <code>XAC_TRONG_THUNG</code>) — bỏ xác khỏi thùng trước.</div>
 </section>
 

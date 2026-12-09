@@ -152,6 +152,8 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 
 ## 6. Trả xác linh kiện
 
+**Luồng trả xác độc lập với luồng sửa chữa** (chốt 09/12/2026): xác linh kiện thay khi sửa chữa trả được ngay khi đã có xác, **không chờ sản phẩm sửa xong** — Admin BH xác nhận tiêu hao (tab "NV đang giữ", đơn còn ở Chờ NV sửa) với xác "Trả đối tác" → xác vào Xác chờ gom → gom thùng → Kế toán duyệt như mọi xác; NV vẫn sửa tiếp / nộp kết quả / đóng đơn bình thường, trạng thái xác không chặn đơn và trạng thái đơn không chặn xác (`XAC_DX_CHO_GOM` không xét trạng thái đơn vị).
+
 Xác chờ gom (đơn vị Đổi mới **hoặc Xác nhận trừ công nợ** (v1.166 — trừ nợ là trừ công nợ KTV, xác vẫn có; hai hướng này bắt buộc chọn xử lý xác khi phân loại,
 nút nhanh mặc định "Trả đối tác") / **Huỷ / từ chối** (v1.215 — xử lý xác TUỲ CHỌN: mặc định "Không xử lý xác" như cũ, form huỷ (phân loại / nút nhanh /
 hàng loạt) hiện ô nhắc chọn lại; đơn đã huỷ đổi được ở chi tiết đơn, kể cả bỏ chọn; loại xác "Huỷ / từ chối") / sửa có thay LK, xử lý xác "Trả đối tác", tính theo linh kiện B) → thùng trả xác `TX-…` (`nhap` →

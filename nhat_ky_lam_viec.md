@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 09/12/2026 — Xác nhận luật: trả xác độc lập với luồng sửa chữa (không đổi code)
+
+- Yêu cầu (nguyên văn): "luồng trả xác riêng với linh kiện trong luồng quy trình sửa chữa, có thể trả khi sản phẩm chưa sửa xong (sản phẩm chưa sửa xong nhưng xác đã có thể trả luôn) => xác vẫn chạy luồng trả xác bt."
+- Rà code (v1.220): `XAC_DX_CHO_GOM` (xác sau sửa chữa) không xét trạng thái đơn vị; `POST /api/de-xuat/xac-nhan-tieu-hao` không đòi đơn đã sửa xong
+  (tab "NV đang giữ" = đơn còn Chờ NV sửa); NV nộp kết quả / đóng đơn không xét xác. → Hệ thống đã đúng luật, không sửa mã.
+  Ràng buộc còn lại là CỐ Ý: xác đã vào thùng thì không sửa / huỷ xác nhận tiêu hao, không đổi xử lý xác / lùi đơn có xác đơn vị trong thùng.
+- Kiểm thử (local D1, lần cấp "HỖ TRỢ SỬA CHỮA 0 ĐỒNG" để không đẩy đơn sang app Đặt LK thật): đơn `DH-000008-1` đang Chờ NV sửa → xác nhận tiêu hao
+  xác "Trả đối tác" → xác vào Xác chờ gom (đơn vẫn `cho_chan_doan`) → tạo thùng `TX-000006` + EO → gửi KT → KT duyệt OK → sau đó NV nộp "Đã sửa xong" OK
+  (tự tạo phiếu trả `TR-000108`).
+- Đã ghi luật vào `TONG_HOP_LOGIC.md` §6, `SRS_tong_hop.md` §4, tài liệu trả xác mục 1.
+
 ## 08/12/2026 — v1.220: Nút sao chép ⧉ cạnh mọi giá trị mã / ID
 
 - Yêu cầu (nguyên văn): "các vị trí có chứa giá trị ID thêm nút copy bên cạnh. => lưu vào skill giao diện apple"

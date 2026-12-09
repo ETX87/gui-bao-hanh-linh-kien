@@ -8339,3 +8339,15 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   CSS `.ma-sao` (bo-sung.css): trong `.tbl tbody` mờ .35, rõ khi hover dòng; `(hover:none)` luôn rõ. Luật lưu ở skill `giao-dien-apple` (bảng thành phần + checklist).
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.220.
 
+## Luật: trả xác độc lập với luồng sửa chữa (09/12/2026) — không đổi code
+
+**(a) Nguyên văn:** *"luồng trả xác riêng với linh kiện trong luồng quy trình sửa chữa, có thể trả khi sản phẩm chưa sửa xong (sản phẩm chưa sửa xong nhưng xác đã có thể trả luôn) => xác vẫn chạy luồng trả xác bt."*
+
+**(b) Đã chốt:** đúng như nguyên văn — xác linh kiện thay khi sửa chữa trả được trước khi sản phẩm sửa xong; xác chạy luồng trả xác bình thường.
+
+**(c) Hiện trạng mã (v1.220) đã đáp ứng:** `lib/xac.ts` `XAC_DX_CHO_GOM` không xét `phieu_sua_chua_bh_ct.trang_thai`; `routes/deXuat.ts`
+`/xac-nhan-tieu-hao` chỉ đòi NV đã nhận (`lk_buoc = 'xong'`), không đòi đơn xong; tab Cấp LK "NV đang giữ" (`nv_giu`, đơn `cho_chan_doan`) cho xác nhận;
+`routes/nvSuaChua.ts` nộp kết quả không xét xác. Giữ cố ý: `XAC_TRONG_THUNG` chặn sửa / huỷ xác nhận tiêu hao, đổi xử lý xác, lùi đơn có xác đơn vị trong thùng.
+**Lưu ý khi sửa sau này:** KHÔNG thêm điều kiện trạng thái đơn vị vào `XAC_DX_CHO_GOM` / xác nhận tiêu hao, KHÔNG để NV đóng đơn phụ thuộc xác.
+
+**(d) Kiểm thử:** local — xem nhật ký làm việc 09/12/2026.
