@@ -16,6 +16,7 @@
 - Kiểm thử (local D1): typecheck BE + FE; API tháng 09/10/12-2026 trả đúng vai trò, SLA lấy theo Cài đặt (Admin 4h, Kho tiếp nhận 56h, NV 16h, Kho gửi 8h, thùng xác 16h);
   dựng file Excel trong trình duyệt: đúng 3 sheet, XML hợp lệ, không chồng ô gộp; xem màn trên máy tính + điện thoại (375px), đổi tháng, chuyển lại tab Tốc độ KPIs vẫn chạy.
   Phát hiện khi thử và đã sửa: thao tác tháng 12 mà bước bắt đầu từ tháng 11 bị chấm luật cũ → chấm theo thời điểm thao tác.
+- Đã lên bản thật 10/12/2026 · v1.222 · commit f8f6045 · Worker version 04fdbc9f. Kiểm bản thật: JS ghi 1.222, `/api/bao-cao-kpi-thang/nang-suat` không phiên trả 401.
 - Mở: danh mục thao tác do app đề xuất (chưa được người dùng duyệt từng dòng) — xem sheet Hướng dẫn mục 4; tạm dừng chờ hàng / gia hạn ngoại cảnh chưa trừ khỏi giờ.
 - Việc còn dở: không.
 
