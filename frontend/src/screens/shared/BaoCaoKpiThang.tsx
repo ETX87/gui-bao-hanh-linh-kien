@@ -10,6 +10,8 @@ import {
   BO_PHAN, MUC_TUOI, datLuatKpi, demAd, demCa, demKho, demNv, luatKpi, mienKey, moCaAd, mocTxt, quaTxt, VIEC_ADMIN, type CaAd, mocLabel, moDong, nhomTheo, taiExcelKpiThang, thangLabel, tongSl, vnDt,
   type BanChot, type Dem, type DongThang, type MetaBanChot,
 } from "./kpiThang";
+import { NangSuatVaiTro } from "./NangSuatVaiTro";
+import { taiExcelNangSuat, type BaoCaoNs } from "./nangSuat";
 
 // 03/12/2026 (v1.192) - BC KPIs THANG (ban chot). Nguyen van: "tạo 1 menu bc kpis tháng tải về báo cáo KPis tính toán sẵn chia theo
 // tháng ... data sẽ tính khi có người tải về sau đó không tự tính lại, chỉ tính lại khi có người ấn tính lại) + có hiện thị thời gian
@@ -278,6 +280,33 @@ export function BaoCaoKpiThangScreen() {
   const [data, setData] = useState<BanChot | null>(null);
   const [dang, setDang] = useState<"" | "tai" | "tinh" | "xem">("");
   const [err, setErr] = useState<string | null>(null);
+  // 10/12/2026 (v1.222): tab "Nang suat theo vai tro" (tinh truc tiep tu nhat ky, khong luu ban chot).
+  const [tab, setTab] = useState<"kpi" | "ns">(() => (location.hash.includes("tab=ns") ? "ns" : "kpi"));
+  const [ns, setNs] = useState<BaoCaoNs | null>(null);
+  const [dangNs, setDangNs] = useState(false);
+  const taiNs = useCallback((t: string) => {
+    setDangNs(true);
+    setErr(null);
+    return api
+      .get<BaoCaoNs>(`/bao-cao-kpi-thang/nang-suat?thang=${t}`)
+      .then((r) => {
+        setNs(r);
+        return r;
+      })
+      .catch((e) => {
+        setErr(errorMessage(e));
+        return null;
+      })
+      .finally(() => setDangNs(false));
+  }, []);
+  useEffect(() => {
+    if (tab === "ns" && (!ns || ns.thang !== thang)) void taiNs(thang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, thang]);
+  const taiExcelNs = async () => {
+    const b = ns && ns.thang === thang ? ns : await taiNs(thang);
+    if (b) downloadBlob(await taiExcelNangSuat(b), `BC-Nang-suat-vai-tro-${b.thang}_${b.tinh_luc.slice(0, 10)}.xlsx`);
+  };
 
   const taiDs = useCallback(() => {
     api
@@ -335,11 +364,21 @@ export function BaoCaoKpiThangScreen() {
   return (
     <div className="space-y-3">
       <Card
-        title="📅 BC KPIs tháng (bản chốt)"
+        title={tab === "ns" ? "👥 BC KPIs tháng — Năng suất theo vai trò" : "📅 BC KPIs tháng (bản chốt)"}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {/* v1.208 (V9): chon thang + Giai thich -> thanh tren */}
             <CongCuTren>
+            <span className="gd-p">
+              <span className="seg" role="tablist">
+                <button type="button" role="tab" className={tab === "kpi" ? "on" : ""} onClick={() => setTab("kpi")}>
+                  📅 Tốc độ KPIs
+                </button>
+                <button type="button" role="tab" className={tab === "ns" ? "on" : ""} onClick={() => setTab("ns")}>
+                  👥 Năng suất vai trò
+                </button>
+              </span>
+            </span>
             <Select value={thang} onChange={(e) => setThang(e.target.value)} className="!w-auto">
               {opts.map((o) => (
                 <option key={o} value={o}>
@@ -348,6 +387,19 @@ export function BaoCaoKpiThangScreen() {
                 </option>
               ))}
             </Select>
+            {tab === "ns" ? (
+            <GiaiThich tieuDe="Cách tính Năng suất theo vai trò">
+              <p>
+                Đếm từ <b>nhật ký thao tác</b> trong tháng: mỗi lần 1 người bấm 1 thao tác xử lý (duyệt phiếu, từ chối, tiếp nhận thùng, phân loại, nộp kết quả…) trên 1
+                thùng / đơn / đơn vị LK / phiếu trả / thùng xác = 1 lượt. Ghi chú, đổi miền, hệ thống tự chạy không đếm. Vai trò theo thao tác, người = người bấm.
+              </p>
+              <p>
+                <b>Trong SLA</b>: từ lúc đối tượng vào bước tới lúc bấm ≤ SLA của bước (giờ làm việc từ 12/2026). <b>Quá hạn không giải trình</b>: quá SLA mà bước đó không có
+                giải trình (lý do chậm / nút Giải trình). Thao tác không gắn bước = không xét SLA.
+              </p>
+              <p>Tính trực tiếp mỗi lần mở (không lưu bản chốt). File Excel 3 sheet: Báo cáo · Chi tiết · Hướng dẫn (có danh mục thao tác được đếm).</p>
+            </GiaiThich>
+            ) : (
             <GiaiThich tieuDe="Cách tính BC KPIs tháng">
               <p>
                 Mốc chốt: tháng đang chạy → tính đến đúng lúc bấm tải / tính lại; tháng đã qua → tính đến 24:00 ngày cuối tháng. Dữ liệu = linh kiện <b>Kho xuất</b> trong tháng +
@@ -355,19 +407,34 @@ export function BaoCaoKpiThangScreen() {
                 "↻ Tính lại". File Excel 5 sheet: Tổng quan KPIs · Tốc độ Admin BH · Tốc độ NV &amp; Kho · Data chi tiết · Hướng dẫn.
               </p>
             </GiaiThich>
+            )}
             </CongCuTren>
             {/* v1.207: Tai / Tinh lai (tac dong) -> thanh viec day co dinh */}
+            {tab === "ns" ? (
+            <ThanhViec
+              buoc={`Năng suất vai trò ${thangLabel(thang)}`}
+              moTa={dangNs ? "Đang tính…" : ns && ns.thang === thang ? `Tính lúc ${vnDt(ns.tinh_luc)} · ${ns.rows.length.toLocaleString("vi-VN")} lượt xử lý` : "Tính trực tiếp từ nhật ký"}
+              chinh={{ label: "⬇ Tải báo cáo Excel", onClick: () => void taiExcelNs(), tat: dangNs }}
+              phu={[{ label: "↻ Tính lại", onClick: () => !dangNs && void taiNs(thang), title: "Tính lại theo nhật ký mới nhất" }]}
+            />
+            ) : (
             <ThanhViec
               buoc={`BC KPIs tháng ${thangLabel(thang)}`}
               moTa={dang === "tai" ? (meta ? "Đang tải…" : "Đang tính…") : dang === "tinh" ? "Đang tính lại…" : meta ? "Có bản chốt — tải ngay, hoặc Tính lại theo mốc hiện tại" : "Chưa có bản chốt — bấm Tải để tính lần đầu"}
               chinh={{ label: "⬇ Tải báo cáo Excel", onClick: () => chay(false), tat: !!dang }}
               phu={meta ? [{ label: "↻ Tính lại", onClick: () => !dang && chay(true), title: "Tính lại theo mốc chốt hiện tại, ghi đè bản cũ" }] : []}
             />
+            )}
           </div>
         }
       >
         <div className="space-y-1.5 text-[13px]">
-          {meta ? (
+          {tab === "ns" ? (
+            <div className="rounded-xl bg-[var(--surface-2)] px-3 py-2">
+              Đếm số lượt xử lý của từng vai trò (Kế toán, Kho, Admin BH, NV sửa chữa, KTV, gom thùng trả xác) theo từng luồng và thao tác trong tháng {thangLabel(thang)}, kèm tỷ lệ
+              trong SLA và số lượt quá hạn không giải trình.
+            </div>
+          ) : meta ? (
             <div className="rounded-xl bg-[var(--green-50,#e2f6e7)] px-3 py-2">
               <b>Bản chốt tháng {thangLabel(thang)}</b> — số liệu tính đến <b>{mocLabel(meta.moc_chot)}</b> · báo cáo tạo lúc <b>{vnDt(meta.tao_luc)}</b> bởi{" "}
               {displayName(meta.tao_boi)} · {meta.so_dong.toLocaleString("vi-VN")} dòng.
@@ -386,9 +453,12 @@ export function BaoCaoKpiThangScreen() {
       </Card>
 
       {err && <EmptyState text={`Lỗi: ${err}`} />}
-      {dang === "xem" && !rows && <Spinner />}
+      {tab === "ns" && dangNs && !(ns && ns.thang === thang) && <Spinner />}
+      {tab === "ns" && ns && ns.thang === thang && <NangSuatVaiTro b={ns} />}
 
-      {rows && data && (
+      {tab === "kpi" && dang === "xem" && !rows && <Spinner />}
+
+      {tab === "kpi" && rows && data && (
         <>
           {data.thang >= "2026-12" && !data.nguong?.gio_lv && (
             <p className="rounded-xl bg-[var(--amber-50,#fff1dc)] px-3 py-2 text-[13px] text-[var(--amber-700)]">
@@ -453,7 +523,7 @@ export function BaoCaoKpiThangScreen() {
         </>
       )}
 
-      {ds && ds.length > 0 && (
+      {tab === "kpi" && ds && ds.length > 0 && (
         <Card title="🗂 Các tháng đã có bản chốt">
           <div className="flex flex-wrap gap-2">
             {ds.map((x) => (

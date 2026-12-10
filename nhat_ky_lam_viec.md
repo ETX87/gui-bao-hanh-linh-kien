@@ -3,6 +3,22 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 10/12/2026 — v1.222: BC KPIs tháng thêm tab "Năng suất vai trò" (đếm lượt xử lý theo vai trò × luồng × thao tác, tải Excel 3 sheet)
+
+- Yêu cầu (nguyên văn): "trong báo cáo KPIs thêm 1 tab nữa báo cáo năng suất xử lý theo từng vai trò (đếm theo số đơn xử lý cho từng luồng)
+  ví dụ kế toán: tháng 11: tổng xử lý thao tác: 100, duyệt phiếu, 80, từ chối 10... tốc độ trong sla: 80%, số đơn quá hạn không giải trình: 10"
+  + "cho phép tải về, 3 sheet báo cáo, chi tiết, hướng dẫn giống các báo cáo kpis đang có".
+- Đã làm: backend `GET /api/bao-cao-kpi-thang/nang-suat?thang=` (`lib/nangSuatVaiTro.ts`, cùng quyền BC KPIs tháng) — đọc `logs_bh` + `thung_xac_log_bh` trong tháng,
+  khớp DANH MỤC THAO TÁC (Kế toán / Kho / Admin BH / NV / KTV / gom thùng trả xác; luồng Thùng gửi về · Đơn sửa chữa · Phiếu trả · Trả xác · Cấp LK cũ), mỗi dòng khớp = 1 lượt;
+  tính giờ từ lúc vào bước → lúc bấm so SLA bước, quá hạn có / không giải trình. Frontend: màn BC KPIs tháng thêm segmented "📅 Tốc độ KPIs | 👥 Năng suất vai trò" trên thanh trên;
+  tab mới = thẻ từng vai trò (tổng thao tác, % trong SLA, quá hạn không giải trình, các thao tác chính) + bảng "vai trò × luồng × thao tác" + bảng "theo người" (lọc / sắp xếp tiêu đề cột);
+  thanh việc đáy: "⬇ Tải báo cáo Excel" (3 sheet Báo cáo · Chi tiết · Hướng dẫn) + "↻ Tính lại". Tính trực tiếp mỗi lần mở, không lưu bản chốt.
+- Kiểm thử (local D1): typecheck BE + FE; API tháng 09/10/12-2026 trả đúng vai trò, SLA lấy theo Cài đặt (Admin 4h, Kho tiếp nhận 56h, NV 16h, Kho gửi 8h, thùng xác 16h);
+  dựng file Excel trong trình duyệt: đúng 3 sheet, XML hợp lệ, không chồng ô gộp; xem màn trên máy tính + điện thoại (375px), đổi tháng, chuyển lại tab Tốc độ KPIs vẫn chạy.
+  Phát hiện khi thử và đã sửa: thao tác tháng 12 mà bước bắt đầu từ tháng 11 bị chấm luật cũ → chấm theo thời điểm thao tác.
+- Mở: danh mục thao tác do app đề xuất (chưa được người dùng duyệt từng dòng) — xem sheet Hướng dẫn mục 4; tạm dừng chờ hàng / gia hạn ngoại cảnh chưa trừ khỏi giờ.
+- Việc còn dở: không.
+
 ## 09/12/2026 — Xác nhận luật: trả xác độc lập với luồng sửa chữa (không đổi code)
 
 - Yêu cầu (nguyên văn): "luồng trả xác riêng với linh kiện trong luồng quy trình sửa chữa, có thể trả khi sản phẩm chưa sửa xong (sản phẩm chưa sửa xong nhưng xác đã có thể trả luôn) => xác vẫn chạy luồng trả xác bt."

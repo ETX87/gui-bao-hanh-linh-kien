@@ -241,6 +241,18 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 - **Màn**: mở là hiện bản chốt mới nhất + bảng Admin (miền × người, theo việc), NV, Kho, tồn — không tính lại. Menu "BC KPIs" cũ (v1.158) đã bỏ (v1.198), link cũ mở màn này.
 - **Tồn**: số ngày lịch từ về Kho → mốc, 5 mức (<1 · 1–3 · 3–7 · 7–30 · >30 ngày); bộ phận đang giữ suy từ giai đoạn tại mốc (Admin BH / KTV bổ sung / NV / Kế toán / Kho).
 
+### Tab "Năng suất vai trò" (v1.222)
+
+`GET /api/bao-cao-kpi-thang/nang-suat?thang=` — `lib/nangSuatVaiTro.ts` (danh mục `DANH_MUC`), FE `screens/shared/NangSuatVaiTro.tsx` + Excel `nangSuat.ts`. Tính trực tiếp, không lưu.
+- **Nguồn**: `logs_bh` (bỏ người "Hệ thống", dòng "📝 Giải trình") + `thung_xac_log_bh`, thời gian trong [ngày 1, min(lúc tính, cuối tháng)).
+- **1 lượt** = 1 dòng nhật ký khớp luật đầu tiên trong `DANH_MUC` (loại đối tượng + trạng thái cũ / mới + mẫu nội dung). Không khớp (ghi chú, đổi miền, sửa thông tin…) = không đếm.
+  Vai trò theo luật (Tiếp nhận thùng = Kho kể cả Admin bấm hộ; nhận trực tiếp / từ chối thùng chưa nhận hàng → vai theo chữ đầu nhật ký "Kho…" / "Admin…"); người = người bấm.
+  Loại: Duyệt / hoàn thành · Từ chối / trả lại · Khác. Số đối tượng = số thùng / đơn / phiếu khác nhau.
+- **SLA**: luật có bước → giờ từ lúc VÀO trạng thái cũ (nhật ký gần nhất chuyển sang trạng thái đó, không có → lúc tạo) tới lúc bấm. Thao tác từ 12/2026: giờ làm việc so SLA bước
+  (Cài đặt); trước đó 24h liên tục bỏ Chủ nhật. Thùng xác chờ KT: 16h giờ làm việc (`gioLamViecBetween`, như cảnh báo). Quá hạn + có `giai_trinh_bh` cùng đối tượng + bước,
+  `luc >=` lúc vào bước = có giải trình. Chưa trừ tạm dừng chờ hàng / gia hạn ngoại cảnh. Tỷ lệ = trong SLA / (trong SLA + quá hạn).
+- **Excel 3 sheet**: Báo cáo (tổng theo vai trò · vai trò × luồng × thao tác · vai trò × người) · Chi tiết (từng lượt) · Hướng dẫn (cách tính + danh mục thao tác + SLA).
+
 ## Màn Đơn bảo hành — tải Excel + cột lý do huỷ (v1.195–v1.196)
 
 - Nút "⬇ Tải Excel" tải TOÀN BỘ danh sách đang lọc / sắp xếp của tab (mỗi lần 1000 dòng, tối đa 20.000).

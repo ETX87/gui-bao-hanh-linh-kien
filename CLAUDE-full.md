@@ -8360,3 +8360,16 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   Không có migration. Phiếu KTV đã xác nhận nhận / khiếu nại thì không còn `da_gui` nên không huỷ được.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.221.
 
+## BC KPIs tháng — tab "Năng suất vai trò" (10/12/2026) — v1.222
+
+- Nguyên văn: "trong báo cáo KPIs thêm 1 tab nữa báo cáo năng suất xử lý theo từng vai trò (đếm theo số đơn xử lý cho từng luồng)
+  ví dụ kế toán: tháng 11: tổng xử lý thao tác: 100, duyệt phiếu, 80, từ chối 10... tốc độ trong sla: 80%, số đơn quá hạn không giải trình: 10"
+  + "cho phép tải về, 3 sheet báo cáo, chi tiết, hướng dẫn giống các báo cáo kpis đang có".
+- Đã chốt khi làm (app tự quyết, chưa hỏi lại — ghi "mở" nếu người dùng muốn đổi): tab nằm trong màn BC KPIs tháng (segmented trên thanh trên, `#/bao-cao-kpi-thang?tab=ns` mở thẳng tab);
+  tính trực tiếp mỗi lần mở, KHÔNG lưu bản chốt (khác tab Tốc độ KPIs); đơn vị đếm = lượt thao tác trên đối tượng của nhật ký (thùng / đơn / đơn vị LK / phiếu trả / thùng xác);
+  danh mục thao tác ở `backend/src/lib/nangSuatVaiTro.ts` `DANH_MUC` (thứ tự quan trọng — luật đầu khớp thắng).
+- Nhiều thao tác thật không đổi trạng thái (Admin nhận nội bộ, Admin từ chối thùng, Kho đồng ý từ chối, KT nhập MISA, duyệt đề xuất LK cũ) → luật khớp theo mẫu nội dung nhật ký;
+  đổi câu chữ nhật ký ở các route này thì phải sửa mẫu trong `DANH_MUC`.
+- Lỗi phát hiện khi thử: thao tác tháng 12 có bước bắt đầu tháng 11 bị chấm luật 24h cũ → đổi sang chọn luật theo thời điểm thao tác.
+- Mở: (1) người dùng chưa duyệt từng dòng danh mục thao tác; (2) chưa trừ thời gian tạm dừng chờ hàng / gia hạn ngoại cảnh; (3) cấp linh kiện mới chạy ở app Đặt LK nên không có trong báo cáo này.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.222.

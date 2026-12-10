@@ -227,7 +227,7 @@ export function nhomTheo<T extends string>(rows: DongThang[], key: (d: DongThang
 const theoTen = (a: string, b: string) => displayName(a).localeCompare(displayName(b), "vi");
 
 // ---------------- Kieu Excel ----------------
-const C = {
+export const C = {
   head: "1E6B52",
   headTx: "FFFFFF",
   sub: "E2F2EA",
@@ -245,7 +245,7 @@ const C = {
   xamFill: "F2F2F2",
   line: "BFBFBF",
 };
-const S = {
+export const S = {
   title: { b: true, sz: 16, color: C.title } as XStyle,
   meta: { i: true, sz: 10, color: C.xam } as XStyle,
   sec: { b: true, sz: 12, color: C.headTx, fill: C.title } as XStyle,
@@ -259,15 +259,15 @@ const S = {
   body: { wrap: true, v: "top" } as XStyle,
   bodyB: { b: true, wrap: true, v: "top" } as XStyle,
 };
-const st = (base: XStyle, extra: XStyle): XStyle => ({ ...base, ...extra });
-const pct = (v: number | null, fill?: string, bold = false): XCell => {
+export const st = (base: XStyle, extra: XStyle): XStyle => ({ ...base, ...extra });
+export const pct = (v: number | null, fill?: string, bold = false): XCell => {
   if (v == null) return { v: "—", s: st(S.tdC, { color: C.xam, fill }) };
   const tone = v >= 0.95 ? C.datTx : v >= 0.85 ? C.choTx : C.quaTx;
   return { v, s: st(S.num, { fmt: "0.0%", color: tone, b: true, fill: fill ?? (v >= 0.95 ? C.datFill : v >= 0.85 ? C.choFill : C.quaFill), ...(bold ? { b: true } : {}) }) };
 };
-const n0 = (v: number | null | undefined, fill?: string, extra: XStyle = {}): XCell => ({ v: v ? v : v === 0 ? 0 : null, s: st(S.num, { fill, ...extra }) });
-const n1 = (v: number | null | undefined, fill?: string, extra: XStyle = {}): XCell => ({ v: v ?? null, s: st(S.dec, { fill, ...extra }) });
-const tx = (v: string | number | null | undefined, fill?: string, extra: XStyle = {}): XCell => ({ v: v ?? "", s: st(S.td, { fill, ...extra }) });
+export const n0 = (v: number | null | undefined, fill?: string, extra: XStyle = {}): XCell => ({ v: v ? v : v === 0 ? 0 : null, s: st(S.num, { fill, ...extra }) });
+export const n1 = (v: number | null | undefined, fill?: string, extra: XStyle = {}): XCell => ({ v: v ?? null, s: st(S.dec, { fill, ...extra }) });
+export const tx = (v: string | number | null | undefined, fill?: string, extra: XStyle = {}): XCell => ({ v: v ?? "", s: st(S.td, { fill, ...extra }) });
 const KQ_STYLE: Record<Kq, XStyle> = {
   dat: { color: C.datTx, fill: C.datFill, b: true },
   qua: { color: C.quaTx, fill: C.quaFill, b: true },
@@ -277,7 +277,7 @@ const KQ_STYLE: Record<Kq, XStyle> = {
   appsheet: { color: C.xam, i: true },
 };
 // Gio VN "YYYY-MM-DD HH:MM:SS" -> so ngay Excel
-function excelDate(s: string | null): number | null {
+export function excelDate(s: string | null): number | null {
   if (!s) return null;
   const ms = Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13) || 0, +s.slice(14, 16) || 0, +s.slice(17, 19) || 0);
   return Number.isNaN(ms) ? null : ms / 86400_000 + 25569;

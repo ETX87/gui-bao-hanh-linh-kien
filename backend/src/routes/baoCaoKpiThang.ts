@@ -4,6 +4,7 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { docBanChot, dsBanChot, luuBanChot, mocChotCua, tinhKpiThang, KPI_THANG_PHIEN_BAN } from "../lib/baoCaoKpiThang";
 import { nowVN } from "../lib/vnTime";
+import { tinhNangSuat } from "../lib/nangSuatVaiTro";
 
 // 03/12/2026 (v1.192) - BC KPIs thang (ban chot, lib/baoCaoKpiThang.ts). Quyen nhu BC KPIs: Admin he thong, Admin BH, View.
 //   GET  /danh-sach        -> cac thang da co ban chot (moc, luc tao, nguoi tao, so dong) + moc chot neu tinh bay gio
@@ -27,6 +28,13 @@ r.get("/", async (c) => {
   if (!mocChotCua(thang)) return c.json({ error: "INVALID_THANG" }, 400);
   const b = await docBanChot(c.env.DB, thang);
   if (!b) return c.json({ chua_co: true, thang, moc_du_kien: mocChotCua(thang)!.moc });
+  return c.json(b);
+});
+
+// 10/12/2026 (v1.222): tab "Nang suat theo vai tro" - tinh truc tiep tu nhat ky moi lan mo (khong luu ban chot), lib/nangSuatVaiTro.ts.
+r.get("/nang-suat", async (c) => {
+  const b = await tinhNangSuat(c.env.DB, c.req.query("thang") || "");
+  if (!b) return c.json({ error: "INVALID_THANG" }, 400);
   return c.json(b);
 });
 
