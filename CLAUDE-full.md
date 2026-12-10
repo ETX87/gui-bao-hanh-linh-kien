@@ -8351,3 +8351,12 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 **Lưu ý khi sửa sau này:** KHÔNG thêm điều kiện trạng thái đơn vị vào `XAC_DX_CHO_GOM` / xác nhận tiêu hao, KHÔNG để NV đóng đơn phụ thuộc xác.
 
 **(d) Kiểm thử:** local — xem nhật ký làm việc 09/12/2026.
+
+## Kho "Huỷ gửi" phiếu trả đang gửi KTV (10/12/2026) — v1.221
+
+- Nguyên văn: "thêm nút hủy cho admin hoặc kho khi đơn ở trạng thái "Đang gửi KTV"". Hỏi lại 2 câu, đã chốt: ý nghĩa = "Huỷ gửi, về chờ Kho gửi" (không huỷ phiếu, không kết thúc);
+  vai trò = "Kho, Admin hệ thống" (Admin BH không bấm được).
+- Đã chốt: `POST /phieu-tra/:id/huy-gui` (`requireKho`), `da_gui → da_duyet_ke_toan` (UPDATE có điều kiện `AND trang_thai = 'da_gui'` chống bấm trùng), `ma_van_don = NULL`, `kho_da_in` giữ.
+  Không có migration. Phiếu KTV đã xác nhận nhận / khiếu nại thì không còn `da_gui` nên không huỷ được.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.221.
+

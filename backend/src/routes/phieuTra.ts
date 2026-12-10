@@ -766,6 +766,27 @@ phieuTra.post("/:id/ket-thuc-khong-gui", async (c) => {
   return c.json({ ok: true });
 });
 
+// 10/12/2026 (v1.221) - "thêm nút hủy cho admin hoặc kho khi đơn ở trạng thái "Đang gửi KTV"" -> chot: "Huỷ gửi, về chờ Kho gửi"; vai tro Kho
+// (+ Admin he thong vuot cong). da_gui -> da_duyet_ke_toan (giu kho_da_in), xoa ma van don; bat buoc ly do, ghi nhat ky. Dung khi Kho bam gui nham /
+// hang chua di. Sau do Kho gui lai, day nguoc ve Admin hoac ket thuc khong gui nhu buoc "cho Kho gui". KTV da bao nhan / khieu nai -> khong con da_gui.
+phieuTra.post("/:id/huy-gui", async (c) => {
+  const user = c.get("user");
+  if (!requireKho(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const id = c.req.param("id");
+  const body = await c.req.json<{ ly_do?: string }>().catch(() => ({}) as { ly_do?: string });
+  const lyDo = body.ly_do?.trim();
+  if (!lyDo) return c.json({ error: "MISSING_LY_DO" }, 400);
+  const t = await c.env.DB.prepare("SELECT trang_thai, ma_van_don FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ trang_thai: string; ma_van_don: string | null }>();
+  if (!t) return c.json({ error: "NOT_FOUND" }, 404);
+  if (t.trang_thai !== "da_gui") return c.json({ error: "WRONG_STATE" }, 400);
+  const r = await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'da_duyet_ke_toan', ma_van_don = NULL, updated_at = ? WHERE id = ? AND trang_thai = 'da_gui'")
+    .bind(nowVN(), id)
+    .run();
+  if (!r.meta.changes) return c.json({ error: "WRONG_STATE" }, 400);
+  await addLog(c.env.DB, "phieu_tra", id, "da_gui", "da_duyet_ke_toan", user.email, `Kho huỷ gửi, phiếu về chờ Kho gửi: ${lyDo.slice(0, 1000)}${t.ma_van_don ? ` | Mã vận đơn cũ: ${t.ma_van_don}` : ""}`);
+  return c.json({ ok: true });
+});
+
 // Kho xac nhan thay (du phong) - dung cho MOI phieu tra dang "da_gui" (khong chi khach le).
 phieuTra.post("/:id/kho-xac-nhan-ket-thuc", async (c) => {
   const user = c.get("user");

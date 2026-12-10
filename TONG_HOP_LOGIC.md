@@ -35,6 +35,7 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
        Sửa chữa (giao NV — bắt buộc đủ Hãng, Đối tác, còn / hết BH) | Đổi mới | Từ chối / huỷ BH | Chuyển kho
        NV: Không lỗi | Sửa được | Đề xuất đổi mới (Admin duyệt) | Trả xác  → Admin xác nhận hoàn tất (có thể lùi về NV)
   → Admin lên phiếu trả theo KTV (sửa được tới khi Kế toán duyệt) → Kế toán duyệt → Kho đóng gói / in / gửi
+  → (Kho gửi nhầm / hàng chưa đi: Kho "✖ Huỷ gửi", bắt buộc lý do → phiếu về chờ Kho gửi, xoá mã vận đơn — v1.221)
   → KTV xác nhận đã nhận (hoặc báo không nhận được); phiếu trả tự đóng sau 14 ngày.
 ```
 

@@ -151,6 +151,9 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
   const [doiLk, setDoiLk] = useState<ReturnUnit | null>(null);
   const [dayNguoc, setDayNguoc] = useState<"kho" | "ke_toan" | null>(null);
   const [lyDoDayNguoc, setLyDoDayNguoc] = useState("");
+  // 10/12/2026 (v1.221): Kho huy gui khi phieu "Đang gửi KTV" -> ve cho Kho gui (bat buoc ly do).
+  const [huyGui, setHuyGui] = useState(false);
+  const [lyDoHuyGui, setLyDoHuyGui] = useState("");
   // 03/12/2026 (v1.199): don cung KTV + cung loai doi tru con sot o "cho tao phieu tra" (vu SC2611120669 quen add vao TR-001153).
   const [conSot, setConSot] = useState<ConSot[]>([]);
   const [hoiSot, setHoiSot] = useState(false);
@@ -264,6 +267,13 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
       toast("Đã đóng gói.", "ok");
     });
   const gui = () => run(async () => { await api.post(`/phieu-tra/${traId}/gui`, { ma_van_don: maVanDon }); toast("Đã gửi hàng.", "ok"); });
+  const guiHuyGui = () =>
+    run(async () => {
+      await api.post(`/phieu-tra/${traId}/huy-gui`, { ly_do: lyDoHuyGui });
+      toast("Đã huỷ gửi — phiếu về chờ Kho gửi.", "ok");
+      setHuyGui(false);
+      setLyDoHuyGui("");
+    });
   const khoXacNhanKetThuc = () => run(async () => { await api.post(`/phieu-tra/${traId}/kho-xac-nhan-ket-thuc`); toast("Đã xác nhận kết thúc (dự phòng).", "ok"); });
   const ktvXacNhanNhan = () => run(async () => { await api.post(`/phieu-tra/${traId}/ktv-xac-nhan-nhan`, { danh_gia: danhGia }); toast("Đã xác nhận nhận hàng.", "ok"); });
   const guiKhieuNai = () => run(async () => { await api.post(`/phieu-tra/${traId}/khieu-nai`, { ghi_chu: khieuNai, thieu_ids: thieu }); toast("Đã báo Kho.", "ok"); setShowKhieuNai(false); setThieu([]); });
@@ -347,6 +357,11 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
                   Gửi hàng
                 </Btn>
               </>
+            )}
+            {isKho && t.trang_thai === "da_gui" && !huyGui && (
+              <Btn variant="danger" disabled={busy} onClick={() => setHuyGui(true)} title="Kho bấm gửi nhầm / hàng chưa đi: phiếu về bước chờ Kho gửi, xoá mã vận đơn">
+                ✖ Huỷ gửi
+              </Btn>
             )}
             {isKho && t.trang_thai === "da_gui" && (
               <Btn variant="secondary" disabled={busy} onClick={khoXacNhanKetThuc}>
@@ -433,6 +448,22 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
                 </Btn>
                 <Btn variant="primary" disabled={busy} onClick={() => guiDuyetThat(conSot.map((u) => u.id))}>
                   ＋ Thêm {conSot.length} đơn rồi gửi duyệt
+                </Btn>
+              </div>
+            </div>
+          )}
+          {huyGui && (
+            <div className="rounded-lg border border-[var(--red-500)] bg-[var(--red-100)] p-3 space-y-2">
+              <p className="text-sm font-semibold text-[var(--ink)]">
+                Huỷ gửi phiếu {traId} → phiếu quay về bước "Kế toán đã duyệt — chờ Kho gửi"{t.ma_van_don ? `, xoá mã vận đơn ${t.ma_van_don}` : ""}. KTV không còn thấy phiếu đang gửi; Kho gửi lại khi hàng thực sự đi.
+              </p>
+              <Field label="Lý do huỷ gửi" required>
+                <Textarea rows={2} value={lyDoHuyGui} onChange={(e) => setLyDoHuyGui(e.target.value)} placeholder="VD: Bấm gửi nhầm, hàng chưa giao cho nhà xe…" autoFocus />
+              </Field>
+              <div className="flex justify-end gap-2">
+                <Btn onClick={() => setHuyGui(false)}>Đóng</Btn>
+                <Btn variant="danger" disabled={!lyDoHuyGui.trim() || busy} onClick={guiHuyGui}>
+                  Xác nhận huỷ gửi
                 </Btn>
               </div>
             </div>

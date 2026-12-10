@@ -14,6 +14,18 @@
   (tự tạo phiếu trả `TR-000108`).
 - Đã ghi luật vào `TONG_HOP_LOGIC.md` §6, `SRS_tong_hop.md` §4, tài liệu trả xác mục 1.
 
+## 10/12/2026 — v1.221: Nút "Huỷ gửi" cho Kho khi phiếu trả "Đang gửi KTV"
+
+- Yêu cầu (nguyên văn): "thêm nút hủy cho admin hoặc kho khi đơn ở trạng thái "Đang gửi KTV"" → hỏi lại, người dùng chốt: "Huỷ gửi, về chờ Kho gửi"; vai trò "Kho, Admin hệ thống"
+  (không mở cho Admin BH).
+- Đã làm: backend `POST /phieu-tra/:id/huy-gui {ly_do}` (Kho / Admin hệ thống; chỉ phiếu `da_gui`; bắt buộc lý do) → `da_duyet_ke_toan`, xoá mã vận đơn, giữ "Kho đã in",
+  nhật ký "Kho huỷ gửi, phiếu về chờ Kho gửi: <lý do> | Mã vận đơn cũ: …". Chi tiết phiếu trả: nút đỏ "✖ Huỷ gửi" cạnh "Kho xác nhận kết thúc (dự phòng)" → khối nhập lý do
+  (nút xác nhận khoá khi chưa có lý do). Sau đó phiếu xử lý như bước chờ Kho gửi (gửi lại / đẩy ngược về Admin / kết thúc không gửi).
+- Kiểm thử (local): typecheck; API thiếu lý do → `MISSING_LY_DO`; TR-000107 cho Kho gửi (vận đơn VD-TEST-1) → mở chi tiết thấy "✖ Huỷ gửi" → nhập lý do → phiếu về
+  "Đã duyệt — chờ Kho đóng gói/gửi", mã vận đơn trống, nhật ký đúng, nút "Gửi hàng" hiện lại (dữ liệu local trở về trạng thái ban đầu).
+- Ghi nhận: báo cáo BO / KPI tính lần Kho gửi theo nhật ký — phiếu huỷ gửi rồi gửi lại có thể tính 2 lần bấm gửi ở báo cáo KPI cũ (`baoCaoKpi`); bản chốt KPI tháng lấy lần gửi đầu nên không đổi.
+- Việc còn dở: không.
+
 ## 08/12/2026 — v1.220: Nút sao chép ⧉ cạnh mọi giá trị mã / ID
 
 - Yêu cầu (nguyên văn): "các vị trí có chứa giá trị ID thêm nút copy bên cạnh. => lưu vào skill giao diện apple"
