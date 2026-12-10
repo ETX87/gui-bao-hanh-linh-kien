@@ -198,10 +198,14 @@ export function NangSuatVaiTro({ b }: { b: BaoCaoNs }) {
       return { v, s: tongNs(ds), top: tt.slice(0, 6) };
     });
   }, [b]);
+  if (b.pham_vi && !b.pham_vi.length) return <Card title="👥 Năng suất xử lý theo vai trò"><p className="text-[13px] text-[var(--ink-soft)]">Tài khoản chưa có vai trò Kế toán / Kho / NV sửa chữa nên không có số liệu để xem.</p></Card>;
   if (!b.rows.length) return <Card title="👥 Năng suất xử lý theo vai trò"><p className="text-[13px] text-[var(--ink-soft)]">Tháng này chưa có thao tác nào được ghi nhận.</p></Card>;
   return (
     <div className="space-y-3">
-      <p className="text-[12px] text-[var(--ink-faint)]">{kyTxt(b)} · {b.rows.length.toLocaleString("vi-VN")} lượt xử lý.</p>
+      <p className="text-[12px] text-[var(--ink-faint)]">
+        {kyTxt(b)} · {b.rows.length.toLocaleString("vi-VN")} lượt xử lý
+        {b.pham_vi && <> · bạn xem được vai trò: <b>{b.pham_vi.map((v) => VAI_NS_LABEL[v]).join(", ")}</b></>}.
+      </p>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
         {theTheoVai.map((x) => (
           <TheVai key={x.v} label={VAI_NS_LABEL[x.v]} icon={VAI_NS_ICON[x.v]} s={x.s} top={x.top} />

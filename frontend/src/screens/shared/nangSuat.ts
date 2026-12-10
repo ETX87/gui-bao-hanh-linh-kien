@@ -32,6 +32,7 @@ export interface BaoCaoNs {
   buoc: Record<string, string>;
   danh_muc: { v: VaiNs; l: string; t: string; k: LoaiKq; gd: string | null }[];
   rows: DongNs[];
+  pham_vi?: VaiNs[] | null; // v1.223: null = moi vai tro; mang = nguoi xem chi duoc xem cac vai tro nay
 }
 
 export const VAI_NS: VaiNs[] = ["ketoan", "kho", "admin", "nv", "ktv", "tra_xac"];
@@ -124,7 +125,7 @@ function header(b: BaoCaoNs, title: string, nc: number, merges: string[]): XCell
   merges.push(`A1:${colName(nc - 1)}1`, `A2:${colName(nc - 1)}2`, `A3:${colName(nc - 1)}3`);
   return [
     [{ v: title, s: S.title }],
-    [{ v: kyTxt(b), s: S.meta }],
+    [{ v: kyTxt(b) + (b.pham_vi ? ` · Phạm vi: ${b.pham_vi.map((v) => VAI_NS_LABEL[v]).join(", ")}` : ""), s: S.meta }],
     [{ v: "Mỗi dòng nhật ký khớp danh mục thao tác = 1 lượt xử lý 1 đối tượng (thùng / đơn / đơn vị LK / phiếu trả / thùng xác). Tốc độ so với SLA của bước (giờ làm việc từ 12/2026). Xem sheet Hướng dẫn.", s: S.meta }],
     [],
   ];

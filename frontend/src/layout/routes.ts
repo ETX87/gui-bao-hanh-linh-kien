@@ -105,7 +105,7 @@ const CATALOG: CatalogItem[] = [
   { hash: "/bao-cao-bo", nhom: "bc", label: "Báo cáo BO theo tháng", short: "Báo cáo", icon: "📊", group: "", desc: "Số ca, thời gian xử lý, tỷ lệ SLA của từng nhân viên Kho / Admin BH / NV / Kế toán", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
   // 03/12/2026 (v1.198): bo menu "BC KPIs" cu (v1.158) - nguyen van "menu kpis và kpis tháng giống nhau, bỏ kpis".
   // 03/12/2026 (v1.192): BC KPIs thang - ban chot (tinh khi tai lan dau, luu lai, chi tinh lai khi bam), Excel 5 sheet.
-  { hash: "/bao-cao-kpi-thang", nhom: "bc", label: "BC KPIs tháng", short: "KPIs tháng", icon: "📅", group: "", desc: "Tải báo cáo KPIs tháng tính sẵn (bản chốt): Kho xuất + tồn tại mốc chốt, tốc độ Admin / NV / Kho, data chi tiết — Excel 5 sheet", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri },
+  { hash: "/bao-cao-kpi-thang", nhom: "bc", label: "BC KPIs tháng", short: "KPIs tháng", icon: "📅", group: "", desc: "Tải báo cáo KPIs tháng tính sẵn (bản chốt): Kho xuất + tồn tại mốc chốt, tốc độ Admin / NV / Kho, data chi tiết — Excel 5 sheet; tab Năng suất vai trò", show: (u) => u.la_admin_bh || u.la_view || u.la_qtri || u.la_ke_toan || u.la_kho || u.la_nv_sua_chua || !!u.la_ql_nv },
   { hash: "/logic", nhom: "qt", label: "Logic hệ thống", short: "Logic", icon: "📘", group: "", desc: "Luồng quy trình, logic tự động, lịch chạy — tài liệu cho BO", show: (u) => !isPureKtv(u) },
   { hash: "/quan-tri", nhom: "qt", label: "Quản trị & danh mục", short: "Quản trị", icon: "⚙️", group: "", desc: "Linh kiện, người dùng, KTV, khu vực, cài đặt", show: (u) => u.la_admin_bh || u.la_qtri },
 ];

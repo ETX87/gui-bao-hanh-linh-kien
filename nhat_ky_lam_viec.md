@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 10/12/2026 — v1.223: Mở BC KPIs tháng cho Kế toán, Kho, NV / QL NV sửa chữa
+
+- Yêu cầu (nguyên văn): "cho các vai trò xem được "báo cáo"" → hỏi lại 3 câu, người dùng chốt: vai trò "Kế toán, Kho, NV / QL NV sửa chữa"; phạm vi tab Năng suất
+  "Chỉ vai trò của mình"; tab Tốc độ KPIs "Mở cả 2 tab".
+- Đã làm: `routes/baoCaoKpiThang.ts` mở cổng quyền cho `la_ke_toan`, `la_kho`, `la_nv_sua_chua`, `la_ql_nv` (cả bản chốt Tốc độ KPIs: xem, tải, tính lại); `GET /nang-suat` lọc dòng +
+  danh mục theo vai trò người xem (`vaiNsDuocXem`: Kế toán → Kế toán, Kho → Kho, NV / QL NV → NV sửa chữa; Admin hệ thống / Admin BH / View xem tất cả), trả thêm `pham_vi`.
+  Menu "BC KPIs tháng" + route FE mở cho 3 vai trò; màn + Excel ghi "Phạm vi: …".
+- Kiểm thử (local, Chế độ test xem thử vai trò): Admin / View thấy 5 vai trò (67 lượt tháng 10); Kế toán chỉ Kế toán (3), Kho chỉ Kho (10), NV và QL NV chỉ NV (1);
+  KTV, Giám sát vẫn 403; màn Kế toán có menu BC KPIs tháng, tab Năng suất chỉ 1 thẻ Kế toán.
+- Việc còn dở: không.
+
 ## 10/12/2026 — v1.222: BC KPIs tháng thêm tab "Năng suất vai trò" (đếm lượt xử lý theo vai trò × luồng × thao tác, tải Excel 3 sheet)
 
 - Yêu cầu (nguyên văn): "trong báo cáo KPIs thêm 1 tab nữa báo cáo năng suất xử lý theo từng vai trò (đếm theo số đơn xử lý cho từng luồng)

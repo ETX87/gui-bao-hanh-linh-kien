@@ -8373,3 +8373,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Lỗi phát hiện khi thử: thao tác tháng 12 có bước bắt đầu tháng 11 bị chấm luật 24h cũ → đổi sang chọn luật theo thời điểm thao tác.
 - Mở: (1) người dùng chưa duyệt từng dòng danh mục thao tác; (2) chưa trừ thời gian tạm dừng chờ hàng / gia hạn ngoại cảnh; (3) cấp linh kiện mới chạy ở app Đặt LK nên không có trong báo cáo này.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.222.
+
+## Mở BC KPIs tháng cho Kế toán / Kho / NV (10/12/2026) — v1.223
+
+- Nguyên văn: "cho các vai trò xem được "báo cáo"". Hỏi lại, đã chốt: vai trò = Kế toán, Kho, NV / QL NV sửa chữa (không mở KTV, Giám sát); tab Năng suất = "Chỉ vai trò của mình"
+  (mọi người trong vai trò đó, không lọc miền); tab Tốc độ KPIs = "Mở cả 2 tab" (thấy số toàn hệ thống, bấm được Tải / Tính lại).
+- Mã: `routes/baoCaoKpiThang.ts` (cổng quyền + `vaiNsDuocXem`), `frontend/src/App.tsx`, `layout/routes.ts`, `screens/shared/NangSuatVaiTro.tsx`, `nangSuat.ts`.
+  Người nhiều vai trò (VD Kế toán + Kho) thấy hợp các vai trò của mình.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.223.

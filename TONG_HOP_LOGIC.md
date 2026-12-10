@@ -224,7 +224,7 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 
 ## BC KPIs tháng — bản chốt (v1.192)
 
-`#/bao-cao-kpi-thang` (Admin hệ thống / Admin BH / View) — `routes/baoCaoKpiThang.ts`, `lib/baoCaoKpiThang.ts`, Excel ở FE `screens/shared/kpiThang.ts`.
+`#/bao-cao-kpi-thang` (Admin hệ thống / Admin BH / View; từ v1.223 thêm Kế toán, Kho, NV / QL NV sửa chữa — cả 2 tab) — `routes/baoCaoKpiThang.ts`, `lib/baoCaoKpiThang.ts`, Excel ở FE `screens/shared/kpiThang.ts`.
 
 - **Mốc chốt**: tháng đang chạy → đúng lúc bấm tải lần đầu / bấm Tính lại (v1.193); tháng đã qua → 00:00 ngày 1 tháng sau (= 24:00 ngày cuối tháng); tháng tương lai bị chặn.
   Mọi sự kiện từ mốc chốt trở đi coi như chưa xảy ra (trạng thái, ngày, KPI dựng lại từ `logs_bh`).
@@ -243,7 +243,7 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 
 ### Tab "Năng suất vai trò" (v1.222)
 
-`GET /api/bao-cao-kpi-thang/nang-suat?thang=` — `lib/nangSuatVaiTro.ts` (danh mục `DANH_MUC`), FE `screens/shared/NangSuatVaiTro.tsx` + Excel `nangSuat.ts`. Tính trực tiếp, không lưu.
+`GET /api/bao-cao-kpi-thang/nang-suat?thang=` (v1.223: Kế toán / Kho / NV-QL NV chỉ nhận dòng vai trò của mình, `pham_vi`; Admin hệ thống / Admin BH / View xem tất cả) — `lib/nangSuatVaiTro.ts` (danh mục `DANH_MUC`), FE `screens/shared/NangSuatVaiTro.tsx` + Excel `nangSuat.ts`. Tính trực tiếp, không lưu.
 - **Nguồn**: `logs_bh` (bỏ người "Hệ thống", dòng "📝 Giải trình") + `thung_xac_log_bh`, thời gian trong [ngày 1, min(lúc tính, cuối tháng)).
 - **1 lượt** = 1 dòng nhật ký khớp luật đầu tiên trong `DANH_MUC` (loại đối tượng + trạng thái cũ / mới + mẫu nội dung). Không khớp (ghi chú, đổi miền, sửa thông tin…) = không đếm.
   Vai trò theo luật (Tiếp nhận thùng = Kho kể cả Admin bấm hộ; nhận trực tiếp / từ chối thùng chưa nhận hàng → vai theo chữ đầu nhật ký "Kho…" / "Admin…"); người = người bấm.

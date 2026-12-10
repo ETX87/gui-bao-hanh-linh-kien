@@ -53,7 +53,7 @@ function Routed({ user }: { user: AppUser }) {
   if (path === "/bao-cao-bo" && (user.la_admin_bh || user.la_view || user.la_qtri)) return <BaoCaoBoScreen />;
   // 25/11/2026: BC KPIs nhan vien theo thang (chi tinh khi bam Tai so lieu).
   // v1.198: menu "BC KPIs" cu da bo - link cu #/bao-cao-kpi mo luon BC KPIs thang.
-  if ((path === "/bao-cao-kpi-thang" || path === "/bao-cao-kpi") && (user.la_admin_bh || user.la_view || user.la_qtri)) return <BaoCaoKpiThangScreen />;
+  if ((path === "/bao-cao-kpi-thang" || path === "/bao-cao-kpi") && (user.la_admin_bh || user.la_view || user.la_qtri || user.la_ke_toan || user.la_kho || user.la_nv_sua_chua || user.la_ql_nv)) return <BaoCaoKpiThangScreen />;
   if (path === "/bao-cao-nghen" && (user.la_admin_bh || user.la_view || user.la_giam_sat || user.la_qtri)) return <BaoCaoNghenScreen user={user} />;
 
   // 31/10/2026: 4 man chung dung cho moi vai tro (tab theo giai doan, tu mo dung tab viec cua vai tro).

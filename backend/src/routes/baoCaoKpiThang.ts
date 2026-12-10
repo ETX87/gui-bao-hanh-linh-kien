@@ -4,7 +4,8 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { docBanChot, dsBanChot, luuBanChot, mocChotCua, tinhKpiThang, KPI_THANG_PHIEN_BAN } from "../lib/baoCaoKpiThang";
 import { nowVN } from "../lib/vnTime";
-import { tinhNangSuat } from "../lib/nangSuatVaiTro";
+import { tinhNangSuat, type VaiNs } from "../lib/nangSuatVaiTro";
+import type { AppUser } from "../types";
 
 // 03/12/2026 (v1.192) - BC KPIs thang (ban chot, lib/baoCaoKpiThang.ts). Quyen nhu BC KPIs: Admin he thong, Admin BH, View.
 //   GET  /danh-sach        -> cac thang da co ban chot (moc, luc tao, nguoi tao, so dong) + moc chot neu tinh bay gio
@@ -14,7 +15,8 @@ const r = new Hono<{ Bindings: Env }>();
 r.use("*", verifySessionMiddleware, loadUser);
 r.use("*", async (c, next) => {
   const u = c.get("user");
-  if (!(u.la_qtri || u.la_admin_bh || u.la_view)) return c.json({ error: "FORBIDDEN" }, 403);
+  // 10/12/2026 (v1.223): mo them Ke toan, Kho, NV / QL NV sua chua (ca 2 tab) - nguyen van "cho các vai trò xem được "báo cáo"".
+  if (!(u.la_qtri || u.la_admin_bh || u.la_view || u.la_ke_toan || u.la_kho || u.la_nv_sua_chua || u.la_ql_nv)) return c.json({ error: "FORBIDDEN" }, 403);
   await next();
 });
 
@@ -32,10 +34,24 @@ r.get("/", async (c) => {
 });
 
 // 10/12/2026 (v1.222): tab "Nang suat theo vai tro" - tinh truc tiep tu nhat ky moi lan mo (khong luu ban chot), lib/nangSuatVaiTro.ts.
+// v1.223: Admin he thong / Admin BH / View xem moi vai tro; Ke toan / Kho / NV (QL NV) chi xem vai tro cua minh (moi nguoi trong vai tro do).
+export function vaiNsDuocXem(u: AppUser): VaiNs[] | null {
+  if (u.la_qtri || u.la_admin_bh || u.la_view) return null;
+  const v: VaiNs[] = [];
+  if (u.la_ke_toan) v.push("ketoan");
+  if (u.la_kho) v.push("kho");
+  if (u.la_nv_sua_chua || u.la_ql_nv) v.push("nv");
+  return v;
+}
 r.get("/nang-suat", async (c) => {
   const b = await tinhNangSuat(c.env.DB, c.req.query("thang") || "");
   if (!b) return c.json({ error: "INVALID_THANG" }, 400);
-  return c.json(b);
+  const vai = vaiNsDuocXem(c.get("user"));
+  if (vai) {
+    b.rows = b.rows.filter((r) => vai.includes(r.v));
+    b.danh_muc = b.danh_muc.filter((d) => vai.includes(d.v));
+  }
+  return c.json({ ...b, pham_vi: vai });
 });
 
 r.post("/tinh", async (c) => {
