@@ -12,6 +12,7 @@
   Menu "BC KPIs tháng" + route FE mở cho 3 vai trò; màn + Excel ghi "Phạm vi: …".
 - Kiểm thử (local, Chế độ test xem thử vai trò): Admin / View thấy 5 vai trò (67 lượt tháng 10); Kế toán chỉ Kế toán (3), Kho chỉ Kho (10), NV và QL NV chỉ NV (1);
   KTV, Giám sát vẫn 403; màn Kế toán có menu BC KPIs tháng, tab Năng suất chỉ 1 thẻ Kế toán.
+- Đã lên bản thật 10/12/2026 · v1.223 · commit 1ac6629 · Worker version 1750d9a8.
 - Việc còn dở: không.
 
 ## 10/12/2026 — v1.222: BC KPIs tháng thêm tab "Năng suất vai trò" (đếm lượt xử lý theo vai trò × luồng × thao tác, tải Excel 3 sheet)
