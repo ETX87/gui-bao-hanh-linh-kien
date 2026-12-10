@@ -23,6 +23,7 @@
   (nút xác nhận khoá khi chưa có lý do). Sau đó phiếu xử lý như bước chờ Kho gửi (gửi lại / đẩy ngược về Admin / kết thúc không gửi).
 - Kiểm thử (local): typecheck; API thiếu lý do → `MISSING_LY_DO`; TR-000107 cho Kho gửi (vận đơn VD-TEST-1) → mở chi tiết thấy "✖ Huỷ gửi" → nhập lý do → phiếu về
   "Đã duyệt — chờ Kho đóng gói/gửi", mã vận đơn trống, nhật ký đúng, nút "Gửi hàng" hiện lại (dữ liệu local trở về trạng thái ban đầu).
+- Đã lên bản thật 10/12/2026 · v1.221 · commit 8486173 · Worker version f7709d4a. Kiểm bản thật: JS ghi 1.221, `/api/phieu-tra/:id/huy-gui` không phiên trả 401.
 - Ghi nhận: báo cáo BO / KPI tính lần Kho gửi theo nhật ký — phiếu huỷ gửi rồi gửi lại có thể tính 2 lần bấm gửi ở báo cáo KPI cũ (`baoCaoKpi`); bản chốt KPI tháng lấy lần gửi đầu nên không đổi.
 - Việc còn dở: không.
 
