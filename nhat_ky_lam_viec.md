@@ -3,6 +3,23 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 12/12/2026 — v1.225: Nhánh "Thùng hàng", tab nhanh đối tác KRF / B2B, gọn hàng lọc theo cột
+
+- Yêu cầu (nguyên văn): "1. mục thùng hàng cũng tách nhánh: Thùng tồn nháp, thùng chờ tiếp nhận, thùng tồn quá 5 ngày, thùng tồn quá 7 ngày, thùng đã bị hủy
+  2. rút gọn các công cụ filer lại, thêm tab lọc nhanh theo đối tác KRF/B2B (có đếm số ca)
+  3. giao diện quản lý đơn hàng tận dụng chung 1 giao diện quản lý" (kèm ảnh bảng "Đơn bảo hành cần xử lý" chế độ Theo linh kiện).
+- Đã làm:
+  - (1) Màn Thùng hàng bật `tabNhanh`: nhánh dưới mục "Thùng hàng" = 📝 Thùng tồn nháp (thùng nháp của KTV), 🚚 Thùng chờ tiếp nhận, 🟠 Tồn quá 5 ngày,
+    🔴 Tồn quá 7 ngày (thùng đang gửi chưa tiếp nhận, tính ngày làm việc — mốc cảnh báo / SLA Kho tiếp nhận; lọc tồn `gt5` / `gt7` mới), 🗑 Thùng đã bị huỷ
+    (tách khỏi tab Từ chối), Kho nhận gần đây (Kho). Còn ở "Theo giai đoạn": Thùng nháp / tạo hộ, Kho đã nhận — chờ Admin, Từ chối.
+  - (2) Bảng Admin BH "Chờ phân loại": chip "Đối tác: Tất cả · KRF · B2B · Chưa rõ" kèm số ca (`GET /api/admin/dem-nhom-dt`, tính theo mọi bộ lọc đang chọn trừ ô này;
+    đơn cha chưa tách = 1 ca, mỗi đơn vị = 1 ca), chọn nhiều = HOẶC, lọc `nhom_dt`; cùng dòng với chip "Bước đang dừng".
+    Hàng nút lọc theo cột (chế độ Theo KTV / Theo linh kiện, điện thoại) chỉ còn cột đang lọc / sắp xếp + nút "⚙ Lọc theo cột" mở cả danh sách (`ExcelToolbar`, mọi màn).
+  - (3) Chưa làm — yêu cầu chưa rõ phạm vi, đã hỏi lại người dùng (mở).
+- Kiểm thử (local): typecheck + build; `dem-nhom-dt` = KRF 21 · B2B 0 · Chưa rõ 51 = tổng 72 khớp tiêu đề bảng; bấm KRF bảng còn 21; chế độ Theo linh kiện còn 1 nút lọc cột;
+  Thùng hàng: nhánh hiện dưới mục, Tồn quá 5 / 7 ngày mở sẵn lọc (1 thùng tồn > 7 ngày local), Thùng đã bị huỷ hiện danh sách.
+- Việc còn dở: mục 3 (chờ người dùng chốt).
+
 ## 12/12/2026 — v1.224: Cột Hãng / Đối tác trên danh sách đơn (tự kéo từ DVBH) + menu nhánh "Đơn bảo hành"
 
 - Yêu cầu (nguyên văn): "danh sách đơn gửi bảo hành thiếu hãng, đối tác tự động kéo từ dvbh về" và

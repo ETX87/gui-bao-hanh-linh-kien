@@ -79,4 +79,4 @@ export const ADMIN_FILTER_COLS: FilterCol[] = [
   { key: "ngaytao", label: "Thời gian tạo", filter: { type: "date", key: "khoang" }, sortKey: "ngaytao" },
 ];
 
-export const ADMIN_FILTER_KEYS = ["tt", "ktv", "lk", "lk_nhan", "lk_tt", "pl", "cham", "mien", "huong", "khoang", "doitru", "hang", "doi_tac", "f_id", "f_case", "f_mota", "f_khach", "f_sdt", "f_doncha", "f_gui", "sl_tu", "sl_den"];
+export const ADMIN_FILTER_KEYS = ["tt", "ktv", "lk", "lk_nhan", "lk_tt", "pl", "cham", "mien", "huong", "khoang", "doitru", "hang", "doi_tac", "nhom_dt", "f_id", "f_case", "f_mota", "f_khach", "f_sdt", "f_doncha", "f_gui", "sl_tu", "sl_den"];

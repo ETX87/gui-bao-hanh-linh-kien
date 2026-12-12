@@ -8399,3 +8399,17 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   Mở (chưa hỏi): NV sửa chữa / Giám sát chưa có nhánh "Đơn tôi đang xử lý" (NV đã có "Việc sửa của tôi").
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.224.
 
+## Nhánh Thùng hàng + tab nhanh KRF / B2B + gọn hàng lọc cột (12/12/2026) — v1.225
+
+- Nguyên văn: "1. mục thùng hàng cũng tách nhánh: Thùng tồn nháp, thùng chờ tiếp nhận, thùng tồn quá 5 ngày, thùng tồn quá 7 ngày, thùng đã bị hủy
+  2. rút gọn các công cụ filer lại, thêm tab lọc nhanh theo đối tác KRF/B2B (có đếm số ca) 3. giao diện quản lý đơn hàng tận dụng chung 1 giao diện quản lý".
+- (1) `ThungHangScreen` bật `tabNhanh`; tab `nhap_ktv` / `dang_gui` gắn `nhanh: true` (đổi nhãn "Thùng tồn nháp" / "Thùng chờ tiếp nhận"), thêm `ton_5` / `ton_7`
+  (KhoTiepNhanScreen / ThungDangGuiCard nhận prop `ton` → giá trị khởi tạo của useListFilters) và `da_huy` (ThungTuChoiList tt=da_huy, bỏ khỏi tab Từ chối).
+  `lib/filters.ts TON_MUC` thêm `gt5` = 5 × NGAY_LV, `gt7` = 7 × NGAY_LV (giờ làm việc, mốc tồn của thùng đang gửi = updated_at). FE `TON_DEF` thêm 2 lựa chọn.
+  Quyết định tự chọn (chưa hỏi): "tồn quá 5 / 7 ngày" chỉ tính thùng ĐANG GỬI chưa Kho tiếp nhận (đúng mốc cảnh báo 5 ngày / SLA 7 ngày của bước Kho tiếp nhận); không gộp thùng chờ Admin nhận.
+- (2) `routes/adminBH.ts`: `NHOM_DT_EXPR` (CASE la_karofi: 1 → krf, 0 → b2b, NULL → none theo DOI_TAC_KAROFI_SQL), lọc `nhom_dt` trong `locBangThongNhat`,
+  `GET /admin/dem-nhom-dt` (đếm theo mọi bộ lọc trừ nhom_dt). FE `screens/shared/NhomDoiTacChips.tsx` (chip chọn nhiều, "Chưa rõ" ẩn khi 0 và không chọn), đặt cùng dòng BuocChips ở PhanLoai.
+  `ui/ColumnFilter.tsx ExcelToolbar`: hàng `.mfil` chỉ hiện cột đang lọc / sắp xếp + nút "⚙ Lọc theo cột" (state `moHetCot`).
+  Phạm vi tab nhanh KRF / B2B: chỉ bảng "Chờ phân loại" (bảng Tra cứu dùng allRowsSql — đếm thêm nặng D1, chưa làm).
+- (3) mở: chưa rõ "tận dụng chung 1 giao diện quản lý" là gộp bảng nào → đã hỏi người dùng.
+

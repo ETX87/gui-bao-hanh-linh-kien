@@ -32,6 +32,7 @@ import { ExcelExportButton } from "../../ui/ExcelExport";
 import { donViExportCols } from "../shared/exportCols";
 import type { ExportCol } from "../../ui/ExcelExport";
 import { ThanhViec } from "../../components/ThanhViec";
+import { NhomDoiTacChips } from "../shared/NhomDoiTacChips";
 
 // Man hinh chinh Admin BH - port dung "Bang thong nhat" (renderAdminUnifiedTable) da chot 22/08/2026:
 // 1) Thung cho xac nhan tiep nhan noi bo tu Kho, 2) Bang thong nhat GOP ca don cha (cho xac nhan SL)
@@ -236,12 +237,15 @@ export function AdminPhanLoaiScreen({ user }: { user: AppUser }) {
             />
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-1">
         <BuocChips
           gds={["cho_xac_nhan_so_luong", "cho_phan_loai", "admin_can_xem_lai", "cho_bo_sung_tt"]}
           nhan={{ cho_xac_nhan_so_luong: "Xác nhận SL", cho_phan_loai: "Chờ phân loại", admin_can_xem_lai: "Cần xem lại", cho_bo_sung_tt: "Chờ KTV bổ sung" }}
           value={flt.values.tt || ""}
           onChange={(gd) => flt.set("tt", gd)}
         />
+        <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} qs={qs} reloadKey={donViTotal + donChaTotal} />
+        </div>
         <ExcelToolbar
           flt={flt}
           cols={ADMIN_FILTER_COLS}

@@ -31,8 +31,8 @@ export const THUNG_PLACEHOLDER = "Tìm mã thùng, vận đơn, nhà xe, KTV, m�
 // 20/10/2026: "admin bh có thể tự xác nhận hộ cho kho nếu thực tế hàng đã về đế tay admin bh (Ktv giao
 // trực tiếp)" - thung dang gui ve Kho (da_gui), Admin bam "Nhan ho Kho" -> bo qua Kho tiep nhan + tiep
 // nhan noi bo (POST /admin/phieu-gui/:id/nhan-ho-kho).
-export function ThungDangGuiCard({ onDone, reloadKey, alwaysOpen }: { onDone: () => void; reloadKey: number; alwaysOpen?: boolean }) {
-  const flt = useListFilters("/admin/phieu-gui?trang_thai=da_gui", THUNG_DEFS.map((d) => d.key));
+export function ThungDangGuiCard({ onDone, reloadKey, alwaysOpen, ton }: { onDone: () => void; reloadKey: number; alwaysOpen?: boolean; ton?: string }) {
+  const flt = useListFilters("/admin/phieu-gui?trang_thai=da_gui", THUNG_DEFS.map((d) => d.key), ton ? { ton } : undefined);
   const { items, total, page, pageCount, setPage, reload } = usePagedApi<PhieuGui>(withQuery(`/admin/phieu-gui?trang_thai=da_gui&_k=${reloadKey}`, flt.query), "phieu_gui");
   const [open, setOpen] = useState(!!alwaysOpen);
   const [pick, setPick] = useState<PhieuGui | null>(null);

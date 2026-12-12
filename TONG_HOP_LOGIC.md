@@ -278,6 +278,8 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   ô tìm màn tự viết → `useTimTren`; công cụ báo cáo → `CongCuTren` + `GiaiThich`. Lọc Người dùng (Duyệt / Vai trò / Miền) chọn nhiều — backend `/users` nhận "a,b" (vai trò = HOẶC).
 - v1.209: cột 1 = **7 nhóm** (`layout/routes.ts` `NHOM_MENU` / `nhomMenu`, mỗi mục khai `nhom`): Trang chủ · KTV · Thùng & Đơn · Linh kiện · Trả về · Báo cáo · Quản trị; số nhóm = `totalOf`
   các mục con (Trang chủ = tổng mọi việc); bấm nhóm → mục con đầu có việc. Cột 2 = MỤC của nhóm (Trang chủ: VIỆC CẦN LÀM) → tab giai đoạn → KTV → Bước. Quyền xem từng mục không đổi.
+- v1.225: màn "Thùng hàng" cũng dùng nhánh: Thùng tồn nháp, Thùng chờ tiếp nhận, Tồn quá 5 / 7 ngày (ngày làm việc, thùng đang gửi chưa tiếp nhận), Thùng đã bị huỷ, Kho nhận gần đây.
+  Bảng "Chờ phân loại" có chip nhóm đối tác KRF (Karofi) / B2B (đối tác khác) / Chưa rõ kèm số ca. Hàng nút lọc theo cột (chế độ nhóm / điện thoại) mặc định chỉ hiện cột đang lọc + "⚙ Lọc theo cột".
 - v1.224: màn "Đơn bảo hành" — tab tra cứu / kết thúc + "🙋 Đơn tôi đang xử lý" (Admin BH: đơn dừng ở bước chủ là Admin BH, trong miền) là NHÁNH ngay dưới mục ở cột 2 (`TabScreen tabNhanh`), không lên thanh trên.
 - v1.213: màn có tab — tab hàng đợi việc (đếm số / gắn bước / cảnh báo) ở cột 2, tab tra cứu / kết thúc là tab chữ trên thanh trên (v1.219: công cụ bảng chính vẫn ở ngay trên thanh trên, không còn dải thứ 2); màn không có hàng đợi (Quản trị) giữ cả bộ ở cột 2.
 - v1.211: chi tiết thùng (`GET /api/phieu-gui/:id`) xem được bởi người tạo, **người tạo hộ**, Kho, Admin BH, Admin hệ thống, Giám sát, View; popup chi tiết tải lỗi → báo lỗi + Thử lại.

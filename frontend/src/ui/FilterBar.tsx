@@ -43,6 +43,8 @@ export const TON_DEF: FilterDef = {
     { value: "d1_2", label: "🟡 1–2 ngày" },
     { value: "d2_3", label: "🟠 2–3 ngày" },
     { value: "gt3", label: "🔴 Trên 3 ngày" },
+    { value: "gt5", label: "🔴 Quá 5 ngày" },
+    { value: "gt7", label: "⛔ Quá 7 ngày" },
   ],
 };
 

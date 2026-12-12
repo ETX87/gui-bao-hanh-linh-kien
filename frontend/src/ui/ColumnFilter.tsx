@@ -489,6 +489,8 @@ export function ExcelToolbar({
   const sortCol = cols.find((c) => c.sortKey && c.sortKey === flt.sort);
   const anyActive = activeCols.length > 0 || !!flt.q;
   const [mobileCol, setMobileCol] = useState<{ col: FilterCol; el: HTMLElement } | null>(null);
+  // v1.225 ("rút gọn các công cụ filter lại"): hang nut loc theo cot mac dinh chi hien cot DANG loc / sap xep + nut "⚙ Lọc theo cột" mo ca danh sach.
+  const [moHetCot, setMoHetCot] = useState(false);
   // v1.206 (skill khung-giao-dien-3t "tim / loc o TREN"): bang CHINH cua trang (toolbar dau tien) giu o tim thanh tren + nut ≡ BO LOC
   // (mo bo loc nhanh) + dua "x / y dong" va nut Excel / cong cu xem len o #tb-tren cua thanh tren (may tinh). Bang phu: giu tai cho.
   const id = useId();
@@ -588,9 +590,13 @@ export function ExcelToolbar({
       {(isMobile || colButtons) && nutCot.length > 0 && (
         // Dien thoai / che do nhom: khong co tieu de cot -> hang chip loc / sap xep theo cot (demo .mfil).
         <div className={`mfil mf-loc${colButtons ? " luon" : ""}`}>
+          <button type="button" className={moHetCot ? "so" : ""} onClick={() => setMoHetCot((v) => !v)} title={moHetCot ? "Thu gọn — chỉ hiện cột đang lọc / sắp xếp" : "Hiện nút lọc / sắp xếp của mọi cột"}>
+            ⚙ Lọc theo cột {moHetCot ? "▴" : "▾"}
+          </button>
           {nutCot.map((c) => {
             const loc = !!c.filter && isActive(flt, c.filter);
             const sap = !!c.sortKey && flt.sort === c.sortKey;
+            if (!moHetCot && !loc && !sap) return null;
             return (
               <button key={c.key} type="button" className={loc ? "on" : sap ? "so" : ""} onClick={(e) => setMobileCol({ col: c, el: e.currentTarget })}>
                 {c.label}

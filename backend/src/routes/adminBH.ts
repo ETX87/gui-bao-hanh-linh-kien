@@ -22,7 +22,7 @@ import { kwClause, tenOf, tenLkOf, tkThungOf } from "../lib/search";
 import { mienScope, mienOfStaff, syncPhieuTraMien } from "../lib/mien";
 import { pushBoxDoneToKhovan } from "../lib/khovanPushClient";
 import { lanTruocSql } from "../lib/lanTruoc";
-import { HANG_SQL, DOI_TAC_ID_SQL, DOI_TAC_TEN_SQL, COT_HANG_DOI_TAC, loaiDeXuatSuaChua } from "../lib/doiTac";
+import { HANG_SQL, DOI_TAC_ID_SQL, DOI_TAC_TEN_SQL, DOI_TAC_KAROFI_SQL, COT_HANG_DOI_TAC, loaiDeXuatSuaChua } from "../lib/doiTac";
 import { kiemTraCase, ghiDoiCase } from "../lib/kiemTraCase";
 import { moCaScKho, dayCa, huyCaScKho, caMoiNhat, caDangMo, cauHinhScKho, luuCauHinhScKho, nhanTtDoiTac } from "../lib/scKho";
 
@@ -160,6 +160,9 @@ adminBH.post("/phieu-gui/:id/day-lai-chua-tiep-nhan", async (c) => {
 //   pl   : phan loai linh kien (linh_kien_bh.don_vi) | __none__
 //   cham : qua_han | dung_han (SLA 24h bo Chu nhat; don cha tinh tu created_at, don vi tu updated_at)
 //   mien : MB | MN | __none__ (chua khai bao) - loc them; ngoai ra luon gioi han theo mien cua nguoi xem.
+type NhomDt = "krf" | "b2b" | "none";
+const NHOM_DT_EXPR = `CASE ${DOI_TAC_KAROFI_SQL("p")} WHEN 1 THEN 'krf' WHEN 0 THEN 'b2b' ELSE 'none' END`;
+const NHOM_DT_SQL: Record<NhomDt, string> = { krf: `${NHOM_DT_EXPR} = 'krf'`, b2b: `${NHOM_DT_EXPR} = 'b2b'`, none: `${NHOM_DT_EXPR} = 'none'` };
 function locBangThongNhat(c: { req: { query(k: string): string | undefined }; get(k: "user"): AppUser }, kind: "parent" | "unit", chiPhamVi = false): { sql: string; binds: unknown[] } {
   const q = (k: string) => (c.req.query(k) || "").trim();
   // 13/11/2026 (bang kieu Excel): moi o loc nhan nhieu gia tri "a,b,c" (tich chon tren tieu de cot); "__none__" = rong.
@@ -240,6 +243,9 @@ function locBangThongNhat(c: { req: { query(k: string): string | undefined }; ge
   // 12/12/2026: Hang / Doi tac hieu luc (Admin BH chot, chua chot thi theo bang chung case DVBH).
   inList(HANG_SQL("p"), list("hang"));
   inList(DOI_TAC_TEN_SQL("p"), list("doi_tac"));
+  // v1.225: tab nhanh nhom doi tac KRF (Karofi) / B2B (doi tac khac) / none (chua ro doi tac) - chon nhieu = HOAC.
+  const ndt = list("nhom_dt").filter((v) => ["krf", "b2b", "none"].includes(v));
+  if (ndt.length) parts.push(`(${ndt.map((v) => NHOM_DT_SQL[v as NhomDt]).join(" OR ")})`);
   const tf = timeFilter(c as unknown as Context, "p.created_at");
   if (tf.sql) {
     parts.push(tf.sql.replace(/^ AND /, ""));
@@ -450,6 +456,24 @@ adminBH.get("/don-vi", async (c) => {
     c.env.DB.prepare(tongSql).bind(...pv.binds).first<{ cnt: number; units: number }>(),
   ]);
   return c.json({ don_vi: results, total: totalRow?.cnt ?? 0, total_all: tongRow?.units ?? 0 });
+});
+
+// v1.225 GET /dem-nhom-dt - so ca theo nhom doi tac (KRF / B2B / chua ro) cua hang doi "Chờ phân loại" (don cha cho xac nhan SL + don vi
+// cho phan loai / xem lai / bo sung), tinh theo MOI bo loc dang chon tru chinh o nhom doi tac. Don cha chua tach = 1 ca, moi don vi = 1 ca.
+adminBH.get("/dem-nhom-dt", async (c) => {
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const c2 = { req: { query: (k: string) => (k === "nhom_dt" ? undefined : c.req.query(k)) }, get: (k: "user") => c.get(k) };
+  const lp = locBangThongNhat(c2, "parent");
+  const lu = locBangThongNhat(c2, "unit");
+  const [rp, ru] = await Promise.all([
+    c.env.DB.prepare(`SELECT ${NHOM_DT_EXPR} AS n, COUNT(*) AS cnt FROM phieu_sua_chua_bh p LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
+       WHERE p.trang_thai_cha = 'cho_xac_nhan_so_luong' AND (p.phieu_gui_id IS NULL OR g.admin_tiep_nhan = 1)${lp.sql} GROUP BY n`).bind(...lp.binds).all<{ n: NhomDt; cnt: number }>(),
+    c.env.DB.prepare(`SELECT ${NHOM_DT_EXPR} AS n, COUNT(*) AS cnt FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
+       WHERE u.trang_thai IN ('cho_phan_loai', 'admin_can_xem_lai', 'cho_bo_sung_tt') AND (p.phieu_gui_id IS NULL OR g.admin_tiep_nhan = 1)${lu.sql} GROUP BY n`).bind(...lu.binds).all<{ n: NhomDt; cnt: number }>(),
+  ]);
+  const dem: Record<NhomDt, number> = { krf: 0, b2b: 0, none: 0 };
+  for (const r of [...rp.results, ...ru.results]) dem[r.n] = (dem[r.n] ?? 0) + r.cnt;
+  return c.json({ dem, tong: dem.krf + dem.b2b + dem.none });
 });
 
 // GET /don-vi/loc-options - gia tri cho cac o loc cua bang thong nhat: chi lay tu chinh hang doi dang

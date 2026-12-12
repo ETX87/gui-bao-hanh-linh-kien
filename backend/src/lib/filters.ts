@@ -130,7 +130,9 @@ export function slaFilter(c: Context, sinceExpr: string, param = "canh_bao"): { 
 
 // 18/11/2026: loc theo THOI GIAN TON (gio SLA bo Chu nhat) cho danh sach thung: ?ton=lt1|d1_2|d2_3|gt3.
 // v1.200: 1 ngay = NGAY_LV gio lam viec.
-export const TON_MUC: Record<string, [number, number | null]> = { lt1: [0, NGAY_LV], d1_2: [NGAY_LV, 2 * NGAY_LV], d2_3: [2 * NGAY_LV, 3 * NGAY_LV], gt3: [3 * NGAY_LV, null] };
+export const TON_MUC: Record<string, [number, number | null]> = { lt1: [0, NGAY_LV], d1_2: [NGAY_LV, 2 * NGAY_LV], d2_3: [2 * NGAY_LV, 3 * NGAY_LV], gt3: [3 * NGAY_LV, null],
+  // v1.225: nhanh Thung hang "tồn quá 5 / 7 ngày" (ngay lam viec - moc canh bao / SLA Kho tiep nhan).
+  gt5: [5 * NGAY_LV, null], gt7: [7 * NGAY_LV, null] };
 export function tonFilter(c: Context, sinceExpr: string, param = "ton"): { sql: string; binds: string[] } {
   const m = TON_MUC[(c.req.query(param) || "").trim()];
   if (!m) return { sql: "", binds: [] };

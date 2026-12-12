@@ -41,11 +41,12 @@ const DEFS: FilterDef[] = [
 
 // 31/10/2026: dung lam noi dung tab o man chung "Thùng hàng" - only = phan can hien.
 export type KhoPhan = "cho_nhan" | "ban_giao" | "gan_day";
-export function KhoTiepNhanScreen({ only }: { only?: KhoPhan } = {}) {
+// v1.225: ton = loc ton dat san (nhanh "Thùng tồn quá 5 / 7 ngày" cua man Thùng hàng).
+export function KhoTiepNhanScreen({ only, ton }: { only?: KhoPhan; ton?: string } = {}) {
   const hien = (k: KhoPhan) => !only || only === k;
   const toast = useToast();
   const { refresh } = useWorkload();
-  const flt = useListFilters("/kho/phieu-gui?trang_thai=da_gui", DEFS.map((d) => d.key));
+  const flt = useListFilters("/kho/phieu-gui?trang_thai=da_gui", DEFS.map((d) => d.key), ton ? { ton } : undefined);
   const { items: pending, total: pendingTotal, page, pageCount, setPage, loading, reload: reloadPending } = usePagedApi<PhieuGui>(withQuery("/kho/phieu-gui?trang_thai=da_gui", flt.query), "phieu_gui");
   // 09/10/2026: "Vai tro kho thieu nhac giai doan cho ban giao cho Admin sua chua" - thung Kho da
   // nhan nhung Admin BH chua xac nhan tiep nhan noi bo (Kho can mang hang sang/nhac Admin BH).
