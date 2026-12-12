@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 // dang JSON ({order, hidden, widths}) - de neu nguoi dung tung dung ban prototype tren cung trinh
 // duyet, cau hinh cot ho da tuy chinh truoc do tu dong duoc doc lai, khong phai lam lai tu dau.
 
-export type AdminColKey = "trangthai" | "nguon" | "mien" | "khachhang" | "linhkien" | "phanloai" | "mota" | "sla" | "sdt" | "donchacode" | "phieuguicode" | "doitru" | "huongxuly" | "baohanh";
+export type AdminColKey = "trangthai" | "nguon" | "mien" | "khachhang" | "linhkien" | "phanloai" | "mota" | "sla" | "sdt" | "donchacode" | "phieuguicode" | "doitru" | "huongxuly" | "baohanh" | "hang" | "doitac";
 
 export const ADMIN_COLS_DEF: Record<AdminColKey, { label: string; width: number }> = {
   trangthai: { label: "Trạng thái", width: 140 },
@@ -14,6 +14,9 @@ export const ADMIN_COLS_DEF: Record<AdminColKey, { label: string; width: number 
   // 11/10/2026: mien cua don (MB / MN / chua khai bao).
   mien: { label: "Miền", width: 58 },
   khachhang: { label: "Khách hàng", width: 135 },
+  // 12/12/2026: Hang / Doi tac hieu luc (Admin BH chot, chua chot thi tu dong theo bang chung case DVBH).
+  hang: { label: "Hãng", width: 100 },
+  doitac: { label: "Đối tác", width: 130 },
   linhkien: { label: "Linh kiện", width: 190 },
   // 05/10/2026: "Phan loai" linh kien lay tu linh-kien-app (cot don_vi da dong bo san).
   phanloai: { label: "Phân loại LK", width: 105 },
@@ -28,7 +31,7 @@ export const ADMIN_COLS_DEF: Record<AdminColKey, { label: string; width: number 
 };
 const ALL_KEYS = Object.keys(ADMIN_COLS_DEF) as AdminColKey[];
 // 31/10/2026: SLA dua len ngay sau Trang thai - man 1440px khong con bi day ra ngoai.
-const DEFAULT_ORDER: AdminColKey[] = ["trangthai", "sla", "nguon", "mien", "khachhang", "linhkien", "phanloai", "mota"];
+const DEFAULT_ORDER: AdminColKey[] = ["trangthai", "sla", "nguon", "mien", "khachhang", "hang", "doitac", "linhkien", "phanloai", "mota"];
 const DEFAULT_HIDDEN: AdminColKey[] = ["sdt", "donchacode", "phieuguicode", "doitru", "huongxuly", "baohanh"];
 const STORAGE_KEY = "admin_unified_cols_v1";
 

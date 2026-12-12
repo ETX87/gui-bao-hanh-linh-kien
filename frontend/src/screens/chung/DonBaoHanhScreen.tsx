@@ -36,11 +36,22 @@ export function DonBaoHanhScreen({ user }: { user: AppUser }) {
       hint: "Yêu cầu thiếu linh kiện gửi Kho / Mua hàng — theo dõi hàng đã về",
       render: () => <ThieuHangListScreen user={user} />,
     },
+    // v1.224 (12/12/2026): nhanh "Đơn tôi đang xử lý" - moi don dang dung o buoc cua Admin BH (3 tiep nhan noi bo, 4 xac nhan SL, 5 phan loai,
+    // 7 xac nhan hoan tat, 8 lap phieu tra) trong 1 bang, cho lau nhat len dau.
+    {
+      key: "cua_toi",
+      nhanh: true,
+      label: "🙋 Đơn tôi đang xử lý",
+      show: admin,
+      countKeys: ["admin_cho_tiep_nhan_noi_bo", "admin_cho_xac_nhan_sl", "admin_cho_phan_loai", "admin_cho_xac_nhan_hoan_tat", "admin_san_sang_gom"],
+      hint: "Mọi đơn đang dừng ở bước của Admin BH (tiếp nhận nội bộ, xác nhận SL, phân loại, xác nhận hoàn tất, lập phiếu trả) — chờ lâu nhất lên đầu",
+      render: () => <QuanLyTraCuuScreen key="cua_toi" user={user} cuaToi />,
+    },
     { key: "tat_ca", label: "Mọi giai đoạn", show: theoDoi, hint: "Tra cứu mọi đơn, kể cả thùng chưa về Kho", render: () => <QuanLyTraCuuScreen key="tat_ca" user={user} /> },
     // 16/11/2026: 3 tab don da ket thuc - KHONG dem so tren tab (giam tai D1), chi tai khi bam vao, 20 dong / trang.
     { key: "xong_hom_nay", label: "✅ Đơn xong trong ngày", show: theoDoi, hint: "Mọi đơn kết thúc hôm nay: hoàn tất, huỷ, từ chối", render: () => <QuanLyTraCuuScreen key="kt_hom_nay" user={user} ketThuc="hom_nay" /> },
     { key: "da_xong", label: "🏁 Đơn xong", show: theoDoi, hint: "Đơn đã kết thúc: KTV đã nhận, kết thúc không gửi, chuyển kho, thất lạc", render: () => <QuanLyTraCuuScreen key="kt_xong" user={user} ketThuc="xong" /> },
     { key: "huy_tu_choi", label: "🚫 Đơn huỷ / từ chối", show: theoDoi, hint: "Thùng bị huỷ, đơn Admin từ chối / huỷ bảo hành", render: () => <QuanLyTraCuuScreen key="kt_huy" user={user} ketThuc="huy" /> },
   ];
-  return <TabScreen user={user} title="🗂️ Đơn bảo hành" tabs={tabs} />;
+  return <TabScreen user={user} title="🗂️ Đơn bảo hành" tabs={tabs} tabNhanh />;
 }

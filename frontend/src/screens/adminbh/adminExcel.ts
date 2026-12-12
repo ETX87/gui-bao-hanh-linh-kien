@@ -42,6 +42,8 @@ const MIEN: FilterDef = {
     { value: "__none__", label: "Chưa khai báo" },
   ],
 };
+const HANG: FilterDef = { key: "hang", label: "Hãng", noneLabel: "(Chưa có hãng)" };
+const DOI_TAC: FilterDef = { key: "doi_tac", label: "Đối tác", noneLabel: "(Chưa có đối tác)" };
 const DOITRU: FilterDef = { key: "doitru", label: "Loại đối trừ", static: Object.entries(LOAI_DOI_TRU_LABELS).map(([value, label]) => ({ value, label })) };
 
 // Bo loc nhanh (luoi o chon, an mac dinh).
@@ -63,6 +65,8 @@ export const ADMIN_COL_FILTERS: Partial<Record<AdminColKey | "id", ColFilter>> =
   phieuguicode: { type: "text", key: "f_gui", placeholder: "BH-…" },
   doitru: { type: "multi", def: DOITRU },
   huongxuly: { type: "multi", def: HUONG },
+  hang: { type: "multi", def: HANG },
+  doitac: { type: "multi", def: DOI_TAC },
 };
 
 // Moi cot loc / sap xep (chip dang loc + nut loc theo cot o che do nhom / dien thoai).
@@ -75,4 +79,4 @@ export const ADMIN_FILTER_COLS: FilterCol[] = [
   { key: "ngaytao", label: "Thời gian tạo", filter: { type: "date", key: "khoang" }, sortKey: "ngaytao" },
 ];
 
-export const ADMIN_FILTER_KEYS = ["tt", "ktv", "lk", "lk_nhan", "lk_tt", "pl", "cham", "mien", "huong", "khoang", "doitru", "f_id", "f_case", "f_mota", "f_khach", "f_sdt", "f_doncha", "f_gui", "sl_tu", "sl_den"];
+export const ADMIN_FILTER_KEYS = ["tt", "ktv", "lk", "lk_nhan", "lk_tt", "pl", "cham", "mien", "huong", "khoang", "doitru", "hang", "doi_tac", "f_id", "f_case", "f_mota", "f_khach", "f_sdt", "f_doncha", "f_gui", "sl_tu", "sl_den"];

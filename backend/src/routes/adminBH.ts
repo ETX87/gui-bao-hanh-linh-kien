@@ -22,7 +22,7 @@ import { kwClause, tenOf, tenLkOf, tkThungOf } from "../lib/search";
 import { mienScope, mienOfStaff, syncPhieuTraMien } from "../lib/mien";
 import { pushBoxDoneToKhovan } from "../lib/khovanPushClient";
 import { lanTruocSql } from "../lib/lanTruoc";
-import { HANG_SQL, DOI_TAC_ID_SQL, COT_HANG_DOI_TAC, loaiDeXuatSuaChua } from "../lib/doiTac";
+import { HANG_SQL, DOI_TAC_ID_SQL, DOI_TAC_TEN_SQL, COT_HANG_DOI_TAC, loaiDeXuatSuaChua } from "../lib/doiTac";
 import { kiemTraCase, ghiDoiCase } from "../lib/kiemTraCase";
 import { moCaScKho, dayCa, huyCaScKho, caMoiNhat, caDangMo, cauHinhScKho, luuCauHinhScKho, nhanTtDoiTac } from "../lib/scKho";
 
@@ -237,6 +237,9 @@ function locBangThongNhat(c: { req: { query(k: string): string | undefined }; ge
     else inList("u.huong_xu_ly", huong, "u.huong_xu_ly IS NULL");
   }
   inList(kind === "unit" ? "COALESCE(u.loai_doi_tru, p.loai_doi_tru_de_xuat)" : "p.loai_doi_tru_de_xuat", list("doitru"));
+  // 12/12/2026: Hang / Doi tac hieu luc (Admin BH chot, chua chot thi theo bang chung case DVBH).
+  inList(HANG_SQL("p"), list("hang"));
+  inList(DOI_TAC_TEN_SQL("p"), list("doi_tac"));
   const tf = timeFilter(c as unknown as Context, "p.created_at");
   if (tf.sql) {
     parts.push(tf.sql.replace(/^ AND /, ""));
@@ -306,6 +309,8 @@ function sortBangThongNhat(c: Context, kind: "parent" | "unit"): { expr: string;
     baohanh: "COALESCE((SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id), '')",
     ngaytao: "p.created_at",
     sl: "p.so_luong_khai",
+    hang: `COALESCE(${HANG_SQL("p")}, '')`,
+    doitac: `COALESCE(${DOI_TAC_TEN_SQL("p")}, '')`,
   });
 }
 
@@ -324,7 +329,7 @@ adminBH.get("/don-cha", async (c) => {
   const order = sp ? `${sp.expr} ${sp.dir}, p.id` : "p.created_at";
   const pv = locBangThongNhat(c, "parent", true);
   const [{ results }, totalRow, tongRow] = await Promise.all([
-    c.env.DB.prepare(`SELECT p.*, g.nguoi_tao AS ktv, ${lanTruocSql("p", "p.ma_lk")} AS lan_truoc, (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang, (SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_mua, (SELECT json_extract(cs.data, '$.thoi_gian_cskh_tiep_nhan') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_tiep_nhan, (SELECT json_extract(cs.data, '$.seri_san_pham') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_serial, (SELECT json_extract(cs.data, '$.ngay_san_xuat') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_sx ${fromWhere} ORDER BY ${order} LIMIT ? OFFSET ?`).bind(trangThai, ...loc.binds, limit, offset).all(),
+    c.env.DB.prepare(`SELECT p.*, g.nguoi_tao AS ktv, ${lanTruocSql("p", "p.ma_lk")} AS lan_truoc, (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang, (SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_mua, (SELECT json_extract(cs.data, '$.thoi_gian_cskh_tiep_nhan') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_tiep_nhan, (SELECT json_extract(cs.data, '$.seri_san_pham') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_serial, (SELECT json_extract(cs.data, '$.ngay_san_xuat') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_sx, ${HANG_SQL("p")} AS hang_hl, ${DOI_TAC_TEN_SQL("p")} AS doi_tac_hl ${fromWhere} ORDER BY ${order} LIMIT ? OFFSET ?`).bind(trangThai, ...loc.binds, limit, offset).all(),
     c.env.DB.prepare(`SELECT COUNT(*) as cnt ${fromWhere}`).bind(trangThai, ...loc.binds).first<{ cnt: number }>(),
     c.env.DB.prepare(`SELECT COUNT(*) as cnt FROM phieu_sua_chua_bh p LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE p.trang_thai_cha = ? AND (p.phieu_gui_id IS NULL OR g.admin_tiep_nhan = 1)${pv.sql}`).bind(trangThai, ...pv.binds).first<{ cnt: number }>(),
   ]);
@@ -469,14 +474,16 @@ adminBH.get("/don-vi/loc-options", async (c) => {
             json_group_array(DISTINCT COALESCE(u.ma_lk_thuc_te, u.ma_lk_nhan, p.ma_lk)) AS lk_tt,
             json_group_array(DISTINCT TRIM(COALESCE(l.don_vi,''))) AS pl,
             json_group_array(DISTINCT COALESCE(u.ma_lk_nhan, p.ma_lk)) AS lk_nhan,
-            json_group_array(DISTINCT CASE WHEN u.id IS NOT NULL THEN COALESCE(u.huong_xu_ly, '') END) AS huong
+            json_group_array(DISTINCT CASE WHEN u.id IS NOT NULL THEN COALESCE(u.huong_xu_ly, '') END) AS huong,
+            json_group_array(DISTINCT COALESCE(${HANG_SQL("p")}, '')) AS hang,
+            json_group_array(DISTINCT COALESCE(${DOI_TAC_TEN_SQL("p")}, '')) AS doi_tac
      ${fromWhere}`,
-  ).first<Record<"ktv" | "lk" | "lk_tt" | "pl" | "lk_nhan" | "huong", string>>();
+  ).first<Record<"ktv" | "lk" | "lk_tt" | "pl" | "lk_nhan" | "huong" | "hang" | "doi_tac", string>>();
   // NULL = gia tri cu bi loai bang "IS NOT NULL" / "u.id IS NOT NULL" -> bo.
-  const ds = (k: "ktv" | "lk" | "lk_tt" | "pl" | "lk_nhan" | "huong") => (JSON.parse(row?.[k] || "[]") as (string | null)[]).filter((v): v is string => v !== null);
+  const ds = (k: "ktv" | "lk" | "lk_tt" | "pl" | "lk_nhan" | "huong" | "hang" | "doi_tac") => (JSON.parse(row?.[k] || "[]") as (string | null)[]).filter((v): v is string => v !== null);
   const out = { ktv: ds("ktv"), lk: ds("lk"), lk_tt: ds("lk_tt"), phan_loai: ds("pl"), lk_nhan: ds("lk_nhan"), huong: ds("huong") };
   // 13/11/2026: them dang {loc} cho bo loc tieu de cot (useListFilters) - khoa = ten tham so loc.
-  return c.json({ ...out, loc: { ktv: out.ktv, lk: out.lk, lk_tt: out.lk_tt, lk_nhan: out.lk_nhan, pl: out.phan_loai, huong: out.huong } });
+  return c.json({ ...out, loc: { ktv: out.ktv, lk: out.lk, lk_tt: out.lk_tt, lk_nhan: out.lk_nhan, pl: out.phan_loai, huong: out.huong, hang: ds("hang"), doi_tac: ds("doi_tac") } });
 });
 
 // Chi tiet 1 don vi (dung cho modal chi tiet + 4 khoi log rieng biet).

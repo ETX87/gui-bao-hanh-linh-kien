@@ -3,6 +3,22 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 12/12/2026 — v1.224: Cột Hãng / Đối tác trên danh sách đơn (tự kéo từ DVBH) + menu nhánh "Đơn bảo hành"
+
+- Yêu cầu (nguyên văn): "danh sách đơn gửi bảo hành thiếu hãng, đối tác tự động kéo từ dvbh về" và
+  "trong danh sách "Đơn bảo hành" => thêm danh sách nhánh (đơn tôi đang xử lý + chuyển các tab ở top xuống menu nhánh)".
+- Đã làm:
+  - Bảng Tra cứu (Mọi giai đoạn / Đơn xong / Đơn huỷ…) + bảng Admin BH (Chờ phân loại…): thêm cột **Hãng**, **Đối tác** (giá trị hiệu lực: Admin BH đã chốt,
+    chưa chốt thì theo bằng chứng case DVBH), lọc chọn nhiều + "(Trống)", sắp xếp, có trong Excel Tra cứu. Bảng Admin BH: 2 cột hiện mặc định sau "Khách hàng".
+  - Cron 15 phút `refreshSnapshotsThieuHangDoiTac`: bằng chứng case còn thiếu Hãng hoặc Đối tác (và Admin chưa chốt) → hỏi lại DVBH, tối đa 40 case / lần, mỗi case tối đa 1 lần / ngày, đơn mới trước.
+  - Menu cột 2 "Đơn bảo hành": các tab trước nằm trên thanh trên (Mọi giai đoạn, Đơn xong trong ngày, Đơn xong, Đơn huỷ / từ chối) chuyển thành **nhánh** ngay dưới mục
+    "Đơn bảo hành"; thêm nhánh **🙋 Đơn tôi đang xử lý** (Admin BH / qtri) = mọi đơn đang dừng ở bước của Admin BH (3, 4, 5, 7, 8) trong miền, chờ lâu nhất lên đầu
+    (`GET /api/tra-cuu/don-vi?cua_toi=1`). Khung chung: `TabScreen tabNhanh` + `datNhanh` / `useNhanh` (gd/ThanhTren) — màn khác không đổi.
+- Kiểm thử (local): typecheck + build; API tra cứu trả hang / doi_tac, lọc `hang=__none__`, sắp xếp `doitac`, danh sách giá trị lọc (cả `/admin/don-vi/loc-options`);
+  `cua_toi=1` trả 84 đơn bước 5; xem màn 1400px: nhánh hiện dưới "Đơn bảo hành", thanh trên hết tab chữ, bảng Admin có 2 cột mới; không lỗi console mới.
+- Lưu ý: số đỏ cạnh "Đơn tôi đang xử lý" cộng các bộ đếm việc Admin có sẵn (không gồm phiếu trả nháp), có thể lệch nhẹ với số dòng bảng.
+- Việc còn dở: không.
+
 ## 10/12/2026 — v1.223: Mở BC KPIs tháng cho Kế toán, Kho, NV / QL NV sửa chữa
 
 - Yêu cầu (nguyên văn): "cho các vai trò xem được "báo cáo"" → hỏi lại 3 câu, người dùng chốt: vai trò "Kế toán, Kho, NV / QL NV sửa chữa"; phạm vi tab Năng suất

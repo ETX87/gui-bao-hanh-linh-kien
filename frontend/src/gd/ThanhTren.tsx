@@ -158,3 +158,14 @@ export function useCot2(): ReactNode | null {
   useEffect(() => { c2Nghe.add(setN); setN(c2Hien); return () => { c2Nghe.delete(setN); }; }, []);
   return n;
 }
+
+/** v1.224 (12/12/2026 - "thêm danh sách nhánh"): muc NHANH ngay duoi muc dang mo cua cot 2 (vd "Đơn bảo hành" -> Đơn tôi đang xử lý,
+ *  Mọi giai đoạn, Đơn xong...). TabScreen(tabNhanh) dat vao; AppShell ve thut le duoi muc dang chon. */
+const nhNghe = new Set<(n: ReactNode | null) => void>();
+let nhHien: ReactNode | null = null;
+export function datNhanh(n: ReactNode | null) { nhHien = n; nhNghe.forEach((g) => g(n)); }
+export function useNhanh(): ReactNode | null {
+  const [n, setN] = useState<ReactNode | null>(nhHien);
+  useEffect(() => { nhNghe.add(setN); setN(nhHien); return () => { nhNghe.delete(setN); }; }, []);
+  return n;
+}

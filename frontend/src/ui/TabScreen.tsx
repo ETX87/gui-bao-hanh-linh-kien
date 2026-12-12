@@ -4,7 +4,7 @@ import { useWorkload, type WorkloadCounts } from "../hooks/useWorkload";
 import type { AppUser } from "../lib/types";
 import { useDangDung } from "../hooks/useDangDung";
 import { buocOf } from "../lib/buoc";
-import { datCot2, useThanhTren } from "../gd/ThanhTren";
+import { datCot2, datNhanh, useThanhTren } from "../gd/ThanhTren";
 
 // 31/10/2026 ("gộp các màn có chức năng tương tự ... chỉ tập trung vào 1 số giao diện chính và tái sử dụng
 // cho các vai trò"): khung dung chung cho 4 man chinh (Thung hang / Don bao hanh / Phieu tra / Quan tri).
@@ -23,6 +23,8 @@ export interface TabDef {
   hint?: string; // mo ta ngan (tooltip)
   // 16/11/2026: buoc (giai_doan) tab nay tuong ung -> hien so buoc + so don qua SLA buoc tren tab (loc theo buoc dang dung).
   buoc?: string[];
+  // v1.224: tab nay la NHANH cua muc dang mo (ve ngay duoi muc o cot 2) - co dem so van la nhanh, khong vao nhom "Theo giai đoạn".
+  nhanh?: boolean;
   render: () => React.ReactNode;
 }
 
@@ -30,7 +32,7 @@ export function visibleTabs(tabs: TabDef[], u: AppUser): TabDef[] {
   return tabs.filter((t) => t.show(u));
 }
 
-export function TabScreen({ user, tabs, title, actions, nhomNhan = "Theo giai đoạn" }: { user: AppUser; tabs: TabDef[]; title: string; actions?: React.ReactNode; nhomNhan?: string }) {
+export function TabScreen({ user, tabs, title, actions, nhomNhan = "Theo giai đoạn", tabNhanh = false }: { user: AppUser; tabs: TabDef[]; title: string; actions?: React.ReactNode; nhomNhan?: string; tabNhanh?: boolean }) {
   const { path, query, nav } = useRoute();
   const { counts } = useWorkload();
   const vis = visibleTabs(tabs, user);
@@ -62,10 +64,14 @@ export function TabScreen({ user, tabs, title, actions, nhomNhan = "Theo giai đ
   // v1.213 (chu he thong 07/12/2026 "Thu gon thanh menu 2. 1 so tab day len tab topbaner"): tab HANG DOI VIEC (co dem so viec / gan buoc)
   // o lai cot 2; tab TRA CUU / KET THUC (khong dem, khong buoc - vd Moi giai doan, Don xong, Don huy) len TAB CHU tren thanh tren.
   // Man khong co tab hang doi nao (vd Quan tri - danh muc) giu nguyen ca bo o cot 2.
-  const laHangDoi = (t: TabDef) => !!(t.countKeys?.length || t.buoc?.length || t.warnKeys?.length);
+  // v1.224 (12/12/2026 - "trong danh sách "Đơn bảo hành" => thêm danh sách nhánh (đơn tôi đang xử lý + chuyển các tab ở top xuống menu nhánh)"):
+  // tabNhanh = cac tab tra cuu / ket thuc (truoc len thanh tren) + tab danh dau `nhanh` ve thanh NHANH ngay duoi muc dang mo o cot 2.
+  const laHangDoi = (t: TabDef) => !t.nhanh && !!(t.countKeys?.length || t.buoc?.length || t.warnKeys?.length);
   const coHangDoi = vis.some(laHangDoi);
-  const tabCot2 = coHangDoi ? vis.filter(laHangDoi) : vis;
-  const tabTren = coHangDoi ? vis.filter((t) => !laHangDoi(t)) : [];
+  const tabCot2 = coHangDoi ? vis.filter(laHangDoi) : vis.filter((t) => !t.nhanh);
+  const tabPhu = coHangDoi ? vis.filter((t) => !laHangDoi(t)) : vis.filter((t) => t.nhanh);
+  const tabTren = tabNhanh ? [] : tabPhu;
+  const tabNh = tabNhanh ? tabPhu : vis.filter((t) => t.nhanh && !tabPhu.includes(t));
   const khoaTren = tabTren.map((t) => t.key + ":" + t.label).join("|");
   useThanhTren(
     {
@@ -108,10 +114,25 @@ ${st.tong} đơn đang dừng · ${st.qua_han} quá SLA bước${st.tam_dung ? `
       })}
     </div>
   ) : null;
+  const nh = active && tabNh.length ? (
+    <div className="c2-nhanh" role="tablist" aria-label="Nhánh">
+      {tabNh.map((t) => {
+        const n = countOf(t);
+        const on = t.key === active.key;
+        return (
+          <button key={t.key} type="button" role="tab" aria-selected={on} className={`it nh${on ? " on" : ""}`} onClick={() => go(t.key)} title={t.hint || t.label}>
+            <span className="l">{t.label}</span>
+            {n > 0 ? <span className="n red">{n}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
   useEffect(() => {
-    datCot2(c2);
+    datCot2(tabCot2.length ? c2 : null);
+    datNhanh(nh);
   });
-  useEffect(() => () => datCot2(null), []);
+  useEffect(() => () => { datCot2(null); datNhanh(null); }, []);
 
   if (!active) return null;
   return <div key={active.key}>{active.render()}</div>;

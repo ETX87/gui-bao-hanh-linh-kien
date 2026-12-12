@@ -125,6 +125,9 @@ export interface DonCha {
   case_tiep_nhan?: string | null;
   case_serial?: string | null; // 02/11/2026 - xem nhom theo KTV / linh kien
   case_ngay_sx?: string | null;
+  // 12/12/2026: Hang / Doi tac hieu luc (Admin chot > bang chung case DVBH) - GET /admin/don-cha (p.hang la gia tri Admin chot).
+  hang_hl?: string | null;
+  doi_tac_hl?: string | null;
 }
 
 export interface DonVi {

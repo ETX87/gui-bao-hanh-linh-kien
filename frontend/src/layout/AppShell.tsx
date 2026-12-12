@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRoute } from "../router/Router";
 import { normalizeVi } from "../lib/normalizeVi";
 import { useBuoc } from "../lib/buoc";
@@ -14,7 +14,7 @@ import { TestModeBanner, TestModeModal, useTestMode } from "./TestMode";
 import { useThongBaoBell } from "./ThongBaoBell";
 import { InstallAppButton } from "./InstallAppButton";
 import { BatLaiThongBao } from "../components/BatLaiThongBao";
-import { KhungCtx, TamTruot, baoTbDoi, useCot2, useOTimTren, type CauHinhTren } from "../gd/ThanhTren";
+import { KhungCtx, TamTruot, baoTbDoi, useCot2, useNhanh, useOTimTren, type CauHinhTren } from "../gd/ThanhTren";
 import { DsTimNhanh } from "./TimNhanh";
 
 /**
@@ -75,6 +75,7 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
   const oTim = useOTimTren();
   const tb = useThongBaoBell();
   const cot2 = useCot2();
+  const nhanh = useNhanh();
 
   useEffect(() => {
     setTam(null);
@@ -245,16 +246,21 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
                 <div className="grp">{nhomDang?.k === "home" ? "Việc cần làm" : "Mục"}</div>
                 {mucCot2.map((it) => {
                   const n = demMuc(it);
+                  const moNhanh = dang?.hash === it.hash && !!nhanh;
                   return (
-                    <button key={it.hash} type="button" className={`it${dang?.hash === it.hash ? " on" : ""}`} onClick={() => di(it)} title={tipMuc(it)}>
-                      <span className="c2-em" aria-hidden>{it.icon}</span>
-                      <span className="l">{it.label}</span>
-                      {n > 0 && <span className="n red">{so(n)}</span>}
-                    </button>
+                    <Fragment key={it.hash}>
+                      <button type="button" className={`it${dang?.hash === it.hash ? " on" : ""}${moNhanh ? " co-nhanh" : ""}`} onClick={() => di(it)} title={tipMuc(it)}>
+                        <span className="c2-em" aria-hidden>{it.icon}</span>
+                        <span className="l">{it.label}</span>
+                        {n > 0 && <span className="n red">{so(n)}</span>}
+                      </button>
+                      {moNhanh && nhanh}
+                    </Fragment>
                   );
                 })}
               </div>
             )}
+            {mucCot2.length === 0 && nhanh}
             {cot2}
             {coKtv && <KtvMenu user={user} />}
             {coBuoc && <BuocNav user={user} />}

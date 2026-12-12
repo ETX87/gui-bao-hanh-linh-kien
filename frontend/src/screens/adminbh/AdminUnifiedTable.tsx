@@ -175,6 +175,8 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
     doitru: p.loai_doi_tru_de_xuat ? LOAI_DOI_TRU_LABELS[p.loai_doi_tru_de_xuat] : "—",
     huongxuly: <span className="text-[var(--ink-soft)]">Chưa phân loại</span>,
     baohanh: baoHanhCell(warranty(p, p.ma_lk)),
+    hang: p.hang_hl ? <Ellipsis text={p.hang_hl} title={p.hang_hl} /> : <span className="text-[var(--ink-faint)]">—</span>,
+    doitac: p.doi_tac_hl ? <Ellipsis text={p.doi_tac_hl} title={p.doi_tac_hl} /> : <span className="text-[var(--ink-faint)]">—</span>,
   });
 
   const unitFields = (u: DonVi): Record<AdminColKey, ReactNode> => {
@@ -220,6 +222,8 @@ export function AdminUnifiedTable({ parents, units, selected, onToggleSelect, on
       doitru: u.loai_doi_tru || u.loai_doi_tru_de_xuat ? LOAI_DOI_TRU_LABELS[(u.loai_doi_tru || u.loai_doi_tru_de_xuat)!] : "—",
       huongxuly: u.huong_xu_ly ? HUONG_XU_LY_LABELS[u.huong_xu_ly] : <span className="text-[var(--ink-soft)]">Chưa phân loại</span>,
       baohanh: baoHanhCell(w),
+      hang: u.hang ? <Ellipsis text={u.hang} title={u.hang} /> : <span className="text-[var(--ink-faint)]">—</span>,
+      doitac: u.doi_tac ? <Ellipsis text={u.doi_tac} title={u.doi_tac} /> : <span className="text-[var(--ink-faint)]">—</span>,
     };
   };
 

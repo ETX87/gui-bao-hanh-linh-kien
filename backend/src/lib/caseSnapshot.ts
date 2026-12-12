@@ -116,3 +116,29 @@ export async function verifyPendingCases(env: Env, max = 30): Promise<{ hoi: num
   }
   return { hoi: results.length, ok, sai };
 }
+
+// 12/12/2026 ("danh sách đơn gửi bảo hành thiếu hãng, đối tác tự động kéo từ dvbh về"): bang chung case luu luc tao don ma
+// thieu Hang hoac Doi tac (DVBH luc do chua co / case cu) va Admin BH chua tu chot -> hoi lai DVBH de cot Hang / Doi tac
+// tren danh sach tu dien. Don moi tao truoc; moi case hoi lai toi da 1 lan / ngay (synced_at); toi da `max` case / lan cron.
+export async function refreshSnapshotsThieuHangDoiTac(env: Env, max = 40): Promise<{ hoi: number; luu: number }> {
+  const homQua = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 19).replace("T", " ");
+  const { results } = await env.DB.prepare(
+    `SELECT s.case_id FROM case_lookup_snapshot s
+     JOIN phieu_sua_chua_bh p ON p.case_id = s.case_id
+     WHERE json_valid(s.data) AND COALESCE(s.synced_at, '') < ?
+       AND ((NULLIF(TRIM(p.hang), '') IS NULL AND NULLIF(TRIM(json_extract(s.data, '$.hang')), '') IS NULL)
+         OR (p.doi_tac_id IS NULL AND NULLIF(TRIM(json_extract(s.data, '$.doi_tac')), '') IS NULL))
+     GROUP BY s.case_id ORDER BY MAX(p.created_at) DESC LIMIT ?`,
+  )
+    .bind(homQua, max)
+    .all<{ case_id: string }>();
+  const ids = results.map((r) => r.case_id);
+  const luu = ids.length ? await syncCaseSnapshots(env, ids) : 0;
+  // Case DVBH khong tra (khong con / loi) -> van danh dau da hoi hom nay de khong hoi lai lien tuc.
+  if (ids.length) {
+    await env.DB.prepare(`UPDATE case_lookup_snapshot SET synced_at = ? WHERE case_id IN (${ids.map(() => "?").join(",")}) AND synced_at < ?`)
+      .bind(nowVN(), ...ids, homQua)
+      .run();
+  }
+  return { hoi: ids.length, luu };
+}

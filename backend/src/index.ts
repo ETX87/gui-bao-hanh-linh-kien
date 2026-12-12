@@ -51,7 +51,7 @@ import { tuHuyThungKhongVe, tuHuyThungQuaHan } from "./lib/tuChoiThung";
 import { tuDongDongCaNv } from "./routes/nvSuaChua";
 import { tuDongXacNhanNhanHang } from "./lib/tuDongNhanHang";
 import { maybeRunUserKhuVucSync } from "./lib/userKhuVucSync";
-import { backfillCaseSnapshots, verifyPendingCases, refreshSnapshotsThieuNsx } from "./lib/caseSnapshot";
+import { backfillCaseSnapshots, verifyPendingCases, refreshSnapshotsThieuNsx, refreshSnapshotsThieuHangDoiTac } from "./lib/caseSnapshot";
 import { capNhatTimKiem } from "./lib/timKiem";
 import etxRoutes from "./routes/etx";
 import thieuHangRoutes from "./routes/thieuHang";
@@ -193,6 +193,6 @@ export default {
     // 20/10/2026: bo sung bang chung case (dvbh) cho don chua co - toi da 40 case / lan.
     ctx.waitUntil(verifyPendingCases(env).then(() => undefined).catch((e) => console.error("[caseVerify]", e instanceof Error ? e.message : e)));
     // 31/10/2026: sau khi bo sung bang chung case -> tinh lai chuoi tim kiem khong dau cho don moi / co thay doi.
-    ctx.waitUntil(backfillCaseSnapshots(env).catch(() => undefined).then(() => refreshSnapshotsThieuNsx(env).catch(() => undefined)).then(() => capNhatTimKiem(env.DB)).then(() => undefined).catch((e) => console.error("[timKiem]", e instanceof Error ? e.message : e)));
+    ctx.waitUntil(backfillCaseSnapshots(env).catch(() => undefined).then(() => refreshSnapshotsThieuNsx(env).catch(() => undefined)).then(() => refreshSnapshotsThieuHangDoiTac(env).catch(() => undefined)).then(() => capNhatTimKiem(env.DB)).then(() => undefined).catch((e) => console.error("[timKiem]", e instanceof Error ? e.message : e)));
   },
 };

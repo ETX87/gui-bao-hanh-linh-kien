@@ -127,7 +127,8 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   (NV chuyển tiền như đơn mua); còn BH + đối tác Karofi → **HỖ TRỢ SỬA CHỮA 0 ĐỒNG**; còn lại → **CÔNG NỢ SỬA CHỮA**. Ưu tiên trước bảo hành (v1.154): Admin BH duyệt hướng xử lý **Dịch vụ tính phí** → **MUA HÀNG SỬA CHỮA**
   dù đơn còn bảo hành. Đây là loại GỢI Ý — từ v1.152 (app Đặt LK v1.547) NV được chọn loại khác trên app Đặt LK (VD sản
   phẩm hết BH nhưng linh kiện bên trong còn BH); lần cấp chọn khác gợi ý lưu `lk_loai_goi_y` + lý do và hiện cảnh báo đỏ "Khác loại gợi ý".
-- Đối tác = danh mục `doi_tac_bh` (tự nạp từ CRM, đánh dấu Karofi); Hãng = chữ CRM, Admin BH sửa được.
+- Đối tác = danh mục `doi_tac_bh` (tự nạp từ CRM, đánh dấu Karofi); Hãng = chữ CRM, Admin BH sửa được. Giá trị hiệu lực (Admin chốt > bằng chứng case DVBH) hiện thành cột Hãng / Đối tác
+  trên bảng Tra cứu và bảng Admin BH (lọc chọn nhiều, sắp xếp). Cron 15 phút hỏi lại DVBH cho case còn thiếu Hãng / Đối tác (40 case / lần, mỗi case ≤ 1 lần / ngày).
 - **Không còn báo thiếu hàng** (v1.176, 30/11/2026): cần linh kiện thì luôn "+ Đề xuất linh kiện" — kể cả khi kho hết; app Đặt LK tự kiểm tồn theo luồng của nó
   (đủ → tự duyệt vào phiếu; thiếu → "Chờ hàng" + ticket thiếu hàng TLK do Kho / Mua hàng xử lý; hàng về tự duyệt). Lý do chậm "Không có linh kiện" /
   "Hết hàng tồn kho" chỉ còn là lý do chậm, không tạo yêu cầu thiếu hàng; nút báo thiếu bỏ (API 410).
@@ -277,6 +278,7 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   ô tìm màn tự viết → `useTimTren`; công cụ báo cáo → `CongCuTren` + `GiaiThich`. Lọc Người dùng (Duyệt / Vai trò / Miền) chọn nhiều — backend `/users` nhận "a,b" (vai trò = HOẶC).
 - v1.209: cột 1 = **7 nhóm** (`layout/routes.ts` `NHOM_MENU` / `nhomMenu`, mỗi mục khai `nhom`): Trang chủ · KTV · Thùng & Đơn · Linh kiện · Trả về · Báo cáo · Quản trị; số nhóm = `totalOf`
   các mục con (Trang chủ = tổng mọi việc); bấm nhóm → mục con đầu có việc. Cột 2 = MỤC của nhóm (Trang chủ: VIỆC CẦN LÀM) → tab giai đoạn → KTV → Bước. Quyền xem từng mục không đổi.
+- v1.224: màn "Đơn bảo hành" — tab tra cứu / kết thúc + "🙋 Đơn tôi đang xử lý" (Admin BH: đơn dừng ở bước chủ là Admin BH, trong miền) là NHÁNH ngay dưới mục ở cột 2 (`TabScreen tabNhanh`), không lên thanh trên.
 - v1.213: màn có tab — tab hàng đợi việc (đếm số / gắn bước / cảnh báo) ở cột 2, tab tra cứu / kết thúc là tab chữ trên thanh trên (v1.219: công cụ bảng chính vẫn ở ngay trên thanh trên, không còn dải thứ 2); màn không có hàng đợi (Quản trị) giữ cả bộ ở cột 2.
 - v1.211: chi tiết thùng (`GET /api/phieu-gui/:id`) xem được bởi người tạo, **người tạo hộ**, Kho, Admin BH, Admin hệ thống, Giám sát, View; popup chi tiết tải lỗi → báo lỗi + Thử lại.
 - v1.219: công cụ báo cáo (CongCuTren, `#tb-tren2`) nằm TRONG thanh trên cạnh ô công cụ bảng — bỏ dải mỏng thứ 2; máy tính 980–1700px thanh trên tự gọn (tab chữ nhỏ, ô tìm 160px, "⬇ Excel", "ⓘ", chế độ xem chỉ biểu tượng ≤ 1500px), thiếu chỗ thì cuộn ngang bên trong, không xuống dòng; bảng chính đặt thẳng trên nền xám (thẻ bọc bảng trong suốt, tiêu đề xanh VIẾT HOA) như demo.

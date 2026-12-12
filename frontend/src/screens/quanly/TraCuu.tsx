@@ -52,6 +52,8 @@ interface TraCuuRow {
   ngay_sx?: string | null;
   ly_do_huy?: string | null; // 03/12/2026: ly do huy / tu choi (don vi: Admin BH chon; thung huy: ly do huy thung)
   ghi_chu_huy?: string | null;
+  hang?: string | null; // 12/12/2026: Hang / Doi tac hieu luc (Admin BH chot, chua chot thi tu bang chung case DVBH)
+  doi_tac?: string | null;
 }
 import { UserName } from "../../hooks/useUserNames";
 
@@ -94,9 +96,11 @@ const KTV_DEF: FilterDef = { key: "ktv", label: "KTV gửi", fmt: (v) => (v === 
 const NV_DEF: FilterDef = { key: "nv", label: "NV sửa chữa", kind: "person", noneLabel: "Chưa gán" };
 const HUONG_DEF: FilterDef = { key: "huong_xu_ly", label: "Hướng xử lý", kind: "map", labels: HUONG_XU_LY_LABELS, noneLabel: "Chưa phân loại" };
 const LY_DO_DEF: FilterDef = { key: "ly_do", label: "Lý do huỷ / từ chối", noneLabel: "Không có lý do" };
+const HANG_DEF: FilterDef = { key: "hang", label: "Hãng", noneLabel: "Chưa có hãng" };
+const DOI_TAC_DEF: FilterDef = { key: "doi_tac", label: "Đối tác", noneLabel: "Chưa có đối tác" };
 const MIEN_DEF: FilterDef = { key: "mien", label: "Miền", kind: "map", labels: { MB: "Miền Bắc", MN: "Miền Nam" }, noneLabel: "Chưa khai báo" };
 // Tham so loc gui len server (khop cac cot loc ben duoi).
-const FILTER_KEYS = ["f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "ly_do", "sl_tu", "sl_den", "khoang", "canh_bao"];
+const FILTER_KEYS = ["f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "hang", "doi_tac", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "ly_do", "sl_tu", "sl_den", "khoang", "canh_bao"];
 
 // 15/11/2026 (doi tac: "bộ lọc theo TỪNG BƯỚC ĐANG DỪNG"): loc theo buoc chi tiet + tinh trang SLA cua buoc.
 const BUOC_TT_DEF: FilterDef = {
@@ -160,22 +164,23 @@ const KT_TITLE: Record<KetThucTab, string> = {
   huy: "🚫 Đơn huỷ / từ chối — thùng bị huỷ, Admin từ chối / huỷ bảo hành",
 };
 
-export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?: KetThucTab }) {
+// v1.224: cuaToi = nhanh "Đơn tôi đang xử lý" (Admin BH) - backend ?cua_toi=1 loc don dang dung o buoc chu la Admin BH, trong mien, cho lau nhat len dau.
+export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; ketThuc?: KetThucTab; cuaToi?: boolean }) {
   const { query: rq, nav } = useRoute();
   const toast = useToast();
-  const stFilter = ketThuc ? "" : rq.get("trang_thai") || "";
-  const bttUrl = ketThuc ? "" : rq.get("buoc_tt") || "";
-  const flt = useListFilters(ketThuc ? `/tra-cuu/don-vi?ket_thuc=${ketThuc}` : "/tra-cuu/don-vi", FILTER_KEYS);
+  const stFilter = ketThuc || cuaToi ? "" : rq.get("trang_thai") || "";
+  const bttUrl = ketThuc || cuaToi ? "" : rq.get("buoc_tt") || "";
+  const flt = useListFilters(ketThuc ? `/tra-cuu/don-vi?ket_thuc=${ketThuc}` : cuaToi ? "/tra-cuu/don-vi?cua_toi=1" : "/tra-cuu/don-vi", FILTER_KEYS);
   const { buoc } = useBuoc();
   const BUOC_DEF: FilterDef = {
     key: "giai_doan",
     label: "Bước đang dừng",
     static: buoc.filter((b) => !b.ket_thuc).map((b) => ({ value: b.gd, label: `${b.so}. ${b.ten} (${CHU_BUOC_LABEL[b.chu]})` })),
   };
-  const baseQ = [ketThuc ? `ket_thuc=${ketThuc}` : "", stFilter ? `trang_thai=${encodeURIComponent(stFilter)}` : "", bttUrl && !/(^|&)buoc_tt=/.test(flt.query) ? `buoc_tt=${encodeURIComponent(bttUrl)}` : ""].filter(Boolean).join("&");
+  const baseQ = [ketThuc ? `ket_thuc=${ketThuc}` : "", cuaToi ? "cua_toi=1" : "", stFilter ? `trang_thai=${encodeURIComponent(stFilter)}` : "", bttUrl && !/(^|&)buoc_tt=/.test(flt.query) ? `buoc_tt=${encodeURIComponent(bttUrl)}` : ""].filter(Boolean).join("&");
   const base = baseQ ? `/tra-cuu/don-vi?${baseQ}` : "/tra-cuu/don-vi";
   // 02/11/2026: 3 che do xem (danh sach / nhom theo KTV / nhom theo linh kien) - che do nhom lay toi da 1000 dong 1 lan.
-  const [mode, setMode] = useDonViewMode(ketThuc ? `don_view_kt_${ketThuc}` : "don_view_tat_ca");
+  const [mode, setMode] = useDonViewMode(ketThuc ? `don_view_kt_${ketThuc}` : cuaToi ? "don_view_cua_toi" : "don_view_tat_ca");
   const grouped = mode !== "list";
   const listPath = withQuery(base, flt.query);
   const path = grouped ? `${listPath}${listPath.includes("?") ? "&" : "?"}view=nhom` : listPath;
@@ -229,6 +234,8 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
       render: (r) => (r.ktv && r.ktv !== KHACH_LE_KEY ? <UserName email={r.ktv} /> : <Badge tone="violet">Khách lẻ{r.ten_khach_hang ? ` · ${r.ten_khach_hang}` : ""}</Badge>),
     },
     { key: "case", header: "Case", filter: { type: "text", key: "f_case", placeholder: "Mã case…" }, sortKey: "case", render: (r) => <span className="font-mono text-xs">{r.case_id || "—"}</span> },
+    { key: "hang", header: "Hãng", filter: { type: "multi", def: HANG_DEF }, sortKey: "hang", className: "max-w-[140px] truncate", render: (r) => r.hang || <span className="text-[var(--ink-faint)]">—</span> },
+    { key: "doitac", header: "Đối tác", filter: { type: "multi", def: DOI_TAC_DEF }, sortKey: "doitac", className: "max-w-[180px] truncate", render: (r) => r.doi_tac || <span className="text-[var(--ink-faint)]">—</span> },
     { key: "lk", header: "Linh kiện", filter: { type: "multi", def: LK_C_DEF }, sortKey: "lk", className: "max-w-[240px] truncate", render: (r) => nameOf(r.ma_lk) },
     { key: "sl", header: "SL", filter: { type: "number", key: "sl" }, sortKey: "sl", render: (r) => r.sl_dat ?? "—" },
     { key: "lech", header: "Đánh giá LK", filter: { type: "single", def: LECH_LK_DEF }, render: (r) => <LechLkBadges r={r} /> },
@@ -272,7 +279,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
         if (r.don_vi.length < 1000 || all.length >= r.total) break;
       }
       const head = [
-        "ID", "Loại", "Giai đoạn", "Bước chi tiết", "Thùng", "Phiếu trả", "Miền", "KTV / Nguồn", "Khách lẻ", "Case", "Serial",
+        "ID", "Loại", "Giai đoạn", "Bước chi tiết", "Thùng", "Phiếu trả", "Miền", "KTV / Nguồn", "Khách lẻ", "Case", "Hãng", "Đối tác", "Serial",
         "LK KTV chọn (A)", "LK gửi về (B)", "LK đổi mới (C)", "SL đặt", "SL duyệt", "Hướng xử lý", "Lý do huỷ / từ chối", "Ghi chú huỷ", "NV sửa", "Mô tả lỗi", "Tạo lúc", "Cập nhật", "Bước đang dừng", "Chủ bước", "Giờ dừng ở bước", "SLA bước (giờ)",
       ];
       const body = all.map((r) => [
@@ -286,6 +293,8 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
         r.ktv && r.ktv !== KHACH_LE_KEY ? displayName(r.ktv) : "Khách lẻ",
         r.ten_khach_hang || "",
         r.case_id || "",
+        r.hang || "",
+        r.doi_tac || "",
         r.serial || "",
         r.lk_a ? nameOf(r.lk_a) : "",
         r.lk_b ? nameOf(r.lk_b) : "",
@@ -307,7 +316,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
       const d = new Date();
       const pad = (n: number) => String(n).padStart(2, "0");
       downloadBlob(
-        buildXlsx([{ name: "Don bao hanh", rows: [head, ...body], widths: [16, 12, 16, 28, 12, 12, 12, 30, 20, 16, 16, 30, 30, 30, 8, 8, 16, 32, 32, 24, 40, 16, 16, 32, 14, 10, 10] }]),
+        buildXlsx([{ name: "Don bao hanh", rows: [head, ...body], widths: [16, 12, 16, 28, 12, 12, 12, 30, 20, 16, 16, 24, 16, 30, 30, 30, 8, 8, 16, 32, 32, 24, 40, 16, 16, 32, 14, 10, 10] }]),
         `don-bao-hanh_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`,
       );
       toast(`Đã tải ${all.length} dòng.`, "ok");
@@ -349,7 +358,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc }: { user: AppUser; ketThuc?:
   return (
     <Card className="p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : cuaToi ? "🙋 Đơn tôi đang xử lý — đang dừng ở bước của Admin BH" : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <Btn size="sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
             {dl || "⬇ Tải Excel"}

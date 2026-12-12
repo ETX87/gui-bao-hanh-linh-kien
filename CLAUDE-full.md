@@ -8381,3 +8381,21 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Mã: `routes/baoCaoKpiThang.ts` (cổng quyền + `vaiNsDuocXem`), `frontend/src/App.tsx`, `layout/routes.ts`, `screens/shared/NangSuatVaiTro.tsx`, `nangSuat.ts`.
   Người nhiều vai trò (VD Kế toán + Kho) thấy hợp các vai trò của mình.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.223.
+
+## Cột Hãng / Đối tác + menu nhánh "Đơn bảo hành" (12/12/2026) — v1.224
+
+- Nguyên văn 1: "danh sách đơn gửi bảo hành thiếu hãng, đối tác tự động kéo từ dvbh về". Hiện trạng trước: `case_lookup_snapshot` đã có `hang` / `doi_tac` và
+  `lib/doiTac.ts` có `HANG_SQL` / `DOI_TAC_TEN_SQL`, nhưng bảng Tra cứu + bảng Admin BH không hiện; bằng chứng case cũ thiếu 2 trường không bao giờ được làm mới.
+  Đã làm: `routes/traCuu.ts` tính `HANG_X` / `DOI_TAC_X` theo `x.parent_id` ở tầng ngoài (KHÔNG thêm vào `allRowsSql` để báo cáo nghẽn / giải trình không chậm thêm) — trả cột,
+  lọc `hang` / `doi_tac` (eqFilters, "(Trống)"), sắp xếp `hang` / `doitac`, giá trị lọc `loc_only`. `routes/adminBH.ts`: lọc + sắp xếp + `loc-options`, đơn cha trả
+  `hang_hl` / `doi_tac_hl` (vì `p.*` đã có cột `hang` = giá trị Admin chốt), đơn vị dùng `hang` / `doi_tac` có sẵn (`COT_HANG_DOI_TAC`). FE: `TraCuu.tsx` 2 cột + Excel;
+  `useAdminCols` thêm khoá `hang`, `doitac` (mặc định hiện, sau Khách hàng). Cron: `lib/caseSnapshot.ts refreshSnapshotsThieuHangDoiTac` (40 case / lần, synced_at < 1 ngày trước,
+  case DVBH không trả vẫn đánh dấu synced_at để không hỏi lại liên tục).
+- Nguyên văn 2: "trong danh sách "Đơn bảo hành" => thêm danh sách nhánh (đơn tôi đang xử lý + chuyển các tab ở top xuống menu nhánh)" (kèm ảnh khoanh ô ngay dưới mục
+  "Đơn bảo hành" ở cột 2). Đã làm: `TabDef.nhanh` + `TabScreen tabNhanh` — tab không phải hàng đợi (và tab `nhanh`) vẽ thành nhánh thụt lề ngay dưới mục đang mở
+  (`datNhanh` / `useNhanh` trong `gd/ThanhTren.tsx`, `AppShell` chèn sau nút mục; nhóm có 1 mục thì nhánh nằm đầu cột 2). Chỉ màn Đơn bảo hành bật `tabNhanh`.
+  Nhánh mới "🙋 Đơn tôi đang xử lý" (Admin BH / qtri): `GET /tra-cuu/don-vi?cua_toi=1` = giai đoạn có `chu === "admin"` trong `lib/buoc.ts` (3, 4, 5, 5 xem lại, 7, 8, 8 nháp),
+  + `mienScope`, sắp `buoc_tu ASC`; số đỏ = tổng 5 bộ đếm Admin có sẵn. Đặt sau các tab hàng đợi để mở "Đơn bảo hành" vẫn vào "Chờ phân loại" như cũ.
+  Mở (chưa hỏi): NV sửa chữa / Giám sát chưa có nhánh "Đơn tôi đang xử lý" (NV đã có "Việc sửa của tôi").
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.224.
+
