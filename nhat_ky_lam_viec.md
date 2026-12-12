@@ -18,6 +18,7 @@
   - (3) Chưa làm — yêu cầu chưa rõ phạm vi, đã hỏi lại người dùng (mở).
 - Kiểm thử (local): typecheck + build; `dem-nhom-dt` = KRF 21 · B2B 0 · Chưa rõ 51 = tổng 72 khớp tiêu đề bảng; bấm KRF bảng còn 21; chế độ Theo linh kiện còn 1 nút lọc cột;
   Thùng hàng: nhánh hiện dưới mục, Tồn quá 5 / 7 ngày mở sẵn lọc (1 thùng tồn > 7 ngày local), Thùng đã bị huỷ hiện danh sách.
+- Đã lên bản thật 12/12/2026 · v1.225 · commit 2b1113f · Worker version d8d8605a.
 - Việc còn dở: mục 3 (chờ người dùng chốt).
 
 ## 12/12/2026 — v1.224: Cột Hãng / Đối tác trên danh sách đơn (tự kéo từ DVBH) + menu nhánh "Đơn bảo hành"
