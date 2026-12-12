@@ -16,6 +16,7 @@
     (`GET /api/tra-cuu/don-vi?cua_toi=1`). Khung chung: `TabScreen tabNhanh` + `datNhanh` / `useNhanh` (gd/ThanhTren) — màn khác không đổi.
 - Kiểm thử (local): typecheck + build; API tra cứu trả hang / doi_tac, lọc `hang=__none__`, sắp xếp `doitac`, danh sách giá trị lọc (cả `/admin/don-vi/loc-options`);
   `cua_toi=1` trả 84 đơn bước 5; xem màn 1400px: nhánh hiện dưới "Đơn bảo hành", thanh trên hết tab chữ, bảng Admin có 2 cột mới; không lỗi console mới.
+- Đã lên bản thật 12/12/2026 · v1.224 · commit f066643 · Worker version 3ff93609.
 - Lưu ý: số đỏ cạnh "Đơn tôi đang xử lý" cộng các bộ đếm việc Admin có sẵn (không gồm phiếu trả nháp), có thể lệch nhẹ với số dòng bảng.
 - Việc còn dở: không.
 
