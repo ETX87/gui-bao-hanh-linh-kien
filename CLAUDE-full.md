@@ -8429,3 +8429,10 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   `GET /admin/dem-nhom-dt`, `/admin/don-vi`, `/admin/dang-sua`, `/admin/xac-nhan`, `/nv/viec-cua-toi` vẫn giữ ở backend (Excel / app khác có thể dùng), FE màn Đơn bảo hành không gọi nữa.
 - Mất so với màn cũ (chấp nhận khi gộp): chip "theo NV" ở Đang sửa (thay bằng lọc cột NV sửa), tuỳ biến ẩn / kéo cột của bảng Admin cũ, phân trang theo đơn cha "×N" (bảng chung mỗi đơn vị 1 dòng; chế độ Theo KTV / Theo linh kiện vẫn gom nhóm).
 
+## Chip KRF / B2B cho Mọi giai đoạn + đầu bảng chung 2 dòng (13/12/2026) — v1.227
+
+- Nguyên văn: "1. thêm chip KRF/B2B cho tab Mọi giai đoạn 2. rút gọn lại chỉ 2 dòng".
+- `TraCuu.tsx`: `NhomDoiTacChips` hiện khi `!ketThuc` (trước chỉ preset / cuaToi). Đếm Mọi giai đoạn = `dem_nhom_dt=1` trên toàn tập (không lọc trước giai đoạn) — chấp nhận 1 câu GROUP BY mỗi lần đổi lọc.
+  Đầu bảng: `tieuDeDay` (phần trước " — " làm tiêu đề, cả chuỗi làm tooltip), nút ⓘ bật `moGiaiThich`, chip trong khung `overflow-x-auto` 1 dòng, `DonViewToggle gon` (prop mới, chỉ biểu tượng).
+  Dòng 2: ExcelToolbar (nút lọc cột / chip lọc) + nhãn "Chọn tất cả … trên trang".
+

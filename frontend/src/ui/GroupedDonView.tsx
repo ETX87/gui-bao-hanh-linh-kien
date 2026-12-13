@@ -41,7 +41,8 @@ const MODES: { key: DonViewMode; label: string; short: string }[] = [
 ];
 
 // modes: che do duoc hien (mac dinh 3 che do cu; man Tra xac them "sc" = nhom theo ma case).
-export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"] }: { value: DonViewMode; onChange: (m: DonViewMode) => void; modes?: DonViewMode[] }) {
+// v1.227: gon = chi bieu tuong (dong tieu de bang chung "rút gọn lại chỉ 2 dòng"), ten day du o tooltip.
+export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"], gon }: { value: DonViewMode; onChange: (m: DonViewMode) => void; modes?: DonViewMode[]; gon?: boolean }) {
   return (
     // v1.207 giao dien Apple: segmented control iOS (ranh xam, muc chon nen trang + bong nho).
     <div className="seg" role="tablist" aria-label="Chế độ xem">
@@ -55,12 +56,18 @@ export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"] }
           className={value === m.key ? "on" : ""}
           title={m.label}
         >
+          {gon ? (
+            <span aria-label={m.label}>{m.short.split(" ")[0]}</span>
+          ) : (
+          <>
           <span className="hidden sm:inline">{m.label}</span>
           {/* v1.219: tach bieu tuong / chu de thanh tren hep (<= 1500px) chi hien bieu tuong (title giu ten day du) */}
           <span className="sm:hidden">
             {m.short.split(" ")[0]}
             <span className="nh"> {m.short.split(" ").slice(1).join(" ")}</span>
           </span>
+          </>
+          )}
         </button>
       ))}
     </div>

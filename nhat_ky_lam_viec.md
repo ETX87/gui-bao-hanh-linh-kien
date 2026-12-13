@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 13/12/2026 — v1.227: Chip KRF / B2B cho "Mọi giai đoạn" + đầu bảng chung gọn còn 2 dòng
+
+- Yêu cầu (nguyên văn): "1. thêm chip KRF/B2B cho tab Mọi giai đoạn 2. rút gọn lại chỉ 2 dòng" (kèm ảnh đầu bảng Chờ phân loại chế độ Theo linh kiện).
+- Đã làm: chip "Đối tác: Tất cả · KRF · B2B · Chưa rõ" (có số ca) hiện ở mọi tab bảng chung trừ 3 tab đơn đã kết thúc, gồm cả Mọi giai đoạn.
+  Đầu bảng: dòng 1 = tiêu đề ngắn (mô tả đầy đủ ở tooltip) + nút ⓘ (mở giải thích Giai đoạn / A-B-C) + chip bước + chip đối tác (cuộn ngang khi hẹp) + "⬇ Excel" + chế độ xem chỉ biểu tượng;
+  dòng 2 = "⚙ Lọc theo cột" / chip đang lọc + "Chọn tất cả". Bỏ dòng giải thích luôn hiện và dòng chip riêng.
+- Kiểm thử (local, 1500px): Mọi giai đoạn KRF 40 · B2B 7 · Chưa rõ 60 = 107 khớp tổng, lọc KRF = 40; Chờ phân loại chế độ Theo linh kiện còn 2 dòng, chế độ Danh sách 1 dòng; typecheck + build.
+- Lưu ý: màn hẹp (dưới khoảng 1400px) chip bước / đối tác cuộn ngang trong dòng 1, không xuống dòng.
+- Việc còn dở: không.
+
 ## 13/12/2026 — v1.226: Gộp 1 bảng chung cho các tab "Đơn bảo hành"
 
 - Yêu cầu (nguyên văn): "3. giao diện quản lý đơn hàng tận dụng chung 1 giao diện quản lý" → hỏi lại (gộp hẳn hay chỉ đồng bộ kiểu dáng), người dùng chốt: "Gộp 1 bảng chung".

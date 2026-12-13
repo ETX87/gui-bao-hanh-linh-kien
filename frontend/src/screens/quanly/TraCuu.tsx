@@ -214,6 +214,8 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
   const [detailId, setDetailId] = useState<string | null>(null);
   const [guiId, setGuiId] = useState<string | null>(null);
   const [dl, setDl] = useState<string | null>(null);
+  // v1.227 ("rút gọn lại chỉ 2 dòng"): giai thich Giai doan / A-B-C chi mo khi bam ⓘ canh tieu de.
+  const [moGiaiThich, setMoGiaiThich] = useState(false);
   // v1.226: chon hang loat (chi dong co thao tac hang loat - DonThaoTac.chonDuoc) + thao tac Admin theo buoc.
   const { refresh, counts } = useWorkload();
   const [chon, setChon] = useState<Set<string>>(new Set());
@@ -411,6 +413,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
     }
   };
 
+  const tieuDeDay = ketThuc ? KT_TITLE[ketThuc] : cuaToi ? "🙋 Đơn tôi đang xử lý — đang dừng ở bước của Admin BH" : preset ? preset.tieuDe : "🔍 Mọi giai đoạn — tra cứu mọi đơn";
   const openRow = (r: TraCuuRow) => (r.loai === "unit" ? setDetailId(r.id) : r.phieu_gui_id ? setGuiId(r.phieu_gui_id) : undefined);
   const gRows: GroupRow[] = grouped
     ? rows.map((r) => ({
@@ -441,15 +444,46 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
 
   return (
     <Card className="p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : cuaToi ? "🙋 Đơn tôi đang xử lý — đang dừng ở bước của Admin BH" : preset ? preset.tieuDe : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
-        <div className="flex flex-wrap items-center gap-2">
+      {/* v1.227 ("rút gọn lại chỉ 2 dòng"): dong 1 = tieu de ngan + ⓘ + chip buoc / doi tac (cuon ngang) + Tai Excel + che do xem;
+          dong 2 = loc theo cot / chip dang loc + chon tat ca. Mo ta day du cua tieu de o tooltip. */}
+      <div className="mb-2 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2">
+        <h3 className="shrink-0 text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]" title={tieuDeDay}>
+          {tieuDeDay.split(" — ")[0]}
+        </h3>
+        <button type="button" className={`shrink-0 text-[13px] leading-none ${moGiaiThich ? "text-[var(--brand-dk)]" : "text-[var(--ink-soft)]"} hover:text-[var(--link)]`} onClick={() => setMoGiaiThich((v) => !v)} title="Giai đoạn và đánh giá linh kiện A / B / C là gì?" aria-expanded={moGiaiThich}>
+          ⓘ
+        </button>
+        <div className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto scrollbar-thin">
+          {preset && preset.gd.length > 1 && (
+            <div className="shrink-0">
+              <BuocChips gds={preset.gd} nhan={preset.nhanBuoc} value={flt.values.giai_doan || ""} onChange={(g) => flt.set("giai_doan", g)} />
+            </div>
+          )}
+          {!ketThuc && (
+            <div className="shrink-0">
+              <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} />
+            </div>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           <Btn size="sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
-            {dl || "⬇ Tải Excel"}
+            {dl || "⬇ Excel"}
           </Btn>
-          <DonViewToggle value={mode} onChange={setMode} />
+          <DonViewToggle value={mode} onChange={setMode} gon />
         </div>
       </div>
+      {moGiaiThich && (
+        <div className="mb-2 text-xs text-[var(--ink-soft)] space-y-1 rounded-lg bg-[var(--surface-2)] p-2 leading-relaxed">
+          <p>
+            <b>Giai đoạn</b> theo luồng: {NHOM_GD.map((n) => `${n.icon} ${n.label}`).join(" → ")}. Dòng nhỏ dưới nhãn là bước chi tiết hiện tại.
+          </p>
+          <p><b>A</b> = linh kiện KTV chọn khi gửi. <b>B</b> = linh kiện Admin xác nhận thực tế gửi về (để trống = giống A). <b>C</b> = linh kiện đổi mới / thay thế (để trống = giống B).</p>
+          <p><Badge tone="orange">A≠B</Badge> KTV khai sai mã linh kiện. Xác linh kiện (trả đối tác / tiêu huỷ) tính theo <b>B</b>.</p>
+          <p><Badge tone="violet">B≠C</Badge> Trả cho KTV linh kiện khác với linh kiện gửi về. Phiếu trả xuất theo <b>C</b>.</p>
+        </div>
+      )}
+      <div className="flex flex-wrap items-start gap-x-3">
+        <div className="min-w-0 flex-1">
       <ExcelToolbar
         flt={flt}
         cols={cols.map((c) => ({ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey }))}
@@ -469,18 +503,14 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
           )
         }
       />
-      {(preset || cuaToi) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2">
-          {preset && preset.gd.length > 1 && <BuocChips gds={preset.gd} nhan={preset.nhanBuoc} value={flt.values.giai_doan || ""} onChange={(g) => flt.set("giai_doan", g)} />}
-          <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} />
         </div>
-      )}
-      {coThaoTac && idsChonDuoc.length > 0 && !grouped && (
-        <label className="mb-1.5 flex items-center gap-1.5 text-xs text-[var(--ink-soft)] cursor-pointer w-fit">
-          <input type="checkbox" checked={idsChonDuoc.every((id) => chon.has(id))} onChange={(e) => doiChon(idsChonDuoc, e.target.checked)} />
-          Chọn tất cả {idsChonDuoc.length} đơn có thao tác hàng loạt trên trang này
-        </label>
-      )}
+        {coThaoTac && idsChonDuoc.length > 0 && !grouped && (
+          <label className="mb-2 flex shrink-0 items-center gap-1.5 text-xs text-[var(--ink-soft)] cursor-pointer">
+            <input type="checkbox" checked={idsChonDuoc.every((id) => chon.has(id))} onChange={(e) => doiChon(idsChonDuoc, e.target.checked)} />
+            Chọn tất cả {idsChonDuoc.length} đơn có thao tác trên trang
+          </label>
+        )}
+      </div>
       {(preset || cuaToi) &&
         coThaoTac &&
         thaoTac.thanhViec(rowsChon, {
@@ -489,17 +519,6 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
           xacNhanSlTatCa: gdCo("cho_xac_nhan_so_luong") && !chon.size ? counts.admin_cho_xac_nhan_sl || 0 : 0,
           taoDon: preset?.taoDon,
         })}
-      <details className="mb-2 text-xs text-[var(--ink-soft)]">
-        <summary className="cursor-pointer select-none font-semibold text-[var(--link)]">ℹ Giai đoạn và đánh giá linh kiện A / B / C là gì?</summary>
-        <div className="mt-1.5 space-y-1 rounded-lg bg-[var(--surface-2)] p-2 leading-relaxed">
-          <p>
-            <b>Giai đoạn</b> theo luồng: {NHOM_GD.map((n) => `${n.icon} ${n.label}`).join(" → ")}. Dòng nhỏ dưới nhãn là bước chi tiết hiện tại.
-          </p>
-          <p><b>A</b> = linh kiện KTV chọn khi gửi. <b>B</b> = linh kiện Admin xác nhận thực tế gửi về (để trống = giống A). <b>C</b> = linh kiện đổi mới / thay thế (để trống = giống B).</p>
-          <p><Badge tone="orange">A≠B</Badge> KTV khai sai mã linh kiện. Xác linh kiện (trả đối tác / tiêu huỷ) tính theo <b>B</b>.</p>
-          <p><Badge tone="violet">B≠C</Badge> Trả cho KTV linh kiện khác với linh kiện gửi về. Phiếu trả xuất theo <b>C</b>.</p>
-        </div>
-      </details>
       {grouped ? (
         <>
           {total > rows.length && <p className="mb-1.5 text-xs font-semibold text-[var(--orange-700)]">Đang nhóm {rows.length}/{total} đơn mới nhất — lọc thêm để xem đủ.</p>}
