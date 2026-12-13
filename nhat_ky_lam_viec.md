@@ -10,6 +10,7 @@
   hoặc "☐ Chọn trang" (chế độ danh sách) · chip đối tác kiểu gọn (Tất cả · KRF · B2B · Chưa rõ) · "▸ N nhóm" (bấm thu gọn / mở hết nhóm). Bảng bắt đầu ngay dưới thanh trên.
   Bấm "⚙ Lọc cột" mới mở hàng nút lọc từng cột; cột đang lọc / sắp xếp vẫn hiện thành nút bên dưới. Điện thoại: các công cụ hiện tại chỗ như cũ.
 - Kiểm thử (local 1540px): thanh trên không tràn (rộng nội dung = rộng ô), ô tìm còn 160px; chế độ nhóm / danh sách đều bắt đầu bảng ngay dưới; "Lọc cột" mở đủ nút cột; typecheck + build.
+- Đã lên bản thật 13/12/2026 · v1.229 · commit d89dcd6 · Worker version 618249df.
 - Việc còn dở: không.
 
 ## 13/12/2026 — v1.228: Chip KRF / B2B lên thanh trên (cả tab đơn xong), cố định tiêu đề bảng + lọc cột, chip bước vào ≡ Bộ lọc
