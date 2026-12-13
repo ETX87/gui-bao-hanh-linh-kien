@@ -8451,3 +8451,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - `ui/ColumnFilter.tsx ExcelToolbar`: máy tính + `colButtons` + có thanh trên → nút "⚙ Lọc cột" nằm trong `congCu` (thanh trên); hàng `.mfil` chỉ vẽ khi đang mở hết cột hoặc có cột lọc / sắp xếp (áp dụng mọi màn dùng chế độ nhóm).
 - `ui/GroupedDonView.tsx` prop `dauTren`: thay dòng "N nhóm · M đơn / Thu gọn tất cả" bằng 1 nút "▸ N nhóm" trong `CongCuTren` (`#tb-tren2`).
 
+## Lỗi ô tìm thanh trên nát chữ tiếng Việt (13/12/2026) — v1.230
+
+- Nguyên văn: "lỗi form chữ khi tìm kiếm" (gõ "quang hùng" ra "quang hungùg").
+- Nguyên nhân: `AppShell` cho `value` của ô tìm = `oTim.q` (q của bảng chính, đi vòng setQ → bảng vẽ lại → `useOTimBang` effect → `otPing` → thanh trên vẽ lại) → trễ 1 nhịp,
+  React đặt lại DOM bằng giá trị cũ giữa lúc IME (Telex / VNI) thay dấu.
+- Sửa: state riêng `qHien` cho chữ đang gõ (cập nhật ngay trong onChange); effect theo `qNgoai` (oTim.q / qTim) chỉ ghi đè khi ô không focus hoặc giá trị rỗng.
+- Luật chung rút ra: ô nhập điều khiển (controlled input) phải lấy value từ state cập nhật ĐỒNG BỘ trong onChange, không lấy từ giá trị đi vòng qua effect / store khác.
+

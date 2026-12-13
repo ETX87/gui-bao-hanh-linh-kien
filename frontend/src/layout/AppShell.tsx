@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRoute } from "../router/Router";
 import { normalizeVi } from "../lib/normalizeVi";
 import { useBuoc } from "../lib/buoc";
@@ -144,8 +144,19 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
     window.dispatchEvent(new Event("gd-tai-lai"));
     setTaiLuc(new Date());
   };
-  const qHien = oTim ? oTim.q : qTim;
+  const qNgoai = oTim ? oTim.q : qTim;
+  // v1.230 (loi "quang hungùg" khi go tieng Viet): o tim giu CHU DANG GO tai cho. Truoc day value = q cua bang chinh, ve cham 1 nhip sau moi phim
+  // (setQ -> bang ve lai -> effect bao lai thanh tren) nen React ghi de o bang chu cu giua luc bo go Telex / VNI dang thay dau -> nat chu.
+  // Chi nhan gia tri tu ngoai (Xoá lọc, doi man, xoa ô tìm tu chip...) khi khong dang go trong o (hoac gia tri rong).
+  const oTimEl = useRef<HTMLInputElement>(null);
+  const [qHien, setQHien] = useState(qNgoai);
+  useEffect(() => {
+    if (qNgoai === qHien) return;
+    if (qNgoai === "" || document.activeElement !== oTimEl.current) setQHien(qNgoai);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qNgoai]);
   const datQ = (v: string) => {
+    setQHien(v);
     setQTim(v);
     oTim?.setQ(v);
     setTnMo(true);
@@ -312,6 +323,7 @@ export function AppShell({ user, children }: { user: AppUser; children: ReactNod
                   <path d="M20 20l-4-4" />
                 </svg>
                 <input
+                  ref={oTimEl}
                   type="search"
                   placeholder={oTim?.ph || "Tìm mã đơn / thùng / phiếu trả / case / serial…"}
                   value={qHien}

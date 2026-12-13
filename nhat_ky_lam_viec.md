@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 13/12/2026 — v1.230: Sửa lỗi ô tìm thanh trên làm nát chữ tiếng Việt khi gõ
+
+- Yêu cầu (nguyên văn): "lỗi form chữ khi tìm kiếm" (ảnh: gõ "quang hùng" ra "quang hungùg").
+- Nguyên nhân: ô tìm thanh trên lấy giá trị từ bảng chính đang mở; giá trị này về chậm 1 nhịp sau mỗi phím (bảng vẽ lại → báo lại thanh trên), React ghi đè ô bằng chữ cũ
+  đúng lúc bộ gõ Telex / VNI đang thay dấu → chữ bị nát. Lỗi có từ khi ô tìm thanh trên điều khiển bảng chính (v1.206), lộ rõ khi gõ nhanh có dấu.
+- Đã sửa (`layout/AppShell.tsx`): ô tìm giữ chữ đang gõ tại chỗ; chỉ nhận giá trị từ ngoài (Xoá lọc, đổi màn…) khi không đang gõ trong ô hoặc giá trị rỗng.
+- Kiểm thử (local): gõ nhanh chuỗi "q → … → quang hu → quang hù → quang hùn → quang hùng" (giống bộ gõ thay dấu) → ô giữ đúng "quang hùng", bảng lọc theo chữ đó;
+  rời ô rồi bấm "Xoá tất cả lọc" → ô tìm trống, bảng về 107 đơn; typecheck + build.
+- Việc còn dở: không.
+
 ## 13/12/2026 — v1.229: Dồn hết phần đầu bảng chung lên thanh trên
 
 - Yêu cầu (nguyên văn): "cho hết lên topbanner" (kèm ảnh khoanh vùng tiêu đề "Chờ phân loại" + ⓘ + Excel + chế độ xem + "Lọc theo cột" + dòng "31 nhóm linh kiện · 68 đơn / Thu gọn tất cả").
