@@ -11,6 +11,7 @@
   dòng 2 = "⚙ Lọc theo cột" / chip đang lọc + "Chọn tất cả". Bỏ dòng giải thích luôn hiện và dòng chip riêng.
 - Kiểm thử (local, 1500px): Mọi giai đoạn KRF 40 · B2B 7 · Chưa rõ 60 = 107 khớp tổng, lọc KRF = 40; Chờ phân loại chế độ Theo linh kiện còn 2 dòng, chế độ Danh sách 1 dòng; typecheck + build.
 - Lưu ý: màn hẹp (dưới khoảng 1400px) chip bước / đối tác cuộn ngang trong dòng 1, không xuống dòng.
+- Đã lên bản thật 13/12/2026 · v1.227 · commit 94d072b · Worker version e718fa0c.
 - Việc còn dở: không.
 
 ## 13/12/2026 — v1.226: Gộp 1 bảng chung cho các tab "Đơn bảo hành"
