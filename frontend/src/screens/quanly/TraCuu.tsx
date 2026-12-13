@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDonThaoTac, chonDuoc } from "../shared/DonThaoTac";
-import { BuocChips } from "../shared/BuocChips";
 import { NhomDoiTacChips } from "../shared/NhomDoiTacChips";
 import { useWorkload } from "../../hooks/useWorkload";
 import { ketQuaLabel } from "../../lib/constants";
 import { useListFilters, withQuery, type FilterDef, CANH_BAO_DEF, LK_C_DEF } from "../../ui/FilterBar";
 import { ExcelToolbar } from "../../ui/ColumnFilter";
+import { CongCuTren } from "../../ui/CongCuTren";
 import { api } from "../../lib/api";
 import { buildXlsx, downloadBlob } from "../../lib/xlsx";
 import { fmtDate, hoursSince } from "../../lib/format";
@@ -108,6 +108,8 @@ const HUONG_DEF: FilterDef = { key: "huong_xu_ly", label: "Hướng xử lý", k
 const LY_DO_DEF: FilterDef = { key: "ly_do", label: "Lý do huỷ / từ chối", noneLabel: "Không có lý do" };
 const HANG_DEF: FilterDef = { key: "hang", label: "Hãng", noneLabel: "Chưa có hãng" };
 const DOI_TAC_DEF: FilterDef = { key: "doi_tac", label: "Đối tác", noneLabel: "Chưa có đối tác" };
+// v1.228: nhom doi tac trong ≡ Bộ lọc (cung tham so voi chip tren thanh tren).
+const NHOM_DT_DEF: FilterDef = { key: "nhom_dt", label: "Nhóm đối tác", nhieu: true, static: [{ value: "krf", label: "KRF (Karofi)" }, { value: "b2b", label: "B2B (đối tác khác)" }, { value: "none", label: "Chưa rõ đối tác" }] };
 const MIEN_DEF: FilterDef = { key: "mien", label: "Miền", kind: "map", labels: { MB: "Miền Bắc", MN: "Miền Nam" }, noneLabel: "Chưa khai báo" };
 // Tham so loc gui len server (khop cac cot loc ben duoi).
 const FILTER_KEYS = ["nhom_dt", "f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "hang", "doi_tac", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "ly_do", "sl_tu", "sl_den", "khoang", "canh_bao"];
@@ -199,6 +201,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
   const BUOC_DEF: FilterDef = {
     key: "giai_doan",
     label: "Bước đang dừng",
+    nhieu: true,
     static: buoc.filter((b) => !b.ket_thuc).map((b) => ({ value: b.gd, label: `${b.so}. ${b.ten} (${CHU_BUOC_LABEL[b.chu]})` })),
   };
   const baseQ = [ketThuc ? `ket_thuc=${ketThuc}` : "", cuaToi ? "cua_toi=1" : "", preset ? `trang_thai=${preset.gd.join(",")}` : "", preset?.them || "", stFilter ? `trang_thai=${encodeURIComponent(stFilter)}` : "", bttUrl && !/(^|&)buoc_tt=/.test(flt.query) ? `buoc_tt=${encodeURIComponent(bttUrl)}` : ""].filter(Boolean).join("&");
@@ -413,6 +416,27 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
     }
   };
 
+  // v1.228 ("tab lọc cho vào bộ lọc chung"): chip Bước đang dừng chuyen vao ≡ Bộ lọc (tam truot), cung cac loc nhanh khac.
+  const buocLoc: FilterDef | null = ketThuc
+    ? null
+    : preset
+      ? preset.gd.length > 1
+        ? { key: "giai_doan", label: "Bước đang dừng", nhieu: true, static: preset.gd.map((g) => ({ value: g, label: `${buocOf(g)?.so ?? ""} · ${preset.nhanBuoc?.[g] ?? buocOf(g)?.ten ?? g}` })) }
+        : null
+      : BUOC_DEF;
+  const boLocChung: FilterDef[] = [
+    ...(buocLoc ? [buocLoc] : []),
+    ...(!preset && !cuaToi ? [{ ...NHOM_DEF, nhieu: true }] : []),
+    NHOM_DT_DEF,
+    ...(ketThuc ? [] : [BUOC_TT_DEF]),
+    MIEN_DEF,
+    KTV_DEF,
+    HANG_DEF,
+    DOI_TAC_DEF,
+    HUONG_DEF,
+    NV_DEF,
+    ...(ketThuc === "huy" || ketThuc === "hom_nay" ? [LY_DO_DEF] : []),
+  ];
   const tieuDeDay = ketThuc ? KT_TITLE[ketThuc] : cuaToi ? "🙋 Đơn tôi đang xử lý — đang dừng ở bước của Admin BH" : preset ? preset.tieuDe : "🔍 Mọi giai đoạn — tra cứu mọi đơn";
   const openRow = (r: TraCuuRow) => (r.loai === "unit" ? setDetailId(r.id) : r.phieu_gui_id ? setGuiId(r.phieu_gui_id) : undefined);
   const gRows: GroupRow[] = grouped
@@ -453,18 +477,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
         <button type="button" className={`shrink-0 text-[13px] leading-none ${moGiaiThich ? "text-[var(--brand-dk)]" : "text-[var(--ink-soft)]"} hover:text-[var(--link)]`} onClick={() => setMoGiaiThich((v) => !v)} title="Giai đoạn và đánh giá linh kiện A / B / C là gì?" aria-expanded={moGiaiThich}>
           ⓘ
         </button>
-        <div className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto scrollbar-thin">
-          {preset && preset.gd.length > 1 && (
-            <div className="shrink-0">
-              <BuocChips gds={preset.gd} nhan={preset.nhanBuoc} value={flt.values.giai_doan || ""} onChange={(g) => flt.set("giai_doan", g)} />
-            </div>
-          )}
-          {!ketThuc && (
-            <div className="shrink-0">
-              <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} />
-            </div>
-          )}
-        </div>
+        <div className="flex-1" />
         <div className="flex shrink-0 items-center gap-2">
           <Btn size="sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
             {dl || "⬇ Excel"}
@@ -472,6 +485,10 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
           <DonViewToggle value={mode} onChange={setMode} gon />
         </div>
       </div>
+      {/* v1.228 ("đẩy tab b2b/ krf lên topbaner"): chip nhom doi tac len thanh tren (dien thoai: tai cho), moi tab ke ca don da xong. */}
+      <CongCuTren>
+        <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} />
+      </CongCuTren>
       {moGiaiThich && (
         <div className="mb-2 text-xs text-[var(--ink-soft)] space-y-1 rounded-lg bg-[var(--surface-2)] p-2 leading-relaxed">
           <p>
@@ -492,6 +509,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
         totalAll={totalAll}
         unit="đơn"
         colButtons={grouped}
+        defs={boLocChung}
         extra={
           (stFilter || bttUrl) && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--blue-100)] text-[var(--blue-700)] text-xs font-semibold px-2.5 py-1 whitespace-nowrap">
@@ -522,11 +540,11 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
       {grouped ? (
         <>
           {total > rows.length && <p className="mb-1.5 text-xs font-semibold text-[var(--orange-700)]">Đang nhóm {rows.length}/{total} đơn mới nhất — lọc thêm để xem đủ.</p>}
-          <GroupedDonView rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." {...(coThaoTac && idsChonDuoc.length ? { selected: chon, onToggle: (ids: string[], on: boolean) => doiChon(ids.filter((id) => idsChonDuoc.includes(id)), on) } : {})} />
+          <GroupedDonView coDinh rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." {...(coThaoTac && idsChonDuoc.length ? { selected: chon, onToggle: (ids: string[], on: boolean) => doiChon(ids.filter((id) => idsChonDuoc.includes(id)), on) } : {})} />
         </>
       ) : (
         <>
-          <Table columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={openRow} emptyText="Không tìm thấy đơn nào." flt={flt} />
+          <Table coDinh columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={openRow} emptyText="Không tìm thấy đơn nào." flt={flt} />
           <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
         </>
       )}

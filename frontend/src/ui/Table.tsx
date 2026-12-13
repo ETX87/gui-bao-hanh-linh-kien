@@ -31,7 +31,8 @@ export interface Column<T> {
 // cuoi = luoi o nho nhan VIET HOA (cac cot con lai); nut thao tac tren dong o day the. Loc / sap xep van gui server (ExcelToolbar).
 const RE_BADGE = /trạng thái|giai đoạn|sla|cảnh báo|tình trạng|kết quả|bước/i;
 const RE_SUB = /khách|ktv|người gửi|linh kiện|^lk|sản phẩm|tên/i;
-export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; onRowClick?: (row: T) => void; emptyText?: string; flt?: ListFilters }) {
+// v1.228: coDinh = bang tu cuon ben trong khung (cao toi da theo man hinh) -> dong tieu de + loc cot luon dinh tren cung.
+export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt, coDinh }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; onRowClick?: (row: T) => void; emptyText?: string; flt?: ListFilters; coDinh?: boolean }) {
   const isMobile = useIsMobile();
   // Bang co bo loc tieu de cot: van ve tieu de khi rong (de bo loc / sap xep dang chon con nhin thay).
   if (rows.length === 0 && (isMobile || !flt)) return <EmptyState text={emptyText || "Không có dữ liệu."} />;
@@ -110,7 +111,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt }: 
   const ordered = first ? [first, ...others.filter((c) => !c.header), ...others.filter((c) => c.header)] : columns;
   return (
     // Cot dem cuoi (c-pad, rong 100%) hut khoang du - cac cot that xit nhau canh trai (Phat hien 11 vong ra soat UX).
-    <div className="tw tw-app">
+    <div className={`tw tw-app${coDinh ? " tw-co-dinh" : ""}`}>
       <table className="tbl">
         <thead>
           <tr>

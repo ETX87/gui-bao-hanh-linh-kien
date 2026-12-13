@@ -280,7 +280,7 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
   các mục con (Trang chủ = tổng mọi việc); bấm nhóm → mục con đầu có việc. Cột 2 = MỤC của nhóm (Trang chủ: VIỆC CẦN LÀM) → tab giai đoạn → KTV → Bước. Quyền xem từng mục không đổi.
 - v1.226: mọi tab đơn của "Đơn bảo hành" là CÙNG 1 bảng (`QuanLyTraCuuScreen`, `GET /tra-cuu/don-vi` lọc sẵn `trang_thai` theo tab); thao tác Admin BH theo bước của từng dòng + chọn hàng loạt ở `shared/DonThaoTac.tsx`
   (popup lấy đủ dữ liệu qua `GET /admin/theo-ma`). NV / QL NV xem bảng này trong phạm vi đơn giao (`nvPhamVi`). "Thiếu hàng" vẫn là màn riêng.
-  v1.227: đầu bảng chung 2 dòng (tiêu đề ngắn + ⓘ + chip bước / đối tác + Excel + chế độ xem; dòng 2 lọc theo cột); chip KRF / B2B ở mọi tab trừ tab đơn đã kết thúc.
+  v1.228: chip KRF / B2B ở thanh trên, mọi tab (cả đơn đã kết thúc); bước đang dừng + các lọc nhanh trong ≡ BỘ LỌC; bảng cuộn trong khung, tiêu đề + lọc cột cố định. Đầu thẻ bảng: tiêu đề ngắn + ⓘ + Excel + chế độ xem; dòng 2 lọc theo cột.
 - v1.225: màn "Thùng hàng" cũng dùng nhánh: Thùng tồn nháp, Thùng chờ tiếp nhận, Tồn quá 5 / 7 ngày (ngày làm việc, thùng đang gửi chưa tiếp nhận), Thùng đã bị huỷ, Kho nhận gần đây.
   Bảng "Chờ phân loại" có chip nhóm đối tác KRF (Karofi) / B2B (đối tác khác) / Chưa rõ kèm số ca. Hàng nút lọc theo cột (chế độ nhóm / điện thoại) mặc định chỉ hiện cột đang lọc + "⚙ Lọc theo cột".
 - v1.224: màn "Đơn bảo hành" — tab tra cứu / kết thúc + "🙋 Đơn tôi đang xử lý" (Admin BH: đơn dừng ở bước chủ là Admin BH, trong miền) là NHÁNH ngay dưới mục ở cột 2 (`TabScreen tabNhanh`), không lên thanh trên.

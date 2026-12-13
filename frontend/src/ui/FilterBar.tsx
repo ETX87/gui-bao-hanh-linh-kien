@@ -30,6 +30,8 @@ export interface FilterDef {
   fmt?: (v: string) => string; // nhan tuy bien (uu tien hon kind)
   // 16/11/2026: o loc ngay dang "tu ngay - den ngay" (gia tri "tu:YYYY-MM-DD:YYYY-MM-DD", backend timeFilter(param=key)).
   range?: boolean;
+  // v1.228: lua chon co dinh (static) nhung cho tick CHON NHIEU (vd Bước đang dừng, Nhóm đối tác trong ≡ Bộ lọc).
+  nhieu?: boolean;
 }
 
 // 31/10/2026 ("bổ sung thêm các công cụ filter theo các dạng trạng thái, cảnh báo, thời gian, linh kiện A, B,
@@ -222,7 +224,7 @@ export function withQuery(path: string, query: string): string {
 
 // v1.207: o loc theo du lieu (khong co danh sach co dinh / khoang) -> CHON NHIEU (backend eqFilters nhan "a,b" -> IN). O khoang thoi gian,
 // moc ton / canh bao (danh sach co dinh, backend chi nhan 1 gia tri) giu chon 1 (ngoai le "che do / ky" cua luat loc chon nhieu).
-export const locChonNhieu = (d: FilterDef) => !d.static && !d.range && d.key !== "khoang";
+export const locChonNhieu = (d: FilterDef) => !!d.nhieu || (!d.static && !d.range && d.key !== "khoang");
 export function FilterSelect({ label, value, onChange, options, multi }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string }[]; multi?: boolean }) {
   return (
     <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-1.5 min-w-0 [&>*:last-child]:flex-1 [&>*:last-child]:min-w-0">

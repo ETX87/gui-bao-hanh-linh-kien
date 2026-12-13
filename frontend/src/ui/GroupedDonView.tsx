@@ -205,6 +205,7 @@ export function GroupedDonView({
   onToggle,
   emptyText,
   xac,
+  coDinh,
 }: {
   rows: GroupRow[];
   mode: "ktv" | "lk" | "sc";
@@ -213,6 +214,8 @@ export function GroupedDonView({
   emptyText?: string;
   // 16/11/2026: man Tra xac - cot rieng (Doi moi C · Case · Khach / mo ta · Cap nhat), khong co SL / serial / ngay.
   xac?: boolean;
+  /** v1.228: tieu de + loc cot dinh tren cung (bang cuon ben trong khung) */
+  coDinh?: boolean;
 }) {
   const isMobile = useIsMobile();
   const { nameOf } = useLkName();
@@ -344,7 +347,7 @@ export function GroupedDonView({
     <div>
       {toolbar}
       <DongLoc L={L} donVi={xac ? "xác" : "đơn"} />
-      <div className="tw tw-app">
+      <div className={`tw tw-app${coDinh ? " tw-co-dinh" : ""}`}>
         <table className="tbl">
           <thead>
             <tr>

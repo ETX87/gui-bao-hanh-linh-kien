@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 13/12/2026 — v1.228: Chip KRF / B2B lên thanh trên (cả tab đơn xong), cố định tiêu đề bảng + lọc cột, chip bước vào ≡ Bộ lọc
+
+- Yêu cầu (nguyên văn): "1. thêm chip KRF/B2B cho các tab đơn xong 2. đẩy tab b2b/ krf lên topbaner + cố định tiêu đề table + lọc cột, tab lọc cho vào bộ lọc chung".
+- Đã làm: chip "Đối tác: Tất cả · KRF · B2B · Chưa rõ" (có số ca) chuyển lên thanh trên (ô công cụ `#tb-tren2`; điện thoại: hiện tại chỗ), có ở MỌI tab bảng chung kể cả Đơn xong trong ngày /
+  Đơn xong / Đơn huỷ. Chip "Bước đang dừng" bỏ khỏi đầu bảng → vào ≡ BỘ LỌC (chọn nhiều) cùng Nhóm đối tác, SLA bước, Miền, KTV, Hãng, Đối tác, Hướng xử lý, NV sửa (+ Giai đoạn ở Mọi giai đoạn,
+  Lý do huỷ ở tab huỷ). Bảng (Danh sách và Theo KTV / linh kiện) cuộn bên trong khung cao theo màn hình → dòng tiêu đề + phễu lọc cột luôn đứng yên trên cùng.
+- Kiểm thử (local 1540px): thanh trên "Đối tác: Tất cả 72 · KRF 21 · B2B 0 · Chưa rõ 51"; cuộn bảng 400px tiêu đề giữ nguyên vị trí; ≡ BỘ LỌC đủ các ô (Bước đang dừng, Nhóm đối tác…);
+  tab Đơn xong: chip KRF 7 = tổng 7; typecheck + build.
+- Việc còn dở: không.
+
 ## 13/12/2026 — v1.227: Chip KRF / B2B cho "Mọi giai đoạn" + đầu bảng chung gọn còn 2 dòng
 
 - Yêu cầu (nguyên văn): "1. thêm chip KRF/B2B cho tab Mọi giai đoạn 2. rút gọn lại chỉ 2 dòng" (kèm ảnh đầu bảng Chờ phân loại chế độ Theo linh kiện).

@@ -291,3 +291,6 @@
 .gd .side .it.nh.on::before{left:-5.5px}
 .gd .side .it.co-nhanh{margin-bottom:0}
 @media (max-width:979px){.gd .side .c2-nhanh{display:contents}.gd .side .it.nh{font-size:14px;padding:6px 14px}}
+
+/* v1.228 ("cố định tiêu đề table + lọc cột"): bang chung "Đơn bảo hành" cuon ben trong khung -> th (tieu de + phieu loc) sticky top:0 luon thay */
+.gd-p .tw.tw-app.tw-co-dinh{max-height:calc(100dvh - 215px);min-height:240px}

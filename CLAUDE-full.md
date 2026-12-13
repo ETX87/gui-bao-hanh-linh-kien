@@ -8436,3 +8436,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   Đầu bảng: `tieuDeDay` (phần trước " — " làm tiêu đề, cả chuỗi làm tooltip), nút ⓘ bật `moGiaiThich`, chip trong khung `overflow-x-auto` 1 dòng, `DonViewToggle gon` (prop mới, chỉ biểu tượng).
   Dòng 2: ExcelToolbar (nút lọc cột / chip lọc) + nhãn "Chọn tất cả … trên trang".
 
+## Chip đối tác lên thanh trên, cố định tiêu đề bảng, chip bước vào Bộ lọc (13/12/2026) — v1.228
+
+- Nguyên văn: "1. thêm chip KRF/B2B cho các tab đơn xong 2. đẩy tab b2b/ krf lên topbaner + cố định tiêu đề table + lọc cột, tab lọc cho vào bộ lọc chung".
+- `TraCuu.tsx`: `NhomDoiTacChips` bọc trong `CongCuTren` (portal `#tb-tren2`), không còn điều kiện `!ketThuc`. Bỏ BuocChips ở đầu bảng; `boLocChung` (FilterDef[]) truyền `defs` cho ExcelToolbar → ≡ BỘ LỌC:
+  Bước đang dừng (preset nhiều bước: danh sách bước của tab; Mọi giai đoạn / Đơn tôi: BUOC_DEF), Giai đoạn (chỉ Mọi giai đoạn), Nhóm đối tác (`NHOM_DT_DEF`), SLA bước (trừ tab kết thúc), Miền, KTV, Hãng, Đối tác, Hướng, NV (+ Lý do huỷ).
+  `FilterDef.nhieu` (mới, `ui/FilterBar.tsx`): ô có danh sách cố định nhưng tick chọn nhiều (luật lọc chọn nhiều).
+- Cố định tiêu đề: `Table` / `GroupedDonView` prop `coDinh` → class `tw-co-dinh` (`max-height: calc(100dvh - 215px)`, bảng cuộn trong khung; `th` vốn sticky top:0 trong `.tw`).
+
