@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 13/12/2026 — v1.229: Dồn hết phần đầu bảng chung lên thanh trên
+
+- Yêu cầu (nguyên văn): "cho hết lên topbanner" (kèm ảnh khoanh vùng tiêu đề "Chờ phân loại" + ⓘ + Excel + chế độ xem + "Lọc theo cột" + dòng "31 nhóm linh kiện · 68 đơn / Thu gọn tất cả").
+- Đã làm: bỏ hẳn phần đầu thẻ bảng; thanh trên (máy tính) = số đơn · ⓘ (rê chuột: tên tab + mô tả, bấm: giải thích Giai đoạn / A-B-C) · ⬇ (Excel) · ☰ 👷 🔩 · "⚙ Lọc cột" (chế độ nhóm)
+  hoặc "☐ Chọn trang" (chế độ danh sách) · chip đối tác kiểu gọn (Tất cả · KRF · B2B · Chưa rõ) · "▸ N nhóm" (bấm thu gọn / mở hết nhóm). Bảng bắt đầu ngay dưới thanh trên.
+  Bấm "⚙ Lọc cột" mới mở hàng nút lọc từng cột; cột đang lọc / sắp xếp vẫn hiện thành nút bên dưới. Điện thoại: các công cụ hiện tại chỗ như cũ.
+- Kiểm thử (local 1540px): thanh trên không tràn (rộng nội dung = rộng ô), ô tìm còn 160px; chế độ nhóm / danh sách đều bắt đầu bảng ngay dưới; "Lọc cột" mở đủ nút cột; typecheck + build.
+- Việc còn dở: không.
+
 ## 13/12/2026 — v1.228: Chip KRF / B2B lên thanh trên (cả tab đơn xong), cố định tiêu đề bảng + lọc cột, chip bước vào ≡ Bộ lọc
 
 - Yêu cầu (nguyên văn): "1. thêm chip KRF/B2B cho các tab đơn xong 2. đẩy tab b2b/ krf lên topbaner + cố định tiêu đề table + lọc cột, tab lọc cho vào bộ lọc chung".

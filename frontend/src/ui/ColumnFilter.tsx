@@ -516,10 +516,18 @@ export function ExcelToolbar({
       )}
     </span>
   );
+  // v1.229 ("cho hết lên topbanner"): che do nhom tren may tinh -> nut "⚙ Lọc cột" nam tren thanh tren; hang ben duoi chi con cot dang loc / sap xep
+  // (hoac moi cot khi bam mo). Khong con gi thi khong ve hang.
+  const locCotTren = !!tb && !!colButtons && !isMobile;
   const congCu = (
     <>
       {dem}
       {extra}
+      {locCotTren && cols.some((c) => c.filter || c.sortKey) && (
+        <button type="button" className={`btn sm${moHetCot ? " on" : ""}`} onClick={() => setMoHetCot((v) => !v)} title={moHetCot ? "Thu gọn — chỉ hiện cột đang lọc / sắp xếp" : "Hiện nút lọc / sắp xếp của mọi cột"}>
+          ⚙ Lọc cột {moHetCot ? "▴" : "▾"}
+        </button>
+      )}
       {/* bang chinh giu o tim thanh tren -> bo loc nhanh mo bang nut ≡ BO LOC cua thanh tren (khong lap nut) */}
       {defs && defs.length > 0 && !giuTim && (
         <button type="button" className="btn sm" onClick={() => setQuickOpen((v) => !v)} title="Bộ lọc dạng ô chọn (trùng với lọc trên tiêu đề cột)">
@@ -587,12 +595,14 @@ export function ExcelToolbar({
           )}
         </TamTruot>
       )}
-      {(isMobile || colButtons) && nutCot.length > 0 && (
+      {(isMobile || colButtons) && nutCot.length > 0 && (!locCotTren || moHetCot || nutCot.some((c) => (c.filter && isActive(flt, c.filter)) || (c.sortKey && flt.sort === c.sortKey))) && (
         // Dien thoai / che do nhom: khong co tieu de cot -> hang chip loc / sap xep theo cot (demo .mfil).
         <div className={`mfil mf-loc${colButtons ? " luon" : ""}`}>
-          <button type="button" className={moHetCot ? "so" : ""} onClick={() => setMoHetCot((v) => !v)} title={moHetCot ? "Thu gọn — chỉ hiện cột đang lọc / sắp xếp" : "Hiện nút lọc / sắp xếp của mọi cột"}>
-            ⚙ Lọc theo cột {moHetCot ? "▴" : "▾"}
-          </button>
+          {!locCotTren && (
+            <button type="button" className={moHetCot ? "so" : ""} onClick={() => setMoHetCot((v) => !v)} title={moHetCot ? "Thu gọn — chỉ hiện cột đang lọc / sắp xếp" : "Hiện nút lọc / sắp xếp của mọi cột"}>
+              ⚙ Lọc theo cột {moHetCot ? "▴" : "▾"}
+            </button>
+          )}
           {nutCot.map((c) => {
             const loc = !!c.filter && isActive(flt, c.filter);
             const sap = !!c.sortKey && flt.sort === c.sortKey;

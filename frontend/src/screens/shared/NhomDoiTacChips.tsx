@@ -17,7 +17,8 @@ export function boNhomDt(url: string): string {
   const r = q.split("&").filter((x) => x && !x.startsWith("nhom_dt=")).join("&");
   return r ? `${p}?${r}` : p;
 }
-export function NhomDoiTacChips({ value, onChange, demUrl, reloadKey }: { value: string; onChange: (v: string) => void; demUrl: string; reloadKey?: unknown }) {
+// v1.229: gon = kieu thanh tren (khong nhan "Đối tác:", khong thanh cuon rieng, chip nho).
+export function NhomDoiTacChips({ value, onChange, demUrl, reloadKey, gon }: { value: string; onChange: (v: string) => void; demUrl: string; reloadKey?: unknown; gon?: boolean }) {
   const [dem, setDem] = useState<Record<Nhom, number> | null>(null);
   useEffect(() => {
     let alive = true;
@@ -33,13 +34,13 @@ export function NhomDoiTacChips({ value, onChange, demUrl, reloadKey }: { value:
   const doi = (k: Nhom) => onChange((chon.includes(k) ? chon.filter((x) => x !== k) : [...chon, k]).join(","));
   const tong = dem ? dem.krf + dem.b2b + dem.none : 0;
   const cls = (on: boolean) =>
-    `focus-ring shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+    `focus-ring shrink-0 inline-flex items-center gap-1.5 rounded-full border ${gon ? "px-2 py-0.5" : "px-2.5 py-1"} text-xs font-semibold whitespace-nowrap ${
       on ? "bg-[var(--ink)] text-white border-[var(--ink)]" : "bg-white border-[var(--line-strong)] text-[var(--ink-body)] hover:bg-[var(--surface-2)]"
     }`;
   const so = (n: number, on: boolean) => <span className={`tabular-nums ${on ? "text-white/80" : "text-[var(--ink-soft)]"}`}>{n}</span>;
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5">
-      <span className="shrink-0 text-xs text-[var(--ink-soft)]">Đối tác:</span>
+    <div className={gon ? "flex shrink-0 items-center gap-1" : "flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5"} title={gon ? "Lọc nhanh theo nhóm đối tác (số ca)" : undefined}>
+      {!gon && <span className="shrink-0 text-xs text-[var(--ink-soft)]">Đối tác:</span>}
       <button type="button" className={cls(chon.length === 0)} onClick={() => onChange("")}>
         Tất cả {dem && so(tong, chon.length === 0)}
       </button>

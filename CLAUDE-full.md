@@ -8444,3 +8444,10 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   `FilterDef.nhieu` (mới, `ui/FilterBar.tsx`): ô có danh sách cố định nhưng tick chọn nhiều (luật lọc chọn nhiều).
 - Cố định tiêu đề: `Table` / `GroupedDonView` prop `coDinh` → class `tw-co-dinh` (`max-height: calc(100dvh - 215px)`, bảng cuộn trong khung; `th` vốn sticky top:0 trong `.tw`).
 
+## Dồn hết phần đầu bảng chung lên thanh trên (13/12/2026) — v1.229
+
+- Nguyên văn: "cho hết lên topbanner" (ảnh khoanh: tiêu đề tab + ⓘ + Excel + chế độ xem + "Lọc theo cột" + dòng số nhóm / Thu gọn tất cả).
+- `TraCuu.tsx`: bỏ khối tiêu đề thẻ; ⓘ (title = tieuDeDay) / ⬇ Excel / `DonViewToggle gon` / "Chọn trang" đưa vào `extra` của ExcelToolbar (bảng chính → portal `#tb-tren`). `NhomDoiTacChips gon` (không nhãn, không thanh cuộn riêng).
+- `ui/ColumnFilter.tsx ExcelToolbar`: máy tính + `colButtons` + có thanh trên → nút "⚙ Lọc cột" nằm trong `congCu` (thanh trên); hàng `.mfil` chỉ vẽ khi đang mở hết cột hoặc có cột lọc / sắp xếp (áp dụng mọi màn dùng chế độ nhóm).
+- `ui/GroupedDonView.tsx` prop `dauTren`: thay dòng "N nhóm · M đơn / Thu gọn tất cả" bằng 1 nút "▸ N nhóm" trong `CongCuTren` (`#tb-tren2`).
+

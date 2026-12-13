@@ -468,26 +468,9 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
 
   return (
     <Card className="p-3">
-      {/* v1.227 ("rút gọn lại chỉ 2 dòng"): dong 1 = tieu de ngan + ⓘ + chip buoc / doi tac (cuon ngang) + Tai Excel + che do xem;
-          dong 2 = loc theo cot / chip dang loc + chon tat ca. Mo ta day du cua tieu de o tooltip. */}
-      <div className="mb-2 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2">
-        <h3 className="shrink-0 text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]" title={tieuDeDay}>
-          {tieuDeDay.split(" — ")[0]}
-        </h3>
-        <button type="button" className={`shrink-0 text-[13px] leading-none ${moGiaiThich ? "text-[var(--brand-dk)]" : "text-[var(--ink-soft)]"} hover:text-[var(--link)]`} onClick={() => setMoGiaiThich((v) => !v)} title="Giai đoạn và đánh giá linh kiện A / B / C là gì?" aria-expanded={moGiaiThich}>
-          ⓘ
-        </button>
-        <div className="flex-1" />
-        <div className="flex shrink-0 items-center gap-2">
-          <Btn size="sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
-            {dl || "⬇ Excel"}
-          </Btn>
-          <DonViewToggle value={mode} onChange={setMode} gon />
-        </div>
-      </div>
       {/* v1.228 ("đẩy tab b2b/ krf lên topbaner"): chip nhom doi tac len thanh tren (dien thoai: tai cho), moi tab ke ca don da xong. */}
       <CongCuTren>
-        <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} />
+        <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} gon />
       </CongCuTren>
       {moGiaiThich && (
         <div className="mb-2 text-xs text-[var(--ink-soft)] space-y-1 rounded-lg bg-[var(--surface-2)] p-2 leading-relaxed">
@@ -499,8 +482,6 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
           <p><Badge tone="violet">B≠C</Badge> Trả cho KTV linh kiện khác với linh kiện gửi về. Phiếu trả xuất theo <b>C</b>.</p>
         </div>
       )}
-      <div className="flex flex-wrap items-start gap-x-3">
-        <div className="min-w-0 flex-1">
       <ExcelToolbar
         flt={flt}
         cols={cols.map((c) => ({ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey }))}
@@ -511,24 +492,32 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
         colButtons={grouped}
         defs={boLocChung}
         extra={
-          (stFilter || bttUrl) && (
+          <>
+          {/* v1.229 ("cho hết lên topbanner"): ⓘ (tooltip = tieu de tab day du) / Excel / che do xem / chon trang -> thanh tren */}
+          <button type="button" className={`btn sm${moGiaiThich ? " on" : ""}`} onClick={() => setMoGiaiThich((v) => !v)} title={`${tieuDeDay} — bấm xem giai đoạn và đánh giá linh kiện A / B / C là gì`} aria-expanded={moGiaiThich}>
+            ⓘ
+          </button>
+          <button type="button" className="btn sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải Excel — toàn bộ danh sách đang lọc / sắp xếp">
+            {dl || "⬇"}
+          </button>
+          <DonViewToggle value={mode} onChange={setMode} gon />
+          {coThaoTac && idsChonDuoc.length > 0 && !grouped && (
+            <label className="btn sm cursor-pointer" title={`Chọn tất cả ${idsChonDuoc.length} đơn có thao tác hàng loạt trên trang này`}>
+              <input type="checkbox" checked={idsChonDuoc.every((id) => chon.has(id))} onChange={(e) => doiChon(idsChonDuoc, e.target.checked)} /> Chọn trang
+            </label>
+          )}
+          {(stFilter || bttUrl) && (
+
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--blue-100)] text-[var(--blue-700)] text-xs font-semibold px-2.5 py-1 whitespace-nowrap">
               Lọc: {[stFilter && stLabel, bttUrl && BUOC_TT_DEF.static?.find((x) => x.value === bttUrl)?.label].filter(Boolean).join(" · ")}
               <button onClick={() => nav("/don?tab=tat_ca")} className="focus-ring hover:text-[var(--blue-800)]" aria-label="Bỏ lọc">
                 ✕
               </button>
             </span>
-          )
+          )}
+          </>
         }
       />
-        </div>
-        {coThaoTac && idsChonDuoc.length > 0 && !grouped && (
-          <label className="mb-2 flex shrink-0 items-center gap-1.5 text-xs text-[var(--ink-soft)] cursor-pointer">
-            <input type="checkbox" checked={idsChonDuoc.every((id) => chon.has(id))} onChange={(e) => doiChon(idsChonDuoc, e.target.checked)} />
-            Chọn tất cả {idsChonDuoc.length} đơn có thao tác trên trang
-          </label>
-        )}
-      </div>
       {(preset || cuaToi) &&
         coThaoTac &&
         thaoTac.thanhViec(rowsChon, {
@@ -540,7 +529,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
       {grouped ? (
         <>
           {total > rows.length && <p className="mb-1.5 text-xs font-semibold text-[var(--orange-700)]">Đang nhóm {rows.length}/{total} đơn mới nhất — lọc thêm để xem đủ.</p>}
-          <GroupedDonView coDinh rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." {...(coThaoTac && idsChonDuoc.length ? { selected: chon, onToggle: (ids: string[], on: boolean) => doiChon(ids.filter((id) => idsChonDuoc.includes(id)), on) } : {})} />
+          <GroupedDonView coDinh dauTren rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." {...(coThaoTac && idsChonDuoc.length ? { selected: chon, onToggle: (ids: string[], on: boolean) => doiChon(ids.filter((id) => idsChonDuoc.includes(id)), on) } : {})} />
         </>
       ) : (
         <>

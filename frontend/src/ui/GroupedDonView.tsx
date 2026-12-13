@@ -75,6 +75,7 @@ export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"], 
 }
 
 import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "./LocTaiCho";
+import { CongCuTren } from "./CongCuTren";
 
 export interface GroupRow {
   id: string;
@@ -206,6 +207,7 @@ export function GroupedDonView({
   emptyText,
   xac,
   coDinh,
+  dauTren,
 }: {
   rows: GroupRow[];
   mode: "ktv" | "lk" | "sc";
@@ -216,6 +218,8 @@ export function GroupedDonView({
   xac?: boolean;
   /** v1.228: tieu de + loc cot dinh tren cung (bang cuon ben trong khung) */
   coDinh?: boolean;
+  /** v1.229: so nhom + "Thu gọn / Mở tất cả" len thanh tren (may tinh) */
+  dauTren?: boolean;
 }) {
   const isMobile = useIsMobile();
   const { nameOf } = useLkName();
@@ -270,6 +274,18 @@ export function GroupedDonView({
     </div>
   );
 
+  const toolbarTren = (
+    <CongCuTren>
+      <button
+        type="button"
+        className="btn sm"
+        onClick={() => setClosed(allClosed ? new Set() : new Set(pageItems.map((g) => g.key)))}
+        title={`${total} nhóm ${mode === "ktv" ? "KTV" : mode === "sc" ? "mã SC" : "linh kiện"} · ${rows.length} ${xac ? "xác" : "đơn"} — bấm để ${allClosed ? "mở" : "thu gọn"} tất cả nhóm`}
+      >
+        {allClosed ? "▾" : "▸"} {total} nhóm
+      </button>
+    </CongCuTren>
+  );
   if (isMobile) {
     return (
       <div>
@@ -345,7 +361,7 @@ export function GroupedDonView({
   const coMoc = rows.some((r) => r.moc);
   return (
     <div>
-      {toolbar}
+      {dauTren ? toolbarTren : toolbar}
       <DongLoc L={L} donVi={xac ? "xác" : "đơn"} />
       <div className={`tw tw-app${coDinh ? " tw-co-dinh" : ""}`}>
         <table className="tbl">
