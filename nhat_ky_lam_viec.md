@@ -17,6 +17,7 @@
   - Gỡ màn cũ: PhanLoai, DangSua, XacNhan, nv/ViecCuaToi, AdminUnifiedTable (+ cài đặt cột, adminExcel). Giữ riêng "Thiếu hàng" (phiếu thiếu linh kiện, không phải đơn).
 - Kiểm thử (local): typecheck + build; Chờ phân loại 72 dòng = tổng bảng cũ; nút Phân loại mở popup đủ dữ liệu; tick 2 dòng → thanh việc hiện Phân loại hàng loạt (2) và popup hàng loạt mở đúng;
   Chờ xác nhận hoàn tất có nút "✔ Hoàn tất" + cột Kết quả / Ghi chú NV; Đang sửa có cột LK xin cấp; Chế độ test xem như NV `nv1`: bảng chung trả đúng 1 đơn như API cũ, không thấy đơn NV khác; không lỗi console.
+- Đã lên bản thật 13/12/2026 · v1.226 · commit 7e8f73a · Worker version 8ae59bdd.
 - Việc còn dở: không.
 
 ## 12/12/2026 — v1.225: Nhánh "Thùng hàng", tab nhanh đối tác KRF / B2B, gọn hàng lọc theo cột
