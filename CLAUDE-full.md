@@ -8411,5 +8411,21 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   `GET /admin/dem-nhom-dt` (đếm theo mọi bộ lọc trừ nhom_dt). FE `screens/shared/NhomDoiTacChips.tsx` (chip chọn nhiều, "Chưa rõ" ẩn khi 0 và không chọn), đặt cùng dòng BuocChips ở PhanLoai.
   `ui/ColumnFilter.tsx ExcelToolbar`: hàng `.mfil` chỉ hiện cột đang lọc / sắp xếp + nút "⚙ Lọc theo cột" (state `moHetCot`).
   Phạm vi tab nhanh KRF / B2B: chỉ bảng "Chờ phân loại" (bảng Tra cứu dùng allRowsSql — đếm thêm nặng D1, chưa làm).
-- (3) mở: chưa rõ "tận dụng chung 1 giao diện quản lý" là gộp bảng nào → đã hỏi người dùng.
+- (3) đã chốt ở v1.226 (xem mục dưới).
+
+## Gộp 1 bảng chung cho các tab "Đơn bảo hành" (13/12/2026) — v1.226
+
+- Nguyên văn: "3. giao diện quản lý đơn hàng tận dụng chung 1 giao diện quản lý"; hỏi lại 2 hướng (gộp 1 bảng chung lấy bảng Tra cứu làm khung / chỉ đồng bộ kiểu dáng) → chốt "Gộp 1 bảng chung".
+- Khung: `screens/quanly/TraCuu.tsx QuanLyTraCuuScreen` nhận `preset: BangDonPreset` { gd (gửi ?trang_thai=), tieuDe, viewKey, moTa, nhanBuoc, taoDon, them }. `DonBaoHanhScreen` khai báo
+  P_XU_LY (4 bước 4/5/5B, ThungChoNhanLink ở trên), P_DANG_SUA (cho_chan_doan), P_HOAN_TAT (cho_admin_xac_nhan), P_NV (cho_chan_doan + `cua_nv=1`).
+- Thao tác: `screens/shared/DonThaoTac.tsx useDonThaoTac` — `nutDong` (parent cho_xac_nhan_so_luong → Xác nhận SL; unit cho_phan_loai / admin_can_xem_lai → Phân loại, ⚡, Bổ sung;
+  unit cho_admin_xac_nhan → ✔ Hoàn tất = BulkXacNhanHoanTatModal 1 đơn), `thanhViec` (gom theo bước các dòng đã tick; dòng không có thao tác hàng loạt bị bỏ qua và báo số),
+  `modals` (dùng lại XacNhanSoLuongModal, BulkXacNhanSoLuongModal, PhanLoaiModal, FastActionsModal, BulkPhanLoaiModal, BulkDoiLinhKienModal, BulkXacNhanHoanTatModal, YeuCauBoSungModal,
+  BaoCaoSaiModal, DonDichVuModal). Ô tick + cột Thao tác chỉ hiện khi trang có dòng thao tác được.
+- Backend: `routes/adminBH.ts` tách `SELECT_DON_VI()` / `COT_DON_CHA()` (dùng chung bảng thống nhất cũ + `GET /admin/theo-ma?don_vi=&don_cha=`, tối đa 200 mã, theo miền).
+  `routes/traCuu.ts /don-vi`: NV / QL NV không có vai trò theo dõi được gọi (lọc `nvPhamVi` trên x, giá trị lọc `loc_only` cũng trong phạm vi); `?cua_nv=1`; `?nhom_dt=` + `?dem_nhom_dt=1`;
+  trả thêm ket_qua_nv / ket_qua_chan_doan / ghi_chu_nv / loai_bao_hanh / so_dx_cho_cap / so_dx_da_cap / nhom_dt (LEFT JOIN đơn vị theo x.id, chỉ trên trang đang xem); câu lấy trang dùng lọc trước theo giai đoạn như câu đếm.
+- Gỡ: adminbh/PhanLoai, DangSua, XacNhan, AdminUnifiedTable, AdminColSettingsModal, adminExcel, hooks/useAdminCols, nv/ViecCuaToi (cột Hãng / Đối tác + chip KRF/B2B v1.224–1.225 của bảng cũ nay nằm trên bảng chung).
+  `GET /admin/dem-nhom-dt`, `/admin/don-vi`, `/admin/dang-sua`, `/admin/xac-nhan`, `/nv/viec-cua-toi` vẫn giữ ở backend (Excel / app khác có thể dùng), FE màn Đơn bảo hành không gọi nữa.
+- Mất so với màn cũ (chấp nhận khi gộp): chip "theo NV" ở Đang sửa (thay bằng lọc cột NV sửa), tuỳ biến ẩn / kéo cột của bảng Admin cũ, phân trang theo đơn cha "×N" (bảng chung mỗi đơn vị 1 dòng; chế độ Theo KTV / Theo linh kiện vẫn gom nhóm).
 

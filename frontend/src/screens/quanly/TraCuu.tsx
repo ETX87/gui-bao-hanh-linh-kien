@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useDonThaoTac, chonDuoc } from "../shared/DonThaoTac";
+import { BuocChips } from "../shared/BuocChips";
+import { NhomDoiTacChips } from "../shared/NhomDoiTacChips";
+import { useWorkload } from "../../hooks/useWorkload";
+import { ketQuaLabel } from "../../lib/constants";
 import { useListFilters, withQuery, type FilterDef, CANH_BAO_DEF, LK_C_DEF } from "../../ui/FilterBar";
 import { ExcelToolbar } from "../../ui/ColumnFilter";
 import { api } from "../../lib/api";
@@ -52,6 +57,11 @@ interface TraCuuRow {
   ngay_sx?: string | null;
   ly_do_huy?: string | null; // 03/12/2026: ly do huy / tu choi (don vi: Admin BH chon; thung huy: ly do huy thung)
   ghi_chu_huy?: string | null;
+  ket_qua_nv?: string | null; // v1.226: cot rieng theo buoc (bang chung)
+  ket_qua_chan_doan?: string | null;
+  ghi_chu_nv?: string | null;
+  so_dx_cho_cap?: number | null;
+  so_dx_da_cap?: number | null;
   hang?: string | null; // 12/12/2026: Hang / Doi tac hieu luc (Admin BH chot, chua chot thi tu bang chung case DVBH)
   doi_tac?: string | null;
 }
@@ -100,7 +110,7 @@ const HANG_DEF: FilterDef = { key: "hang", label: "Hãng", noneLabel: "Chưa có
 const DOI_TAC_DEF: FilterDef = { key: "doi_tac", label: "Đối tác", noneLabel: "Chưa có đối tác" };
 const MIEN_DEF: FilterDef = { key: "mien", label: "Miền", kind: "map", labels: { MB: "Miền Bắc", MN: "Miền Nam" }, noneLabel: "Chưa khai báo" };
 // Tham so loc gui len server (khop cac cot loc ben duoi).
-const FILTER_KEYS = ["f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "hang", "doi_tac", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "ly_do", "sl_tu", "sl_den", "khoang", "canh_bao"];
+const FILTER_KEYS = ["nhom_dt", "f_id", "nhom", "giai_doan", "buoc_tt", "f_gui", "mien", "ktv", "f_case", "hang", "doi_tac", "lk", "lech_lk", "nv", "huong_xu_ly", "f_mota", "ly_do", "sl_tu", "sl_den", "khoang", "canh_bao"];
 
 // 15/11/2026 (doi tac: "bộ lọc theo TỪNG BƯỚC ĐANG DỪNG"): loc theo buoc chi tiet + tinh trang SLA cua buoc.
 const BUOC_TT_DEF: FilterDef = {
@@ -165,22 +175,36 @@ const KT_TITLE: Record<KetThucTab, string> = {
 };
 
 // v1.224: cuaToi = nhanh "Đơn tôi đang xử lý" (Admin BH) - backend ?cua_toi=1 loc don dang dung o buoc chu la Admin BH, trong mien, cho lau nhat len dau.
-export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; ketThuc?: KetThucTab; cuaToi?: boolean }) {
+// v1.226 ("Gộp 1 bảng chung"): moi tab cua menu "Đơn bảo hành" (Chờ phân loại, Đang sửa, Chờ xác nhận hoàn tất, Việc sửa của tôi...) = bang nay
+// loc san theo buoc (`gd`, gui ?trang_thai=) + tieu de rieng. Thao tac Admin BH theo buoc cua tung dong + chon hang loat: screens/shared/DonThaoTac.tsx.
+export interface BangDonPreset {
+  gd: string[];
+  tieuDe: string;
+  /** khoa luu che do xem (Danh sach / Theo KTV / Theo linh kien) rieng tung tab */
+  viewKey: string;
+  /** mo ta thanh viec day khi chua tick dong nao */
+  moTa?: string;
+  nhanBuoc?: Record<string, string>;
+  taoDon?: boolean;
+  /** tham so co dinh them (vd "cua_nv=1") */
+  them?: string;
+}
+export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: AppUser; ketThuc?: KetThucTab; cuaToi?: boolean; preset?: BangDonPreset }) {
   const { query: rq, nav } = useRoute();
   const toast = useToast();
-  const stFilter = ketThuc || cuaToi ? "" : rq.get("trang_thai") || "";
-  const bttUrl = ketThuc || cuaToi ? "" : rq.get("buoc_tt") || "";
-  const flt = useListFilters(ketThuc ? `/tra-cuu/don-vi?ket_thuc=${ketThuc}` : cuaToi ? "/tra-cuu/don-vi?cua_toi=1" : "/tra-cuu/don-vi", FILTER_KEYS);
+  const stFilter = ketThuc || cuaToi || preset ? "" : rq.get("trang_thai") || "";
+  const bttUrl = ketThuc || cuaToi || preset ? "" : rq.get("buoc_tt") || "";
+  const flt = useListFilters(ketThuc ? `/tra-cuu/don-vi?ket_thuc=${ketThuc}` : cuaToi ? "/tra-cuu/don-vi?cua_toi=1" : preset ? `/tra-cuu/don-vi?trang_thai=${preset.gd.join(",")}${preset.them ? "&" + preset.them : ""}` : "/tra-cuu/don-vi", FILTER_KEYS);
   const { buoc } = useBuoc();
   const BUOC_DEF: FilterDef = {
     key: "giai_doan",
     label: "Bước đang dừng",
     static: buoc.filter((b) => !b.ket_thuc).map((b) => ({ value: b.gd, label: `${b.so}. ${b.ten} (${CHU_BUOC_LABEL[b.chu]})` })),
   };
-  const baseQ = [ketThuc ? `ket_thuc=${ketThuc}` : "", cuaToi ? "cua_toi=1" : "", stFilter ? `trang_thai=${encodeURIComponent(stFilter)}` : "", bttUrl && !/(^|&)buoc_tt=/.test(flt.query) ? `buoc_tt=${encodeURIComponent(bttUrl)}` : ""].filter(Boolean).join("&");
+  const baseQ = [ketThuc ? `ket_thuc=${ketThuc}` : "", cuaToi ? "cua_toi=1" : "", preset ? `trang_thai=${preset.gd.join(",")}` : "", preset?.them || "", stFilter ? `trang_thai=${encodeURIComponent(stFilter)}` : "", bttUrl && !/(^|&)buoc_tt=/.test(flt.query) ? `buoc_tt=${encodeURIComponent(bttUrl)}` : ""].filter(Boolean).join("&");
   const base = baseQ ? `/tra-cuu/don-vi?${baseQ}` : "/tra-cuu/don-vi";
   // 02/11/2026: 3 che do xem (danh sach / nhom theo KTV / nhom theo linh kien) - che do nhom lay toi da 1000 dong 1 lan.
-  const [mode, setMode] = useDonViewMode(ketThuc ? `don_view_kt_${ketThuc}` : cuaToi ? "don_view_cua_toi" : "don_view_tat_ca");
+  const [mode, setMode] = useDonViewMode(ketThuc ? `don_view_kt_${ketThuc}` : cuaToi ? "don_view_cua_toi" : preset ? preset.viewKey : "don_view_tat_ca");
   const grouped = mode !== "list";
   const listPath = withQuery(base, flt.query);
   const path = grouped ? `${listPath}${listPath.includes("?") ? "&" : "?"}view=nhom` : listPath;
@@ -190,6 +214,29 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
   const [detailId, setDetailId] = useState<string | null>(null);
   const [guiId, setGuiId] = useState<string | null>(null);
   const [dl, setDl] = useState<string | null>(null);
+  // v1.226: chon hang loat (chi dong co thao tac hang loat - DonThaoTac.chonDuoc) + thao tac Admin theo buoc.
+  const { refresh, counts } = useWorkload();
+  const [chon, setChon] = useState<Set<string>>(new Set());
+  useEffect(() => setChon(new Set()), [path, page]);
+  const thaoTac = useDonThaoTac({
+    user,
+    boChon: () => setChon(new Set()),
+    onChanged: () => {
+      reload();
+      flt.reloadLoc();
+      refresh();
+    },
+  });
+  const coThaoTac = thaoTac.admin && !ketThuc;
+  const rowsChon = useMemo(() => rows.filter((r) => chon.has(r.id)), [rows, chon]);
+  const doiChon = (ids: string[], on: boolean) =>
+    setChon((prev) => {
+      const n = new Set(prev);
+      ids.forEach((id) => (on ? n.add(id) : n.delete(id)));
+      return n;
+    });
+  const idsChonDuoc = rows.filter(chonDuoc).map((r) => r.id);
+  const gdCo = (g: string) => !!preset?.gd.includes(g);
 
   const stLabel =
     stFilter === "qua_han"
@@ -198,6 +245,19 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
 
   // 14/11/2026 (bang kieu Excel): loc + sap xep tren tieu de cot, gui len server.
   const cols: Column<TraCuuRow>[] = [
+    ...(coThaoTac && idsChonDuoc.length
+      ? [
+          {
+            key: "chon",
+            header: "",
+            hideOnMobileCard: true,
+            render: (r: TraCuuRow) =>
+              chonDuoc(r) ? (
+                <input type="checkbox" className="w-4 h-4" checked={chon.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => doiChon([r.id], e.target.checked)} aria-label={`Chọn ${r.id}`} />
+              ) : null,
+          } as Column<TraCuuRow>,
+        ]
+      : []),
     {
       key: "id",
       header: "ID",
@@ -210,6 +270,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
         </span>
       ),
     },
+    ...(coThaoTac && idsChonDuoc.length ? [{ key: "tt", header: "Thao tác", render: (r: TraCuuRow) => thaoTac.nutDong(r) ?? <span className="text-[var(--ink-faint)]">—</span> } as Column<TraCuuRow>] : []),
     { key: "st", header: "Giai đoạn", filter: { type: "multi", def: NHOM_DEF }, sortKey: "gd", render: (r) => <NhomGdBadge gd={r.giai_doan} /> },
     // Tab don da ket thuc: khong co buoc dang dung / SLA -> an 2 cot nay.
     ...(ketThuc
@@ -256,6 +317,29 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
             sortKey: "lydo",
             render: (r: TraCuuRow) => <LyDoHuyCell r={r} />,
           } as Column<TraCuuRow>,
+        ]
+      : []),
+    ...(gdCo("cho_chan_doan")
+      ? [
+          {
+            key: "dx",
+            header: "LK xin cấp",
+            render: (r: TraCuuRow) =>
+              r.so_dx_cho_cap || r.so_dx_da_cap ? (
+                <span className="flex gap-1">
+                  {!!r.so_dx_cho_cap && <Badge tone="amber">{r.so_dx_cho_cap} chờ cấp</Badge>}
+                  {!!r.so_dx_da_cap && <Badge tone="green">{r.so_dx_da_cap} đã cấp</Badge>}
+                </span>
+              ) : (
+                "—"
+              ),
+          } as Column<TraCuuRow>,
+        ]
+      : []),
+    ...(gdCo("cho_admin_xac_nhan")
+      ? [
+          { key: "kq", header: "Kết quả NV", render: (r: TraCuuRow) => ketQuaLabel(r) || "—" } as Column<TraCuuRow>,
+          { key: "gcnv", header: "Ghi chú NV", className: "max-w-[220px] truncate", render: (r: TraCuuRow) => r.ghi_chu_nv || "—" } as Column<TraCuuRow>,
         ]
       : []),
     { key: "nv", header: "NV sửa", filter: { type: "multi", def: NV_DEF }, sortKey: "nv", render: (r) => (r.nguoi_sua_chua ? <UserName email={r.nguoi_sua_chua} /> : "—") },
@@ -358,7 +442,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
   return (
     <Card className="p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : cuaToi ? "🙋 Đơn tôi đang xử lý — đang dừng ở bước của Admin BH" : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
+        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{ketThuc ? KT_TITLE[ketThuc] : cuaToi ? "🙋 Đơn tôi đang xử lý — đang dừng ở bước của Admin BH" : preset ? preset.tieuDe : "🔍 Tra cứu mọi đơn — mọi giai đoạn"}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <Btn size="sm" onClick={taiExcel} disabled={!!dl || total === 0} title="Tải toàn bộ danh sách đang lọc / sắp xếp ra file Excel">
             {dl || "⬇ Tải Excel"}
@@ -385,6 +469,26 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
           )
         }
       />
+      {(preset || cuaToi) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2">
+          {preset && preset.gd.length > 1 && <BuocChips gds={preset.gd} nhan={preset.nhanBuoc} value={flt.values.giai_doan || ""} onChange={(g) => flt.set("giai_doan", g)} />}
+          <NhomDoiTacChips value={flt.values.nhom_dt || ""} onChange={(v) => flt.set("nhom_dt", v)} demUrl={`${listPath}${listPath.includes("?") ? "&" : "?"}dem_nhom_dt=1`} reloadKey={total} />
+        </div>
+      )}
+      {coThaoTac && idsChonDuoc.length > 0 && !grouped && (
+        <label className="mb-1.5 flex items-center gap-1.5 text-xs text-[var(--ink-soft)] cursor-pointer w-fit">
+          <input type="checkbox" checked={idsChonDuoc.every((id) => chon.has(id))} onChange={(e) => doiChon(idsChonDuoc, e.target.checked)} />
+          Chọn tất cả {idsChonDuoc.length} đơn có thao tác hàng loạt trên trang này
+        </label>
+      )}
+      {(preset || cuaToi) &&
+        coThaoTac &&
+        thaoTac.thanhViec(rowsChon, {
+          buoc: preset ? preset.tieuDe.replace(/^\p{Extended_Pictographic}️?\s*/u, "").split(" — ")[0] : "Đơn tôi đang xử lý",
+          moTa: preset?.moTa || "Tick chọn đơn để xử lý hàng loạt · bấm 1 dòng để xem chi tiết",
+          xacNhanSlTatCa: gdCo("cho_xac_nhan_so_luong") && !chon.size ? counts.admin_cho_xac_nhan_sl || 0 : 0,
+          taoDon: preset?.taoDon,
+        })}
       <details className="mb-2 text-xs text-[var(--ink-soft)]">
         <summary className="cursor-pointer select-none font-semibold text-[var(--link)]">ℹ Giai đoạn và đánh giá linh kiện A / B / C là gì?</summary>
         <div className="mt-1.5 space-y-1 rounded-lg bg-[var(--surface-2)] p-2 leading-relaxed">
@@ -399,7 +503,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
       {grouped ? (
         <>
           {total > rows.length && <p className="mb-1.5 text-xs font-semibold text-[var(--orange-700)]">Đang nhóm {rows.length}/{total} đơn mới nhất — lọc thêm để xem đủ.</p>}
-          <GroupedDonView rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." />
+          <GroupedDonView rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." {...(coThaoTac && idsChonDuoc.length ? { selected: chon, onToggle: (ids: string[], on: boolean) => doiChon(ids.filter((id) => idsChonDuoc.includes(id)), on) } : {})} />
         </>
       ) : (
         <>
@@ -407,8 +511,9 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi }: { user: AppUser; k
           <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
         </>
       )}
-      {guiId && <PhieuGuiDetailModal guiId={guiId} onClose={() => setGuiId(null)} onChanged={reload} />}
-      {detailId && <UnitDetailModal unitId={detailId} user={user} onClose={() => setDetailId(null)} onChanged={reload} />}
+      {guiId && <PhieuGuiDetailModal guiId={guiId} onClose={() => setGuiId(null)} onChanged={() => { reload(); refresh(); }} />}
+      {detailId && <UnitDetailModal unitId={detailId} user={user} onClose={() => setDetailId(null)} onChanged={() => { reload(); refresh(); }} />}
+      {thaoTac.modals}
     </Card>
   );
 }

@@ -320,6 +320,30 @@ function sortBangThongNhat(c: Context, kind: "parent" | "unit"): { expr: string;
   });
 }
 
+
+// v1.226: cot day du cua 1 don vi / don cha (dung chung bang thong nhat + GET /theo-ma cho bang chung "Đơn bảo hành" mo popup thao tac).
+const SELECT_DON_VI = () => `SELECT u.*, p.case_id, p.ma_lk, p.so_luong_khai, p.so_luong_thuc_nhan, p.mo_ta_loi, p.phieu_gui_id, p.nguon_tao, p.ten_khach_hang, p.sdt_khach_hang, p.san_pham_bh, p.loai_doi_tru_de_xuat, p.mien, p.case_xac_minh, p.case_xac_minh_loi, p.loai_ma, p.lada_tim_thay, ${lanTruocSql("p", "COALESCE(u.ma_lk_nhan, p.ma_lk)")} AS lan_truoc, g.nguoi_tao AS ktv, (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang, (SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_mua, (SELECT json_extract(cs.data, '$.thoi_gian_cskh_tiep_nhan') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_tiep_nhan, (SELECT json_extract(cs.data, '$.seri_san_pham') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_serial, (SELECT json_extract(cs.data, '$.ngay_san_xuat') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_sx, ${COT_HANG_DOI_TAC("p")}`;
+const COT_DON_CHA = () => `p.*, g.nguoi_tao AS ktv, ${lanTruocSql("p", "p.ma_lk")} AS lan_truoc, (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang, (SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_mua, (SELECT json_extract(cs.data, '$.thoi_gian_cskh_tiep_nhan') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_tiep_nhan, (SELECT json_extract(cs.data, '$.seri_san_pham') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_serial, (SELECT json_extract(cs.data, '$.ngay_san_xuat') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_sx, ${HANG_SQL("p")} AS hang_hl, ${DOI_TAC_TEN_SQL("p")} AS doi_tac_hl`;
+
+// GET /theo-ma?don_vi=a,b&don_cha=c - du lieu day du (nhu bang thong nhat) cua cac don dang chon tren bang chung, de mo cac popup
+// Phan loai / FAST / Xac nhan SL / Xac nhan hoan tat (bang chung chi tra cot gon). Toi da 200 ma moi loai, theo mien nguoi xem.
+adminBH.get("/theo-ma", async (c) => {
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const ds = (k: string) => [...new Set((c.req.query(k) || "").split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 200);
+  const dv = ds("don_vi");
+  const dc = ds("don_cha");
+  const ms = mienScope(c.get("user"), "p");
+  const [u, p] = await Promise.all([
+    dv.length
+      ? c.env.DB.prepare(`${SELECT_DON_VI()} FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE u.id IN (${dv.map(() => "?").join(",")})${ms.sql}`).bind(...dv, ...ms.binds).all()
+      : Promise.resolve({ results: [] }),
+    dc.length
+      ? c.env.DB.prepare(`SELECT ${COT_DON_CHA()} FROM phieu_sua_chua_bh p LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE p.id IN (${dc.map(() => "?").join(",")})${ms.sql}`).bind(...dc, ...ms.binds).all()
+      : Promise.resolve({ results: [] }),
+  ]);
+  return c.json({ don_vi: u.results, don_cha: p.results });
+});
+
 // ---------- 2. Don cha cho xac nhan so luong thuc nhan ----------
 
 adminBH.get("/don-cha", async (c) => {
@@ -335,7 +359,7 @@ adminBH.get("/don-cha", async (c) => {
   const order = sp ? `${sp.expr} ${sp.dir}, p.id` : "p.created_at";
   const pv = locBangThongNhat(c, "parent", true);
   const [{ results }, totalRow, tongRow] = await Promise.all([
-    c.env.DB.prepare(`SELECT p.*, g.nguoi_tao AS ktv, ${lanTruocSql("p", "p.ma_lk")} AS lan_truoc, (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang, (SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_mua, (SELECT json_extract(cs.data, '$.thoi_gian_cskh_tiep_nhan') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_tiep_nhan, (SELECT json_extract(cs.data, '$.seri_san_pham') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_serial, (SELECT json_extract(cs.data, '$.ngay_san_xuat') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_sx, ${HANG_SQL("p")} AS hang_hl, ${DOI_TAC_TEN_SQL("p")} AS doi_tac_hl ${fromWhere} ORDER BY ${order} LIMIT ? OFFSET ?`).bind(trangThai, ...loc.binds, limit, offset).all(),
+    c.env.DB.prepare(`SELECT ${COT_DON_CHA()} ${fromWhere} ORDER BY ${order} LIMIT ? OFFSET ?`).bind(trangThai, ...loc.binds, limit, offset).all(),
     c.env.DB.prepare(`SELECT COUNT(*) as cnt ${fromWhere}`).bind(trangThai, ...loc.binds).first<{ cnt: number }>(),
     c.env.DB.prepare(`SELECT COUNT(*) as cnt FROM phieu_sua_chua_bh p LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id WHERE p.trang_thai_cha = ? AND (p.phieu_gui_id IS NULL OR g.admin_tiep_nhan = 1)${pv.sql}`).bind(trangThai, ...pv.binds).first<{ cnt: number }>(),
   ]);
@@ -421,7 +445,7 @@ adminBH.get("/don-vi", async (c) => {
   const tongSql = `SELECT COUNT(DISTINCT u.parent_id) AS cnt, COUNT(*) AS units FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id
      LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
      WHERE u.trang_thai IN ('cho_phan_loai', 'admin_can_xem_lai', 'cho_bo_sung_tt') AND (p.phieu_gui_id IS NULL OR g.admin_tiep_nhan = 1)${pv.sql}`;
-  const selectCols = `SELECT u.*, p.case_id, p.ma_lk, p.so_luong_khai, p.so_luong_thuc_nhan, p.mo_ta_loi, p.phieu_gui_id, p.nguon_tao, p.ten_khach_hang, p.sdt_khach_hang, p.san_pham_bh, p.loai_doi_tru_de_xuat, p.mien, p.case_xac_minh, p.case_xac_minh_loi, p.loai_ma, p.lada_tim_thay, ${lanTruocSql("p", "COALESCE(u.ma_lk_nhan, p.ma_lk)")} AS lan_truoc, g.nguoi_tao AS ktv, (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang, (SELECT json_extract(cs.data, '$.ngay_mua') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_mua, (SELECT json_extract(cs.data, '$.thoi_gian_cskh_tiep_nhan') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_tiep_nhan, (SELECT json_extract(cs.data, '$.seri_san_pham') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_serial, (SELECT json_extract(cs.data, '$.ngay_san_xuat') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_ngay_sx, ${COT_HANG_DOI_TAC("p")}`;
+  const selectCols = SELECT_DON_VI();
 
   // 05/10/2026 ("Cac danh sach table dai phai phan trang, toi da 20 dong/trang"): ?group=1 -> phan
   // trang theo DON CHA (moi trang toi da `limit` don cha + du moi don vi cua chung) - bang thong nhat

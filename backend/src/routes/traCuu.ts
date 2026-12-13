@@ -14,13 +14,15 @@ import { mienScope } from "../lib/mien";
 import { BUOC, BUOC_DUNG, cauHinhBuoc, sqlQuaHan } from "../lib/buoc";
 import { sqlDaGiaiTrinh } from "../lib/giaiTrinh";
 import { nowVN } from "../lib/vnTime";
-import { HANG_SQL, DOI_TAC_TEN_SQL } from "../lib/doiTac";
+import { HANG_SQL, DOI_TAC_TEN_SQL, DOI_TAC_KAROFI_SQL } from "../lib/doiTac";
 
 // 12/12/2026 ("danh sách đơn gửi bảo hành thiếu hãng, đối tác tự động kéo từ dvbh về"): Hang / Doi tac hieu luc cua don cha
 // (Admin BH da chot, chua chot thi theo bang chung case DVBH) - tinh o tang ngoai theo x.parent_id, khong them vao allRowsSql
 // (bao cao nghen / giai trinh dung chung allRowsSql khong can 2 cot nay).
 const HANG_X = `(SELECT ${HANG_SQL("hp")} FROM phieu_sua_chua_bh hp WHERE hp.id = x.parent_id)`;
 const DOI_TAC_X = `(SELECT ${DOI_TAC_TEN_SQL("hp")} FROM phieu_sua_chua_bh hp WHERE hp.id = x.parent_id)`;
+// v1.226: nhom doi tac KRF (Karofi) / B2B (doi tac khac) / none (chua ro) - tab loc nhanh co dem so ca tren bang chung.
+const NHOM_DT_X = `(SELECT CASE ${DOI_TAC_KAROFI_SQL("hp")} WHEN 1 THEN 'krf' WHEN 0 THEN 'b2b' ELSE 'none' END FROM phieu_sua_chua_bh hp WHERE hp.id = x.parent_id)`;
 
 // Man hinh "Giam sat" (la_giam_sat, scope qua email_gs) va "View" (la_view, scope theo Khu vuc qua
 // user_khu_vuc_bh) - THUAN CHI XEM, khong co route nao lam doi du lieu o day (dung nguyen tac da
@@ -136,10 +138,14 @@ function lyDoFilter(c: Context): { sql: string; binds: string[] } {
 
 traCuu.get("/don-vi", async (c) => {
   const user = c.get("user");
-  if (!(user.la_giam_sat || user.la_view || user.la_qtri || user.la_admin_bh)) return c.json({ error: "FORBIDDEN" }, 403);
+  // v1.226 (bang chung "Đơn bảo hành"): NV sua chua / QL NV (khong co vai tro theo doi) dung chung bang nay - chi don vi giao cho minh
+  // (QL NV: moi don da giao NV trong mien - lib/qlNv.ts nvPhamVi).
+  const theoDoi = user.la_giam_sat || user.la_view || user.la_qtri || user.la_admin_bh;
+  const laNvOnly = !theoDoi && (user.la_nv_sua_chua || user.la_ql_nv);
+  if (!theoDoi && !laNvOnly) return c.json({ error: "FORBIDDEN" }, 403);
   // 02/11/2026: che do xem nhom theo KTV / linh kien lay toi da 1000 dong 1 lan.
   const { limit, offset } = parsePage(c, 20, 1000);
-  const sc0 = scopeClause(user);
+  const sc0 = laNvOnly ? { where: "1=1", binds: [] as unknown[] } : scopeClause(user);
   let scopeWhere = sc0.where;
   const scopeBinds = [...sc0.binds];
   // 12/12/2026 (nhanh "Đơn tôi đang xử lý" cua menu Don bao hanh): don dang dung o buoc ma CHU BUOC la Admin BH (3, 4, 5, 7, 8 -
@@ -153,6 +159,12 @@ traCuu.get("/don-vi", async (c) => {
   }
   let where = "1=1";
   const binds: unknown[] = [];
+  // ?cua_nv=1 (tab "Việc sửa của tôi"): nguoi vua co vai tro theo doi vua la NV van chi thay don giao cho minh.
+  if (laNvOnly || (c.req.query("cua_nv") === "1" && (user.la_nv_sua_chua || user.la_ql_nv))) {
+    const pv = nvPhamVi(user, "x", "x");
+    where += pv.sql;
+    binds.push(...pv.binds);
+  }
   // Loc theo giai doan (bam 1 o dem o man Tong quan -> sang day da loc san). "qua_han" = dang cho xu ly
   // ma da troi qua 24h SLA (bo Chu nhat, moc cat tinh bang JS).
   const st = (c.req.query("trang_thai") || "").trim();
@@ -206,6 +218,7 @@ traCuu.get("/don-vi", async (c) => {
   const { ly_do: _lyDo, ...locEq } = LOC; // ly_do loc rieng (lyDoFilter)
   if (c.req.query("loc_only")) {
     if (ktGd) return c.json({ loc: await distinctOpts(c.env.DB, LOC, `FROM ${allRowsSql(scopeWhere, ktGd)} WHERE ${baseWhere}`, [...scopeBinds, ...scopeBinds, ...baseBinds]) });
+    if (laNvOnly) return c.json({ loc: await distinctOpts(c.env.DB, LOC, `FROM ${allRowsSql(scopeWhere, baseGd.length ? baseGd : undefined)} WHERE ${baseWhere}`, [...scopeBinds, ...scopeBinds, ...baseBinds]) });
     return c.json({ loc: await distinctOpts(c.env.DB, LOC, `FROM ${allRowsSql(scopeWhere)} WHERE 1=1`, [...scopeBinds, ...scopeBinds]) });
   }
   // 01/11/2026: loc giai doan (frontend gui 1 giai doan hoac nhom "a,b,c" -> IN).
@@ -240,7 +253,22 @@ traCuu.get("/don-vi", async (c) => {
   // Loc truoc theo giai doan khi dang loc giai doan (o dem Tong quan / o loc cot) - xem locTruocDonVi.
   const gdRieng = (c.req.query("giai_doan") || "").split(",").map((x) => x.trim()).filter(Boolean);
   const gdLoc = ktGd ? ktGd : st === "qua_han" ? BUOC_DUNG : st ? st.split(",").map((x) => x.trim()).filter(Boolean) : nhomGd.length ? nhomGd : gdRieng.length ? gdRieng : ["qua_han", "chua_gt", "trong_han"].includes(btt) ? BUOC_DUNG : [];
-  const from = `FROM ${allRowsSql(scopeWhere, gdLoc.length ? gdLoc : undefined)} WHERE ${where}`;
+  // v1.226: tab nhanh nhom doi tac (chon nhieu = HOAC) + ?dem_nhom_dt=1 tra so ca tung nhom theo moi loc khac (tru chinh o nay).
+  const gdTruoc = gdLoc.length ? gdLoc : undefined;
+  if (c.req.query("dem_nhom_dt") === "1") {
+    const { results: dn } = await c.env.DB.prepare(`SELECT ${NHOM_DT_X} AS n, COUNT(*) AS cnt FROM ${allRowsSql(scopeWhere, gdTruoc)} WHERE ${where} GROUP BY n`)
+      .bind(...scopeBinds, ...scopeBinds, ...binds)
+      .all<{ n: string; cnt: number }>();
+    const dem: Record<string, number> = { krf: 0, b2b: 0, none: 0 };
+    for (const r of dn) dem[r.n] = (dem[r.n] ?? 0) + r.cnt;
+    return c.json({ dem });
+  }
+  const ndt = (c.req.query("nhom_dt") || "").split(",").map((v) => v.trim()).filter((v) => ["krf", "b2b", "none"].includes(v));
+  if (ndt.length) {
+    where += ` AND ${NHOM_DT_X} IN (${ndt.map(() => "?").join(",")})`;
+    binds.push(...ndt);
+  }
+  const from = `FROM ${allRowsSql(scopeWhere, gdTruoc)} WHERE ${where}`;
   const allBinds = [...scopeBinds, ...scopeBinds, ...binds];
   const sp = sortParam(c, {
     id: "x.id",
@@ -264,7 +292,12 @@ traCuu.get("/don-vi", async (c) => {
   // So dong truoc khi loc (de hien "x / tong dong") - tren tap dieu kien co dinh cua man (baseWhere).
   const coLoc = where !== baseWhere;
   const [{ results }, totalRow, tongRow] = await Promise.all([
-    c.env.DB.prepare(`SELECT x.*, json_extract(s.data, '$.seri_san_pham') AS serial, json_extract(s.data, '$.ngay_mua') AS ngay_mua, json_extract(s.data, '$.ngay_san_xuat') AS ngay_sx, ${HANG_X} AS hang, ${DOI_TAC_X} AS doi_tac FROM ${allRowsSql(scopeWhere)} LEFT JOIN case_lookup_snapshot s ON s.case_id = x.case_id WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`).bind(...allBinds, limit, offset).all(),
+    c.env.DB.prepare(`SELECT x.*, json_extract(s.data, '$.seri_san_pham') AS serial, json_extract(s.data, '$.ngay_mua') AS ngay_mua, json_extract(s.data, '$.ngay_san_xuat') AS ngay_sx, ${HANG_X} AS hang, ${DOI_TAC_X} AS doi_tac, ${NHOM_DT_X} AS nhom_dt,
+      uu.ket_qua_nv, uu.ket_qua_chan_doan, uu.ghi_chu_nv, uu.loai_bao_hanh,
+      (SELECT COUNT(*) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = uu.id AND d.trang_thai IN ('cho_cap', 'cho_ke_toan')) AS so_dx_cho_cap,
+      (SELECT COUNT(*) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = uu.id AND d.trang_thai = 'da_cap') AS so_dx_da_cap
+      FROM ${allRowsSql(scopeWhere, gdTruoc)} LEFT JOIN case_lookup_snapshot s ON s.case_id = x.case_id
+      LEFT JOIN phieu_sua_chua_bh_ct uu ON uu.id = x.id AND x.loai = 'unit' WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`).bind(...allBinds, limit, offset).all(),
     c.env.DB.prepare(`SELECT COUNT(*) as cnt ${from}`).bind(...allBinds).first<{ cnt: number }>(),
     coLoc ? c.env.DB.prepare(`SELECT COUNT(*) as cnt FROM ${allRowsSql(scopeWhere, baseGd.length ? baseGd : undefined)} WHERE ${baseWhere}`).bind(...scopeBinds, ...scopeBinds, ...baseBinds).first<{ cnt: number }>() : Promise.resolve(null),
   ]);

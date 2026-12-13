@@ -11,19 +11,24 @@ const NHOM: { k: Nhom; nhan: string; tip: string }[] = [
   { k: "none", nhan: "Chưa rõ", tip: "Đơn chưa có đối tác (Admin chưa chọn, DVBH chưa trả) — hệ thống tự hỏi lại DVBH mỗi ngày" },
 ];
 
-export function NhomDoiTacChips({ value, onChange, qs, reloadKey }: { value: string; onChange: (v: string) => void; qs: string; reloadKey?: unknown }) {
+/** demUrl = duong dan dem so ca (da bo tham so nhom_dt): /admin/dem-nhom-dt?... (bang Admin cu) hoac /tra-cuu/don-vi?...&dem_nhom_dt=1 (bang chung). */
+export function boNhomDt(url: string): string {
+  const [p, q = ""] = url.split("?");
+  const r = q.split("&").filter((x) => x && !x.startsWith("nhom_dt=")).join("&");
+  return r ? `${p}?${r}` : p;
+}
+export function NhomDoiTacChips({ value, onChange, demUrl, reloadKey }: { value: string; onChange: (v: string) => void; demUrl: string; reloadKey?: unknown }) {
   const [dem, setDem] = useState<Record<Nhom, number> | null>(null);
   useEffect(() => {
     let alive = true;
-    const q = qs.split("&").filter((x) => x && !x.startsWith("nhom_dt=")).join("&");
     api
-      .get<{ dem: Record<Nhom, number> }>(`/admin/dem-nhom-dt${q ? "?" + q : ""}`)
+      .get<{ dem: Record<Nhom, number> }>(boNhomDt(demUrl))
       .then((r) => alive && setDem(r.dem))
       .catch(() => alive && setDem(null));
     return () => {
       alive = false;
     };
-  }, [qs, reloadKey]);
+  }, [demUrl, reloadKey]);
   const chon = value.split(",").filter(Boolean) as Nhom[];
   const doi = (k: Nhom) => onChange((chon.includes(k) ? chon.filter((x) => x !== k) : [...chon, k]).join(","));
   const tong = dem ? dem.krf + dem.b2b + dem.none : 0;

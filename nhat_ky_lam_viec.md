@@ -3,6 +3,22 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 13/12/2026 — v1.226: Gộp 1 bảng chung cho các tab "Đơn bảo hành"
+
+- Yêu cầu (nguyên văn): "3. giao diện quản lý đơn hàng tận dụng chung 1 giao diện quản lý" → hỏi lại (gộp hẳn hay chỉ đồng bộ kiểu dáng), người dùng chốt: "Gộp 1 bảng chung".
+- Đã làm:
+  - Các tab Chờ phân loại, Đang sửa (NV), Chờ xác nhận hoàn tất, Việc sửa của tôi, Đơn tôi đang xử lý, Mọi giai đoạn, Đơn xong… dùng CÙNG 1 bảng (khung bảng Tra cứu: lọc / sắp xếp
+    kiểu Excel trên tiêu đề, 3 chế độ xem, tải Excel), mỗi tab chỉ lọc sẵn theo bước + tiêu đề riêng.
+  - Cột "Thao tác" theo bước của từng dòng (Admin BH): Xác nhận SL · Phân loại · ⚡ Xử lý nhanh · Bổ sung · Hoàn tất; ô tick chọn hàng loạt + thanh việc đáy (Phân loại hàng loạt,
+    Xử lý nhanh hàng loạt, Đổi linh kiện, Xác nhận SL, Xác nhận hoàn tất, Tạo đơn thủ công). Popup giữ nguyên như màn cũ; trước khi mở lấy đủ dữ liệu qua `GET /api/admin/theo-ma`.
+  - Chip "Bước đang dừng" (tab nhiều bước) + chip "Đối tác KRF / B2B / Chưa rõ" có số ca trên bảng chung (`/tra-cuu/don-vi?dem_nhom_dt=1`, lọc `nhom_dt`).
+  - Cột riêng theo bước: "LK xin cấp" (bước NV sửa), "Kết quả NV" + "Ghi chú NV" (bước xác nhận hoàn tất).
+  - NV sửa chữa / QL NV dùng được bảng chung (chỉ đơn giao cho mình / trong miền, `?cua_nv=1`).
+  - Gỡ màn cũ: PhanLoai, DangSua, XacNhan, nv/ViecCuaToi, AdminUnifiedTable (+ cài đặt cột, adminExcel). Giữ riêng "Thiếu hàng" (phiếu thiếu linh kiện, không phải đơn).
+- Kiểm thử (local): typecheck + build; Chờ phân loại 72 dòng = tổng bảng cũ; nút Phân loại mở popup đủ dữ liệu; tick 2 dòng → thanh việc hiện Phân loại hàng loạt (2) và popup hàng loạt mở đúng;
+  Chờ xác nhận hoàn tất có nút "✔ Hoàn tất" + cột Kết quả / Ghi chú NV; Đang sửa có cột LK xin cấp; Chế độ test xem như NV `nv1`: bảng chung trả đúng 1 đơn như API cũ, không thấy đơn NV khác; không lỗi console.
+- Việc còn dở: không.
+
 ## 12/12/2026 — v1.225: Nhánh "Thùng hàng", tab nhanh đối tác KRF / B2B, gọn hàng lọc theo cột
 
 - Yêu cầu (nguyên văn): "1. mục thùng hàng cũng tách nhánh: Thùng tồn nháp, thùng chờ tiếp nhận, thùng tồn quá 5 ngày, thùng tồn quá 7 ngày, thùng đã bị hủy
