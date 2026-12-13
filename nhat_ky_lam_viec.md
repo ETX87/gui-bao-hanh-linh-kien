@@ -11,6 +11,7 @@
   Lý do huỷ ở tab huỷ). Bảng (Danh sách và Theo KTV / linh kiện) cuộn bên trong khung cao theo màn hình → dòng tiêu đề + phễu lọc cột luôn đứng yên trên cùng.
 - Kiểm thử (local 1540px): thanh trên "Đối tác: Tất cả 72 · KRF 21 · B2B 0 · Chưa rõ 51"; cuộn bảng 400px tiêu đề giữ nguyên vị trí; ≡ BỘ LỌC đủ các ô (Bước đang dừng, Nhóm đối tác…);
   tab Đơn xong: chip KRF 7 = tổng 7; typecheck + build.
+- Đã lên bản thật 13/12/2026 · v1.228 · commit 7d01259 · Worker version cf06f492.
 - Việc còn dở: không.
 
 ## 13/12/2026 — v1.227: Chip KRF / B2B cho "Mọi giai đoạn" + đầu bảng chung gọn còn 2 dòng
