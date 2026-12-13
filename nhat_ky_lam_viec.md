@@ -11,6 +11,7 @@
 - Đã sửa (`layout/AppShell.tsx`): ô tìm giữ chữ đang gõ tại chỗ; chỉ nhận giá trị từ ngoài (Xoá lọc, đổi màn…) khi không đang gõ trong ô hoặc giá trị rỗng.
 - Kiểm thử (local): gõ nhanh chuỗi "q → … → quang hu → quang hù → quang hùn → quang hùng" (giống bộ gõ thay dấu) → ô giữ đúng "quang hùng", bảng lọc theo chữ đó;
   rời ô rồi bấm "Xoá tất cả lọc" → ô tìm trống, bảng về 107 đơn; typecheck + build.
+- Đã lên bản thật 13/12/2026 · v1.230 · commit f0f8111 · Worker version e1bd352a.
 - Việc còn dở: không.
 
 ## 13/12/2026 — v1.229: Dồn hết phần đầu bảng chung lên thanh trên
