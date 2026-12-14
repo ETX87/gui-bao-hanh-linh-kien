@@ -15,7 +15,7 @@
   `GET /ra-soat/dang-mo`.
 - Kiểm thử: typecheck; local app này ↔ khovan local qua Service Binding (cấu hình tạm, không trỏ khovan thật): mọi bước trên báo về đúng trạng thái khovan,
   2 API mới trả đúng; D1 local khôi phục sau khi thử.
-- Phát hành cùng khovan v1.028 (khovan lên trước).
+- Lên bản thật 14/12/2026 sau khovan v1.028: Worker 79c46488; `GET /api/partner/kho-action/ra-soat/dang-mo`, `/phieu-tra/trang-thai` không khoá trả 401 (có mặt).
 
 ## 14/12/2026 — v1.232: "Chọn trang" cho chế độ nhóm + nút "Chọn toàn bộ"
 
