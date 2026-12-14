@@ -11,7 +11,7 @@
   `partnerKho.ts`: `phieu-gui/trang-thai`, `phieu-tra/trang-thai`, `ra-soat/dang-mo` trả thêm `mien`, `pxk`, `ma_su_co`; API mới `GET /ra-soat/mien-case`.
 - Kiểm thử: typecheck; local app này ↔ khovan local ↔ app Đặt LK local (cấu hình tạm không trỏ bản thật): API trả đúng, khovan tính khu vực TRA- theo mã sự cố
   qua API mới; Kho gửi phiếu trả → khovan nhận trạng thái + thông tin. D1 local app này khôi phục sau khi thử.
-- Phát hành cùng khovan v1.030 (khovan lên trước). Bản này gồm cả v1.234 / v1.235 của phiên khác (đã commit trước).
+- Lên bản thật 14/12/2026 sau khovan v1.030: Worker 18b17cd7 (gồm cả v1.234 / v1.235 của phiên khác). khovan rà soát ngay: BH- / TR- 0 lệch, khu vực BH- / TR- đủ 100%.
 
 ## 14/12/2026 — v1.235: Ẩn / hiện + kéo đổi vị trí cột cho chế độ xem nhóm
 
