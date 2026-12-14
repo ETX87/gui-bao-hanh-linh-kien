@@ -14,6 +14,7 @@
   - Thanh trên gọn lại cho vừa: "⚙ Cột", chip đối tác kiểu gọn bỏ "Tất cả" (bấm lại chip đang chọn = bỏ lọc), khoảng cách nút 4px.
 - Kiểm thử (local 1540px): Danh sách "Trang" chọn 20, "Hết (72)" chọn 71 (bỏ qua 1 đơn không có thao tác hàng loạt); đổi sang Theo linh kiện vẫn giữ 71 đã chọn; chế độ nhóm "Trang" chọn 71;
   thanh trên không tràn ở cả 2 chế độ; typecheck + build.
+- Đã lên bản thật 14/12/2026 · v1.232 · commit 9d239fd · Worker version d90200e3.
 - Việc còn dở: không.
 
 ## 14/12/2026 — v1.231: Đưa lại chọn nhiều đơn + nút thao tác ở chế độ xem Theo KTV / Theo linh kiện
