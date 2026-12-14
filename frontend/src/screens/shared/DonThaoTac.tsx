@@ -36,9 +36,18 @@ export const laHoanTat = (r: DongDon) => r.loai === "unit" && r.giai_doan === "c
 /** Dong co thao tac hang loat cua Admin (hien o tick chon). */
 export const chonDuoc = (r: DongDon) => laXacNhanSl(r) || laPhanLoai(r) || laHoanTat(r);
 
+// v1.232 ("Chọn toàn bộ" co the > 200 don): chia lo 200 ma / lan goi (gioi han cua GET /admin/theo-ma).
 async function layDayDu(donVi: string[], donCha: string[]): Promise<{ don_vi: DonVi[]; don_cha: DonCha[] }> {
-  const q = [donVi.length ? `don_vi=${encodeURIComponent(donVi.join(","))}` : "", donCha.length ? `don_cha=${encodeURIComponent(donCha.join(","))}` : ""].filter(Boolean).join("&");
-  return api.get(`/admin/theo-ma?${q}`);
+  const out: { don_vi: DonVi[]; don_cha: DonCha[] } = { don_vi: [], don_cha: [] };
+  for (let i = 0; i < Math.max(donVi.length, donCha.length); i += 200) {
+    const dv = donVi.slice(i, i + 200);
+    const dc = donCha.slice(i, i + 200);
+    const q = [dv.length ? `don_vi=${encodeURIComponent(dv.join(","))}` : "", dc.length ? `don_cha=${encodeURIComponent(dc.join(","))}` : ""].filter(Boolean).join("&");
+    const r = await api.get<{ don_vi: DonVi[]; don_cha: DonCha[] }>(`/admin/theo-ma?${q}`);
+    out.don_vi.push(...r.don_vi);
+    out.don_cha.push(...r.don_cha);
+  }
+  return out;
 }
 
 type Mo =

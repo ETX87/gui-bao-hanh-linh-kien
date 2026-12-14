@@ -41,9 +41,12 @@ export function NhomDoiTacChips({ value, onChange, demUrl, reloadKey, gon }: { v
   return (
     <div className={gon ? "flex shrink-0 items-center gap-1" : "flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5"} title={gon ? "Lọc nhanh theo nhóm đối tác (số ca)" : undefined}>
       {!gon && <span className="shrink-0 text-xs text-[var(--ink-soft)]">Đối tác:</span>}
+      {/* v1.232: kieu gon (thanh tren) bo chip "Tất cả" - tong da o "N đơn"; bam lai chip dang chon = bo loc */}
+      {!gon && (
       <button type="button" className={cls(chon.length === 0)} onClick={() => onChange("")}>
         Tất cả {dem && so(tong, chon.length === 0)}
       </button>
+      )}
       {NHOM.map((m) => {
         const on = chon.includes(m.k);
         const n = dem?.[m.k] ?? 0;

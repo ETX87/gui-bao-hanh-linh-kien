@@ -525,7 +525,7 @@ export function ExcelToolbar({
       {extra}
       {locCotTren && cols.some((c) => c.filter || c.sortKey) && (
         <button type="button" className={`btn sm${moHetCot ? " on" : ""}`} onClick={() => setMoHetCot((v) => !v)} title={moHetCot ? "Thu gọn — chỉ hiện cột đang lọc / sắp xếp" : "Hiện nút lọc / sắp xếp của mọi cột"}>
-          ⚙ Lọc cột {moHetCot ? "▴" : "▾"}
+          ⚙ Cột{moHetCot ? " ▴" : ""}
         </button>
       )}
       {/* bang chinh giu o tim thanh tren -> bo loc nhanh mo bang nut ≡ BO LOC cua thanh tren (khong lap nut) */}

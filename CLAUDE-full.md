@@ -8464,3 +8464,12 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Nguyên văn: "cho chức năng thao tác nhiều đơn quay lại". Lỗi của v1.226: `gRows` (TraCuu.tsx) không truyền `selectable` / `actions` cho GroupedDonView → chế độ Theo KTV / Theo linh kiện
   mất ô tick + nút thao tác. Sửa: `selectable: coThaoTac && chonDuoc(r)`, `actions: thaoTac.nutDong(r)`.
 
+## "Chọn trang" chế độ nhóm + "Chọn toàn bộ" (14/12/2026) — v1.232
+
+- Nguyên văn: "1. Ô tick chọn trang cũng đưa vào chế độ nhóm 2. bổ sung thêm nút chọn toàn bộ".
+- `TraCuu.tsx`: `chon` đổi từ Set mã → `Map<mã, DongDon>` (giữ đơn ngoài trang đang xem); reset theo `listPath` (bộ lọc / tab), không theo trang / chế độ xem.
+  "Trang" = `idsTrang` (Danh sách: dòng chọn được của trang; nhóm: `GroupedDonView onIdsChon.trang`). "Hết (N)" = `chonToanBo`: Danh sách gọi lại `listPath` từng lô 1000 (tối đa 5000) lọc `chonDuoc`;
+  nhóm dùng `onIdsChon.tatCa` (các dòng đã tải sau lọc tại chỗ).
+- `GroupedDonView` prop `onIdsChon`. `DonThaoTac.layDayDu` chia lô 200 mã (giới hạn `/admin/theo-ma`).
+- Gọn thanh trên: "⚙ Cột", `NhomDoiTacChips gon` bỏ chip "Tất cả", `.tb-noi` gap 4px.
+

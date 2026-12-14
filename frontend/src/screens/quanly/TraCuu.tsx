@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useDonThaoTac, chonDuoc } from "../shared/DonThaoTac";
+import { useDonThaoTac, chonDuoc, type DongDon } from "../shared/DonThaoTac";
 import { NhomDoiTacChips } from "../shared/NhomDoiTacChips";
 import { useWorkload } from "../../hooks/useWorkload";
 import { ketQuaLabel } from "../../lib/constants";
@@ -221,11 +221,14 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
   const [moGiaiThich, setMoGiaiThich] = useState(false);
   // v1.226: chon hang loat (chi dong co thao tac hang loat - DonThaoTac.chonDuoc) + thao tac Admin theo buoc.
   const { refresh, counts } = useWorkload();
-  const [chon, setChon] = useState<Set<string>>(new Set());
-  useEffect(() => setChon(new Set()), [path, page]);
+  // v1.232: luu ca dong (khong chi ma) de "Chọn toàn bộ" giu duoc don o trang khac; doi bo loc / tab -> bo chon (doi trang thi giu).
+  const [chon, setChon] = useState<Map<string, DongDon>>(new Map());
+  useEffect(() => setChon(new Map()), [listPath]);
+  const [idsNhom, setIdsNhom] = useState<{ trang: string[]; tatCa: string[] }>({ trang: [], tatCa: [] });
+  const [dangChonHet, setDangChonHet] = useState(false);
   const thaoTac = useDonThaoTac({
     user,
-    boChon: () => setChon(new Set()),
+    boChon: () => setChon(new Map()),
     onChanged: () => {
       reload();
       flt.reloadLoc();
@@ -233,14 +236,49 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
     },
   });
   const coThaoTac = thaoTac.admin && !ketThuc;
-  const rowsChon = useMemo(() => rows.filter((r) => chon.has(r.id)), [rows, chon]);
-  const doiChon = (ids: string[], on: boolean) =>
+  const rowsChon = useMemo(() => [...chon.values()], [chon]);
+  const chonSet = useMemo(() => new Set(chon.keys()), [chon]);
+  const dongCua = (r: TraCuuRow): DongDon => ({ id: r.id, parent_id: r.parent_id, loai: r.loai, giai_doan: r.giai_doan, phieu_gui_id: r.phieu_gui_id });
+  const doiChon = (rs: TraCuuRow[], on: boolean) =>
     setChon((prev) => {
-      const n = new Set(prev);
-      ids.forEach((id) => (on ? n.add(id) : n.delete(id)));
+      const n = new Map(prev);
+      rs.forEach((r) => (on ? n.set(r.id, dongCua(r)) : n.delete(r.id)));
       return n;
     });
+  const doiChonMa = (ids: string[], on: boolean) => {
+    const s = new Set(ids);
+    doiChon(rows.filter((r) => s.has(r.id) && chonDuoc(r)), on);
+  };
   const idsChonDuoc = rows.filter(chonDuoc).map((r) => r.id);
+  // "Chọn trang": Danh sach = dong chon duoc cua trang; che do nhom = dong chon duoc cua trang nhom dang xem.
+  const idsTrang = grouped ? idsNhom.trang : idsChonDuoc;
+  // "Chọn toàn bộ": moi don khop bo loc o MOI trang. Che do nhom: cac dong da tai (toi da 1000) sau loc tai cho; Danh sach: tai het tu server.
+  const chonToanBo = async () => {
+    if (dangChonHet) return;
+    if (grouped) {
+      doiChonMa(idsNhom.tatCa, true);
+      toast(`Đã chọn ${idsNhom.tatCa.length} đơn có thao tác hàng loạt${total > rows.length ? ` (đang nhóm ${rows.length}/${total} đơn mới nhất — lọc thêm để chọn đủ)` : ""}.`, "ok");
+      return;
+    }
+    setDangChonHet(true);
+    try {
+      const all: TraCuuRow[] = [];
+      const sep = listPath.includes("?") ? "&" : "?";
+      for (let off = 0; off < 5000; off += 1000) {
+        const r = await api.get<{ don_vi: TraCuuRow[]; total: number }>(`${listPath}${sep}limit=1000&offset=${off}`);
+        all.push(...r.don_vi);
+        if (r.don_vi.length < 1000 || all.length >= r.total) break;
+      }
+      const duoc = all.filter(chonDuoc);
+      doiChon(duoc, true);
+      const bo = all.length - duoc.length;
+      toast(`Đã chọn ${duoc.length} đơn${bo > 0 ? ` · bỏ qua ${bo} đơn không ở bước có thao tác hàng loạt` : ""}${total > all.length ? ` · chỉ lấy ${all.length}/${total} đơn đầu` : ""}.`, "ok");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Không tải được danh sách đơn.", "error");
+    } finally {
+      setDangChonHet(false);
+    }
+  };
   const gdCo = (g: string) => !!preset?.gd.includes(g);
 
   const stLabel =
@@ -258,7 +296,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
             hideOnMobileCard: true,
             render: (r: TraCuuRow) =>
               chonDuoc(r) ? (
-                <input type="checkbox" className="w-4 h-4" checked={chon.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => doiChon([r.id], e.target.checked)} aria-label={`Chọn ${r.id}`} />
+                <input type="checkbox" className="w-4 h-4" checked={chon.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => doiChon([r], e.target.checked)} aria-label={`Chọn ${r.id}`} />
               ) : null,
           } as Column<TraCuuRow>,
         ]
@@ -504,10 +542,16 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
             {dl || "⬇"}
           </button>
           <DonViewToggle value={mode} onChange={setMode} gon />
-          {coThaoTac && idsChonDuoc.length > 0 && !grouped && (
-            <label className="btn sm cursor-pointer" title={`Chọn tất cả ${idsChonDuoc.length} đơn có thao tác hàng loạt trên trang này`}>
-              <input type="checkbox" checked={idsChonDuoc.every((id) => chon.has(id))} onChange={(e) => doiChon(idsChonDuoc, e.target.checked)} /> Chọn trang
-            </label>
+          {/* v1.232: "Chọn trang" ca o che do nhom + nut "Chọn toàn bộ" (moi trang, theo bo loc dang chon) */}
+          {coThaoTac && idsChonDuoc.length > 0 && (
+            <>
+              <label className="btn sm cursor-pointer" title={`Chọn trang — ${idsTrang.length} đơn có thao tác hàng loạt trên trang đang xem`}>
+                <input type="checkbox" checked={idsTrang.length > 0 && idsTrang.every((id) => chon.has(id))} onChange={(e) => doiChonMa(idsTrang, e.target.checked)} /> Trang
+              </label>
+              <button type="button" className="btn sm" disabled={dangChonHet} onClick={chonToanBo} title={`Chọn toàn bộ — mọi đơn khớp bộ lọc ở tất cả các trang (${total} đơn; chỉ đơn ở bước có thao tác hàng loạt)`}>
+                {dangChonHet ? "…" : `Hết (${total})`}
+              </button>
+            </>
           )}
           {(stFilter || bttUrl) && (
 
@@ -532,7 +576,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
       {grouped ? (
         <>
           {total > rows.length && <p className="mb-1.5 text-xs font-semibold text-[var(--orange-700)]">Đang nhóm {rows.length}/{total} đơn mới nhất — lọc thêm để xem đủ.</p>}
-          <GroupedDonView coDinh dauTren rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." {...(coThaoTac && idsChonDuoc.length ? { selected: chon, onToggle: (ids: string[], on: boolean) => doiChon(ids.filter((id) => idsChonDuoc.includes(id)), on) } : {})} />
+          <GroupedDonView coDinh dauTren rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." onIdsChon={setIdsNhom} {...(coThaoTac && idsChonDuoc.length ? { selected: chonSet, onToggle: doiChonMa } : {})} />
         </>
       ) : (
         <>

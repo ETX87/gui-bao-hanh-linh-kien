@@ -3,6 +3,19 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 14/12/2026 — v1.232: "Chọn trang" cho chế độ nhóm + nút "Chọn toàn bộ"
+
+- Yêu cầu (nguyên văn): "1. Ô tick chọn trang cũng đưa vào chế độ nhóm 2. bổ sung thêm nút chọn toàn bộ".
+- Đã làm (bảng chung "Đơn bảo hành", Admin BH):
+  - Thanh trên có "☐ Trang" ở cả chế độ Danh sách lẫn Theo KTV / Theo linh kiện (chế độ nhóm: chọn các đơn của trang nhóm đang xem).
+  - Nút "Hết (N)" = chọn toàn bộ đơn khớp bộ lọc ở MỌI trang (chỉ đơn ở bước có thao tác hàng loạt, báo số bỏ qua). Danh sách: tải hết từ server (tối đa 5.000);
+    chế độ nhóm: các đơn đã tải (tối đa 1.000, có báo nếu còn thiếu).
+  - Lựa chọn giữ khi đổi trang / đổi chế độ xem, chỉ bỏ khi đổi bộ lọc / tab hoặc bấm "Bỏ chọn". Popup hàng loạt lấy dữ liệu theo lô 200 mã.
+  - Thanh trên gọn lại cho vừa: "⚙ Cột", chip đối tác kiểu gọn bỏ "Tất cả" (bấm lại chip đang chọn = bỏ lọc), khoảng cách nút 4px.
+- Kiểm thử (local 1540px): Danh sách "Trang" chọn 20, "Hết (72)" chọn 71 (bỏ qua 1 đơn không có thao tác hàng loạt); đổi sang Theo linh kiện vẫn giữ 71 đã chọn; chế độ nhóm "Trang" chọn 71;
+  thanh trên không tràn ở cả 2 chế độ; typecheck + build.
+- Việc còn dở: không.
+
 ## 14/12/2026 — v1.231: Đưa lại chọn nhiều đơn + nút thao tác ở chế độ xem Theo KTV / Theo linh kiện
 
 - Yêu cầu (nguyên văn): "cho chức năng thao tác nhiều đơn quay lại" (ảnh: bảng nhóm theo linh kiện / KTV không có ô tick).

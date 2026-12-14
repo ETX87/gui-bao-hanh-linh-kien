@@ -208,6 +208,7 @@ export function GroupedDonView({
   xac,
   coDinh,
   dauTren,
+  onIdsChon,
 }: {
   rows: GroupRow[];
   mode: "ktv" | "lk" | "sc";
@@ -220,6 +221,8 @@ export function GroupedDonView({
   coDinh?: boolean;
   /** v1.229: so nhom + "Thu gọn / Mở tất cả" len thanh tren (may tinh) */
   dauTren?: boolean;
+  /** v1.232: bao ma cac dong chon duoc - trang nhom dang xem / toan bo sau loc tai cho (nut "Chọn trang" / "Chọn toàn bộ" o thanh tren) */
+  onIdsChon?: (v: { trang: string[]; tatCa: string[] }) => void;
 }) {
   const isMobile = useIsMobile();
   const { nameOf } = useLkName();
@@ -237,6 +240,13 @@ export function GroupedDonView({
       return n;
     });
   const allClosed = pageItems.length > 0 && pageItems.every((g) => closed.has(g.key));
+  const idsTrang = pageItems.flatMap((g) => g.rows).filter((r) => r.selectable).map((r) => r.id);
+  const idsTatCa = L.rows.filter((r) => r.selectable).map((r) => r.id);
+  const khoaIds = idsTrang.join(",") + "|" + idsTatCa.join(",");
+  useEffect(() => {
+    onIdsChon?.({ trang: idsTrang, tatCa: idsTatCa });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [khoaIds]);
   const hasSelect = !!selected && !!onToggle;
 
   const ktvLabel = (k: string) => (k === KHACH_LE_KEY ? <span className="text-[var(--violet-700)]">Khách lẻ</span> : <UserName email={k} />);
