@@ -3,6 +3,21 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 14/12/2026 — v1.234: Ẩn / hiện + kéo đổi vị trí cột bảng chung (lưu trên trình duyệt) + mỗi dòng 1 dòng chữ
+
+- Yêu cầu (nguyên văn): "Thêm chức năng ẩn, hiện các cột cần thiết, kéo di chuyển vị trí các cột để tiện thao tác cho người dùng. các setup lưu trên cache người dùng"
+  (ảnh khoanh ô tiêu đề trống đầu bảng) + "2. Thu gọn các dòng trong table, 1 dòng chỉ dài 1 khung 1 dòng chữ".
+- Đã làm (bảng chung "Đơn bảo hành", chế độ Danh sách):
+  - Nút ⚙ ở ô tiêu đề đầu bảng → tấm "Cột hiển thị": tick ẩn / hiện, kéo ⠿ hoặc ↑ ↓ đổi vị trí, "Khôi phục mặc định"; số trên ⚙ = số cột đang ẩn.
+  - Kéo thả trực tiếp tiêu đề cột để đổi chỗ. Cột ô tick + ID luôn đứng đầu.
+  - Lưu localStorage (`cot_bang_v1:don_bao_hanh`) — theo trình duyệt / máy, dùng chung mọi tab Đơn bảo hành; cột riêng của tab (Kết quả NV, LK xin cấp, Lý do huỷ…) cũng ẩn / xếp được.
+  - Mỗi dòng 1 dòng chữ: Giai đoạn chỉ còn nhãn nhóm (bước chi tiết ở tooltip + cột Bước đang dừng); Bước đang dừng = "tên bước · giờ/SLA" 1 dòng (chủ bước ở tooltip);
+    Lý do huỷ = "lý do · ghi chú" 1 dòng; ô không xuống dòng, dòng cao 35px.
+- Kiểm thử (local 1540px): dòng 35px đều; ẩn "Thao tác" + ↑ "Case" → bảng đổi ngay, lưu localStorage; kéo tiêu đề "Miền" thả vào "Giai đoạn" → Miền lên trước;
+  tải lại trang vẫn giữ; typecheck + build.
+- Giới hạn: chế độ Theo KTV / Theo linh kiện có bộ cột nhóm riêng, chưa áp ẩn / xếp cột.
+- Việc còn dở: không.
+
 ## 14/12/2026 — v1.233: báo mọi bước thùng BH- / phiếu TR- về khovan + API cho khovan rà soát đêm
 
 - Yêu cầu (nguyên văn, đối chiếu chéo ở khovan): "Check chéo giữa các hệ thống xem nhận trả, đã đồng bộ ok chưa?" → chọn "Cách B và 1 thời điểm giữa đêm,

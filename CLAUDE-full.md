@@ -8484,3 +8484,14 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - `partnerKho.ts`: `GET /phieu-tra/trang-thai?ids=` (≤ 50), `GET /ra-soat/dang-mo` (thùng `da_gui`, phiếu trả `da_duyet_ke_toan` kèm tên "Kho SC-BH (trả cho KTV …)").
 - Thử local với khovan: copy `wrangler.jsonc` thành file tạm đổi `remote: true` → `false` (mặc định KHOVAN_PUSH_SERVICE trỏ khovan THẬT), chạy kèm
   `--var KHOVAN_PUSH_API_KEY:… --var KHOVAN_PARTNER_API_KEY:…` khớp `external_systems` trong D1 local khovan; xoá file tạm sau khi thử.
+
+## Ẩn / hiện + kéo đổi vị trí cột, dòng 1 dòng chữ (14/12/2026) — v1.234
+
+- Nguyên văn: "Thêm chức năng ẩn, hiện các cột cần thiết, kéo di chuyển vị trí các cột để tiện thao tác cho người dùng. các setup lưu trên cache người dùng" +
+  "2. Thu gọn các dòng trong table, 1 dòng chỉ dài 1 khung 1 dòng chữ".
+- `ui/CotBang.tsx` (mới): `useCotBang(khoa, cols, ghim=["chon","id"])` → cols theo thứ tự / ẩn đã lưu (localStorage `cot_bang_v1:<khoa>`, cột mới chèn sau cột đứng trước nó theo mặc định),
+  `NutCotBang` (⚙ + TamTruot danh sách: tick, kéo ⠿, ↑ ↓, Khôi phục mặc định). Dùng được cho bảng khác: truyền khoá riêng.
+- `ui/Table.tsx`: prop `nutCot` (đặt ở ô tiêu đề cột đầu nếu cột đó không tiêu đề, không thì thêm cột hẹp `th-cot`), `keoCot { ghim, onKeo }` (th draggable).
+- `TraCuu.tsx`: `useCotBang("don_bao_hanh", cols)` (chung mọi tab); BuocCell / NhomGdBadge / LyDoHuyCell 1 dòng (chi tiết ở title); CSS `.tw-co-dinh .tbl td` nowrap, đệm 6px.
+- Chưa làm: chế độ nhóm (GroupedDonView, cột COT_NHOM cố định).
+

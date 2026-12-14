@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { EmptyState } from "./primitives";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { ColHeader, colActive, type ColFilter } from "./ColumnFilter";
@@ -32,7 +32,10 @@ export interface Column<T> {
 const RE_BADGE = /trạng thái|giai đoạn|sla|cảnh báo|tình trạng|kết quả|bước/i;
 const RE_SUB = /khách|ktv|người gửi|linh kiện|^lk|sản phẩm|tên/i;
 // v1.228: coDinh = bang tu cuon ben trong khung (cao toi da theo man hinh) -> dong tieu de + loc cot luon dinh tren cung.
-export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt, coDinh }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; onRowClick?: (row: T) => void; emptyText?: string; flt?: ListFilters; coDinh?: boolean }) {
+// v1.233: nutCot = nut ⚙ cai dat cot (ui/CotBang) dat o o tieu de dau bang; keoCot = keo tha tieu de cot de doi vi tri (cot trong `ghim` khong keo).
+export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt, coDinh, nutCot, keoCot }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; onRowClick?: (row: T) => void; emptyText?: string; flt?: ListFilters; coDinh?: boolean; nutCot?: ReactNode; keoCot?: { ghim: string[]; onKeo: (tu: string, den: string) => void } }) {
+  const [keoTu, setKeoTu] = useState<string | null>(null);
+  const [keoTren, setKeoTren] = useState<string | null>(null);
   const isMobile = useIsMobile();
   // Bang co bo loc tieu de cot: van ve tieu de khi rong (de bo loc / sap xep dang chon con nhin thay).
   if (rows.length === 0 && (isMobile || !flt)) return <EmptyState text={emptyText || "Không có dữ liệu."} />;
@@ -109,15 +112,28 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt, co
   // hanh dong (cot khong header) dua len ngay sau cot dau tien (ma ID) tren bang desktop.
   const [first, ...others] = columns;
   const ordered = first ? [first, ...others.filter((c) => !c.header), ...others.filter((c) => c.header)] : columns;
+  // O dau tieu de: neu cot dau khong co tieu de (o tick) -> nut ⚙ nam trong o do; con lai them 1 cot hep o dau chua nut.
+  const nutRieng = !!nutCot && !!first && !!first.header;
+  const keoDuoc = (c: Column<T>) => !!keoCot && !!c.header && !keoCot.ghim.includes(c.key);
   return (
     // Cot dem cuoi (c-pad, rong 100%) hut khoang du - cac cot that xit nhau canh trai (Phat hien 11 vong ra soat UX).
     <div className={`tw tw-app${coDinh ? " tw-co-dinh" : ""}`}>
       <table className="tbl">
         <thead>
           <tr>
+            {nutRieng && <th className="th-cot">{nutCot}</th>}
             {ordered.map((c) => (
-              <th key={c.key} className={`${c.filter && flt && colActive(flt, c.filter) ? "act " : ""}${c.className || ""}`}>
-                {c.header ? <ColHeader col={{ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey }} flt={flt} /> : c === first ? "" : "Thao tác"}
+              <th
+                key={c.key}
+                className={`${c.filter && flt && colActive(flt, c.filter) ? "act " : ""}${keoDuoc(c) ? "keo-duoc " : ""}${keoTren === c.key && keoTu !== c.key ? "keo-tren " : ""}${c.className || ""}`}
+                draggable={keoDuoc(c) || undefined}
+                title={keoDuoc(c) ? "Kéo thả để đổi vị trí cột" : undefined}
+                onDragStart={keoDuoc(c) ? (e) => { setKeoTu(c.key); e.dataTransfer.effectAllowed = "move"; } : undefined}
+                onDragOver={keoTu && keoDuoc(c) ? (e) => { e.preventDefault(); setKeoTren(c.key); } : undefined}
+                onDrop={keoTu && keoDuoc(c) ? (e) => { e.preventDefault(); keoCot!.onKeo(keoTu, c.key); setKeoTu(null); setKeoTren(null); } : undefined}
+                onDragEnd={keoDuoc(c) ? () => { setKeoTu(null); setKeoTren(null); } : undefined}
+              >
+                {c.header ? <ColHeader col={{ key: c.key, label: c.header, filter: c.filter, sortKey: c.sortKey }} flt={flt} /> : c === first ? nutCot ?? "" : "Thao tác"}
               </th>
             ))}
             <th className="c-pad" aria-hidden="true" />
@@ -126,13 +142,14 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, emptyText, flt, co
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={ordered.length + 1} className="empty">
+              <td colSpan={ordered.length + 1 + (nutRieng ? 1 : 0)} className="empty">
                 {emptyText || "Không có dữ liệu."}
               </td>
             </tr>
           )}
           {rows.map((row) => (
             <tr key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={onRowClick ? "ck" : undefined}>
+              {nutRieng && <td className="td-cot" />}
               {ordered.map((c) => (
                 <td key={c.key} className={c.className || undefined}>
                   {/* v1.220: cot ma / ID -> nut ⧉ sao chep canh gia tri (ui/SaoMa) */}

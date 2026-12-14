@@ -6,6 +6,7 @@ import { ketQuaLabel } from "../../lib/constants";
 import { useListFilters, withQuery, type FilterDef, CANH_BAO_DEF, LK_C_DEF } from "../../ui/FilterBar";
 import { ExcelToolbar } from "../../ui/ColumnFilter";
 import { CongCuTren } from "../../ui/CongCuTren";
+import { useCotBang, NutCotBang } from "../../ui/CotBang";
 import { api } from "../../lib/api";
 import { buildXlsx, downloadBlob } from "../../lib/xlsx";
 import { fmtDate, hoursSince } from "../../lib/format";
@@ -133,11 +134,13 @@ function BuocCell({ r }: { r: TraCuuRow }) {
   const h = hoursSince(tu);
   const qua = h - b.sla;
   return (
-    <span className="inline-flex flex-col leading-tight" title={`${b.so}. ${b.ten} — chủ bước: ${CHU_BUOC_LABEL[b.chu]} — SLA ${b.sla}h`}>
-      <span className="text-xs font-semibold text-[var(--ink)] truncate max-w-[200px]">{b.so}. {b.ten}</span>
-      <span className={`text-[11px] ${qua > 0 ? "font-bold text-[var(--red-700)]" : "text-[var(--ink-soft)]"}`}>
-        {CHU_BUOC_LABEL[b.chu]} · {fmtGio(h)} / {b.sla}h{qua > 0 ? ` · quá ${fmtGio(qua)}` : ""}
-      </span>
+    // v1.233 ("Thu gọn các dòng trong table, 1 dòng chỉ dài 1 khung 1 dòng chữ"): 1 dong - ten buoc + gio / SLA; chu buoc + chi tiet o tooltip.
+    <span
+      className="inline-flex max-w-[260px] items-baseline gap-1 whitespace-nowrap text-xs"
+      title={`${b.so}. ${b.ten} — chủ bước: ${CHU_BUOC_LABEL[b.chu]} — đã dừng ${fmtGio(h)} / SLA ${b.sla}h${qua > 0 ? ` — quá ${fmtGio(qua)}` : ""}`}
+    >
+      <span className="truncate font-semibold text-[var(--ink)]">{b.so}. {b.ten}</span>
+      <span className={`shrink-0 text-[11px] ${qua > 0 ? "font-bold text-[var(--red-700)]" : "text-[var(--ink-soft)]"}`}>· {fmtGio(h)}/{b.sla}h</span>
     </span>
   );
 }
@@ -146,9 +149,9 @@ function BuocCell({ r }: { r: TraCuuRow }) {
 function LyDoHuyCell({ r }: { r: TraCuuRow }) {
   if (!r.ly_do_huy && !r.ghi_chu_huy) return <span className="text-[var(--ink-faint)]">—</span>;
   return (
-    <span className="inline-flex flex-col leading-tight max-w-[260px]" title={[r.ly_do_huy, r.ghi_chu_huy && `Ghi chú: ${r.ghi_chu_huy}`].filter(Boolean).join(" — ")}>
-      <span className="text-xs font-semibold text-[var(--red-700)] truncate">{r.ly_do_huy || "—"}</span>
-      {r.ghi_chu_huy && <span className="text-[11px] text-[var(--ink-soft)] truncate">{r.ghi_chu_huy}</span>}
+    <span className="block max-w-[260px] truncate text-xs" title={[r.ly_do_huy, r.ghi_chu_huy && `Ghi chú: ${r.ghi_chu_huy}`].filter(Boolean).join(" — ")}>
+      <b className="font-semibold text-[var(--red-700)]">{r.ly_do_huy || "—"}</b>
+      {r.ghi_chu_huy && <span className="text-[var(--ink-soft)]"> · {r.ghi_chu_huy}</span>}
     </span>
   );
 }
@@ -157,9 +160,9 @@ function NhomGdBadge({ gd }: { gd: string }) {
   const n = NHOM_CUA_GD[gd];
   const g = GIAI_DOAN_MAP[gd];
   return (
-    <span className="inline-flex flex-col leading-tight" title={g?.label || gd}>
+    // v1.233: chi nhan nhom (1 dong); buoc chi tiet o tooltip + cot "Bước đang dừng".
+    <span className="inline-flex whitespace-nowrap" title={g?.label || gd}>
       <Badge tone={n?.tone || "gray"}>{n ? `${n.icon} ${n.label}` : gd}</Badge>
-      {g && <span className="mt-0.5 text-[11px] text-[var(--ink-soft)] truncate max-w-[190px]">{g.label}</span>}
     </span>
   );
 }
@@ -393,6 +396,9 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
     { key: "tao", header: "Tạo lúc", filter: { type: "date", key: "khoang" }, sortKey: "tao", render: (r) => <span className="text-xs">{fmtDate(r.created_at)}</span> },
   ];
 
+  // v1.233: an / hien + doi thu tu cot (luu localStorage, dung chung moi tab Don bao hanh). Cot o tick + ID ghim dau.
+  const cotBang = useCotBang("don_bao_hanh", cols);
+
   // 14/11/2026 ("thêm nút tải"): tai Excel TOAN BO danh sach dang loc / sap xep (moi lan 1000 dong, toi da 20.000).
   const taiExcel = async () => {
     if (dl) return;
@@ -580,7 +586,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
         </>
       ) : (
         <>
-          <Table coDinh columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={openRow} emptyText="Không tìm thấy đơn nào." flt={flt} />
+          <Table coDinh columns={cotBang.cols} nutCot={<NutCotBang cb={cotBang} />} keoCot={{ ghim: cotBang.ghim, onKeo: cotBang.keo }} rows={rows} rowKey={(r) => r.id} onRowClick={openRow} emptyText="Không tìm thấy đơn nào." flt={flt} />
           <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
         </>
       )}

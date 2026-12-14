@@ -294,3 +294,24 @@
 
 /* v1.228 ("cố định tiêu đề table + lọc cột"): bang chung "Đơn bảo hành" cuon ben trong khung -> th (tieu de + phieu loc) sticky top:0 luon thay */
 .gd-p .tw.tw-app.tw-co-dinh{max-height:calc(100dvh - 215px);min-height:240px}
+
+/* v1.233 an / hien + keo doi vi tri cot (ui/CotBang.tsx, ui/Table.tsx nutCot / keoCot) */
+.gd-p .tbl th.th-cot,.gd-p .tbl td.td-cot{width:30px;padding-left:6px;padding-right:2px}
+.gd-p .cot-nut{border:0;background:none;cursor:pointer;font-size:14px;line-height:1;color:var(--ink4);padding:2px 4px;border-radius:6px;position:relative}
+.gd-p .cot-nut:hover{background:var(--brand-soft);color:var(--brand-dk)}
+.gd-p .cot-nut.on{color:var(--brand-dk)}
+.gd-p .cot-nut sup{font-size:9px;font-weight:700;color:#fff;background:var(--brand);border-radius:99px;padding:0 4px;margin-left:1px}
+.gd-p .tbl th.keo-duoc{cursor:grab}
+.gd-p .tbl th.keo-tren{box-shadow:inset 3px 0 0 var(--brand)}
+.cot-ds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cot-ds li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--line,#e5e5ea)}
+.cot-ds li.tren{box-shadow:0 -3px 0 0 var(--brand,#0071e3)}
+.cot-ds li.keo{opacity:.45}
+.cot-ds li .tay{cursor:grab;color:var(--ink4,#888);font-size:15px}
+.cot-ds li label{flex:1;display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}
+.cot-ds li button{border:0;background:none;cursor:pointer;color:var(--ink5,#666);padding:2px 6px;border-radius:6px}
+.cot-ds li button:hover:not(:disabled){background:var(--brand-soft,#eaf3ff)}
+.cot-ds li button:disabled{opacity:.3;cursor:default}
+/* v1.233 bang chung "Đơn bảo hành": moi dong 1 dong chu (khong xuong dong trong o) */
+.gd-p .tw-co-dinh .tbl td{white-space:nowrap;padding-top:6px;padding-bottom:6px;line-height:1.35}
+.gd-p .tw-co-dinh .tbl td > *{white-space:nowrap}
