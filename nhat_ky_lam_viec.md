@@ -9,6 +9,7 @@
 - Đã làm: bảng Theo KTV / Theo linh kiện có nút ⚙ ở ô đầu tiêu đề (cùng ô tick nhóm) → tấm "Cột hiển thị" (tick ẩn / hiện, kéo ⠿ / ↑ ↓, Khôi phục mặc định) + kéo thả tiêu đề cột.
   Cột "ID đơn" ghim đầu. Lưu trình duyệt (`cot_bang_v1:don_bao_hanh_nhom`, riêng với chế độ Danh sách vì bộ cột khác), chung mọi tab Đơn bảo hành. Màn Trả xác giữ bộ cột cũ.
 - Kiểm thử (local 1540px, Chờ phân loại · Theo linh kiện): ⚙ ở ô đầu; ẩn Serial → ⚙1, cột mất; kéo "Mô tả lỗi" thả vào "Trạng thái" → lên trước; 12 ô tiêu đề = 12 ô mỗi dòng; ô tick nhóm / dòng vẫn chạy; typecheck + build.
+- Đã lên bản thật 14/12/2026 · v1.235 · commit 98ea5e6 · Worker version c4bc41ca.
 - Việc còn dở: không.
 
 ## 14/12/2026 — v1.234: Ẩn / hiện + kéo đổi vị trí cột bảng chung (lưu trên trình duyệt) + mỗi dòng 1 dòng chữ
