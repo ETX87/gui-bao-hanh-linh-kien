@@ -4,7 +4,7 @@ import type { Env } from "../types";
 import { nowVN } from "../lib/vnTime";
 import { addLog } from "../lib/logs";
 import { quaHanBuoc } from "../lib/buoc";
-import { baoThungKhovan } from "../lib/khovanPushClient";
+import { baoThungKhovan, tachCase } from "../lib/khovanPushClient";
 
 // Nguyen tac "Kho chi thao tac qua app kho van" (chot 2026-09-07): nhan vien Kho khong
 // con dang nhap/thao tac truc tiep trong app nay nua - moi hanh dong thuoc vai tro Kho
@@ -57,6 +57,16 @@ partnerKho.get("/thung-dang-gui", async (c) => {
   return c.json({ thung });
 });
 
+// 14/12/2026: khu vực + mã sự cố + PXK gửi kèm cho khovan (cùng quy tắc lib/khovanPushClient.ts thongTinKhovan).
+const CASE_THUNG = "(SELECT group_concat(DISTINCT p.case_id) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id)";
+const CASE_TRA = "(SELECT group_concat(DISTINCT p.case_id) FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.phieu_tra_id = t.id)";
+const MIEN_TRA = "COALESCE(t.mien, (SELECT p.mien FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.phieu_tra_id = t.id AND p.mien IS NOT NULL LIMIT 1))";
+function chuanCase(r: Record<string, unknown>) {
+  const { ma_misa, ...x } = r;
+  const pxk = ma_misa !== undefined ? /\bPXK\w+/i.exec(String(ma_misa ?? ""))?.[0]?.toUpperCase() ?? null : undefined;
+  return { ...x, ...(pxk !== undefined ? { pxk } : {}), ma_su_co: tachCase((x.ma_su_co as string | null) ?? null) };
+}
+
 // GET /phieu-gui/trang-thai?ids=BH-1,BH-2 (07/12/2026): trạng thái hiện tại của các thùng khovan đã nhận — khovan đối chiếu
 // định kỳ để biết Admin BH đã nhận / từ chối / thùng bị huỷ (không phụ thuộc lệnh đẩy). Tối đa 50 mã / lần.
 partnerKho.get("/phieu-gui/trang-thai", async (c) => {
@@ -64,9 +74,9 @@ partnerKho.get("/phieu-gui/trang-thai", async (c) => {
   if (!ids.length) return c.json({ thung: [] });
   const { results } = await c.env.DB.prepare(
     `SELECT id, trang_thai, admin_tiep_nhan, admin_nguoi_nhan, admin_thoi_gian_nhan, tu_choi_tt, tu_choi_ly_do, tu_choi_luc,
-            nguoi_nhan_kho, thoi_gian_nhan_kho, updated_at FROM phieu_gui_bh WHERE id IN (${ids.map(() => "?").join(",")})`,
-  ).bind(...ids).all();
-  return c.json({ thung: results });
+            nguoi_nhan_kho, thoi_gian_nhan_kho, updated_at, mien, ${CASE_THUNG} AS ma_su_co FROM phieu_gui_bh g WHERE id IN (${ids.map(() => "?").join(",")})`,
+  ).bind(...ids).all<Record<string, unknown>>();
+  return c.json({ thung: results.map(chuanCase) });
 });
 
 // 14/12/2026 (khovan rà soát nửa đêm — src/lib/raSoatDem.ts bên khovan): trạng thái phiếu trả TR- (tối đa 50 mã / lần).
@@ -74,9 +84,10 @@ partnerKho.get("/phieu-tra/trang-thai", async (c) => {
   const ids = (c.req.query("ids") || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50);
   if (!ids.length) return c.json({ phieu: [] });
   const { results } = await c.env.DB.prepare(
-    `SELECT id, trang_thai, ma_van_don, updated_at FROM phieu_tra_bh WHERE id IN (${ids.map(() => "?").join(",")})`,
-  ).bind(...ids).all();
-  return c.json({ phieu: results });
+    `SELECT t.id, t.trang_thai, t.ma_van_don, t.updated_at, ${MIEN_TRA} AS mien, t.ma_misa, ${CASE_TRA} AS ma_su_co
+       FROM phieu_tra_bh t WHERE t.id IN (${ids.map(() => "?").join(",")})`,
+  ).bind(...ids).all<Record<string, unknown>>();
+  return c.json({ phieu: results.map(chuanCase) });
 });
 
 // 14/12/2026: danh sách đang mở cần có trên khovan — thùng BH- đang gửi về Kho + phiếu TR- chờ Kho gửi. khovan tạo bổ sung mã
@@ -84,12 +95,25 @@ partnerKho.get("/phieu-tra/trang-thai", async (c) => {
 partnerKho.get("/ra-soat/dang-mo", async (c) => {
   const ten = (cot: string) => `COALESCE((SELECT k.ten_hien_thi FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = ${cot} LIMIT 1), ${cot})`;
   const [thung, tra] = await Promise.all([
-    c.env.DB.prepare(`SELECT g.id, ${ten("g.nguoi_tao")} AS ten, g.nguoi_tao AS email FROM phieu_gui_bh g WHERE g.trang_thai = 'da_gui' ORDER BY g.id`).all(),
+    c.env.DB.prepare(`SELECT g.id, ${ten("g.nguoi_tao")} AS ten, g.nguoi_tao AS email, g.mien, ${CASE_THUNG} AS ma_su_co
+                        FROM phieu_gui_bh g WHERE g.trang_thai = 'da_gui' ORDER BY g.id`).all<Record<string, unknown>>(),
     // Tên người gửi giống lúc Kế toán duyệt đẩy sang (phieuTra.ts /duyet): "Kho SC-BH (trả cho KTV …)".
-    c.env.DB.prepare(`SELECT t.id, 'Kho SC-BH (trả cho KTV ' || ${ten("t.ktv_nhan")} || ')' AS ten, t.nguoi_tao AS email
-                        FROM phieu_tra_bh t WHERE t.trang_thai = 'da_duyet_ke_toan' ORDER BY t.id`).all(),
+    c.env.DB.prepare(`SELECT t.id, 'Kho SC-BH (trả cho KTV ' || ${ten("t.ktv_nhan")} || ')' AS ten, t.nguoi_tao AS email,
+                             ${MIEN_TRA} AS mien, t.ma_misa, ${CASE_TRA} AS ma_su_co
+                        FROM phieu_tra_bh t WHERE t.trang_thai = 'da_duyet_ke_toan' ORDER BY t.id`).all<Record<string, unknown>>(),
   ]);
-  return c.json({ thung: thung.results, phieu_tra: tra.results });
+  return c.json({ thung: thung.results.map(chuanCase), phieu_tra: tra.results.map(chuanCase) });
+});
+
+// 14/12/2026: miền theo mã sự cố (case_id SC… / TSC…) — khovan dùng tính khu vực đơn trả của app Đặt LK khi PXK không có kho xuất
+// (thứ tự chủ hệ thống chốt: PXK → mã sự cố → khu vực KTV). Tối đa 50 mã / lần.
+partnerKho.get("/ra-soat/mien-case", async (c) => {
+  const ids = (c.req.query("ids") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 50);
+  if (!ids.length) return c.json({ case: [] });
+  const { results } = await c.env.DB.prepare(
+    `SELECT upper(case_id) AS case_id, max(mien) AS mien FROM phieu_sua_chua_bh WHERE upper(case_id) IN (${ids.map(() => "?").join(",")}) AND mien IS NOT NULL GROUP BY upper(case_id)`,
+  ).bind(...ids).all();
+  return c.json({ case: results });
 });
 
 // POST /phieu-gui/:id/tiep-nhan ("da_gui" -> "da_tiep_nhan") - mirror kho.ts /tiep-nhan + /bao-su-co.

@@ -15,6 +15,7 @@ export async function pushBoxToKhovan(
   note = "Thùng bảo hành - chờ đóng hàng",
 ): Promise<void> {
   const url = `${env.KHOVAN_PUSH_BASE_URL.replace(/\/$/, "")}/api/v1/inbound/orders`;
+  const tt = await thongTinKhovan(env.DB, orderCode).catch(() => null);
   try {
     // Service Binding (khong fetch() thang URL) - cung 1 tai khoan Cloudflare voi
     // khovan, fetch() thang bi chan loi 1042 (chong SSRF) - giong het caseLookupClient.ts.
@@ -26,6 +27,10 @@ export async function pushBoxToKhovan(
         sender_name: senderName,
         sender_info: { creator_email: senderEmail },
         note,
+        // 14/12/2026: khu vực MB / MN + PXK (phiếu trả: mã MISA) + mã sự cố SC… / TSC… của các đơn trong thùng / phiếu.
+        mien: tt?.mien ?? undefined,
+        export_slip_code: tt?.pxk ?? undefined,
+        ma_su_co: tt?.ma_su_co.length ? tt.ma_su_co : undefined,
       }),
     });
     if (!res.ok) {
@@ -63,7 +68,32 @@ export async function pushBoxDoneToKhovan(env: Env, orderCode: string, note: str
 // đọc trạng thái HIỆN TẠI của thùng BH- / phiếu TR- rồi báo khovan (POST .../status). Đọc lại từ DB thay vì truyền trạng thái
 // → gọi ở chỗ nào cũng ra đúng, gọi lặp không sao (khovan chỉ ghi khi đổi). Best-effort: lỗi chỉ log, lần báo bị lỡ do khovan
 // tự vá lúc rà soát đêm (khovan src/lib/raSoatDem.ts). Đơn khovan chưa biết (404) → bỏ qua. Bảng ánh xạ phải khớp raSoatDem.ts.
-type BaoKhovan = { box_status: "pending" | "received" | "handed_over" | "cancelled"; buoc?: string; tracking_code?: string; note: string };
+type BaoKhovan = {
+  box_status: "pending" | "received" | "handed_over" | "cancelled"; buoc?: string; tracking_code?: string; note: string;
+  mien?: string; export_slip_code?: string; ma_su_co?: string[];
+};
+
+// 14/12/2026 (khovan: "các data về có thêm khu vực MB, MN"; "Các đơn trả thì ưu tiên lấy theo PXK và mã sự cố SCxxxx Tscxxxxx"):
+// khu vực + PXK + mã sự cố của 1 thùng BH- / phiếu trả TR- để gửi kèm sang khovan.
+//   BH-: phieu_gui_bh.mien; mã sự cố = case_id các đơn trong thùng.
+//   TR-: phieu_tra_bh.mien (trống → miền đơn bảo hành của các đơn trong phiếu); PXK = ma_misa (chỉ khi dạng PXK…); mã sự cố = case_id các đơn.
+export async function thongTinKhovan(db: D1Database, id: string): Promise<{ mien: string | null; pxk: string | null; ma_su_co: string[] }> {
+  if (id.startsWith("TR-")) {
+    const r = await db.prepare(
+      `SELECT COALESCE(t.mien, (SELECT p.mien FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.phieu_tra_id = t.id AND p.mien IS NOT NULL LIMIT 1)) AS mien,
+              t.ma_misa, (SELECT group_concat(DISTINCT p.case_id) FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id WHERE u.phieu_tra_id = t.id) AS cases
+         FROM phieu_tra_bh t WHERE t.id = ?`,
+    ).bind(id).first<{ mien: string | null; ma_misa: string | null; cases: string | null }>();
+    if (!r) return { mien: null, pxk: null, ma_su_co: [] };
+    const pxk = /\bPXK\w+/i.exec(r.ma_misa ?? "")?.[0]?.toUpperCase() ?? null;
+    return { mien: r.mien, pxk, ma_su_co: tachCase(r.cases) };
+  }
+  const r = await db.prepare(
+    "SELECT g.mien, (SELECT group_concat(DISTINCT p.case_id) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id) AS cases FROM phieu_gui_bh g WHERE g.id = ?",
+  ).bind(id).first<{ mien: string | null; cases: string | null }>();
+  return { mien: r?.mien ?? null, pxk: null, ma_su_co: tachCase(r?.cases ?? null) };
+}
+export const tachCase = (s: string | null) => [...new Set(String(s ?? "").split(",").map((x) => x.trim().toUpperCase()).filter(Boolean))];
 
 export function dichThungBH(t: { trang_thai: string; admin_tiep_nhan: number | null }): BaoKhovan | null {
   switch (t.trang_thai) {
@@ -87,6 +117,8 @@ export function dichPhieuTra(t: { trang_thai: string; ma_van_don: string | null 
 }
 
 async function guiTrangThai(env: Env, id: string, b: BaoKhovan): Promise<void> {
+  const tt = await thongTinKhovan(env.DB, id).catch(() => null);
+  if (tt) { b = { ...b, mien: tt.mien ?? undefined, export_slip_code: tt.pxk ?? undefined, ma_su_co: tt.ma_su_co.length ? tt.ma_su_co : undefined }; }
   const url = `${env.KHOVAN_PUSH_BASE_URL.replace(/\/$/, "")}/api/v1/inbound/orders/${encodeURIComponent(id)}/status`;
   try {
     const res = await env.KHOVAN_PUSH_SERVICE.fetch(url, {

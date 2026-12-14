@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 14/12/2026 — v1.236: gửi khu vực / PXK / mã sự cố sang khovan + API miền theo mã sự cố
+
+- Yêu cầu (nguyên văn, phiên khovan): "Các dữ liệu mặc định filter theo khu vực được setup của tài khoản đó. các data về có thêm khu vực MB, MN" +
+  "Các đơn trả thì ưu tiên lấy theo PXK và mã sự cố SCxxxx Tscxxxxx" (chốt "Cả hai") → "Duyệt, làm theo".
+- Đã làm: `lib/khovanPushClient.ts` `thongTinKhovan` (khu vực, PXK, mã sự cố của thùng BH- / phiếu trả TR-) gửi kèm ở `pushBoxToKhovan` + mọi lần báo trạng thái;
+  `partnerKho.ts`: `phieu-gui/trang-thai`, `phieu-tra/trang-thai`, `ra-soat/dang-mo` trả thêm `mien`, `pxk`, `ma_su_co`; API mới `GET /ra-soat/mien-case`.
+- Kiểm thử: typecheck; local app này ↔ khovan local ↔ app Đặt LK local (cấu hình tạm không trỏ bản thật): API trả đúng, khovan tính khu vực TRA- theo mã sự cố
+  qua API mới; Kho gửi phiếu trả → khovan nhận trạng thái + thông tin. D1 local app này khôi phục sau khi thử.
+- Phát hành cùng khovan v1.030 (khovan lên trước). Bản này gồm cả v1.234 / v1.235 của phiên khác (đã commit trước).
+
 ## 14/12/2026 — v1.235: Ẩn / hiện + kéo đổi vị trí cột cho chế độ xem nhóm
 
 - Yêu cầu (nguyên văn): "áp dụng ẩn hiện cột cho chế độ nhóm" + "thiếu nút chọn cột" (ảnh khoanh ô trống đầu bảng nhóm).

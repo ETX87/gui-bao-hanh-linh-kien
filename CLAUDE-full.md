@@ -8502,3 +8502,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   `thCot` / `tdCot` vẽ theo thứ tự đã lưu; ô đầu (`oDau` = có ô tick hoặc có cài đặt cột) chứa `NutCotBang`; tiêu đề kéo thả qua `thKeo` → `ThLoc thProps` (prop mới ở `ui/LocTaiCho.tsx`).
 - `TraCuu.tsx` truyền `khoaCot="don_bao_hanh_nhom"`.
 
+## Gửi khu vực / PXK / mã sự cố sang khovan + API miền theo mã sự cố (14/12/2026) — v1.236
+
+- Nguyên văn (phiên khovan): "các data về có thêm khu vực MB, MN"; "Các đơn trả thì ưu tiên lấy theo PXK và mã sự cố SCxxxx Tscxxxxx" (chốt "Cả hai").
+- `lib/khovanPushClient.ts` `thongTinKhovan(db, id)`: BH- → `phieu_gui_bh.mien` + case_id các đơn (`phieu_sua_chua_bh.phieu_gui_id`); TR- → `COALESCE(phieu_tra_bh.mien,
+  miền đơn bảo hành trong phiếu)`, PXK = `/PXK\w+/` trong `ma_misa`, case_id các đơn (qua `phieu_sua_chua_bh_ct.phieu_tra_id`). Gửi kèm ở `pushBoxToKhovan`
+  (`mien`, `export_slip_code`, `ma_su_co`) và `guiTrangThai`. khovan chỉ điền ô còn trống.
+- `partnerKho.ts`: hằng `CASE_THUNG`, `CASE_TRA`, `MIEN_TRA` + `chuanCase()` (ma_su_co → mảng, ma_misa → pxk) dùng cho `phieu-gui/trang-thai`, `phieu-tra/trang-thai`,
+  `ra-soat/dang-mo`; `GET /ra-soat/mien-case?ids=` (≤ 50 mã, `upper(case_id)` → `max(mien)`).
