@@ -16,6 +16,7 @@
 - Kiểm thử (local 1540px): dòng 35px đều; ẩn "Thao tác" + ↑ "Case" → bảng đổi ngay, lưu localStorage; kéo tiêu đề "Miền" thả vào "Giai đoạn" → Miền lên trước;
   tải lại trang vẫn giữ; typecheck + build.
 - Giới hạn: chế độ Theo KTV / Theo linh kiện có bộ cột nhóm riêng, chưa áp ẩn / xếp cột.
+- Đã lên bản thật 14/12/2026 · v1.234 · commit e1886bf · Worker version 62a00ac4.
 - Việc còn dở: không.
 
 ## 14/12/2026 — v1.233: báo mọi bước thùng BH- / phiếu TR- về khovan + API cho khovan rà soát đêm
