@@ -11,6 +11,7 @@
 - Đã sửa (`TraCuu.tsx` gRows): `selectable` = dòng có thao tác hàng loạt (Admin BH), `actions` = nút theo bước của dòng.
 - Kiểm thử (local): Chờ phân loại · Theo linh kiện — 83 ô tick (nhóm + dòng), tick nhóm "Bơm áp cao…" chọn 26 đơn → thanh việc "Phân loại hàng loạt (26) · Xử lý nhanh hàng loạt · Đổi linh kiện";
   71 dòng có nút thao tác; typecheck + build.
+- Đã lên bản thật 14/12/2026 · v1.231 · commit 054d7d5 · Worker version 65caf702.
 - Việc còn dở: không.
 
 ## 13/12/2026 — v1.230: Sửa lỗi ô tìm thanh trên làm nát chữ tiếng Việt khi gõ
