@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 14/12/2026 — v1.231: Đưa lại chọn nhiều đơn + nút thao tác ở chế độ xem Theo KTV / Theo linh kiện
+
+- Yêu cầu (nguyên văn): "cho chức năng thao tác nhiều đơn quay lại" (ảnh: bảng nhóm theo linh kiện / KTV không có ô tick).
+- Nguyên nhân: khi gộp 1 bảng chung (v1.226) chế độ nhóm chưa đánh dấu dòng "chọn được" (`selectable`) và chưa gắn nút thao tác (`actions`) → mất ô tick nhóm / dòng
+  và nút Phân loại / ⚡ / Bổ sung / Xác nhận SL / Hoàn tất. Chế độ Danh sách không bị.
+- Đã sửa (`TraCuu.tsx` gRows): `selectable` = dòng có thao tác hàng loạt (Admin BH), `actions` = nút theo bước của dòng.
+- Kiểm thử (local): Chờ phân loại · Theo linh kiện — 83 ô tick (nhóm + dòng), tick nhóm "Bơm áp cao…" chọn 26 đơn → thanh việc "Phân loại hàng loạt (26) · Xử lý nhanh hàng loạt · Đổi linh kiện";
+  71 dòng có nút thao tác; typecheck + build.
+- Việc còn dở: không.
+
 ## 13/12/2026 — v1.230: Sửa lỗi ô tìm thanh trên làm nát chữ tiếng Việt khi gõ
 
 - Yêu cầu (nguyên văn): "lỗi form chữ khi tìm kiếm" (ảnh: gõ "quang hùng" ra "quang hungùg").

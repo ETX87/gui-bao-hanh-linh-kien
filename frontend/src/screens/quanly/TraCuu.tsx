@@ -460,6 +460,9 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
         moc: r.buoc_tu || r.updated_at,
         sla: ketThuc ? <span className="text-xs text-[var(--ink-soft)]">{fmtDate(r.buoc_tu || r.updated_at)}</span> : <SlaBadge since={r.buoc_tu || r.updated_at} gd={r.giai_doan} />,
         badge: r.loai === "parent" && r.so_luong > 1 ? <span className="text-xs text-[var(--ink-soft)]">×{r.so_luong}</span> : undefined,
+        // v1.231 ("cho chức năng thao tác nhiều đơn quay lại"): che do nhom cung tick chon + nut thao tac tren dong (v1.226 quen truyen).
+        selectable: coThaoTac && chonDuoc(r),
+        actions: coThaoTac ? thaoTac.nutDong(r) ?? undefined : undefined,
         onClick: () => openRow(r),
       }))
     : [];

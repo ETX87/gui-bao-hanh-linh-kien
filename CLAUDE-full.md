@@ -8459,3 +8459,8 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Sửa: state riêng `qHien` cho chữ đang gõ (cập nhật ngay trong onChange); effect theo `qNgoai` (oTim.q / qTim) chỉ ghi đè khi ô không focus hoặc giá trị rỗng.
 - Luật chung rút ra: ô nhập điều khiển (controlled input) phải lấy value từ state cập nhật ĐỒNG BỘ trong onChange, không lấy từ giá trị đi vòng qua effect / store khác.
 
+## Chọn nhiều đơn ở chế độ nhóm của bảng chung (14/12/2026) — v1.231
+
+- Nguyên văn: "cho chức năng thao tác nhiều đơn quay lại". Lỗi của v1.226: `gRows` (TraCuu.tsx) không truyền `selectable` / `actions` cho GroupedDonView → chế độ Theo KTV / Theo linh kiện
+  mất ô tick + nút thao tác. Sửa: `selectable: coThaoTac && chonDuoc(r)`, `actions: thaoTac.nutDong(r)`.
+
