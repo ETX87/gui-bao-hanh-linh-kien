@@ -76,6 +76,8 @@ export function DonViewToggle({ value, onChange, modes = ["list", "ktv", "lk"], 
 
 import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "./LocTaiCho";
 import { CongCuTren } from "./CongCuTren";
+import { useCotBang, NutCotBang } from "./CotBang";
+import type { Column } from "./Table";
 
 export interface GroupRow {
   id: string;
@@ -209,6 +211,7 @@ export function GroupedDonView({
   coDinh,
   dauTren,
   onIdsChon,
+  khoaCot,
 }: {
   rows: GroupRow[];
   mode: "ktv" | "lk" | "sc";
@@ -223,6 +226,8 @@ export function GroupedDonView({
   dauTren?: boolean;
   /** v1.232: bao ma cac dong chon duoc - trang nhom dang xem / toan bo sau loc tai cho (nut "Chọn trang" / "Chọn toàn bộ" o thanh tren) */
   onIdsChon?: (v: { trang: string[]; tatCa: string[] }) => void;
+  /** v1.235: khoa luu cai dat cot (ui/CotBang) -> nut ⚙ an / hien + keo doi vi tri cot (khong ap cho man Trả xác) */
+  khoaCot?: string;
 }) {
   const isMobile = useIsMobile();
   const { nameOf } = useLkName();
@@ -248,6 +253,31 @@ export function GroupedDonView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [khoaIds]);
   const hasSelect = !!selected && !!onToggle;
+  // v1.235 ("áp dụng ẩn hiện cột cho chế độ nhóm" / "thiếu nút chọn cột"): cot bang nhom = danh sach cot -> an / hien + keo doi vi tri (luu localStorage).
+  const hasLyDo = !xac && rows.some((r) => r.lyDo !== undefined);
+  const hasActions = rows.some((r) => r.actions);
+  const coTt = rows.some((r) => r.statusText);
+  const coLyDo = rows.some((r) => r.lyDoText);
+  const coMoc = rows.some((r) => r.moc);
+  const cotDef: Column<GroupRow>[] = [
+    { key: "id", header: "ID đơn", render: () => null },
+    ...(hasActions ? [{ key: "act", header: "Thao tác", render: (r: GroupRow) => <div className="flex gap-1">{r.actions}</div> }] : []),
+    { key: "tt", header: "Trạng thái", render: (r) => <Dash v={r.status} /> },
+    { key: "case", header: "Mã case", render: (r) => <span className="font-mono text-xs"><Dash v={r.caseId} /></span> },
+    { key: "sl", header: "SL đặt", render: (r) => <SlCell r={r} kind="dat" /> },
+    { key: "sld", header: "SL duyệt", render: (r) => <SlCell r={r} kind="duyet" /> },
+    { key: "serial", header: "Serial", render: (r) => <span className="font-mono text-xs"><Dash v={r.serial} /></span> },
+    { key: "mua", header: "Ngày mua", render: (r) => <Dash v={r.ngayMua ? fmtDateOnly(r.ngayMua) : null} /> },
+    { key: "sx", header: "Ngày SX", render: (r) => <Dash v={r.ngaySx ? fmtDateOnly(r.ngaySx) : null} /> },
+    { key: "mota", header: "Mô tả lỗi", render: (r) => <Dash v={r.moTa} /> },
+    ...(hasLyDo ? [{ key: "lydo", header: "Lý do huỷ / từ chối", render: (r: GroupRow) => <Dash v={r.lyDo} /> }] : []),
+    { key: "moc", header: "SLA", render: (r) => <Dash v={r.sla} /> },
+  ];
+  const cotBang = useCotBang(khoaCot || "_nhom_mac_dinh", cotDef, ["id"]);
+  const caiDatCot = !!khoaCot && !xac;
+  const cotHien = caiDatCot ? cotBang.cols : cotDef;
+  const [keoTu, setKeoTu] = useState<string | null>(null);
+  const [keoTren, setKeoTren] = useState<string | null>(null);
 
   const ktvLabel = (k: string) => (k === KHACH_LE_KEY ? <span className="text-[var(--violet-700)]">Khách lẻ</span> : <UserName email={k} />);
   const lkLabelOf = (k: string) => (k ? nameOf(k) : "Cả sản phẩm / chưa rõ linh kiện");
@@ -363,12 +393,77 @@ export function GroupedDonView({
     );
   }
 
-  const hasLyDo = !xac && rows.some((r) => r.lyDo !== undefined);
-  const nCols = (hasSelect ? 1 : 0) + (xac ? 7 : 11) + (hasLyDo ? 1 : 0) + (rows.some((r) => r.actions) ? 1 : 0);
-  const hasActions = rows.some((r) => r.actions);
-  const coTt = rows.some((r) => r.statusText);
-  const coLyDo = rows.some((r) => r.lyDoText);
-  const coMoc = rows.some((r) => r.moc);
+  // O dau dong: o tick (Admin) va / hoac nut ⚙ cai dat cot.
+  const oDau = hasSelect || caiDatCot;
+  const nCols = (oDau ? 1 : 0) + (xac ? 7 + (hasActions ? 1 : 0) : cotHien.length + 1);
+  const keoDuoc = (k: string) => caiDatCot && k !== "id";
+  const thKeo = (k: string) =>
+    keoDuoc(k)
+      ? {
+          draggable: true,
+          title: "Kéo thả để đổi vị trí cột",
+          className: `keo-duoc${keoTren === k && keoTu !== k ? " keo-tren" : ""}`,
+          onDragStart: (e: React.DragEvent) => {
+            setKeoTu(k);
+            e.dataTransfer.effectAllowed = "move";
+          },
+          onDragOver: (e: React.DragEvent) => {
+            if (!keoTu) return;
+            e.preventDefault();
+            setKeoTren(k);
+          },
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            if (keoTu) cotBang.keo(keoTu, k);
+            setKeoTu(null);
+            setKeoTren(null);
+          },
+          onDragEnd: () => {
+            setKeoTu(null);
+            setKeoTren(null);
+          },
+        }
+      : undefined;
+  const thCot = (k: string): ReactNode => {
+    const p = thKeo(k);
+    switch (k) {
+      case "id":
+        return <ThLoc key={k} L={L} k="id" />;
+      case "act":
+        return <th key={k} {...p}>Thao tác</th>;
+      case "tt":
+        return coTt ? <ThLoc key={k} L={L} k="tt" thProps={p} /> : <th key={k} {...p}>Trạng thái</th>;
+      case "sl":
+      case "sld":
+        return <ThLoc key={k} L={L} k={k} className="text-right" thProps={p} />;
+      case "lydo":
+        return coLyDo ? <ThLoc key={k} L={L} k="lydo" thProps={p} /> : <th key={k} {...p}>Lý do huỷ / từ chối</th>;
+      case "moc":
+        return coMoc ? <ThLoc key={k} L={L} k="moc" thProps={p} /> : <th key={k} {...p}>SLA</th>;
+      default:
+        return <ThLoc key={k} L={L} k={k} thProps={p} />;
+    }
+  };
+  const tdCot = (c: Column<GroupRow>, r: GroupRow): ReactNode => {
+    switch (c.key) {
+      case "id":
+        return (
+          <td key="id" className="!pl-10">
+            <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span><SaoMa text={r.id} /> {r.badge}
+          </td>
+        );
+      case "act":
+        return <td key="act" onClick={(e) => e.stopPropagation()}>{c.render(r)}</td>;
+      case "sl":
+        return <td key="sl" className="text-right">{c.render(r)}</td>;
+      case "sld":
+        return <td key="sld" className={`text-right ${r.slDuyet != null && r.slDat != null && Number(r.slDuyet) !== Number(r.slDat) ? "font-bold text-[var(--orange-700)]" : ""}`}>{c.render(r)}</td>;
+      case "mota":
+        return <td key="mota" className="max-w-[240px] truncate" title={r.moTa || undefined}>{c.render(r)}</td>;
+      default:
+        return <td key={c.key}>{c.render(r)}</td>;
+    }
+  };
   return (
     <div>
       {dauTren ? toolbarTren : toolbar}
@@ -377,11 +472,11 @@ export function GroupedDonView({
         <table className="tbl">
           <thead>
             <tr>
-              {hasSelect && <th className="w-8" />}
-              <ThLoc L={L} k="id" />
-              {hasActions && <th>Thao tác</th>}
+              {oDau && <th className="w-8">{caiDatCot && <NutCotBang cb={cotBang} />}</th>}
               {xac ? (
                 <>
+                  <ThLoc L={L} k="id" />
+                  {hasActions && <th>Thao tác</th>}
                   {coTt ? <ThLoc L={L} k="tt">Đổi mới (C)</ThLoc> : <th>Đổi mới (C)</th>}
                   <ThLoc L={L} k="sl" className="text-right">SL</ThLoc>
                   <ThLoc L={L} k="case" />
@@ -389,18 +484,7 @@ export function GroupedDonView({
                   {coMoc ? <ThLoc L={L} k="moc">Cập nhật</ThLoc> : <th>Cập nhật</th>}
                 </>
               ) : (
-                <>
-              {coTt ? <ThLoc L={L} k="tt" /> : <th>Trạng thái</th>}
-              <ThLoc L={L} k="case" />
-              <ThLoc L={L} k="sl" className="text-right" />
-              <ThLoc L={L} k="sld" className="text-right" />
-              <ThLoc L={L} k="serial" />
-              <ThLoc L={L} k="mua" />
-              <ThLoc L={L} k="sx" />
-              <ThLoc L={L} k="mota" />
-              {hasLyDo && (coLyDo ? <ThLoc L={L} k="lydo" /> : <th>Lý do huỷ / từ chối</th>)}
-              {coMoc ? <ThLoc L={L} k="moc" /> : <th>SLA</th>}
-                </>
+                cotHien.map((c) => thCot(c.key))
               )}
               <th className="w-full" />
             </tr>
@@ -409,12 +493,8 @@ export function GroupedDonView({
             {pageItems.map((g) => (
               <Fragment key={g.key}>
                 <tr className="cursor-pointer bg-[var(--brand-50)] hover:bg-[var(--brand-100)]" onClick={() => toggleOpen(g.key)}>
-                  {hasSelect && (
-                    <td>
-                      <GroupCheck rows={g.rows} selected={selected} onToggle={onToggle} />
-                    </td>
-                  )}
-                  <td colSpan={nCols - (hasSelect ? 1 : 0)} className="font-bold text-[var(--ink)]">
+                  {oDau && <td>{hasSelect && <GroupCheck rows={g.rows} selected={selected} onToggle={onToggle} />}</td>}
+                  <td colSpan={nCols - (oDau ? 1 : 0)} className="font-bold text-[var(--ink)]">
                     <span className="mr-1 text-[var(--ink-soft)]">{closed.has(g.key) ? "▸" : "▾"}</span>
                     {l1Label(g.key)} {countTxt(g.rows)}
                   </td>
@@ -423,32 +503,28 @@ export function GroupedDonView({
                   g.subs.map((s) => (
                     <Fragment key={s.key}>
                       <tr className="bg-[var(--surface-2)]">
-                        {hasSelect && (
-                          <td className="!pl-5">
-                            <GroupCheck rows={s.rows} selected={selected} onToggle={onToggle} />
-                          </td>
-                        )}
-                        <td colSpan={nCols - (hasSelect ? 1 : 0)} className="!pl-6 font-semibold text-[var(--ink-body)]">
+                        {oDau && <td className="!pl-5">{hasSelect && <GroupCheck rows={s.rows} selected={selected} onToggle={onToggle} />}</td>}
+                        <td colSpan={nCols - (oDau ? 1 : 0)} className="!pl-6 font-semibold text-[var(--ink-body)]">
                           {l2Label(s.key)} {countTxt(s.rows)}
                         </td>
                       </tr>
                       {s.rows.map((r) => (
                         <tr key={r.id} onClick={r.onClick} className={r.onClick ? "cursor-pointer hover:bg-[var(--accent-soft)]" : ""}>
-                          {hasSelect && (
+                          {oDau && (
                             <td className="!pl-8" onClick={(e) => e.stopPropagation()}>
-                              {r.selectable && <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={selected!.has(r.id)} onChange={(e) => onToggle!([r.id], e.target.checked)} />}
-                            </td>
-                          )}
-                          <td className="!pl-10">
-                            <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span><SaoMa text={r.id} /> {r.badge}
-                          </td>
-                          {hasActions && (
-                            <td onClick={(e) => e.stopPropagation()}>
-                              <div className="flex gap-1">{r.actions}</div>
+                              {hasSelect && r.selectable && <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={selected!.has(r.id)} onChange={(e) => onToggle!([r.id], e.target.checked)} />}
                             </td>
                           )}
                           {xac ? (
                             <>
+                              <td className="!pl-10">
+                                <span className="font-mono text-xs font-semibold text-[var(--link)]">{r.id}</span><SaoMa text={r.id} /> {r.badge}
+                              </td>
+                              {hasActions && (
+                                <td onClick={(e) => e.stopPropagation()}>
+                                  <div className="flex gap-1">{r.actions}</div>
+                                </td>
+                              )}
                               <td><Dash v={r.status} /></td>
                               <td className="text-right">{r.slDat ?? 1}</td>
                               <td className="font-mono text-xs"><Dash v={r.caseId} /></td>
@@ -456,40 +532,7 @@ export function GroupedDonView({
                               <td><Dash v={r.sla} /></td>
                             </>
                           ) : (
-                          <>
-                          <td>
-                            <Dash v={r.status} />
-                          </td>
-                          <td className="font-mono text-xs">
-                            <Dash v={r.caseId} />
-                          </td>
-                          <td className="text-right">
-                            <SlCell r={r} kind="dat" />
-                          </td>
-                          <td className={`text-right ${r.slDuyet != null && r.slDat != null && Number(r.slDuyet) !== Number(r.slDat) ? "font-bold text-[var(--orange-700)]" : ""}`}>
-                            <SlCell r={r} kind="duyet" />
-                          </td>
-                          <td className="font-mono text-xs">
-                            <Dash v={r.serial} />
-                          </td>
-                          <td>
-                            <Dash v={r.ngayMua ? fmtDateOnly(r.ngayMua) : null} />
-                          </td>
-                          <td>
-                            <Dash v={r.ngaySx ? fmtDateOnly(r.ngaySx) : null} />
-                          </td>
-                          <td className="max-w-[240px] truncate" title={r.moTa || undefined}>
-                            <Dash v={r.moTa} />
-                          </td>
-                          {hasLyDo && (
-                            <td>
-                              <Dash v={r.lyDo} />
-                            </td>
-                          )}
-                          <td>
-                            <Dash v={r.sla} />
-                          </td>
-                          </>
+                            cotHien.map((c) => tdCot(c, r))
                           )}
                           <td />
                         </tr>

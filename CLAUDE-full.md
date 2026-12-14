@@ -8495,3 +8495,10 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - `TraCuu.tsx`: `useCotBang("don_bao_hanh", cols)` (chung mọi tab); BuocCell / NhomGdBadge / LyDoHuyCell 1 dòng (chi tiết ở title); CSS `.tw-co-dinh .tbl td` nowrap, đệm 6px.
 - Chưa làm: chế độ nhóm (GroupedDonView, cột COT_NHOM cố định).
 
+## Ẩn / hiện cột cho chế độ nhóm (14/12/2026) — v1.235
+
+- Nguyên văn: "áp dụng ẩn hiện cột cho chế độ nhóm" + "thiếu nút chọn cột".
+- `ui/GroupedDonView.tsx`: cột (trừ chế độ `xac`) chuyển thành `cotDef: Column<GroupRow>[]` (id ghim, act, tt, case, sl, sld, serial, mua, sx, mota, lydo, moc) → `useCotBang(khoaCot)`;
+  `thCot` / `tdCot` vẽ theo thứ tự đã lưu; ô đầu (`oDau` = có ô tick hoặc có cài đặt cột) chứa `NutCotBang`; tiêu đề kéo thả qua `thKeo` → `ThLoc thProps` (prop mới ở `ui/LocTaiCho.tsx`).
+- `TraCuu.tsx` truyền `khoaCot="don_bao_hanh_nhom"`.
+

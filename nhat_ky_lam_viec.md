@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 14/12/2026 — v1.235: Ẩn / hiện + kéo đổi vị trí cột cho chế độ xem nhóm
+
+- Yêu cầu (nguyên văn): "áp dụng ẩn hiện cột cho chế độ nhóm" + "thiếu nút chọn cột" (ảnh khoanh ô trống đầu bảng nhóm).
+- Đã làm: bảng Theo KTV / Theo linh kiện có nút ⚙ ở ô đầu tiêu đề (cùng ô tick nhóm) → tấm "Cột hiển thị" (tick ẩn / hiện, kéo ⠿ / ↑ ↓, Khôi phục mặc định) + kéo thả tiêu đề cột.
+  Cột "ID đơn" ghim đầu. Lưu trình duyệt (`cot_bang_v1:don_bao_hanh_nhom`, riêng với chế độ Danh sách vì bộ cột khác), chung mọi tab Đơn bảo hành. Màn Trả xác giữ bộ cột cũ.
+- Kiểm thử (local 1540px, Chờ phân loại · Theo linh kiện): ⚙ ở ô đầu; ẩn Serial → ⚙1, cột mất; kéo "Mô tả lỗi" thả vào "Trạng thái" → lên trước; 12 ô tiêu đề = 12 ô mỗi dòng; ô tick nhóm / dòng vẫn chạy; typecheck + build.
+- Việc còn dở: không.
+
 ## 14/12/2026 — v1.234: Ẩn / hiện + kéo đổi vị trí cột bảng chung (lưu trên trình duyệt) + mỗi dòng 1 dòng chữ
 
 - Yêu cầu (nguyên văn): "Thêm chức năng ẩn, hiện các cột cần thiết, kéo di chuyển vị trí các cột để tiện thao tác cho người dùng. các setup lưu trên cache người dùng"

@@ -582,7 +582,7 @@ export function QuanLyTraCuuScreen({ user, ketThuc, cuaToi, preset }: { user: Ap
       {grouped ? (
         <>
           {total > rows.length && <p className="mb-1.5 text-xs font-semibold text-[var(--orange-700)]">Đang nhóm {rows.length}/{total} đơn mới nhất — lọc thêm để xem đủ.</p>}
-          <GroupedDonView coDinh dauTren rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." onIdsChon={setIdsNhom} {...(coThaoTac && idsChonDuoc.length ? { selected: chonSet, onToggle: doiChonMa } : {})} />
+          <GroupedDonView coDinh dauTren khoaCot="don_bao_hanh_nhom" rows={gRows} mode={mode as "ktv" | "lk"} emptyText="Không tìm thấy đơn nào." onIdsChon={setIdsNhom} {...(coThaoTac && idsChonDuoc.length ? { selected: chonSet, onToggle: doiChonMa } : {})} />
         </>
       ) : (
         <>

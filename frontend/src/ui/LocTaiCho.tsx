@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode, type ThHTMLAttributes } from "react";
 import { ColHeader, colActive, type ColFilter, type FilterCol } from "./ColumnFilter";
 import { NONE, type ListFilters } from "./FilterBar";
 import { normalizeVi } from "../lib/normalizeVi";
@@ -185,9 +185,10 @@ export function useLocTaiCho<T>(rows: T[], cots: CotLoc<T>[], sapMacDinh?: { k: 
 }
 
 // Tieu de cot co loc: <ThLoc L={L} k="case" className="..." />. Khong co cot trong cau hinh -> chi ve nhan.
-export function ThLoc({ L, k, className, children, style }: { L: LocCoBan; k: string; className?: string; children?: ReactNode; style?: CSSProperties }) {
+// v1.235: thProps = thuoc tinh them cho <th> (vd keo tha doi vi tri cot - ui/CotBang).
+export function ThLoc({ L, k, className, children, style, thProps }: { L: LocCoBan; k: string; className?: string; children?: ReactNode; style?: CSSProperties; thProps?: ThHTMLAttributes<HTMLTableCellElement> }) {
   return (
-    <th className={[className, L.act(k)].filter(Boolean).join(" ")} style={style}>
+    <th {...thProps} className={[className, L.act(k), thProps?.className].filter(Boolean).join(" ")} style={style}>
       <ColHeader col={L.col(k)} flt={L.flt}>
         {children}
       </ColHeader>
