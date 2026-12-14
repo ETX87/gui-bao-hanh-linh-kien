@@ -3,6 +3,20 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 14/12/2026 — v1.233: báo mọi bước thùng BH- / phiếu TR- về khovan + API cho khovan rà soát đêm
+
+- Yêu cầu (nguyên văn, đối chiếu chéo ở khovan): "Check chéo giữa các hệ thống xem nhận trả, đã đồng bộ ok chưa?" → chọn "Cách B và 1 thời điểm giữa đêm,
+  sẽ hỏi 1 lượt các đơn tồn để rà soát" → "Duyệt, làm theo".
+- Vấn đề: khovan báo 123 phiếu TR- "Chờ gửi" trong khi thật chỉ 4 (Kho gửi / KTV nhận trên app này không báo về); 5 thùng BH- Kho đã tiếp nhận + 1 đã huỷ
+  vẫn "Chờ nhận" bên khovan; 7 thùng gửi 06–07/12 không sang được khovan (khoá lỗi).
+- Đã làm: `lib/khovanPushClient.ts` thêm `baoThungKhovan` / `baoPhieuTraKhovan` (đọc trạng thái hiện tại → báo khovan, lỗi chỉ log) gọi ở `kho.ts`
+  (tiếp nhận, báo sự cố), `partnerKho.ts` (tiếp nhận qua khovan), `tuChoiThung.ts` (huỷ, mở lại, gửi lại, KTV đồng ý huỷ), `phieuTra.ts` (gửi, huỷ gửi,
+  kết thúc không gửi, Kho xác nhận thay, KTV nhận, Kế toán trừ công nợ — thay `pushBoxDoneToKhovan` cũ). API mới cho khovan: `GET /phieu-tra/trang-thai`,
+  `GET /ra-soat/dang-mo`.
+- Kiểm thử: typecheck; local app này ↔ khovan local qua Service Binding (cấu hình tạm, không trỏ khovan thật): mọi bước trên báo về đúng trạng thái khovan,
+  2 API mới trả đúng; D1 local khôi phục sau khi thử.
+- Phát hành cùng khovan v1.028 (khovan lên trước).
+
 ## 14/12/2026 — v1.232: "Chọn trang" cho chế độ nhóm + nút "Chọn toàn bộ"
 
 - Yêu cầu (nguyên văn): "1. Ô tick chọn trang cũng đưa vào chế độ nhóm 2. bổ sung thêm nút chọn toàn bộ".

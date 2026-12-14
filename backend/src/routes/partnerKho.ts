@@ -4,6 +4,7 @@ import type { Env } from "../types";
 import { nowVN } from "../lib/vnTime";
 import { addLog } from "../lib/logs";
 import { quaHanBuoc } from "../lib/buoc";
+import { baoThungKhovan } from "../lib/khovanPushClient";
 
 // Nguyen tac "Kho chi thao tac qua app kho van" (chot 2026-09-07): nhan vien Kho khong
 // con dang nhap/thao tac truc tiep trong app nay nua - moi hanh dong thuoc vai tro Kho
@@ -68,6 +69,29 @@ partnerKho.get("/phieu-gui/trang-thai", async (c) => {
   return c.json({ thung: results });
 });
 
+// 14/12/2026 (khovan rà soát nửa đêm — src/lib/raSoatDem.ts bên khovan): trạng thái phiếu trả TR- (tối đa 50 mã / lần).
+partnerKho.get("/phieu-tra/trang-thai", async (c) => {
+  const ids = (c.req.query("ids") || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50);
+  if (!ids.length) return c.json({ phieu: [] });
+  const { results } = await c.env.DB.prepare(
+    `SELECT id, trang_thai, ma_van_don, updated_at FROM phieu_tra_bh WHERE id IN (${ids.map(() => "?").join(",")})`,
+  ).bind(...ids).all();
+  return c.json({ phieu: results });
+});
+
+// 14/12/2026: danh sách đang mở cần có trên khovan — thùng BH- đang gửi về Kho + phiếu TR- chờ Kho gửi. khovan tạo bổ sung mã
+// nào mình báo bị lỡ (vd lúc khoá lỗi 06–07/12). Thùng Admin BH tạo hộ không qua Kho nên không bao giờ ở 'da_gui' → không lọt vào.
+partnerKho.get("/ra-soat/dang-mo", async (c) => {
+  const ten = (cot: string) => `COALESCE((SELECT k.ten_hien_thi FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = ${cot} LIMIT 1), ${cot})`;
+  const [thung, tra] = await Promise.all([
+    c.env.DB.prepare(`SELECT g.id, ${ten("g.nguoi_tao")} AS ten, g.nguoi_tao AS email FROM phieu_gui_bh g WHERE g.trang_thai = 'da_gui' ORDER BY g.id`).all(),
+    // Tên người gửi giống lúc Kế toán duyệt đẩy sang (phieuTra.ts /duyet): "Kho SC-BH (trả cho KTV …)".
+    c.env.DB.prepare(`SELECT t.id, 'Kho SC-BH (trả cho KTV ' || ${ten("t.ktv_nhan")} || ')' AS ten, t.nguoi_tao AS email
+                        FROM phieu_tra_bh t WHERE t.trang_thai = 'da_duyet_ke_toan' ORDER BY t.id`).all(),
+  ]);
+  return c.json({ thung: thung.results, phieu_tra: tra.results });
+});
+
 // POST /phieu-gui/:id/tiep-nhan ("da_gui" -> "da_tiep_nhan") - mirror kho.ts /tiep-nhan + /bao-su-co.
 // 07/12/2026: khovan gửi actor_email = email Kho thật → ghi nguoi_nhan_kho bằng EMAIL (trước ghi tên hiển thị → KPI / SLA
 // bước Kho không khớp người). Email phải là tài khoản Kho đang hoạt động ở app này, không tự tạo tài khoản. bao_su_co tuỳ chọn
@@ -110,6 +134,7 @@ partnerKho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
   }
   await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", actor,
     (suCo ? "Kho báo sự cố tiếp nhận (qua Kho vận): " + suCo : "Kho xác nhận đã nhận (qua Kho vận)") + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
+  c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 

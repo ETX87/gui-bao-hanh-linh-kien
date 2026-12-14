@@ -58,3 +58,55 @@ export async function pushBoxDoneToKhovan(env: Env, orderCode: string, note: str
     console.error("[khovanStatus] exception", err instanceof Error ? err.message : err);
   }
 }
+
+// 14/12/2026 (khovan "Cách B" — chủ hệ thống: app Bảo hành chủ động báo MỌI bước về khovan + khovan rà soát 1 lượt lúc 00:00):
+// đọc trạng thái HIỆN TẠI của thùng BH- / phiếu TR- rồi báo khovan (POST .../status). Đọc lại từ DB thay vì truyền trạng thái
+// → gọi ở chỗ nào cũng ra đúng, gọi lặp không sao (khovan chỉ ghi khi đổi). Best-effort: lỗi chỉ log, lần báo bị lỡ do khovan
+// tự vá lúc rà soát đêm (khovan src/lib/raSoatDem.ts). Đơn khovan chưa biết (404) → bỏ qua. Bảng ánh xạ phải khớp raSoatDem.ts.
+type BaoKhovan = { box_status: "pending" | "received" | "handed_over" | "cancelled"; buoc?: string; tracking_code?: string; note: string };
+
+export function dichThungBH(t: { trang_thai: string; admin_tiep_nhan: number | null }): BaoKhovan | null {
+  switch (t.trang_thai) {
+    case "da_gui": return { box_status: "pending", note: "Thùng đang gửi về Kho" };
+    case "da_tiep_nhan": return t.admin_tiep_nhan ? { box_status: "handed_over", note: "Admin BH đã nhận" } : { box_status: "received", note: "Kho đã tiếp nhận trên app Bảo hành" };
+    case "nhap": return { box_status: "cancelled", note: "Thùng về nháp" };
+    case "da_huy": return { box_status: "cancelled", note: "Thùng đã huỷ" };
+    default: return null;
+  }
+}
+export function dichPhieuTra(t: { trang_thai: string; ma_van_don: string | null }): BaoKhovan | null {
+  const mvd = t.ma_van_don || undefined;
+  switch (t.trang_thai) {
+    case "da_duyet_ke_toan": return { box_status: "pending", note: "Chờ Kho gửi" };
+    case "da_gui": case "khieu_nai_van_chuyen": case "gui_that_bai": return { box_status: "handed_over", tracking_code: mvd, note: "Kho đã gửi trên app Bảo hành" };
+    case "ktv_da_nhan": return { box_status: "handed_over", buoc: "ktv_da_nhan", tracking_code: mvd, note: "KTV đã nhận" };
+    case "ket_thuc_khong_gui": return { box_status: "handed_over", buoc: "ket_thuc_khong_gui", note: "Kết thúc không gửi" };
+    case "nhap": case "cho_ke_toan_duyet": return { box_status: "cancelled", note: "Phiếu trả quay lại chờ duyệt" };
+    default: return null;
+  }
+}
+
+async function guiTrangThai(env: Env, id: string, b: BaoKhovan): Promise<void> {
+  const url = `${env.KHOVAN_PUSH_BASE_URL.replace(/\/$/, "")}/api/v1/inbound/orders/${encodeURIComponent(id)}/status`;
+  try {
+    const res = await env.KHOVAN_PUSH_SERVICE.fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Api-Key": env.KHOVAN_PUSH_API_KEY },
+      body: JSON.stringify(b),
+    });
+    if (!res.ok && res.status !== 404) console.error("[khovanBao]", id, res.status, (await res.text().catch(() => "")).slice(0, 200));
+  } catch (err) {
+    console.error("[khovanBao] exception", id, err instanceof Error ? err.message : err);
+  }
+}
+
+export async function baoThungKhovan(env: Env, id: string): Promise<void> {
+  const t = await env.DB.prepare("SELECT trang_thai, admin_tiep_nhan FROM phieu_gui_bh WHERE id = ?").bind(id).first<{ trang_thai: string; admin_tiep_nhan: number | null }>();
+  const b = t && dichThungBH(t);
+  if (b) await guiTrangThai(env, id, b);
+}
+export async function baoPhieuTraKhovan(env: Env, id: string): Promise<void> {
+  const t = await env.DB.prepare("SELECT trang_thai, ma_van_don FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ trang_thai: string; ma_van_don: string | null }>();
+  const b = t && dichPhieuTra(t);
+  if (b) await guiTrangThai(env, id, b);
+}

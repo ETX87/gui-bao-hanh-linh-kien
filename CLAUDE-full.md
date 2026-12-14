@@ -8473,3 +8473,14 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - `GroupedDonView` prop `onIdsChon`. `DonThaoTac.layDayDu` chia lô 200 mã (giới hạn `/admin/theo-ma`).
 - Gọn thanh trên: "⚙ Cột", `NhomDoiTacChips gon` bỏ chip "Tất cả", `.tb-noi` gap 4px.
 
+## Báo mọi bước BH- / TR- về khovan + API rà soát đêm (14/12/2026) — v1.233
+
+- Nguyên văn: "Cách B và 1 thời điểm giữa đêm, sẽ hỏi 1 lượt các đơn tồn để rà soát" → "Duyệt, làm theo" (phiên khovan).
+- `lib/khovanPushClient.ts`: `dichThungBH` / `dichPhieuTra` (bảng ánh xạ PHẢI khớp khovan `src/lib/raSoatDem.ts`), `baoThungKhovan(env, id)` /
+  `baoPhieuTraKhovan(env, id)` đọc trạng thái hiện tại rồi `POST /api/v1/inbound/orders/:id/status` {box_status, buoc?, tracking_code?, note} qua
+  `KHOVAN_PUSH_SERVICE`; 404 bỏ qua, lỗi chỉ log. Gọi bằng `c.executionCtx.waitUntil` sau khi ghi log ở các route Kho / KTV / Kế toán (xem nhật ký).
+- Không báo ở: cron tự đóng phiếu trả 14 ngày (`tuDongNhanHang.ts`), cron tự huỷ thùng (`tuChoiThung.ts` lib) — khovan rà soát 00:00 vá; các route
+  `partnerKho` gửi / kết thúc / xác nhận thay phiếu trả (khovan tự gọi, đã tự ghi bên đó).
+- `partnerKho.ts`: `GET /phieu-tra/trang-thai?ids=` (≤ 50), `GET /ra-soat/dang-mo` (thùng `da_gui`, phiếu trả `da_duyet_ke_toan` kèm tên "Kho SC-BH (trả cho KTV …)").
+- Thử local với khovan: copy `wrangler.jsonc` thành file tạm đổi `remote: true` → `false` (mặc định KHOVAN_PUSH_SERVICE trỏ khovan THẬT), chạy kèm
+  `--var KHOVAN_PUSH_API_KEY:… --var KHOVAN_PARTNER_API_KEY:…` khớp `external_systems` trong D1 local khovan; xoá file tạm sau khi thử.

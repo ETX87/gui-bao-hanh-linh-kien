@@ -8,6 +8,7 @@ import { parsePage } from "../lib/pagination";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { kwClause, tenOf } from "../lib/search";
 import { congNgay, ghiTraoDoi, huyThung, huyThungDangGui, moLaiThung, HAN_KTV_NGAY } from "../lib/tuChoiThung";
+import { baoThungKhovan } from "../lib/khovanPushClient";
 
 // 13/11/2026 - nguyen van: "thêm chức năng từ chối cho admin bh khi tiếp nhận thùng hàng từ kho, yc nhập lý do từ chối
 // (đẩy thông báo lại cho kho - kho sẽ phải xác nhận đồng ý hoặc không đồng ý - nhập lý do +> nếu không đồng ý đẩy lại
@@ -128,6 +129,7 @@ tuChoi.post("/:id/huy", async (c) => {
   if (!mienAllowed(user, g.mien)) return c.json({ error: "FORBIDDEN" }, 403);
   if (g.trang_thai !== "da_gui" || g.tu_choi_tt) return c.json({ error: "WRONG_STATE" }, 400);
   if (!(await huyThungDangGui(c.env.DB, id, user.email, lyDo))) return c.json({ error: "WRONG_STATE" }, 400);
+  c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -143,6 +145,7 @@ tuChoi.post("/:id/mo-lai", async (c) => {
   if (!mienAllowed(user, g.mien)) return c.json({ error: "FORBIDDEN" }, 403);
   const r = await moLaiThung(c.env.DB, id, user.email, lyDo);
   if (!r.ok) return c.json({ error: r.error }, r.error === "NOT_FOUND" ? 404 : 400);
+  c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json(r);
 });
 
@@ -160,6 +163,7 @@ tuChoi.post("/:id/gui-lai", async (c) => {
   const { lyDo } = await lyDoOf(c);
   const r = await moLaiThung(c.env.DB, id, user.email, lyDo || "KTV gửi lại thùng", true);
   if (!r.ok) return c.json({ error: r.error, message: r.error === "KHONG_GUI_LAI_DUOC" ? "Thùng này bị huỷ sau khi Kho đã nhận — không gửi lại được, liên hệ Admin BH." : undefined }, 400);
+  c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json(r);
 });
 
@@ -206,6 +210,7 @@ tuChoi.post("/:id/ktv", async (c) => {
   if (dongY) {
     const ok = await huyThung(c.env.DB, id, user.email, `KTV đồng ý${lyDo ? `: ${lyDo}` : ""}`);
     if (!ok) return c.json({ error: "WRONG_STATE" }, 400);
+    c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
     return c.json({ ok: true, huy: true });
   }
   if (!lyDo) return c.json({ error: "MISSING_LY_DO" }, 400);

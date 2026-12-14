@@ -11,7 +11,7 @@ import { nextSequentialId } from "../lib/idCounter";
 import { addLog } from "../lib/logs";
 import { LBL, KHACH_LE_KEY, type LoaiDoiTru } from "../lib/constants";
 import { parsePage } from "../lib/pagination";
-import { pushBoxToKhovan, pushBoxDoneToKhovan } from "../lib/khovanPushClient";
+import { pushBoxToKhovan, baoPhieuTraKhovan } from "../lib/khovanPushClient";
 import { mienScope, syncPhieuTraMien } from "../lib/mien";
 import { extractMaKtv } from "../lib/ktvCode";
 import { tenKtvMoiNhat } from "../lib/ktvMa";
@@ -644,7 +644,7 @@ phieuTra.post("/:id/kt-tru-cong-no", async (c) => {
   const gc = body.ghi_chu?.trim();
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'ket_thuc_khong_gui', ly_do_tu_choi_kt = NULL, updated_at = ? WHERE id = ?").bind(nowVN(), id).run();
   await addLog(c.env.DB, "phieu_tra", id, t.trang_thai, "ket_thuc_khong_gui", user.email, "Kế toán xác nhận trừ công nợ — kết thúc, không gửi hàng về KTV" + (gc ? " | " + gc : ""));
-  if (t.trang_thai === "da_duyet_ke_toan") c.executionCtx.waitUntil(pushBoxDoneToKhovan(c.env, id, "Kế toán xác nhận trừ công nợ — không gửi hàng"));
+  if (t.trang_thai === "da_duyet_ke_toan") c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -743,6 +743,7 @@ phieuTra.post("/:id/gui", async (c) => {
     .bind(body.ma_van_don ?? null, nowVN(), id)
     .run();
   await addLog(c.env.DB, "phieu_tra", id, "da_duyet_ke_toan", "da_gui", user.email, "Kho gửi hàng");
+  c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -763,6 +764,7 @@ phieuTra.post("/:id/ket-thuc-khong-gui", async (c) => {
     .bind(nowVN(), id)
     .run();
   await addLog(c.env.DB, "phieu_tra", id, "da_duyet_ke_toan", "ket_thuc_khong_gui", user.email, "Kho xác nhận kết thúc, không gửi hàng" + (body.ghi_chu?.trim() ? " | " + body.ghi_chu.trim() : ""));
+  c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -784,6 +786,7 @@ phieuTra.post("/:id/huy-gui", async (c) => {
     .run();
   if (!r.meta.changes) return c.json({ error: "WRONG_STATE" }, 400);
   await addLog(c.env.DB, "phieu_tra", id, "da_gui", "da_duyet_ke_toan", user.email, `Kho huỷ gửi, phiếu về chờ Kho gửi: ${lyDo.slice(0, 1000)}${t.ma_van_don ? ` | Mã vận đơn cũ: ${t.ma_van_don}` : ""}`);
+  c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -797,6 +800,7 @@ phieuTra.post("/:id/kho-xac-nhan-ket-thuc", async (c) => {
   if (t.trang_thai !== "da_gui") return c.json({ error: "WRONG_STATE" }, 400);
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'ktv_da_nhan', updated_at = ? WHERE id = ?").bind(nowVN(), id).run();
   await addLog(c.env.DB, "phieu_tra", id, "da_gui", "ktv_da_nhan", user.email, "Kho xác nhận thay, dự phòng (KTV báo đã nhận qua kênh khác)");
+  c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -814,6 +818,7 @@ phieuTra.post("/:id/ktv-xac-nhan-nhan", async (c) => {
   const body = await c.req.json<{ danh_gia?: string }>().catch(() => ({}) as { danh_gia?: string });
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'ktv_da_nhan', danh_gia_ktv = ?, updated_at = ? WHERE id = ?").bind(body.danh_gia?.trim() || "", nowVN(), id).run();
   await addLog(c.env.DB, "phieu_tra", id, "da_gui", "ktv_da_nhan", user.email, "KTV xác nhận đã nhận hàng");
+  c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 

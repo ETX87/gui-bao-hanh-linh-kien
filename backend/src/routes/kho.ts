@@ -11,6 +11,7 @@ import { NGAY_LV, slaCutoffVn } from "../lib/sla";
 import { kwClause, tenOf, tkThungOf } from "../lib/search";
 import { mienScope, mienAllowed } from "../lib/mien";
 import { sendPushToUser } from "../lib/webPush";
+import { baoThungKhovan } from "../lib/khovanPushClient";
 
 // Man hinh Kho: "Diem tiep nhan kho" - tiep nhan o muc THUNG hang (khong mo kiem tung linh kien).
 // Port dung khoXacNhanTiepNhan()/submitSuCo() cua prototype.
@@ -120,6 +121,7 @@ kho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
     .bind(user.email, now, now, id)
     .run();
   await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", user.email, "Kho xác nhận đã nhận" + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
+  c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
@@ -156,6 +158,7 @@ kho.post("/phieu-gui/:id/bao-su-co", async (c) => {
     .bind(id, user.email, now, `⚠ [Báo sự cố tiếp nhận] ${body.ly_do.trim()}${body.ghi_chu?.trim() ? ": " + body.ghi_chu.trim() : ""}`)
     .run();
   await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", user.email, "Kho báo sự cố tiếp nhận: " + body.ly_do.trim() + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
+  c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
 
