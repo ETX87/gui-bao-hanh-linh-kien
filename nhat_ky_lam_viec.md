@@ -25,7 +25,8 @@
   `GET /phieu-tra/trang-thai` trả thêm `kho_da_in` (rà soát đêm của khovan); `lib/khovanPushClient.ts` bản tin phiếu trả chờ Kho gửi gửi kèm `da_in`;
   `routes/phieuTra.ts` Kho bấm in / bỏ in bên app → báo khovan ngay.
 - Kiểm thử (local, khovan local ↔ app này local): khovan đánh dấu TR-000107 / TR-000108 → app này `kho_da_in = 1`, người in = email Kho thật; báo "chưa in" về khovan → khovan đổi + nhật ký. Typecheck.
-- Việc còn dở: phát hành TRƯỚC khovan v1.050.
+- Đã lên bản thật 15/12/2026 · v1.239 · commit b9383d8 · Worker version 4cd3f46d (TRƯỚC khovan v1.050). Lần đầu deploy nhầm số 1.238 (phiên khác đã dùng lúc 14:18) → tăng 1.239 và deploy lại cùng code.
+- Việc còn dở: kiểm 1 phiếu trả thật (Kho đánh dấu in trên khovan → tab "Kho đã in phiếu" bên này).
 
 ## 15/12/2026 — v1.237: API tra mã case / Lada cho khovan
 
