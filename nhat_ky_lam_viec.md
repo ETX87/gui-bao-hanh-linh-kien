@@ -18,7 +18,7 @@
 - Đã lên bản thật 15/12/2026 · v1.238 · commit 4f8d634 · Worker version e096c334.
 - Việc còn dở: không.
 
-## 15/12/2026 — Đồng bộ cờ "Kho đã in phiếu" phiếu trả với khovan (chưa phát hành, sẽ là v1.238)
+## 15/12/2026 — v1.238: Đồng bộ cờ "Kho đã in phiếu" phiếu trả với khovan
 
 - Yêu cầu (nguyên văn, phiên khovan): "danh sách chờ gửi hàng, thêm trạng thái chờ in phiếu, đã in, đã gửi chờ nhận tương tự các hệ thống đổi trả, linh kiện" — chốt "Đồng bộ 2 chiều", "Chỉ đánh dấu".
 - Đã làm: `routes/partnerKho.ts` `POST /phieu-tra/:id/kho-in` (khovan báo đã in / chưa in — chỉ khi Kế toán đã duyệt, không đổi trạng thái chính; gọi lặp vô hại);
