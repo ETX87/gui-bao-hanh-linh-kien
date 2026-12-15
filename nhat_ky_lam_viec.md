@@ -3,6 +3,20 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 15/12/2026 — v1.238: Sửa lỗi Admin BH thấy đơn khác miền ở màn Đơn bảo hành
+
+- Báo lỗi (nguyên văn): "Danh sách đơn bảo hành đang hiện lẫn miền nam vào khu vực admin bh miền bắc" + "Đơn bên trả hàng cũng bị sai khu vực" (ảnh: xem như Lê Đình Toàn,
+  Chờ phân loại có đơn KTV Bình Dương / CTV Tây Ninh).
+- Vì sao bị: dữ liệu đúng (tài khoản Admin BH miền MB; DH-011026 / 011367 / 011431 miền MN, KTV khu vực MN1 — đọc D1 thật, chỉ SELECT, được người dùng cho phép) — lỗi mã:
+  `routes/traCuu.ts` `scopeClause()` cho Admin BH `1=1` (mọi miền) nên `/tra-cuu/don-vi` (mọi tab / giai đoạn của Đơn bảo hành, gồm các giai đoạn trả hàng B8–B11) và
+  `/tra-cuu/tong-quan` không lọc miền; chỉ nhánh "Đơn tôi đang xử lý" và menu nhóm KTV có lọc → lệch nhau.
+- Đã sửa: `scopeClause` — Admin BH (không phải Admin hệ thống) áp `mienScope` (miền mình + chưa khai báo miền, miền trống / ALL = mọi miền), bỏ lọc trùng ở nhánh "của tôi".
+  Danh sách phiếu trả (`/phieu-tra`, `/phieu-tra/san-sang`) vốn đã lọc miền; dữ liệu phiếu trả thật sạch (chỉ 3 phiếu cũ đã kết thúc trống miền) → không cần sửa.
+- Kiểm thử (local, "Xem như người dùng" 1 Admin BH miền MB tạm tạo rồi xoá): Admin hệ thống thấy MB 15 / MN 12 / chưa khai báo 80; Admin BH MB: mọi giai đoạn MB 15 + chưa khai báo 80,
+  "của tôi" MB 6 + 73, giai đoạn trả hàng MB 7 + 3 — không còn MN; phiếu trả không có MN; tổng quan 200.
+- Không đụng tới: dữ liệu thật (không sửa bản ghi nào).
+- Việc còn dở: không.
+
 ## 15/12/2026 — v1.237: API tra mã case / Lada cho khovan
 
 - Yêu cầu (nguyên văn, phiên khovan): "mục nhập mã ID case hoặc id lada (giống bên hệ thống bên đổi trả)" — chốt "Tuỳ chọn, nhiều mã".

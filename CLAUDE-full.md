@@ -8517,3 +8517,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - `routes/partnerKho.ts` `GET /api/partner/kho-action/tra-ma-yeu-cau?id=` (khoá `X-Khovan-Key` như mọi API kho-action): `normCaseId` → `lookupCaseEx`
   (case DVBH) → không thấy mà `laMaLada` → `traLada`. Trả `{ ma, loai: "case"|"lada", found, loi, preview }`, preview rút gọn: khách, sản phẩm, hãng,
   seri, KTV, tỉnh / huyện, khu vực, tiến độ, mô tả lỗi, ngày mua. DVBH / Lada lỗi → `found: false` + `loi` (khovan cảnh báo vàng, vẫn lưu mã). Chỉ đọc.
+
+## Lỗi: Admin BH thấy đơn khác miền ở màn Đơn bảo hành (15/12/2026) — v1.238
+
+- Nguyên văn: "Danh sách đơn bảo hành đang hiện lẫn miền nam vào khu vực admin bh miền bắc" + "Đơn bên trả hàng cũng bị sai khu vực".
+- Nguyên nhân: `routes/traCuu.ts` `scopeClause()` trả `1=1` cho Admin BH từ thời màn Tra cứu (20/10/2026, "admin bh cần nhìn thấy trạng thái của đơn hàng tại mọi luồng") —
+  khi màn Đơn bảo hành (v1.224+) dùng chung API này làm hàng đợi, Admin BH thấy mọi miền. Luật chung `lib/mien.ts` (11/10/2026) là theo miền → máy chạy sai luật = lỗi, sửa luôn.
+- Đã sửa: Admin BH đi qua `mienScope(user, "p")` trong `scopeClause` (ảnh hưởng `/tra-cuu/don-vi`, `/tra-cuu/tong-quan`, tìm nhanh đơn). Admin hệ thống, Giám sát, View giữ nguyên.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.238.

@@ -1,7 +1,7 @@
 import { nvPhamVi } from "../lib/qlNv";
 import { Hono, type Context } from "hono";
 import { sqlQuaHanX } from "../lib/giaiTrinh";
-import type { Env } from "../types";
+import type { AppUser, Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { viewKhuVucEmailInSql } from "../lib/scope";
@@ -33,7 +33,13 @@ traCuu.use("*", verifySessionMiddleware, loadUser);
 
 // Tra ve {whereSql, binds} loc theo dung vai tro dang goi - qtri/admin_bh xem tat ca.
 function scopeClause(user: { la_giam_sat: boolean; la_view: boolean; la_qtri: boolean; la_admin_bh: boolean; email: string }): { where: string; binds: unknown[] } {
-  if (user.la_qtri || user.la_admin_bh) return { where: "1=1", binds: [] };
+  if (user.la_qtri) return { where: "1=1", binds: [] };
+  // 15/12/2026 (v1.238): Admin BH chi thay don mien minh + don chua khai bao mien (dung luat lib/mien.ts, khop menu nhom KTV /ktv-menu).
+  // Nguyen van: "Danh sách đơn bảo hành đang hiện lẫn miền nam vào khu vực admin bh miền bắc". Truoc day Admin BH thay moi mien.
+  if (user.la_admin_bh) {
+    const ms = mienScope(user as AppUser, "p");
+    return { where: "1=1" + ms.sql, binds: ms.binds };
+  }
   // 01/11/2026: 1 Khu vuc co nhieu GS -> GS thay don dong goi email_gs = minh HOAC don cua KTV thuoc Khu vuc minh phu trach.
   if (user.la_giam_sat) return { where: `(p.email_gs = ? OR COALESCE(g.nguoi_tao, '') IN (${GS_KTV_SUBQUERY}))`, binds: [user.email, user.email.toLowerCase()] };
   if (user.la_view) return { where: `COALESCE(g.nguoi_tao, '') IN ${viewKhuVucEmailInSql()}`, binds: [user.email] };
@@ -153,9 +159,7 @@ traCuu.get("/don-vi", async (c) => {
   const cuaToi = c.req.query("cua_toi") === "1";
   if (cuaToi) {
     if (!(user.la_admin_bh || user.la_qtri)) return c.json({ error: "FORBIDDEN" }, 403);
-    const ms = mienScope(user, "p");
-    scopeWhere += ms.sql;
-    scopeBinds.push(...ms.binds);
+    // v1.238: loc mien cua Admin BH da nam trong scopeClause.
   }
   let where = "1=1";
   const binds: unknown[] = [];
