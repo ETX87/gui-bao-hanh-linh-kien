@@ -8526,7 +8526,7 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Đã sửa: Admin BH đi qua `mienScope(user, "p")` trong `scopeClause` (ảnh hưởng `/tra-cuu/don-vi`, `/tra-cuu/tong-quan`, tìm nhanh đơn). Admin hệ thống, Giám sát, View giữ nguyên.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.238.
 
-## Đồng bộ cờ "Kho đã in phiếu" phiếu trả với khovan (15/12/2026) — v1.238
+## Đồng bộ cờ "Kho đã in phiếu" phiếu trả với khovan (15/12/2026) — v1.239
 
 - Yêu cầu (nguyên văn, phiên khovan): "danh sách chờ gửi hàng, thêm trạng thái chờ in phiếu, đã in, đã gửi chờ nhận tương tự các hệ thống đổi trả, linh kiện" — chốt "Đồng bộ 2 chiều", "Chỉ đánh dấu".
 - `POST /api/partner/kho-action/phieu-tra/:id/kho-in` { da_in, actor_label } — mirror `POST /api/phieu-tra/kho-in` cho 1 phiếu (chỉ `da_duyet_ke_toan`, sai trạng thái → 400 WRONG_STATE).
