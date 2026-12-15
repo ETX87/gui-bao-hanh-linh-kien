@@ -18,6 +18,15 @@
 - Đã lên bản thật 15/12/2026 · v1.238 · commit 4f8d634 · Worker version e096c334.
 - Việc còn dở: không.
 
+## 15/12/2026 — Đồng bộ cờ "Kho đã in phiếu" phiếu trả với khovan (chưa phát hành, sẽ là v1.238)
+
+- Yêu cầu (nguyên văn, phiên khovan): "danh sách chờ gửi hàng, thêm trạng thái chờ in phiếu, đã in, đã gửi chờ nhận tương tự các hệ thống đổi trả, linh kiện" — chốt "Đồng bộ 2 chiều", "Chỉ đánh dấu".
+- Đã làm: `routes/partnerKho.ts` `POST /phieu-tra/:id/kho-in` (khovan báo đã in / chưa in — chỉ khi Kế toán đã duyệt, không đổi trạng thái chính; gọi lặp vô hại);
+  `GET /phieu-tra/trang-thai` trả thêm `kho_da_in` (rà soát đêm của khovan); `lib/khovanPushClient.ts` bản tin phiếu trả chờ Kho gửi gửi kèm `da_in`;
+  `routes/phieuTra.ts` Kho bấm in / bỏ in bên app → báo khovan ngay.
+- Kiểm thử (local, khovan local ↔ app này local): khovan đánh dấu TR-000107 / TR-000108 → app này `kho_da_in = 1`, người in = email Kho thật; báo "chưa in" về khovan → khovan đổi + nhật ký. Typecheck.
+- Việc còn dở: phát hành TRƯỚC khovan v1.050.
+
 ## 15/12/2026 — v1.237: API tra mã case / Lada cho khovan
 
 - Yêu cầu (nguyên văn, phiên khovan): "mục nhập mã ID case hoặc id lada (giống bên hệ thống bên đổi trả)" — chốt "Tuỳ chọn, nhiều mã".

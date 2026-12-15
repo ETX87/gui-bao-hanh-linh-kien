@@ -113,7 +113,7 @@ partnerKho.get("/phieu-tra/trang-thai", async (c) => {
   const ids = (c.req.query("ids") || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50);
   if (!ids.length) return c.json({ phieu: [] });
   const { results } = await c.env.DB.prepare(
-    `SELECT t.id, t.trang_thai, t.ma_van_don, t.updated_at, ${MIEN_TRA} AS mien, t.ma_misa, ${CASE_TRA} AS ma_su_co
+    `SELECT t.id, t.trang_thai, t.ma_van_don, t.updated_at, t.kho_da_in, ${MIEN_TRA} AS mien, t.ma_misa, ${CASE_TRA} AS ma_su_co
        FROM phieu_tra_bh t WHERE t.id IN (${ids.map(() => "?").join(",")})`,
   ).bind(...ids).all<Record<string, unknown>>();
   return c.json({ phieu: results.map(chuanCase) });
@@ -210,6 +210,23 @@ partnerKho.post("/phieu-tra/:id/dong-goi", async (c) => {
   const statements = anhUrls.map((url) => c.env.DB.prepare("INSERT INTO phieu_tra_bh_anh (phieu_tra_id, anh_url) VALUES (?, ?)").bind(id, url));
   if (statements.length) await c.env.DB.batch(statements);
   return c.json({ ok: true });
+});
+
+// 15/12/2026 (khovan "Chờ kho in / Kho đã in", đồng bộ 2 chiều): mirror phieuTra.ts POST /kho-in cho 1 phiếu — chỉ khi Kế toán đã duyệt
+// (Kho chưa gửi), không đổi trạng thái chính. Gọi lặp không ghi thừa.
+partnerKho.post("/phieu-tra/:id/kho-in", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req.json<{ da_in?: boolean; actor_label?: string }>().catch(() => ({}) as { da_in?: boolean; actor_label?: string });
+  const actor = body.actor_label?.trim() || "Kho (qua khovan)";
+  const daIn = body.da_in === false ? 0 : 1;
+  const t = await c.env.DB.prepare("SELECT trang_thai, kho_da_in FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ trang_thai: string; kho_da_in: number }>();
+  if (!t) return c.json({ error: "NOT_FOUND" }, 404);
+  if (t.trang_thai !== "da_duyet_ke_toan") return c.json({ error: "WRONG_STATE", trang_thai: t.trang_thai }, 400);
+  if (t.kho_da_in === daIn) return c.json({ ok: true, da_in: !!daIn });
+  const now = nowVN();
+  await c.env.DB.prepare("UPDATE phieu_tra_bh SET kho_da_in = ?, kho_in_boi = ?, kho_in_luc = ?, updated_at = ? WHERE id = ?").bind(daIn, daIn ? actor : null, daIn ? now : null, now, id).run();
+  await addLog(c.env.DB, "phieu_tra", id, t.trang_thai, t.trang_thai, actor, daIn ? "Kho đã in phiếu (qua Kho vận)" : "Kho chuyển về: chờ in phiếu (qua Kho vận)");
+  return c.json({ ok: true, da_in: !!daIn });
 });
 
 // Mirror phieuTra.ts POST /:id/gui ("da_duyet_ke_toan" -> "da_gui").

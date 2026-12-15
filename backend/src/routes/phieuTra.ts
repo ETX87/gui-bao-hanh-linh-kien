@@ -676,6 +676,7 @@ phieuTra.post("/kho-in", async (c) => {
     }
     await c.env.DB.prepare("UPDATE phieu_tra_bh SET kho_da_in = ?, kho_in_boi = ?, kho_in_luc = ?, updated_at = ? WHERE id = ?").bind(daIn, daIn ? user.email : null, daIn ? now : null, now, id).run();
     await addLog(c.env.DB, "phieu_tra", id, t.trang_thai, t.trang_thai, user.email, daIn ? "Kho đã in phiếu" : "Kho chuyển về: chờ in phiếu");
+    c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 15/12/2026: báo cờ in về khovan (Chờ kho in / Kho đã in)
     ok++;
   }
   return c.json({ ok, loi });

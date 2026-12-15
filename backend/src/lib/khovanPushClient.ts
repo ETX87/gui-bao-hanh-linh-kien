@@ -71,6 +71,8 @@ export async function pushBoxDoneToKhovan(env: Env, orderCode: string, note: str
 type BaoKhovan = {
   box_status: "pending" | "received" | "handed_over" | "cancelled"; buoc?: string; tracking_code?: string; note: string;
   mien?: string; export_slip_code?: string; ma_su_co?: string[];
+  /** 15/12/2026 (khovan "Chờ kho in / Kho đã in"): cờ Kho đã in phiếu trả (chỉ gửi khi phiếu đang chờ Kho gửi) */
+  da_in?: boolean;
 };
 
 // 14/12/2026 (khovan: "các data về có thêm khu vực MB, MN"; "Các đơn trả thì ưu tiên lấy theo PXK và mã sự cố SCxxxx Tscxxxxx"):
@@ -104,10 +106,10 @@ export function dichThungBH(t: { trang_thai: string; admin_tiep_nhan: number | n
     default: return null;
   }
 }
-export function dichPhieuTra(t: { trang_thai: string; ma_van_don: string | null }): BaoKhovan | null {
+export function dichPhieuTra(t: { trang_thai: string; ma_van_don: string | null; kho_da_in?: number | null }): BaoKhovan | null {
   const mvd = t.ma_van_don || undefined;
   switch (t.trang_thai) {
-    case "da_duyet_ke_toan": return { box_status: "pending", note: "Chờ Kho gửi" };
+    case "da_duyet_ke_toan": return { box_status: "pending", note: t.kho_da_in ? "Kho đã in phiếu — chờ gửi" : "Chờ Kho in phiếu", ...(t.kho_da_in == null ? {} : { da_in: !!t.kho_da_in }) };
     case "da_gui": case "khieu_nai_van_chuyen": case "gui_that_bai": return { box_status: "handed_over", tracking_code: mvd, note: "Kho đã gửi trên app Bảo hành" };
     case "ktv_da_nhan": return { box_status: "handed_over", buoc: "ktv_da_nhan", tracking_code: mvd, note: "KTV đã nhận" };
     case "ket_thuc_khong_gui": return { box_status: "handed_over", buoc: "ket_thuc_khong_gui", note: "Kết thúc không gửi" };
@@ -138,7 +140,7 @@ export async function baoThungKhovan(env: Env, id: string): Promise<void> {
   if (b) await guiTrangThai(env, id, b);
 }
 export async function baoPhieuTraKhovan(env: Env, id: string): Promise<void> {
-  const t = await env.DB.prepare("SELECT trang_thai, ma_van_don FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ trang_thai: string; ma_van_don: string | null }>();
+  const t = await env.DB.prepare("SELECT trang_thai, ma_van_don, kho_da_in FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ trang_thai: string; ma_van_don: string | null; kho_da_in: number | null }>();
   const b = t && dichPhieuTra(t);
   if (b) await guiTrangThai(env, id, b);
 }
