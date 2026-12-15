@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 15/12/2026 — API tra mã case / Lada cho khovan (chưa phát hành)
+
+- Yêu cầu (nguyên văn, phiên khovan): "mục nhập mã ID case hoặc id lada (giống bên hệ thống bên đổi trả)" — chốt "Tuỳ chọn, nhiều mã".
+- Đã làm: `routes/partnerKho.ts` `GET /tra-ma-yeu-cau?id=` — dùng lại `lookupCaseEx` (case DVBH) rồi `laMaLada` / `traLada` (mã Lada), trả preview rút gọn (khách, sản phẩm, hãng, seri, KTV, tỉnh / huyện, tiến độ, mô tả lỗi, ngày mua). Chỉ đọc, không đổi dữ liệu.
+- Kiểm thử: typecheck; khovan local gọi qua Service Binding → API trả đúng khung; tra DVBH thật không chạy ở local (nhánh "DVBH không phản hồi" trả `loi` đúng).
+- Việc còn dở: phát hành (trước hoặc cùng khovan), thử 1 mã case + 1 mã Lada thật từ khovan.
+
 ## 14/12/2026 — v1.236: gửi khu vực / PXK / mã sự cố sang khovan + API miền theo mã sự cố
 
 - Yêu cầu (nguyên văn, phiên khovan): "Các dữ liệu mặc định filter theo khu vực được setup của tài khoản đó. các data về có thêm khu vực MB, MN" +

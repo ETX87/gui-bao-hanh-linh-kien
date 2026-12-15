@@ -5,6 +5,9 @@ import { nowVN } from "../lib/vnTime";
 import { addLog } from "../lib/logs";
 import { quaHanBuoc } from "../lib/buoc";
 import { baoThungKhovan, tachCase } from "../lib/khovanPushClient";
+import { lookupCaseEx } from "../lib/caseLookupClient";
+import { laMaLada, traLada } from "../lib/lada";
+import { normCaseId } from "../lib/caseNgay";
 
 // Nguyen tac "Kho chi thao tac qua app kho van" (chot 2026-09-07): nhan vien Kho khong
 // con dang nhap/thao tac truc tiep trong app nay nua - moi hanh dong thuoc vai tro Kho
@@ -66,6 +69,32 @@ function chuanCase(r: Record<string, unknown>) {
   const pxk = ma_misa !== undefined ? /\bPXK\w+/i.exec(String(ma_misa ?? ""))?.[0]?.toUpperCase() ?? null : undefined;
   return { ...x, ...(pxk !== undefined ? { pxk } : {}), ma_su_co: tachCase((x.ma_su_co as string | null) ?? null) };
 }
+
+// 15/12/2026 (khovan — chủ hệ thống: "mục nhập mã ID case hoặc id lada (giống bên hệ thống bên đổi trả)"): tra 1 mã yêu cầu cho màn Nhận hàng
+// của khovan — DÙNG LẠI đúng đường tra của màn thêm đơn đổi trả (routes/caseLookup.ts): case DVBH trước; không thấy mà có dạng mã Lada → tra hệ Lada.
+// Trả khung chung { loai, found, loi, preview } (preview đã rút gọn các trường Kho cần xem).
+partnerKho.get("/tra-ma-yeu-cau", async (c) => {
+  const id = normCaseId(c.req.query("id"));
+  if (!id) return c.json({ error: "MISSING_ID" }, 400);
+  const r = await lookupCaseEx(id, c.env);
+  if (r.status === "found") {
+    const p = r.preview;
+    return c.json({ ma: id, loai: "case", found: true, loi: null, preview: {
+      khach_hang: p.khach_hang, san_pham: p.san_pham_bao_hanh, hang: p.hang, seri: p.seri_san_pham, ktv: p.ky_thuat_vien,
+      tinh: p.tinh, quan_huyen: p.quan_huyen, khu_vuc: p.khu_vuc, tien_do: p.tien_do_hoan_thanh, mo_ta_loi: p.mo_ta_loi, ngay_mua: p.ngay_mua } });
+  }
+  if (laMaLada(id)) {
+    const ld = await traLada(c.env, id);
+    if (ld.status === "found") {
+      const p = ld.preview;
+      return c.json({ ma: id, loai: "lada", found: true, loi: null, preview: {
+        khach_hang: p.khach_hang, san_pham: p.model, hang: p.hang, seri: null, ktv: p.ky_thuat_vien, tinh: p.tinh, quan_huyen: p.quan_huyen,
+        khu_vuc: null, tien_do: p.trang_thai, mo_ta_loi: null, ngay_mua: p.ngay_chot_don } });
+    }
+    return c.json({ ma: id, loai: "lada", found: false, loi: ld.status === "error" ? `Hệ Lada không phản hồi: ${ld.loi}` : null, preview: null });
+  }
+  return c.json({ ma: id, loai: "case", found: false, loi: r.status === "error" ? "Hệ DVBH không phản hồi — chưa kiểm tra được" : null, preview: null });
+});
 
 // GET /phieu-gui/trang-thai?ids=BH-1,BH-2 (07/12/2026): trạng thái hiện tại của các thùng khovan đã nhận — khovan đối chiếu
 // định kỳ để biết Admin BH đã nhận / từ chối / thùng bị huỷ (không phụ thuộc lệnh đẩy). Tối đa 50 mã / lần.
