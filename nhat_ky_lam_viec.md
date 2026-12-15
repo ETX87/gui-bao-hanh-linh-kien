@@ -15,6 +15,7 @@
 - Kiểm thử (local, "Xem như người dùng" 1 Admin BH miền MB tạm tạo rồi xoá): Admin hệ thống thấy MB 15 / MN 12 / chưa khai báo 80; Admin BH MB: mọi giai đoạn MB 15 + chưa khai báo 80,
   "của tôi" MB 6 + 73, giai đoạn trả hàng MB 7 + 3 — không còn MN; phiếu trả không có MN; tổng quan 200.
 - Không đụng tới: dữ liệu thật (không sửa bản ghi nào).
+- Đã lên bản thật 15/12/2026 · v1.238 · commit 4f8d634 · Worker version e096c334.
 - Việc còn dở: không.
 
 ## 15/12/2026 — v1.237: API tra mã case / Lada cho khovan
