@@ -8,7 +8,8 @@
 - Yêu cầu (nguyên văn, phiên khovan): "mục nhập mã ID case hoặc id lada (giống bên hệ thống bên đổi trả)" — chốt "Tuỳ chọn, nhiều mã".
 - Đã làm: `routes/partnerKho.ts` `GET /tra-ma-yeu-cau?id=` — dùng lại `lookupCaseEx` (case DVBH) rồi `laMaLada` / `traLada` (mã Lada), trả preview rút gọn (khách, sản phẩm, hãng, seri, KTV, tỉnh / huyện, tiến độ, mô tả lỗi, ngày mua). Chỉ đọc, không đổi dữ liệu.
 - Kiểm thử: typecheck; khovan local gọi qua Service Binding → API trả đúng khung; tra DVBH thật không chạy ở local (nhánh "DVBH không phản hồi" trả `loi` đúng).
-- Việc còn dở: phát hành (trước hoặc cùng khovan), thử 1 mã case + 1 mã Lada thật từ khovan.
+- Đã lên bản thật 15/12/2026 · v1.237 · commit 155b479 · Worker version 22dbfbec (trước khovan v1.043). API có mặt (401 khi thiếu khoá).
+- Việc còn dở: thử 1 mã case + 1 mã Lada thật từ khovan.
 
 ## 14/12/2026 — v1.236: gửi khu vực / PXK / mã sự cố sang khovan + API miền theo mã sự cố
 
