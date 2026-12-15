@@ -8510,3 +8510,10 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   (`mien`, `export_slip_code`, `ma_su_co`) và `guiTrangThai`. khovan chỉ điền ô còn trống.
 - `partnerKho.ts`: hằng `CASE_THUNG`, `CASE_TRA`, `MIEN_TRA` + `chuanCase()` (ma_su_co → mảng, ma_misa → pxk) dùng cho `phieu-gui/trang-thai`, `phieu-tra/trang-thai`,
   `ra-soat/dang-mo`; `GET /ra-soat/mien-case?ids=` (≤ 50 mã, `upper(case_id)` → `max(mien)`).
+
+## API tra mã case / Lada cho khovan (15/12/2026) — v1.237
+
+- Yêu cầu (nguyên văn, phiên khovan): "mục nhập mã ID case hoặc id lada (giống bên hệ thống bên đổi trả)" — chốt "Tuỳ chọn, nhiều mã".
+- `routes/partnerKho.ts` `GET /api/partner/kho-action/tra-ma-yeu-cau?id=` (khoá `X-Khovan-Key` như mọi API kho-action): `normCaseId` → `lookupCaseEx`
+  (case DVBH) → không thấy mà `laMaLada` → `traLada`. Trả `{ ma, loai: "case"|"lada", found, loi, preview }`, preview rút gọn: khách, sản phẩm, hãng,
+  seri, KTV, tỉnh / huyện, khu vực, tiến độ, mô tả lỗi, ngày mua. DVBH / Lada lỗi → `found: false` + `loi` (khovan cảnh báo vàng, vẫn lưu mã). Chỉ đọc.
