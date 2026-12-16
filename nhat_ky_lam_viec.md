@@ -3,7 +3,7 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
-## 16/12/2026 — (chưa đánh số, chưa lên bản thật): API SLA + giải trình bước Kho cho khovan
+## 16/12/2026 — v1.240: API SLA + giải trình bước Kho cho khovan
 
 - Yêu cầu (phiên khovan, kế hoạch chủ hệ thống đã duyệt): khovan kéo SLA + bắt buộc giải trình tồn / quá SLA từ các hệ gốc về, và ghi giải trình NGƯỢC về hệ gốc.
   Phần app này: 2 API cho khovan trong `routes/partnerKho.ts`.
