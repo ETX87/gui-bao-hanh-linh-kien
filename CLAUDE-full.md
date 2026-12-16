@@ -8532,3 +8532,17 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - `POST /api/partner/kho-action/phieu-tra/:id/kho-in` { da_in, actor_label } — mirror `POST /api/phieu-tra/kho-in` cho 1 phiếu (chỉ `da_duyet_ke_toan`, sai trạng thái → 400 WRONG_STATE).
 - Chiều ngược: `dichPhieuTra` thêm `da_in` khi `da_duyet_ke_toan`; `POST /api/phieu-tra/kho-in` gọi `baoPhieuTraKhovan` sau mỗi phiếu đổi; `/phieu-tra/trang-thai` trả `kho_da_in`.
 
+## API SLA + giải trình bước Kho cho khovan (16/12/2026) — chưa đánh số phiên bản
+
+- Bối cảnh: phiên khovan làm tính năng kéo SLA + bắt buộc giải trình tồn / quá SLA từ các hệ gốc về khovan và ghi giải trình NGƯỢC về hệ gốc (chủ hệ thống đã duyệt kế hoạch).
+  Phiên này chỉ làm phần app Bảo hành theo hợp đồng API phiên khovan đưa.
+- `GET /api/partner/kho-action/sla/dang-mo` (khoá `X-Khovan-Key`): gom `allRowsSql("1=1", [bước 2, 10, 11B])` theo đối tượng giải trình (`GT_TYPE` / `GT_ID`) →
+  `items[{ gt_type, gt_id, ma, gd, so, ten, tu, han, sla, qua_gio, qua_han, tam_dung, da_giai_trinh, gt_ly_do, gt_nguoi, gt_luc, mien }]`, `sla[{ gd, so, ten, sla, canh }]`,
+  `ly_do[{ noi_dung, ben }]` (lý do bật, bên ∈ `BEN_THEO_CHU.kho` hoặc chưa gán bên), `doc_luc`. `qua_han` = `sqlQuaHanX`; `han` = `congGioSla(SQL_MOC_TINH, sla)`;
+  `qua_gio` tính từ cùng mốc (có gia hạn ngoại cảnh) nên có thể khác `qua_gio` lưu trong `giai_trinh_bh` (tính từ lúc vào bước như route cũ). Trả cả dòng chưa quá hạn. Giới hạn 2000 dòng.
+- `POST /api/partner/kho-action/giai-trinh` body `{ entity_type, entity_id, ly_do, ghi_chu?, loai_loi, bang_chung?, bang_chung_anh?, actor_email, actor_label }` →
+  `{ ok: true }`. Không kiểm `actor_email` có là tài khoản Kho của app (khác `tiep-nhan`) — người ghi = email khovan gửi (chữ thường), thiếu thì `actor_label`.
+  Ảnh: mảng link https ≤ 10, ≤ 2000 ký tự; sai → `ANH_KHONG_HOP_LE`.
+- `lib/giaiTrinh.ts` `ghiGiaiTrinh(env, waitUntil, body, { nguoi, xacDinhVai, xuLyAnh, nhanVai? })` + `LOAI_LOI` chuyển từ `routes/buoc.ts`; route `/api/buoc/giai-trinh`
+  chỉ còn hàm xác định vai (KTV / GS / BO như cũ) + tải ảnh `chuanHoaAnh`.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục 16/12/2026.

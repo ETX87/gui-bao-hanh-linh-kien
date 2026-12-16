@@ -1,9 +1,12 @@
-import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
+import { ANH_TOI_DA_MOT_LAN, AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { Hono } from "hono";
 import type { Env } from "../types";
 import { nowVN } from "../lib/vnTime";
 import { addLog } from "../lib/logs";
-import { quaHanBuoc } from "../lib/buoc";
+import { BUOC, BUOC_MAP, cauHinhBuoc, quaHanBuoc } from "../lib/buoc";
+import { BEN_THEO_CHU, GT_ID, GT_TYPE, SQL_MOC_TINH, SQL_TAM_DUNG, ghiGiaiTrinh, sqlDaGiaiTrinh, sqlQuaHanX, type GiaiTrinhVao } from "../lib/giaiTrinh";
+import { allRowsSql } from "./traCuu";
+import { congGioSla, hoursSince, parseVn } from "../lib/sla";
 import { baoThungKhovan, tachCase } from "../lib/khovanPushClient";
 import { lookupCaseEx } from "../lib/caseLookupClient";
 import { laMaLada, traLada } from "../lib/lada";
@@ -278,6 +281,74 @@ partnerKho.post("/phieu-tra/:id/kho-xac-nhan-ket-thuc", async (c) => {
 
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'ktv_da_nhan', updated_at = ? WHERE id = ?").bind(nowVN(), id).run();
   await addLog(c.env.DB, "phieu_tra", id, "da_gui", "ktv_da_nhan", actor, "Kho xác nhận thay, dự phòng (qua Kho vận)");
+  return c.json({ ok: true });
+});
+
+// ---- 16/12/2026: SLA + giai trinh buoc Kho cho khovan (khovan keo ton / qua SLA ve, bat Kho giai trinh tren khovan, ghi NGUOC ve day) ----
+// Cac buoc chu Kho co giai trinh BO: 2 (thung dang gui ve Kho), 10 (Kho in / dong goi / gui tra), 11B (Kho danh gia khieu nai).
+const BUOC_KHO_GT = BUOC.filter((b) => b.chu === "kho" && b.giai_trinh === "bo" && !b.ket_thuc).map((b) => b.gd);
+const vnChuoi = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+
+// GET /sla/dang-mo — chỉ đọc, KHÔNG lọc miền (khovan tự lọc). Trả cả dòng chưa quá hạn (khovan hiện "sắp hết hạn").
+// qua_han theo đúng sqlQuaHanX (tạm dừng chờ hàng / gia hạn ngoại cảnh); han = mốc tính + SLA giờ làm việc (congGioSla).
+// Giải trình = dòng giai_trinh_bh mới nhất của LẦN DỪNG bước hiện tại (luc >= lúc vào bước), vai trò bất kỳ.
+partnerKho.get("/sla/dang-mo", async (c) => {
+  const db = c.env.DB;
+  const ch = await cauHinhBuoc(db);
+  const qh = sqlQuaHanX(ch, BUOC_KHO_GT);
+  const { results } = await db.prepare(
+    `SELECT y.*, gt.ly_do AS gt_ly_do, gt.nguoi AS gt_nguoi, gt.luc AS gt_luc FROM (
+       SELECT ${GT_TYPE} AS gt_type, ${GT_ID} AS gt_id, x.giai_doan AS gd, MIN(x.buoc_tu) AS tu, MAX(${SQL_MOC_TINH}) AS moc,
+              MAX(CASE WHEN ${qh.sql} THEN 1 ELSE 0 END) AS qua_han, MAX(CASE WHEN ${SQL_TAM_DUNG} THEN 1 ELSE 0 END) AS tam_dung,
+              MAX(CASE WHEN ${sqlDaGiaiTrinh()} THEN 1 ELSE 0 END) AS da_giai_trinh, MAX(x.mien) AS mien
+         FROM ${allRowsSql("1=1", BUOC_KHO_GT)} WHERE x.giai_doan IN (${BUOC_KHO_GT.map(() => "?").join(",")})
+         GROUP BY gt_type, gt_id, x.giai_doan) y
+     LEFT JOIN giai_trinh_bh gt ON gt.id = (SELECT g2.id FROM giai_trinh_bh g2 WHERE g2.entity_type = y.gt_type AND g2.entity_id = y.gt_id
+                                             AND g2.giai_doan = y.gd AND g2.luc >= y.tu ORDER BY g2.luc DESC, g2.id DESC LIMIT 1)
+     ORDER BY y.tu LIMIT 2000`,
+  )
+    .bind(...qh.binds, ...BUOC_KHO_GT)
+    .all<{ gt_type: string; gt_id: string; gd: string; tu: string; moc: string; qua_han: number; tam_dung: number; da_giai_trinh: number; mien: string | null; gt_ly_do: string | null; gt_nguoi: string | null; gt_luc: string | null }>();
+  const items = results.map((r) => {
+    const def = BUOC_MAP[r.gd];
+    const sla = ch.sla[r.gd] ?? def.sla;
+    const moc = r.moc || r.tu;
+    return {
+      gt_type: r.gt_type, gt_id: r.gt_id, ma: r.gt_id, gd: r.gd, so: def.so, ten: def.ten, tu: r.tu,
+      han: vnChuoi(congGioSla(parseVn(moc), sla)), sla, qua_gio: Math.round((hoursSince(moc) - sla) * 10) / 10,
+      qua_han: !!r.qua_han, tam_dung: !!r.tam_dung, da_giai_trinh: !!r.da_giai_trinh,
+      gt_ly_do: r.gt_ly_do, gt_nguoi: r.gt_nguoi, gt_luc: r.gt_luc, mien: r.mien,
+    };
+  });
+  const ben = BEN_THEO_CHU.kho;
+  const lyDo = await db.prepare(
+    `SELECT noi_dung, ben FROM settings_ly_do_cham_bh WHERE bat_tat = 1 AND (ben IS NULL OR ben IN (${ben.map(() => "?").join(",")})) ORDER BY stt, id`,
+  ).bind(...ben).all<{ noi_dung: string; ben: string | null }>();
+  return c.json({
+    items,
+    sla: BUOC_KHO_GT.map((gd) => ({ gd, so: BUOC_MAP[gd].so, ten: BUOC_MAP[gd].ten, sla: ch.sla[gd], canh: ch.canh[gd] })),
+    ly_do: lyDo.results,
+    doc_luc: nowVN(),
+  });
+});
+
+// POST /giai-trinh — Kho giải trình trên khovan, ghi NGƯỢC về đây. Cùng kiểm tra / ghi như buoc.post("/giai-trinh") (lib/giaiTrinh.ts
+// ghiGiaiTrinh), khác: vai = BO, chỉ bước chủ Kho (khác → 403 FORBIDDEN), ảnh là link khovan đã tải (không tải lại), người = actor_email.
+partnerKho.post("/giai-trinh", async (c) => {
+  type Body = GiaiTrinhVao & { actor_email?: string; actor_label?: string };
+  const body = await c.req.json<Body>().catch(() => ({}) as Body);
+  const nguoi = String(body.actor_email || "").trim().toLowerCase() || String(body.actor_label || "").trim() || "Kho (qua khovan)";
+  const kq = await ghiGiaiTrinh(c.env, (p) => c.executionCtx.waitUntil(p), body, {
+    nguoi,
+    xacDinhVai: (_cur, def) => (def.giai_trinh === "bo" && def.chu === "kho" ? "bo" : null),
+    xuLyAnh: async (anhIn) => {
+      const ds = anhIn.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean);
+      if (ds.length !== anhIn.length || ds.length > ANH_TOI_DA_MOT_LAN || ds.some((s) => !/^https:\/\//i.test(s) || s.length > 2000)) throw new AnhLoi("ANH_KHONG_HOP_LE");
+      return ds;
+    },
+    nhanVai: () => "BO · qua Kho vận",
+  });
+  if (!kq.ok) return c.json({ error: kq.error }, kq.status);
   return c.json({ ok: true });
 });
 

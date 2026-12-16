@@ -5,17 +5,14 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { BUOC, BUOC_DUNG, BUOC_KTV, BUOC_MAP, canhMacDinh, cauHinhBuoc, luuCauHinhBuoc, sqlQuaHan } from "../lib/buoc";
 import { chuanKhungGio, KHUNG_GIO_MAC_DINH, NGAY_LV } from "../lib/sla";
-import { BEN_THEO_CHU, GT_ID, GT_TYPE, SQL_TAM_DUNG, buocCuaBo, buocHienTai, scopeBuoc, soGioQua, sqlDaGiaiTrinh, sqlQuaHanX, trangThaiBuoc } from "../lib/giaiTrinh";
+import { GT_ID, GT_TYPE, SQL_TAM_DUNG, buocCuaBo, ghiGiaiTrinh, scopeBuoc, soGioQua, sqlDaGiaiTrinh, sqlQuaHanX, trangThaiBuoc, type GiaiTrinhVao } from "../lib/giaiTrinh";
 import { allRowsSql } from "./traCuu";
 import { isGsOfKtv } from "../lib/gs";
-import { addLog, type LogEntityType } from "../lib/logs";
-import { nowVN } from "../lib/vnTime";
-import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
-import { xongViec, thuKhoa } from "../lib/congNhiemVu";
-import { dayGiaiTrinhLenCong, dungViecGiaiTrinh, idViecGt } from "../lib/viecGiaiTrinhCong";
+import { chuanHoaAnh } from "../lib/anhDrive";
+import { thuKhoa } from "../lib/congNhiemVu";
+import { dayGiaiTrinhLenCong, dungViecGiaiTrinh } from "../lib/viecGiaiTrinhCong";
 
-// 21/11/2026 (v1.153): phan loai loi khi giai trinh. Khac "ban_than" thi bat buoc bang chung (chu hoac anh).
-const LOAI_LOI: Record<string, string> = { noi_bo: "Lỗi nội bộ", doi_tac: "Lỗi đối tác", ban_than: "Lỗi của tôi", khac: "Khác" };
+// 21/11/2026 (v1.153): phan loai loi (LOAI_LOI) + ghi giai trinh chuyen ve lib/giaiTrinh.ts ghiGiaiTrinh (16/12/2026).
 
 // 15/11/2026 - quan tri theo buoc (yeu cau doi tac): danh muc buoc + SLA, so don dang dung tung buoc, danh sach can
 // giai trinh (KTV / Giam sat / BO), ghi giai trinh, cau hinh SLA (Admin he thong).
@@ -173,60 +170,27 @@ buoc.get("/giai-trinh", async (c) => {
 
 buoc.post("/giai-trinh", async (c) => {
   const user = c.get("user");
-  const body = await c.req
-    .json<{ entity_type?: string; entity_id?: string; ly_do?: string; ghi_chu?: string; loai_loi?: string; bang_chung?: string; bang_chung_anh?: unknown }>()
-    .catch(() => ({}) as Record<string, string>);
-  const type = String(body.entity_type || "");
-  const id = String(body.entity_id || "").trim();
-  const lyDo = String(body.ly_do || "").trim();
-  if (!["phieu_gui", "phieu_sc", "phieu_sc_ct", "phieu_tra"].includes(type) || !id) return c.json({ error: "INVALID_ENTITY_TYPE" }, 400);
-  if (!lyDo) return c.json({ error: "MISSING_LY_DO_CHAM" }, 400);
-  const ghiChu = String(body.ghi_chu || "").trim().slice(0, 1000) || null;
-  const loaiLoi = String(body.loai_loi || "");
-  if (!LOAI_LOI[loaiLoi]) return c.json({ error: "MISSING_LOAI_LOI" }, 400);
-  const bangChung = String(body.bang_chung || "").trim().slice(0, 2000) || null;
-  const anhIn = Array.isArray(body.bang_chung_anh) ? body.bang_chung_anh : [];
-  if (loaiLoi !== "ban_than" && !bangChung && anhIn.length === 0) return c.json({ error: "REQUIRE_BANG_CHUNG" }, 400);
-  const cur = await buocHienTai(c.env.DB, type, id);
-  if (!cur) return c.json({ error: "NOT_FOUND" }, 404);
-  const def = BUOC_MAP[cur.gd];
-  if (!def || def.ket_thuc) return c.json({ error: "WRONG_STATE" }, 400);
-
-  // Xac dinh vai tro giai trinh + quyen.
-  let vai: "ktv" | "gs" | "bo" | null = null;
-  const laChuKtv = !!cur.ktv && (cur.ktv === user.email || cur.ktvHo === user.email);
-  if (def.giai_trinh === "ktv") {
-    if (laChuKtv && (user.la_ktv_dvbh || user.la_ve_tinh)) vai = "ktv";
-    else if (user.la_giam_sat && cur.ktv && (await isGsOfKtv(c.env.DB, user.email, cur.ktv))) vai = "gs";
-    else if (user.la_qtri || user.la_admin_bh) vai = "bo";
-  } else if (def.giai_trinh === "bo") {
-    const chu = def.chu;
-    if (user.la_qtri || (chu === "kho" && user.la_kho) || (chu === "admin" && user.la_admin_bh) || (chu === "nv" && (user.la_nv_sua_chua || user.la_admin_bh)) || (chu === "ketoan" && user.la_ke_toan)) vai = "bo";
-  }
-  if (!vai) return c.json({ error: "FORBIDDEN" }, 403);
-
-  const ben = await c.env.DB.prepare("SELECT ben FROM settings_ly_do_cham_bh WHERE noi_dung = ?").bind(lyDo).first<{ ben: string | null }>();
-  // 16/11/2026: ly do phai hop voi buoc (VD buoc Kho khong chon "Do sua chua cham").
-  if (ben?.ben && BEN_THEO_CHU[def.chu] && !BEN_THEO_CHU[def.chu].includes(ben.ben)) return c.json({ error: "LY_DO_KHONG_HOP_BUOC" }, 400);
-  const qua = await soGioQua(c.env.DB, cur.gd, cur.tu);
-  // Anh bang chung luu tren Google Drive (chi luu link trong D1) - tai len TRUOC khi ghi giai trinh.
-  let anhUrls: string[] = [];
-  try {
-    anhUrls = await chuanHoaAnh(c.env, anhIn, `giai_trinh_${id}`);
-  } catch (e) {
-    return c.json({ error: e instanceof AnhLoi ? e.code : "UPLOAD_FAILED" }, 400);
-  }
-  await c.env.DB.prepare(
-    "INSERT INTO giai_trinh_bh (entity_type, entity_id, giai_doan, vai_tro, ly_do, ben, ghi_chu, qua_gio, nguoi, luc, loai_loi, bang_chung, bang_chung_anh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-  )
-    .bind(type, id, cur.gd, vai, lyDo, ben?.ben ?? null, ghiChu, qua, user.email, nowVN(), loaiLoi, bangChung, anhUrls.length ? JSON.stringify(anhUrls) : null)
-    .run();
-  const vaiLabel = vai === "ktv" ? "KTV" : vai === "gs" ? "Giám sát" : "BO";
-  // Khong dung cum "Lý do chậm" de hook addLog khong ghi trung giai trinh.
-  await addLog(c.env.DB, type as LogEntityType, id, null, null, user.email, `📝 Giải trình bước ${def.so} (${vaiLabel}) [${LOAI_LOI[loaiLoi]}]: ${lyDo}${ghiChu ? " | " + ghiChu : ""}${bangChung ? " | Bằng chứng: " + bangChung : ""}${anhUrls.length ? ` (kèm ${anhUrls.length} ảnh)` : ""}`);
-  // 23/11/2026: go viec khoi App Nhiem vu ngay (loi cong khong lam hong nghiep vu; anh chup 30 phut se don).
-  c.executionCtx.waitUntil(xongViec(c.env, [idViecGt(id, cur.gd)]).then(() => undefined).catch(() => undefined));
-  return c.json({ ok: true, vai });
+  const body = await c.req.json<GiaiTrinhVao>().catch(() => ({}) as GiaiTrinhVao);
+  // 16/12/2026: kiem tra + ghi chung o lib/giaiTrinh.ts ghiGiaiTrinh (dung chung voi partnerKho POST /giai-trinh cua khovan).
+  const kq = await ghiGiaiTrinh(c.env, (p) => c.executionCtx.waitUntil(p), body, {
+    nguoi: user.email,
+    // Xac dinh vai tro giai trinh + quyen.
+    xacDinhVai: async (cur, def) => {
+      const laChuKtv = !!cur.ktv && (cur.ktv === user.email || cur.ktvHo === user.email);
+      if (def.giai_trinh === "ktv") {
+        if (laChuKtv && (user.la_ktv_dvbh || user.la_ve_tinh)) return "ktv";
+        if (user.la_giam_sat && cur.ktv && (await isGsOfKtv(c.env.DB, user.email, cur.ktv))) return "gs";
+        if (user.la_qtri || user.la_admin_bh) return "bo";
+      } else if (def.giai_trinh === "bo") {
+        const chu = def.chu;
+        if (user.la_qtri || (chu === "kho" && user.la_kho) || (chu === "admin" && user.la_admin_bh) || (chu === "nv" && (user.la_nv_sua_chua || user.la_admin_bh)) || (chu === "ketoan" && user.la_ke_toan)) return "bo";
+      }
+      return null;
+    },
+    xuLyAnh: (anhIn, id) => chuanHoaAnh(c.env, anhIn, `giai_trinh_${id}`),
+  });
+  if (!kq.ok) return c.json({ error: kq.error }, kq.status);
+  return c.json({ ok: true, vai: kq.vai });
 });
 
 // 23/11/2026: lien thong App Nhiem vu eOffice - trang thai + xem truoc + day ngay (Admin he thong / Admin BH).

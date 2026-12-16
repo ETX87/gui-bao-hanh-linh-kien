@@ -1,7 +1,11 @@
-import type { AppUser } from "../types";
+import type { AppUser, Env } from "../types";
+import { addLog, type LogEntityType } from "./logs";
+import { AnhLoi } from "./anhDrive";
+import { xongViec } from "./congNhiemVu";
+import { idViecGt } from "./viecGiaiTrinhCong";
 import { nowVN } from "./vnTime";
 import { hoursSince, NGAY_LV } from "./sla";
-import { BUOC, BUOC_DUNG, BUOC_MAP, cauHinhBuoc, gdTuTrangThai, type BuocCauHinh } from "./buoc";
+import { BUOC, BUOC_DUNG, BUOC_MAP, cauHinhBuoc, gdTuTrangThai, type BuocCauHinh, type BuocDef } from "./buoc";
 import { slaCutoffVn } from "./sla";
 import { GS_KTV_SUBQUERY } from "./gs";
 import { viewKhuVucEmailInSql } from "./scope";
@@ -199,3 +203,80 @@ export const BEN_THEO_CHU: Record<string, string[]> = {
   nv: ["nv", "admin_bh", "kho", "ngoai_canh"],
   ketoan: ["ke_toan", "admin_bh", "ngoai_canh"],
 };
+
+// ---- 16/12/2026: ghi giai trinh dung chung cho buoc.post("/giai-trinh") (phien dang nhap) va partnerKho POST /giai-trinh (khovan) ----
+// 21/11/2026 (v1.153): phan loai loi khi giai trinh. Khac "ban_than" thi bat buoc bang chung (chu hoac anh).
+export const LOAI_LOI: Record<string, string> = { noi_bo: "Lỗi nội bộ", doi_tac: "Lỗi đối tác", ban_than: "Lỗi của tôi", khac: "Khác" };
+export type VaiGiaiTrinh = "ktv" | "gs" | "bo";
+export interface GiaiTrinhVao {
+  entity_type?: unknown;
+  entity_id?: unknown;
+  ly_do?: unknown;
+  ghi_chu?: unknown;
+  loai_loi?: unknown;
+  bang_chung?: unknown;
+  bang_chung_anh?: unknown;
+}
+export type KetQuaGhiGt = { ok: true; vai: VaiGiaiTrinh } | { ok: false; status: 400 | 403 | 404; error: string };
+
+/** Kiem tra + ghi 1 giai trinh cho buoc hien tai cua doi tuong. Thu tu kiem tra giu dung route goc:
+ *  INVALID_ENTITY_TYPE → MISSING_LY_DO_CHAM → MISSING_LOAI_LOI → REQUIRE_BANG_CHUNG → NOT_FOUND → WRONG_STATE → FORBIDDEN
+ *  → LY_DO_KHONG_HOP_BUOC → (anh) → ghi giai_trinh_bh + nhat ky + go viec App Nhiem vu. */
+export async function ghiGiaiTrinh(
+  env: Env,
+  waitUntil: (p: Promise<unknown>) => void,
+  body: GiaiTrinhVao,
+  opt: {
+    nguoi: string;
+    /** Vai giai trinh cua nguoi goi o buoc nay; null = khong co quyen (FORBIDDEN). */
+    xacDinhVai: (cur: NonNullable<Awaited<ReturnType<typeof buocHienTai>>>, def: BuocDef) => Promise<VaiGiaiTrinh | null> | VaiGiaiTrinh | null;
+    /** Chuan hoa anh bang chung thanh link (nem AnhLoi khi loi). */
+    xuLyAnh: (anhIn: unknown[], id: string) => Promise<string[]>;
+    /** Nhan vai trong nhat ky (mac dinh KTV / Giám sát / BO). */
+    nhanVai?: (vai: VaiGiaiTrinh) => string;
+  },
+): Promise<KetQuaGhiGt> {
+  const db = env.DB;
+  const type = String(body.entity_type || "");
+  const id = String(body.entity_id || "").trim();
+  const lyDo = String(body.ly_do || "").trim();
+  if (!["phieu_gui", "phieu_sc", "phieu_sc_ct", "phieu_tra"].includes(type) || !id) return { ok: false, status: 400, error: "INVALID_ENTITY_TYPE" };
+  if (!lyDo) return { ok: false, status: 400, error: "MISSING_LY_DO_CHAM" };
+  const ghiChu = String(body.ghi_chu || "").trim().slice(0, 1000) || null;
+  const loaiLoi = String(body.loai_loi || "");
+  if (!LOAI_LOI[loaiLoi]) return { ok: false, status: 400, error: "MISSING_LOAI_LOI" };
+  const bangChung = String(body.bang_chung || "").trim().slice(0, 2000) || null;
+  const anhIn = Array.isArray(body.bang_chung_anh) ? body.bang_chung_anh : [];
+  if (loaiLoi !== "ban_than" && !bangChung && anhIn.length === 0) return { ok: false, status: 400, error: "REQUIRE_BANG_CHUNG" };
+  const cur = await buocHienTai(db, type, id);
+  if (!cur) return { ok: false, status: 404, error: "NOT_FOUND" };
+  const def = BUOC_MAP[cur.gd];
+  if (!def || def.ket_thuc) return { ok: false, status: 400, error: "WRONG_STATE" };
+
+  const vai = await opt.xacDinhVai(cur, def);
+  if (!vai) return { ok: false, status: 403, error: "FORBIDDEN" };
+
+  const ben = await db.prepare("SELECT ben FROM settings_ly_do_cham_bh WHERE noi_dung = ?").bind(lyDo).first<{ ben: string | null }>();
+  // 16/11/2026: ly do phai hop voi buoc (VD buoc Kho khong chon "Do sua chua cham").
+  if (ben?.ben && BEN_THEO_CHU[def.chu] && !BEN_THEO_CHU[def.chu].includes(ben.ben)) return { ok: false, status: 400, error: "LY_DO_KHONG_HOP_BUOC" };
+  const qua = await soGioQua(db, cur.gd, cur.tu);
+  // Anh bang chung luu tren Google Drive (chi luu link trong D1) - chuan hoa TRUOC khi ghi giai trinh.
+  let anhUrls: string[] = [];
+  try {
+    anhUrls = await opt.xuLyAnh(anhIn, id);
+  } catch (e) {
+    return { ok: false, status: 400, error: e instanceof AnhLoi ? e.code : "UPLOAD_FAILED" };
+  }
+  await db
+    .prepare(
+      "INSERT INTO giai_trinh_bh (entity_type, entity_id, giai_doan, vai_tro, ly_do, ben, ghi_chu, qua_gio, nguoi, luc, loai_loi, bang_chung, bang_chung_anh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(type, id, cur.gd, vai, lyDo, ben?.ben ?? null, ghiChu, qua, opt.nguoi, nowVN(), loaiLoi, bangChung, anhUrls.length ? JSON.stringify(anhUrls) : null)
+    .run();
+  const vaiLabel = opt.nhanVai ? opt.nhanVai(vai) : vai === "ktv" ? "KTV" : vai === "gs" ? "Giám sát" : "BO";
+  // Khong dung cum "Lý do chậm" de hook addLog khong ghi trung giai trinh.
+  await addLog(db, type as LogEntityType, id, null, null, opt.nguoi, `📝 Giải trình bước ${def.so} (${vaiLabel}) [${LOAI_LOI[loaiLoi]}]: ${lyDo}${ghiChu ? " | " + ghiChu : ""}${bangChung ? " | Bằng chứng: " + bangChung : ""}${anhUrls.length ? ` (kèm ${anhUrls.length} ảnh)` : ""}`);
+  // 23/11/2026: go viec khoi App Nhiem vu ngay (loi cong khong lam hong nghiep vu; anh chup 30 phut se don).
+  waitUntil(xongViec(env, [idViecGt(id, cur.gd)]).then(() => undefined).catch(() => undefined));
+  return { ok: true, vai };
+}

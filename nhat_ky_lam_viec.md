@@ -3,6 +3,24 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 16/12/2026 — (chưa đánh số, chưa lên bản thật): API SLA + giải trình bước Kho cho khovan
+
+- Yêu cầu (phiên khovan, kế hoạch chủ hệ thống đã duyệt): khovan kéo SLA + bắt buộc giải trình tồn / quá SLA từ các hệ gốc về, và ghi giải trình NGƯỢC về hệ gốc.
+  Phần app này: 2 API cho khovan trong `routes/partnerKho.ts`.
+- Đã làm:
+  - `GET /api/partner/kho-action/sla/dang-mo` (chỉ đọc, không lọc miền): mọi thùng / phiếu trả đang ở bước chủ Kho có giải trình BO — bước 2 (thùng đang gửi về Kho),
+    10 (Kho in / đóng gói / gửi trả), 11B (Kho đánh giá khiếu nại) — kèm hạn SLA (giờ làm việc), quá hạn (cùng luật tạm dừng / gia hạn của màn Cần giải trình),
+    giải trình mới nhất của lần dừng bước hiện tại; + bảng SLA 3 bước + danh sách lý do chậm hợp bước Kho.
+  - `POST /api/partner/kho-action/giai-trinh`: Kho giải trình trên khovan → ghi `giai_trinh_bh` (vai BO, người = email Kho khovan gửi), nhật ký
+    "📝 Giải trình bước X (BO · qua Kho vận) [loại lỗi]: …", gỡ việc App Nhiệm vụ. Chỉ nhận bước chủ Kho (khác → FORBIDDEN); ảnh bằng chứng nhận sẵn link https (không tải lại).
+  - Tách phần kiểm tra + ghi giải trình của `POST /api/buoc/giai-trinh` thành `ghiGiaiTrinh()` trong `lib/giaiTrinh.ts` (2 route dùng chung; route cũ giữ nguyên hành vi,
+    thứ tự mã lỗi và quyền).
+- Kiểm thử (local, khoá thử chỉ dùng local): khoá sai → 401; `/sla/dang-mo` trả 1 thùng bước 2 + 2 phiếu trả bước 10 với hạn / quá giờ đúng; POST đủ các lỗi
+  MISSING_LY_DO_CHAM, MISSING_LOAI_LOI, REQUIRE_BANG_CHUNG, NOT_FOUND, LY_DO_KHONG_HOP_BUOC, ANH_KHONG_HOP_LE, FORBIDDEN (đơn ở bước Admin phân loại); ghi thành công
+  → lần đọc sau `da_giai_trinh: true`, có người / lý do / lúc; nhật ký đúng câu. Đã xoá dữ liệu thử. Typecheck backend + frontend qua.
+- Không đụng tới: dữ liệu thật, giao diện, số phiên bản (phiên khovan sẽ hỏi người dùng rồi phát hành theo thứ tự app Bảo hành → app Đặt LK → khovan).
+- Việc còn dở: tăng `APP_VERSION` + deploy (chờ phiên khovan / người dùng).
+
 ## 15/12/2026 — v1.238: Sửa lỗi Admin BH thấy đơn khác miền ở màn Đơn bảo hành
 
 - Báo lỗi (nguyên văn): "Danh sách đơn bảo hành đang hiện lẫn miền nam vào khu vực admin bh miền bắc" + "Đơn bên trả hàng cũng bị sai khu vực" (ảnh: xem như Lê Đình Toàn,
