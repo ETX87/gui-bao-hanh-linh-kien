@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 17/12/2026 — v1.244: Phiếu trả — nút tải Excel ở tab "Chờ tạo phiếu"
+
+- Yêu cầu (nguyên văn, kèm ảnh tab "Chờ tạo phiếu" 140 đơn · 31 người nhận): "sao không thấy nút tải"
+- Nguyên nhân: v1.242 chỉ gắn nút vào danh sách phiếu chung (`PhieuTraListCard`) + chi tiết phiếu; tab "Chờ tạo phiếu" là màn riêng (`AdminPhieuTraScreen`,
+  tải hết đơn chờ rồi lọc tại máy) nên chưa có nút.
+- Đã làm: `DonChoExcelButton` + `donChoCols` (`shared/phieuTraExport.tsx`), gắn qua `CongCuTren` lên thanh trên (máy tính; điện thoại hiện tại chỗ) cùng số đơn
+  đang lọc. Xuất ngay danh sách đang lọc, không gọi lại server: người nhận, mã đơn vị, thùng, case, khách, LK trả / LK xác, hướng xử lý, đối trừ, kết quả,
+  xử lý xác, NV sửa, miền, chờ từ, phiếu trả đang mở cùng KTV, mô tả lỗi.
+- Kiểm thử: typecheck + build; local: tab Chờ tạo phiếu hiện "1 đơn · ⬇ Excel" trên thanh trên, bấm → `don-cho-tao-phieu-tra_….xlsx`, báo "Đã tải 1 đơn".
+
 ## 17/12/2026 — v1.243: Báo "Đã có bản mới — Tải lại" sau mỗi lần deploy
 
 - Yêu cầu (nguyên văn): "sao ko thấy nút tải?" (sau v1.242) → nguyên nhân: tab mở từ trước lúc deploy vẫn chạy bản cũ tới khi F5 (máy chủ đã có v1.242) →

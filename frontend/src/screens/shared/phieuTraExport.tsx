@@ -1,4 +1,8 @@
-import { ExcelExportButton, type ExportCol, type ExportSource } from "../../ui/ExcelExport";
+import { ExcelExportButton, tenFile, type ExportCol, type ExportSource } from "../../ui/ExcelExport";
+import { buildXlsx, downloadBlob } from "../../lib/xlsx";
+import { Btn } from "../../ui/primitives";
+import { useToast } from "../../ui/Toast";
+import type { ReturnUnit } from "../adminbh/ReturnUnitTable";
 import { useLkName } from "../../hooks/useLinhKien";
 import { displayName } from "../../hooks/useUserNames";
 import { HUONG_XU_LY_LABELS, LOAI_DOI_TRU_LABELS, TRANG_THAI_PHIEU_TRA_LABELS, XU_LY_XAC_LABELS, KHACH_LE_KEY, isDoiTacKey, doiTacNameFromKey, ketQuaLabel } from "../../lib/constants";
@@ -116,5 +120,48 @@ export function PhieuTraChiTietExcelButton({ traId }: { traId: string }) {
       label="⬇ Tải chi tiết"
       sources={[{ path: `/phieu-tra?chi_tiet=1&ma=${encodeURIComponent(traId)}`, itemsKey: "don_vi", sheet: "Chi tiet don vi", cols: phieuTraCtCols(nameOf) }]}
     />
+  );
+}
+
+// 17/12/2026 (v1.244) - nguyen van: "sao không thấy nút tải" (anh tab "Chờ tạo phiếu"). Man nay tai HET don cho ve may roi loc tai may
+// (GET /phieu-tra/san-sang) -> xuat ngay danh sach DANG LOC, 1 dong / don vi, khong goi lai server.
+export function donChoCols(nameOf: (ma: string | null | undefined) => string): ExportCol<ReturnUnit>[] {
+  const lkTra = (u: ReturnUnit) => u.ma_lk_thuc_te || u.ma_lk_nhan || u.ma_lk;
+  const lkXac = (u: ReturnUnit) => u.ma_lk_nhan || u.ma_lk;
+  return [
+    { header: "Người nhận", value: (u) => nguoiNhanText(u.ktv_key || KHACH_LE_KEY), width: 30 },
+    { header: "Mã đơn vị", value: (u) => u.id, width: 14 },
+    { header: "Mã thùng", value: (u) => u.phieu_gui_id, width: 13 },
+    { header: "Mã case", value: (u) => u.case_id, width: 15 },
+    { header: "Khách hàng", value: (u) => u.case_khach_hang || u.ten_khach_hang, width: 30 },
+    { header: "Mã LK trả", value: (u) => lkTra(u), width: 14 },
+    { header: "Linh kiện trả", value: (u) => nameOf(lkTra(u)), width: 40 },
+    { header: "Mã LK xác (gửi về)", value: (u) => lkXac(u), width: 14 },
+    { header: "Linh kiện xác (gửi về)", value: (u) => nameOf(lkXac(u)), width: 40 },
+    { header: "Hướng xử lý", value: (u) => (u.huong_xu_ly ? HUONG_XU_LY_LABELS[u.huong_xu_ly] || u.huong_xu_ly : ""), width: 22 },
+    { header: "Loại đối trừ", value: (u) => LOAI_DOI_TRU_LABELS[u.loai_doi_tru || "doi_tra"], width: 14 },
+    { header: "Kết quả", value: (u) => ketQuaLabel(u) || "", width: 18 },
+    { header: "Xử lý xác", value: (u) => (u.xu_ly_xac ? XU_LY_XAC_LABELS[u.xu_ly_xac] || u.xu_ly_xac : ""), width: 16 },
+    { header: "NV sửa chữa", value: (u) => (u.nguoi_sua_chua ? displayName(u.nguoi_sua_chua) : ""), width: 22 },
+    { header: "Miền", value: (u) => mienText(u.mien), width: 10 },
+    { header: "Chờ từ", value: (u) => fmtDate(u.updated_at), width: 16 },
+    { header: "Phiếu trả đang mở cùng KTV", value: (u) => (u.phieu_mo ? `${u.phieu_mo.split("|")[0]} (${TRANG_THAI_PHIEU_TRA_LABELS[u.phieu_mo.split("|")[1]] || u.phieu_mo.split("|")[1]})` : ""), width: 26 },
+    { header: "Mô tả lỗi", value: (u) => u.mo_ta_loi, width: 40 },
+  ];
+}
+
+export function DonChoExcelButton({ units }: { units: ReturnUnit[] }) {
+  const { nameOf } = useLkName();
+  const toast = useToast();
+  const tai = () => {
+    const cols = donChoCols(nameOf);
+    const rows = [cols.map((c) => c.header), ...units.map((u) => cols.map((c) => c.value(u) ?? ""))];
+    downloadBlob(buildXlsx([{ name: "Don cho tao phieu", rows, widths: cols.map((c) => c.width ?? 18) }]), tenFile("don-cho-tao-phieu-tra"));
+    toast(`Đã tải ${units.length} đơn.`, "ok");
+  };
+  return (
+    <Btn size="sm" variant="secondary" disabled={!units.length} onClick={tai} title="Tải danh sách đơn chờ tạo phiếu trả đang lọc ra file Excel">
+      ⬇ <span className="tai">Tải </span>Excel
+    </Btn>
   );
 }

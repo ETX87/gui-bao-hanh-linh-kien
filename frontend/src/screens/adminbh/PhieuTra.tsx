@@ -11,6 +11,8 @@ import { Pagination } from "../../ui/Pagination";
 import { LOAI_DOI_TRU_LABELS, TRANG_THAI_PHIEU_TRA_LABELS, KHACH_LE_KEY, doiTacKeyFromName } from "../../lib/constants";
 import { fmtDate } from "../../lib/format";
 import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
+import { CongCuTren } from "../../ui/CongCuTren";
+import { DonChoExcelButton } from "../shared/phieuTraExport";
 import { UnitDetailModal } from "../shared/UnitDetailModal";
 import { useClientPage } from "../../hooks/useClientPage";
 import type { AppUser, PhieuTra } from "../../lib/types";
@@ -147,6 +149,11 @@ export function AdminPhieuTraScreen({ user }: { user: AppUser }) {
           </h3>
 
         </div>
+        {/* v1.244: tai Excel danh sach don cho dang loc - len thanh tren (may tinh), dien thoai hien tai cho */}
+        <CongCuTren>
+          <span className="cnt">{filtered.length} đơn</span>
+          <DonChoExcelButton units={filtered} />
+        </CongCuTren>
         <UnitFilterBar value={loc} onChange={(v) => { setLoc(v); groupPg.setPage(0); }} units={all} />
 
         {/* v1.207: chon / tao phieu / tu dong gop -> thanh viec day co dinh (skill khung-giao-dien-3t). Nut "Tạo phiếu" tung nhom KTV giu tren nhom. */}

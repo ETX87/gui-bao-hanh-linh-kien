@@ -8575,3 +8575,9 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Mã: `backend/src/index.ts` (`/api/phien-ban`), `frontend/src/components/BanMoi.tsx`, gắn `frontend/src/main.tsx`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.243.
 
+## Phiếu trả — nút tải Excel tab "Chờ tạo phiếu" (17/12/2026) — v1.244
+
+- Nguyên văn (ảnh tab Chờ tạo phiếu): "sao không thấy nút tải" — v1.242 sót màn này (màn riêng `adminbh/PhieuTra.tsx`, dữ liệu `GET /phieu-tra/san-sang` lọc tại máy).
+- Đã chốt: xuất danh sách ĐANG LỌC tại máy (không phân trang server nên không cần API mới), 1 sheet "Don cho tao phieu", 1 dòng / đơn vị; nút qua `CongCuTren`
+  (thanh trên, luật "Excel ở top banner"). Mã: `donChoCols`, `DonChoExcelButton` trong `shared/phieuTraExport.tsx`.
+
