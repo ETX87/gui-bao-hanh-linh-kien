@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import type { Env } from "../types";
 import { nowVN } from "../lib/vnTime";
 import { addLog } from "../lib/logs";
-import { BUOC, BUOC_MAP, cauHinhBuoc, quaHanBuoc } from "../lib/buoc";
+import { BUOC, BUOC_MAP, cauHinhBuoc, canLyDoCham, quaHanBuoc } from "../lib/buoc";
 import { BEN_THEO_CHU, GT_ID, GT_TYPE, SQL_MOC_TINH, SQL_TAM_DUNG, ghiGiaiTrinh, sqlDaGiaiTrinh, sqlQuaHanX, type GiaiTrinhVao } from "../lib/giaiTrinh";
 import { allRowsSql } from "./traCuu";
 import { congGioSla, hoursSince, parseVn } from "../lib/sla";
@@ -59,7 +59,9 @@ partnerKho.get("/thung-dang-gui", async (c) => {
             (SELECT COALESCE(SUM(p.so_luong_khai), 0) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id) AS so_lk
        FROM phieu_gui_bh g WHERE ${where.join(" AND ")} ORDER BY g.updated_at ASC LIMIT 100`,
   ).bind(...binds).all<{ ngay_gui: string } & Record<string, unknown>>();
-  const thung = await Promise.all(results.map(async (r) => ({ ...r, qua_han: await quaHanBuoc(c.env.DB, "thung_dang_gui", r.ngay_gui) })));
+  const thung = await Promise.all(results.map(async (r) => ({ ...r, qua_han: await quaHanBuoc(c.env.DB, "thung_dang_gui", r.ngay_gui),
+    // 17/12/2026: khovan chỉ bắt lý do chậm khi bat_ly_do (bước 2 hiện không ai giải trình → luôn false)
+    bat_ly_do: await canLyDoCham(c.env.DB, "thung_dang_gui", r.ngay_gui) })));
   return c.json({ thung });
 });
 
@@ -172,7 +174,7 @@ partnerKho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
   if (g.trang_thai !== "da_gui") {
     return c.json({ error: "WRONG_STATE", trang_thai: g.trang_thai, nguoi_nhan_kho: g.nguoi_nhan_kho, thoi_gian_nhan_kho: g.thoi_gian_nhan_kho, admin_tiep_nhan: g.admin_tiep_nhan }, 400);
   }
-  if ((await quaHanBuoc(c.env.DB, "thung_dang_gui", g.updated_at)) && !body.ly_do_cham?.trim()) return c.json({ error: "REQUIRE_LY_DO_CHAM" }, 400);
+  if ((await canLyDoCham(c.env.DB, "thung_dang_gui", g.updated_at)) && !body.ly_do_cham?.trim()) return c.json({ error: "REQUIRE_LY_DO_CHAM" }, 400);
 
   const now = nowVN();
   const suCo = body.bao_su_co?.ly_do?.trim();

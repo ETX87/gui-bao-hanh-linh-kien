@@ -8,6 +8,8 @@ import { buocOf, lyDoHopBuoc } from "../../lib/buoc";
 // cong SLA (tiep nhan/phan loai/xac nhan hoan tat/chan doan/yeu cau lam lai/FAST actions...).
 
 export function useSlaGate(since: string | null | undefined, gd?: string | null) {
+  // 17/12/2026: bước không ai giải trình (vd bước 2 thùng đang về Kho) → không bắt lý do chậm (cùng luật backend lib/buoc.ts canLyDoCham)
+  if (buocOf(gd)?.giai_trinh === "khong") return false;
   return isOverdue(since, gd);
 }
 

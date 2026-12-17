@@ -39,7 +39,9 @@ export const BUOC: BuocDef[] = [
     loi: ["Thùng có đơn nhưng để nháp quá SLA", "Mã case không thuộc KTV (bị chặn khi thêm đơn)", "Thiếu thông tin vận chuyển"],
   },
   {
-    gd: "thung_dang_gui", so: "2", ten: "Vận chuyển về Kho — Kho tiếp nhận", chu: "kho", sla: 56, canh: 40, giai_trinh: "bo",
+    // 17/12/2026 (chủ hệ thống, qua khovan: "Không bắt Kho khi hàng chưa về" → "Không ai giải trình", "Bỏ luôn" lý do chậm lúc nhận):
+    // bước 2 chỉ THEO DÕI (SLA + cảnh báo trễ), không ai giải trình, Kho nhận thùng trễ không phải nhập lý do chậm.
+    gd: "thung_dang_gui", so: "2", ten: "Vận chuyển về Kho — Kho tiếp nhận", chu: "kho", sla: 56, canh: 40, giai_trinh: "khong",
     viec: "Kho quét / bấm Xác nhận tiếp nhận thùng",
     tu_pass: ["Admin BH nhận hộ Kho (hàng giao thẳng Admin)", "Thùng Admin BH tạo hộ"],
     loi: ["Hàng chưa về (nhà xe / bưu điện chậm)", "Hàng về nhưng Kho chưa bấm nhận", "Thùng hư hỏng, thiếu hàng (Kho báo sự cố, không chặn)"],
@@ -200,6 +202,12 @@ export async function luuCauHinhBuoc(db: D1Database, v: BuocCauHinh): Promise<vo
     .bind(KEY, JSON.stringify({ ...v, phien: PHIEN }), nowVN())
     .run();
   xoaCacheBuoc();
+}
+
+/** 17/12/2026: phai nhap ly do cham khi thao tac = qua SLA VA buoc co nguoi giai trinh (giai_trinh != "khong"). */
+export async function canLyDoCham(db: D1Database, gd: string, since: string | null | undefined): Promise<boolean> {
+  if (BUOC_MAP[gd]?.giai_trinh === "khong") return false;
+  return quaHanBuoc(db, gd, since);
 }
 
 /** Cong ly do cham theo SLA cua buoc (thay cho moc co dinh 24h). */
