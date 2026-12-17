@@ -8550,4 +8550,4 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 ## Bước 2 "Vận chuyển về Kho" không bắt giải trình (17/12/2026) — chưa đánh số phiên bản
 - Nguyên văn chủ hệ thống (qua khovan): "SLA đổi trả bị sai rồi? sao không kéo SLA thực tế từ các hệ thống về" → chốt "Không bắt Kho khi hàng chưa về", "Không ai giải trình", lý do chậm lúc nhận "Bỏ luôn".
 - `giai_trinh` của bước = nguồn duy nhất quyết định có bắt lý do chậm hay không: backend `canLyDoCham()` (lib/buoc.ts), frontend `useSlaGate` (đọc `buocOf(gd).giai_trinh`). Đổi bước 2 lại "bo" là bắt lại ở mọi nơi.
-
+- 17/12/2026 cùng đợt: khovan nhận được thùng tự huỷ "Không có hàng về kho" ≤ 60 ngày — `/thung-dang-gui?kem_huy=1` + `tiep-nhan` `mo_lai_huy` (mở lại bằng `moLaiThung` rồi tiếp nhận; đơn đã gửi lại bằng thùng mới → 409 `DA_GUI_LAI`).

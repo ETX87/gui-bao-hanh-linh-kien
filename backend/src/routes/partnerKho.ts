@@ -8,6 +8,7 @@ import { BEN_THEO_CHU, GT_ID, GT_TYPE, SQL_MOC_TINH, SQL_TAM_DUNG, ghiGiaiTrinh,
 import { allRowsSql } from "./traCuu";
 import { congGioSla, hoursSince, parseVn } from "../lib/sla";
 import { baoThungKhovan, tachCase } from "../lib/khovanPushClient";
+import { congNgay, LY_DO_KHONG_VE, moLaiThung } from "../lib/tuChoiThung";
 import { lookupCaseEx } from "../lib/caseLookupClient";
 import { laMaLada, traLada } from "../lib/lada";
 import { normCaseId } from "../lib/caseNgay";
@@ -34,12 +35,20 @@ partnerKho.get("/ping", (c) => c.json({ ok: true, he: "suachua" }));
 // GET /thung-dang-gui?q=&ktv=&mien= (07/12/2026, khovan "Giao nhận tại kho" - chốt Q5 "Cho phép kho chọn từ danh
 // sách thùng đang có của ktv"): thùng 'da_gui' (đang gửi về Kho) để khovan hiện cho Kho tick chọn khi nhận hàng.
 // ktv = mã KTV (ktv_lien_he_bh.ma_ktv) hoặc email; q = mã thùng / mã vận đơn / mã xe; mien = MB|MN (kèm thùng chưa khai miền).
+// 17/12/2026 (chủ hệ thống: "thùng bảo hành quá 10 ngày … đang tự bị hủy … vẫn cho phép khi nhận thùng, chọn ktv, danh sách thùng hiện sẽ thêm 1 nút
+// 'hiện thêm các thùng đã bị hủy do không gửi hàng gần đây' (trong 2 tháng gần nhất)"): kem_huy=1 → thêm thùng hệ thống tự huỷ vì "Không có hàng
+// về kho" (tuHuyThungKhongVe) trong HUY_GAN_DAY_NGAY ngày (da_huy = 1, huy_luc, gui_lai_bang = thùng khác đã gửi lại cùng đơn → không nhận được).
+const HUY_GAN_DAY_NGAY = 60;
+const SQL_HUY_KHONG_VE = `(g.trang_thai = 'da_huy' AND g.tu_choi_ly_do LIKE ? AND g.tu_choi_luc >= ?)`;
+const SQL_GUI_LAI_BANG = `(SELECT p2.phieu_gui_id FROM phieu_sua_chua_bh p1 JOIN phieu_sua_chua_bh p2 ON p2.case_id = p1.case_id AND p2.id <> p1.id
+    AND p2.trang_thai_cha <> 'huy_thung' AND COALESCE(p2.phieu_gui_id, '') <> p1.phieu_gui_id AND p2.created_at > p1.created_at WHERE p1.phieu_gui_id = g.id AND p1.case_id IS NOT NULL LIMIT 1)`;
 partnerKho.get("/thung-dang-gui", async (c) => {
   const q = (c.req.query("q") || "").trim();
   const ktv = (c.req.query("ktv") || "").trim();
   const mien = c.req.query("mien");
-  const where: string[] = ["g.trang_thai = 'da_gui'"];
-  const binds: unknown[] = [];
+  const kemHuy = c.req.query("kem_huy") === "1";
+  const where: string[] = [kemHuy ? `(g.trang_thai = 'da_gui' OR ${SQL_HUY_KHONG_VE})` : "g.trang_thai = 'da_gui'"];
+  const binds: unknown[] = kemHuy ? [`${LY_DO_KHONG_VE}%`, congNgay(nowVN(), -HUY_GAN_DAY_NGAY)] : [];
   if (q) {
     const like = `%${q.replace(/[!%_]/g, (m) => "!" + m)}%`;
     where.push("(g.id LIKE ? ESCAPE '!' OR g.ma_van_don LIKE ? ESCAPE '!' OR g.ma_xe_hoac_tai_xe LIKE ? ESCAPE '!')");
@@ -51,13 +60,15 @@ partnerKho.get("/thung-dang-gui", async (c) => {
   }
   if (mien === "MB" || mien === "MN") { where.push("(g.mien = ? OR g.mien IS NULL)"); binds.push(mien); }
   const { results } = await c.env.DB.prepare(
-    `SELECT g.id, g.nguoi_tao, g.nguoi_tao_ho, g.mien, g.updated_at AS ngay_gui, g.hinh_thuc_gui, g.don_vi_van_chuyen, g.ma_van_don,
-            g.ma_xe_hoac_tai_xe, g.kho_tc_lan,
+    `SELECT g.id, g.nguoi_tao, g.nguoi_tao_ho, g.mien,
+            CASE WHEN g.trang_thai = 'da_huy' THEN COALESCE((SELECT MAX(l.thoi_gian) FROM logs_bh l WHERE l.entity_type = 'phieu_gui' AND l.entity_id = g.id AND l.den_trang_thai = 'da_gui'), g.updated_at) ELSE g.updated_at END AS ngay_gui, g.hinh_thuc_gui, g.don_vi_van_chuyen, g.ma_van_don,
+            g.ma_xe_hoac_tai_xe, g.kho_tc_lan, CASE WHEN g.trang_thai = 'da_huy' THEN 1 ELSE 0 END AS da_huy,
+            CASE WHEN g.trang_thai = 'da_huy' THEN g.tu_choi_luc END AS huy_luc, CASE WHEN g.trang_thai = 'da_huy' THEN ${SQL_GUI_LAI_BANG} END AS gui_lai_bang,
             (SELECT k.ma_ktv FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = g.nguoi_tao LIMIT 1) AS ma_ktv,
             COALESCE((SELECT k.ten_hien_thi FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = g.nguoi_tao LIMIT 1), (SELECT u.ten FROM users u WHERE u.email = g.nguoi_tao)) AS ten_ktv,
             (SELECT COUNT(*) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id) AS so_don,
             (SELECT COALESCE(SUM(p.so_luong_khai), 0) FROM phieu_sua_chua_bh p WHERE p.phieu_gui_id = g.id) AS so_lk
-       FROM phieu_gui_bh g WHERE ${where.join(" AND ")} ORDER BY g.updated_at ASC LIMIT 100`,
+       FROM phieu_gui_bh g WHERE ${where.join(" AND ")} ORDER BY g.trang_thai = 'da_huy', g.updated_at ASC LIMIT ${kemHuy ? 200 : 100}`,
   ).bind(...binds).all<{ ngay_gui: string } & Record<string, unknown>>();
   const thung = await Promise.all(results.map(async (r) => ({ ...r, qua_han: await quaHanBuoc(c.env.DB, "thung_dang_gui", r.ngay_gui),
     // 17/12/2026: khovan chỉ bắt lý do chậm khi bat_ly_do (bước 2 hiện không ai giải trình → luôn false)
@@ -157,7 +168,8 @@ partnerKho.get("/ra-soat/mien-case", async (c) => {
 // Vẫn nhận actor_label cũ (khovan bản cũ) khi không có actor_email.
 partnerKho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
   const id = c.req.param("id");
-  type Body = { actor_label?: string; actor_email?: string; ly_do_cham?: string; bao_su_co?: { ly_do?: string; ghi_chu?: string } };
+  // mo_lai_huy (17/12/2026): thùng hệ thống tự huỷ vì "Không có hàng về kho" trong 60 ngày → mở lại về "đang gửi" rồi tiếp nhận (hàng thực tế đã về)
+  type Body = { actor_label?: string; actor_email?: string; ly_do_cham?: string; bao_su_co?: { ly_do?: string; ghi_chu?: string }; mo_lai_huy?: boolean };
   const body = await c.req.json<Body>().catch(() => ({}) as Body);
   let actor = body.actor_label?.trim() || "Kho (qua khovan)";
   const email = body.actor_email?.trim().toLowerCase();
@@ -168,9 +180,20 @@ partnerKho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
     actor = u.email;
   }
 
-  const g = await c.env.DB.prepare("SELECT trang_thai, updated_at, nguoi_nhan_kho, thoi_gian_nhan_kho, admin_tiep_nhan FROM phieu_gui_bh WHERE id = ?").bind(id)
+  const docG = () => c.env.DB.prepare("SELECT trang_thai, updated_at, nguoi_nhan_kho, thoi_gian_nhan_kho, admin_tiep_nhan FROM phieu_gui_bh WHERE id = ?").bind(id)
     .first<{ trang_thai: string; updated_at: string; nguoi_nhan_kho: string | null; thoi_gian_nhan_kho: string | null; admin_tiep_nhan: number }>();
+  let g = await docG();
   if (!g) return c.json({ error: "NOT_FOUND" }, 404);
+  if (g.trang_thai === "da_huy" && body.mo_lai_huy) {
+    const h = await c.env.DB.prepare(`SELECT g.id, ${SQL_GUI_LAI_BANG} AS gui_lai_bang FROM phieu_gui_bh g WHERE g.id = ? AND ${SQL_HUY_KHONG_VE}`)
+      .bind(id, `${LY_DO_KHONG_VE}%`, congNgay(nowVN(), -HUY_GAN_DAY_NGAY)).first<{ id: string; gui_lai_bang: string | null }>();
+    if (!h) return c.json({ error: "WRONG_STATE", trang_thai: g.trang_thai, detail: "Thùng bị huỷ không phải do hệ thống tự huỷ (không có hàng về kho) trong 60 ngày gần đây" }, 400);
+    if (h.gui_lai_bang) return c.json({ error: "DA_GUI_LAI", detail: `Đơn trong thùng đã được KTV gửi lại bằng thùng ${h.gui_lai_bang} — nhận thùng đó` }, 409);
+    const ml = await moLaiThung(c.env.DB, id, actor, "Kho nhận hàng qua Kho vận — hàng đã về sau khi hệ thống tự huỷ (không có hàng về kho)");
+    if (!ml.ok) return c.json({ error: ml.error ?? "WRONG_STATE" }, 400);
+    g = await docG();
+    if (!g) return c.json({ error: "NOT_FOUND" }, 404);
+  }
   if (g.trang_thai !== "da_gui") {
     return c.json({ error: "WRONG_STATE", trang_thai: g.trang_thai, nguoi_nhan_kho: g.nguoi_nhan_kho, thoi_gian_nhan_kho: g.thoi_gian_nhan_kho, admin_tiep_nhan: g.admin_tiep_nhan }, 400);
   }
