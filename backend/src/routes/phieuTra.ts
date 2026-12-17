@@ -207,6 +207,12 @@ phieuTra.get("/", async (c) => {
     where += " AND ktv_nhan = ?";
     binds.push(ktv);
   }
+  // 17/12/2026 (v1.242): ?ma=TR-xxx - dung 1 phieu (nut "Tai chi tiet" o UI chi tiet phieu tra).
+  const maPhieu = c.req.query("ma")?.trim();
+  if (maPhieu) {
+    where += " AND id = ?";
+    binds.push(maPhieu);
+  }
   if (trangThai) {
     // Nhieu trang thai cach nhau dau phay (bo loc "dang xu ly" = nhap,cho_ke_toan_duyet,...).
     const tts = trangThai.split(",").map((s) => s.trim()).filter(Boolean);
@@ -282,6 +288,28 @@ phieuTra.get("/", async (c) => {
       OR COALESCE(${tkPhieuTraOf("phieu_tra_bh.id")},'') LIKE ?)`;
     // 31/10/2026: kem tim KHONG DAU theo ten khach / ten linh kien / case cua don ben trong.
     binds.push(kw, kw, kw, kw, kw, kw, kw, kw, kw, kw, kw, `%${normVi(q)}%`);
+  }
+  // 17/12/2026 (v1.242): ?chi_tiet=1 -> 1 dong = 1 don vi trong cac phieu khop bo loc (file Excel "Chi tiet don vi"),
+  // phan trang theo don vi. Bo loc ap len phieu qua subquery (tranh trung ten cot id / trang_thai / mien giua 3 bang).
+  if (c.req.query("chi_tiet") === "1") {
+    const inPhieu = `u.phieu_tra_id IN (SELECT id FROM phieu_tra_bh WHERE ${where})`;
+    const [{ results: ct }, cnt] = await Promise.all([
+      c.env.DB.prepare(
+        `SELECT t.id AS phieu_tra_id, t.trang_thai AS tt_phieu, t.ktv_nhan, t.loai_doi_tru AS loai_phieu, t.ma_don_hang, t.ma_misa, t.ma_van_don, t.mien,
+           t.nguoi_tao, t.created_at AS phieu_tao_luc, t.updated_at AS phieu_cap_nhat,
+           COALESCE((SELECT k.ten_hien_thi FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = t.ktv_nhan LIMIT 1), (SELECT us.ten FROM users us WHERE us.email = t.ktv_nhan)) AS ten_nhan,
+           (SELECT k.ma_ktv FROM ktv_lien_he_bh k WHERE k.email_dang_nhap = t.ktv_nhan LIMIT 1) AS ma_ktv,
+           u.id, u.parent_id, u.trang_thai, u.loai_doi_tru, u.huong_xu_ly, u.ket_qua_nv, u.ket_qua_chan_doan, u.xu_ly_xac, u.nguoi_sua_chua,
+           u.ma_lk_thuc_te, u.ma_lk_nhan, p.ma_lk, p.case_id, p.mo_ta_loi, p.phieu_gui_id, p.ten_khach_hang,
+           (SELECT json_extract(cs.data, '$.khach_hang') FROM case_lookup_snapshot cs WHERE cs.case_id = p.case_id) AS case_khach_hang
+         FROM phieu_sua_chua_bh_ct u JOIN phieu_tra_bh t ON t.id = u.phieu_tra_id JOIN phieu_sua_chua_bh p ON p.id = u.parent_id
+         WHERE ${inPhieu} ORDER BY t.updated_at DESC, t.id, u.id LIMIT ? OFFSET ?`,
+      )
+        .bind(...binds, limit, offset)
+        .all(),
+      c.env.DB.prepare(`SELECT COUNT(*) AS cnt FROM phieu_sua_chua_bh_ct u WHERE ${inPhieu}`).bind(...binds).first<{ cnt: number }>(),
+    ]);
+    return c.json({ don_vi: ct, total: cnt?.cnt ?? 0 });
   }
   const [{ results }, totalRow] = await Promise.all([
     // so_don (12/10/2026, de xuat #16): so don vi trong phieu, hien cot "Số đơn" o cac danh sach.

@@ -15,6 +15,7 @@ import { SearchableSelect } from "../../ui/SearchableSelect";
 import { ChonMonThieu } from "./ChonMonThieu";
 import { ReturnUnitTable, UnitFilterBar, useFilteredUnits, EMPTY_LOC, type ReturnUnit, type UnitLoc } from "../adminbh/ReturnUnitTable";
 import { LogTimeline } from "./LogTimeline";
+import { PhieuTraChiTietExcelButton } from "./phieuTraExport";
 import { UnitDetailModal } from "./UnitDetailModal";
 import { DetailGrid, SummaryBox, Section, KvGrid, Kv, Chip, Banner, Thumbs, SectionTitle, DETAIL_MAX_W, TaiLoi } from "../../ui/DetailParts";
 import type { AppUser, LogRow, PhieuTra } from "../../lib/types";
@@ -687,10 +688,16 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
           <Section
             title={`📦 Đơn vị trong phiếu (${data.don_vi.length})`}
             right={
-              canEdit ? (
-                <Btn size="sm" variant="tint" disabled={busy} onClick={() => setShowThem(true)}>
-                  ＋ Thêm đơn vào phiếu
-                </Btn>
+              !ktvView || canEdit ? (
+                <span className="flex flex-wrap gap-1.5">
+                  {/* v1.242: tai danh sach chi tiet don vi trong phieu ra Excel */}
+                  {!ktvView && data.don_vi.length > 0 && <PhieuTraChiTietExcelButton traId={traId} />}
+                  {canEdit && (
+                    <Btn size="sm" variant="tint" disabled={busy} onClick={() => setShowThem(true)}>
+                      ＋ Thêm đơn vào phiếu
+                    </Btn>
+                  )}
+                </span>
               ) : undefined
             }
           >

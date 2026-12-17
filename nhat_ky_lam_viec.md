@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 17/12/2026 — v1.242: Phiếu trả — tải Excel danh sách chi tiết (danh sách + chi tiết phiếu)
+
+- Yêu cầu (nguyên văn, kèm ảnh chi tiết TR-001586): "thêm nút tải danh sách chi tiết ở chi tiết và danh sách table chung"
+- Đã làm: BE `GET /phieu-tra` thêm `chi_tiet=1` (1 dòng / đơn vị, áp đúng mọi bộ lọc của danh sách qua subquery, phân trang theo đơn vị, kèm tên + mã KTV nhận)
+  và `ma=TR-xxx` (đúng 1 phiếu). FE `shared/phieuTraExport.tsx`: cột Excel dùng chung; nút "⬇ Excel" ở danh sách phiếu trả chung (`PhieuTraListCard`, mọi tab)
+  + tab "KT đã xử lý" → file 2 sheet "Phieu tra" + "Chi tiet don vi"; nút "⬇ Tải chi tiết" ở khung "Đơn vị trong phiếu" của chi tiết phiếu (ẩn với KTV).
+- Kiểm thử: typecheck + build; local (dev-login): `chi_tiet=1` tab Nháp = 9 dòng = tổng "Số đơn" 3 phiếu; `ma=TR-000102` = 5 đơn vị; `kt_da_xu_ly=1&q=…&chi_tiet=1` chạy
+  không lỗi; bấm "⬇ Excel" tab Nháp → file `phieu-tra_nhap_….xlsx` 12 dòng (3 phiếu + 9 đơn vị); bấm "⬇ Tải chi tiết" TR-000102 → `chi-tiet_TR-000102_….xlsx`; console không lỗi.
+
 ## 17/12/2026 — v1.241: bước 2 "Vận chuyển về Kho" không bắt giải trình + khovan nhận được thùng tự huỷ
 
 - Yêu cầu (chủ hệ thống, qua khovan): "1. SLA đổi trả bị sai rồi? sao không kéo SLA thực tế từ các hệ thống về => phân tích lại mốc và các xử lý từ các hệ gốc" → đối chiếu D1 thật: 5 thùng BH- trên màn Giải trình khovan đúng số liệu app này (KTV "đã gửi xe" 07–08/12, Kho chưa nhận, hạn 56h LV khớp khung giờ) → chốt "Không bắt Kho khi hàng chưa về" → bước 2 "Không ai giải trình" → lý do chậm lúc nhận "Bỏ luôn".

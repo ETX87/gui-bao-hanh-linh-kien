@@ -16,6 +16,7 @@ import { PhieuTraDetailModal } from "../shared/PhieuTraDetailModal";
 import type { AppUser, PhieuTra } from "../../lib/types";
 import { nguoiNhanLabel } from "./ReturnUnitTable";
 import { ThanhViec } from "../../components/ThanhViec";
+import { PhieuTraExcelButton } from "../shared/phieuTraExport";
 
 // Danh sach phieu tra co bo loc + tim (server) - dung chung cho man "Tao & quan ly phieu tra" (phieu
 // Admin con dang lam) va man rieng "Phieu da gui ke toan" (20/10/2026: "tách riêng danh sách các phiếu
@@ -134,7 +135,7 @@ export function PhieuTraListCard({ user, title, tabs, reloadKey, onChanged, extr
           />
         )}
       </div>
-      <FilterBar f={flt} defs={DEFS} total={total} unit="phiếu" placeholder="Tìm mã phiếu, mã ĐH, MISA, vận đơn, KTV, mã đơn, case, linh kiện…" />
+      <FilterBar f={flt} defs={DEFS} total={total} unit="phiếu" placeholder="Tìm mã phiếu, mã ĐH, MISA, vận đơn, KTV, mã đơn, case, linh kiện…" extra={<PhieuTraExcelButton path={listPath} file={`phieu-tra_${khoIn !== undefined ? `${tab}_in${khoIn}` : tab}`.replace(/,/g, "-")} disabled={!total} />} />
       <Table columns={cols} rows={list} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={soLoc ? "Không có phiếu trả nào khớp bộ lọc." : emptyText || "Không có phiếu trả nào."} />
       <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
       {detailId && (

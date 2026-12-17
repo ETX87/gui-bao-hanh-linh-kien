@@ -8551,3 +8551,16 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Nguyên văn chủ hệ thống (qua khovan): "SLA đổi trả bị sai rồi? sao không kéo SLA thực tế từ các hệ thống về" → chốt "Không bắt Kho khi hàng chưa về", "Không ai giải trình", lý do chậm lúc nhận "Bỏ luôn".
 - `giai_trinh` của bước = nguồn duy nhất quyết định có bắt lý do chậm hay không: backend `canLyDoCham()` (lib/buoc.ts), frontend `useSlaGate` (đọc `buocOf(gd).giai_trinh`). Đổi bước 2 lại "bo" là bắt lại ở mọi nơi.
 - 17/12/2026 cùng đợt: khovan nhận được thùng tự huỷ "Không có hàng về kho" ≤ 60 ngày — `/thung-dang-gui?kem_huy=1` + `tiep-nhan` `mo_lai_huy` (mở lại bằng `moLaiThung` rồi tiếp nhận; đơn đã gửi lại bằng thùng mới → 409 `DA_GUI_LAI`).
+
+## Phiếu trả — tải Excel danh sách chi tiết (17/12/2026) — v1.242
+
+- Nguyên văn (kèm ảnh chi tiết TR-001586 "Chờ Kế toán duyệt"): "thêm nút tải danh sách chi tiết ở chi tiết và danh sách table chung"
+- Đã chốt (cách hiểu): "danh sách chi tiết" = 1 dòng / đơn vị linh kiện trong phiếu. Danh sách chung → file 2 sheet ("Phieu tra" 1 dòng / phiếu + "Chi tiet don vi"),
+  theo ĐÚNG bộ lọc / tìm kiếm đang chọn (dùng `ExcelExportButton` sẵn có, tải hết mọi trang). Chi tiết 1 phiếu → chỉ sheet chi tiết. KTV không thấy nút ở chi tiết
+  (cột nội bộ: đối trừ, NV sửa, hướng xử lý).
+- API: `GET /phieu-tra?…&chi_tiet=1` → `{ don_vi, total }` (bộ lọc áp lên phiếu qua `u.phieu_tra_id IN (SELECT id FROM phieu_tra_bh WHERE …)` để không trùng tên cột;
+  sắp theo phiếu cập nhật mới nhất rồi mã đơn vị); `&ma=TR-xxx` lọc đúng 1 phiếu (dùng được cả ở danh sách thường).
+- FE: `frontend/src/screens/shared/phieuTraExport.tsx` (`phieuTraCols`, `phieuTraCtCols`, `PhieuTraExcelButton`, `PhieuTraChiTietExcelButton`); gắn vào
+  `adminbh/PhieuTraList.tsx`, `ketoan/Duyet.tsx` (KtDaXuLyCard), `shared/PhieuTraDetailModal.tsx`.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.242.
+

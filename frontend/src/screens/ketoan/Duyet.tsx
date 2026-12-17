@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PhieuTraExcelButton } from "../shared/phieuTraExport";
 import { FilterBar, useListFilters, withQuery, type FilterDef } from "../../ui/FilterBar";
 import { phieuTraDefs } from "../shared/phieuTraFilters";
 import { MienBadge } from "../../ui/MienBadge";
@@ -72,7 +73,7 @@ function DaXuLyList({ user }: { user: AppUser }) {
   ];
   return (
     <>
-      <FilterBar f={flt} defs={DEFS} total={total} unit="phiếu" placeholder="Tìm mã phiếu, mã ĐH, MISA, KTV, mã case, tên khách, linh kiện bên trong…" />
+      <FilterBar f={flt} defs={DEFS} total={total} unit="phiếu" placeholder="Tìm mã phiếu, mã ĐH, MISA, KTV, mã case, tên khách, linh kiện bên trong…" extra={<PhieuTraExcelButton path={withQuery(BASE_DA, flt.query)} file="phieu-tra_kt-da-xu-ly" disabled={!total} />} />
       <Table columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setDetailId(r.id)} emptyText={flt.active ? "Không có phiếu nào khớp bộ lọc." : "Chưa có phiếu nào Kế toán đã xử lý."} />
       <Pagination page={page} pageCount={pageCount} total={total} onChange={setPage} />
       {detailId && (

@@ -43,6 +43,10 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   → KTV xác nhận đã nhận (hoặc báo không nhận được); phiếu trả tự đóng sau 14 ngày.
 ```
 
+- **Tải Excel phiếu trả** (v1.242): danh sách phiếu trả (mọi tab + tab "KT đã xử lý") có nút "⬇ Excel" trên thanh trên → 1 file 2 sheet theo ĐÚNG bộ lọc
+  đang chọn: "Phieu tra" (1 dòng / phiếu) + "Chi tiet don vi" (1 dòng / đơn vị linh kiện: mã phiếu, trạng thái, người nhận (mã KTV + tên), MISA, đơn hàng,
+  vận đơn, mã đơn vị, thùng, case, khách, LK trả + LK xác, hướng xử lý, kết quả, xử lý xác, NV sửa, mô tả lỗi). Chi tiết 1 phiếu: nút "⬇ Tải chi tiết" ở khung
+  "Đơn vị trong phiếu" (ẩn với KTV). API: `GET /phieu-tra?…&chi_tiet=1` (phân trang theo đơn vị), `&ma=TR-xxx` lọc 1 phiếu.
 - **Nhắc đơn sót khỏi phiếu trả** (v1.199): khi KTV có phiếu trả đang mở (Nháp / Chờ KT duyệt / KT đã duyệt chưa gửi) cùng loại đối trừ mà vẫn còn đơn
   "chờ tạo phiếu trả" → (1) danh sách đơn chờ có nút "＋ Thêm vào TR-…" ở dòng nhóm KTV (phiếu KT đã duyệt chỉ hiện nhãn "⚠ đã duyệt KT");
   (2) chi tiết phiếu hiện cảnh báo vàng liệt kê mã case còn sót (Admin BH có nút thêm; KT / Kho thấy hướng dẫn đẩy ngược);
