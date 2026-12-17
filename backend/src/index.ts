@@ -75,6 +75,19 @@ const app = new Hono<{ Bindings: Env }>();
 // Cua so thong tin eOffice (2026-11-24, lib/cuaSoThongTin.ts): khong can dang nhap - hien ca o man dang nhap.
 app.get("/api/cua-so", async (c) => c.json(await layCuaSoThongTin(c.env.CUA_SO_KHOA)));
 
+// 17/12/2026 (v1.243): "dau van tay" ban giao dien dang chay = ten file JS chinh trong index.html (Vite doi hash moi lan build).
+// FE (components/BanMoi.tsx) so voi file dang nap -> khac thi hien "Da co ban moi - Tai lai". Khong can dang nhap, khong cache.
+app.get("/api/phien-ban", async (c) => {
+  try {
+    const res = await c.env.ASSETS.fetch(new Request(new URL("/index.html", c.req.url)));
+    const html = await res.text();
+    const ban = html.match(/\/assets\/index-[A-Za-z0-9_-]+\.js/)?.[0] ?? null;
+    return c.json({ ban }, 200, { "Cache-Control": "no-store" });
+  } catch {
+    return c.json({ ban: null }, 200, { "Cache-Control": "no-store" });
+  }
+});
+
 app.use("/api/*", async (c, next) => {
   // v1.200: nap khung gio lam viec (cau hinh SLA buoc, cache 60s) truoc moi tinh toan SLA - lib/sla.ts hoursSince / slaCutoffVn doc dong bo.
   await cauHinhBuoc(c.env.DB).catch(() => undefined);

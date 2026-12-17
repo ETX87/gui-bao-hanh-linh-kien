@@ -8,6 +8,7 @@ import "./styles/tokens.css";
 import "./gd/demo.css";
 import "./gd/bo-sung.css";
 import { CuaSoThongTin } from "./components/CuaSoThongTin";
+import { BanMoi } from "./components/BanMoi";
 
 // Ghi nho link truy cap truc tiep 1 phieu tra (vd "#/ktv/nhan-hang/TR-000001") CANG SOM CANG TOT,
 // truoc ca khi React mount - xem giai thich day du trong lib/deepLink.ts (can bat duoc hash truoc khi
@@ -20,6 +21,7 @@ createRoot(document.getElementById("root")!).render(
     <AuthProvider>
       <App />
       <CuaSoThongTin />
+      <BanMoi />
     </AuthProvider>
   </StrictMode>,
 );

@@ -8564,3 +8564,14 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   `adminbh/PhieuTraList.tsx`, `ketoan/Duyet.tsx` (KtDaXuLyCard), `shared/PhieuTraDetailModal.tsx`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.242.
 
+## Báo "Đã có bản mới — Tải lại" (17/12/2026) — v1.243
+
+- Nguyên văn: "sao ko thấy nút tải?" (nút Excel v1.242) → máy chủ đã có v1.242 (kiểm file JS thật có "Tải chi tiết"), nguyên nhân là tab mở trước lúc deploy
+  chạy bản cũ; đề xuất thông báo bản mới → "Làm luôn".
+- Đã chốt: "dấu vân tay" bản = tên file `/assets/index-<hash>.js` trong `index.html` (Vite đổi hash mỗi build — không cần file version riêng, không phụ thuộc
+  `APP_VERSION`). Đặt endpoint dưới `/api/` vì `run_worker_first` chỉ cho `/api/*` và `sw.js` không cache `/api/` (fetch `/` trực tiếp sẽ bị SW lưu cache rác).
+- Hành vi: kiểm khi mở app, 5 phút / lần, khi tab hiện lại / focus (giãn tối thiểu 60 giây); "Để sau" ẩn 30 phút. Thanh `z-[2000]` trên cùng giữa màn (không đè thanh
+  hành động đáy). Không tự tải lại (tránh mất form đang nhập).
+- Mã: `backend/src/index.ts` (`/api/phien-ban`), `frontend/src/components/BanMoi.tsx`, gắn `frontend/src/main.tsx`.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.243.
+

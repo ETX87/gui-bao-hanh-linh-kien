@@ -303,6 +303,12 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 `CLAUDE.md`, `DEPLOY.md`, `DESIGN_SYSTEM.md`, `SRS_tong_hop.md`, `nhat_ky_lam_viec.md`, thư mục `du an sua chua bao hanh/` (kế hoạch, phân tích,
 hướng dẫn KTV / Admin BH / cấp LK & trả xác).
 
+## Báo "Đã có bản mới" (v1.243)
+
+App so tên file JS chính đang nạp (`/assets/index-<hash>.js`, đổi mỗi lần build) với bản trên máy chủ (`GET /api/phien-ban`, không cần đăng nhập, không cache) —
+5 phút / lần + khi quay lại tab (tối thiểu 60 giây / lần). Khác → thanh kính mờ trên cùng "✨ Đã có bản mới của app" + **Tải lại** / **Để sau** (ẩn 30 phút).
+Chạy vite dev (không có file hash) thì không kiểm. Mã: `backend/src/index.ts` (`/api/phien-ban`), `frontend/src/components/BanMoi.tsx`.
+
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 
 `GET /api/cua-so` (không cần đăng nhập) → Worker gọi `csApi` eOffice bằng secret `CUA_SO_KHOA`, đệm 60 giây, kèm tranh SVG. Frontend `CuaSoThongTin` hiện mỗi lần mở app (và khi quay lại sau ≥ 10 phút ẩn), nút "Vào app" khoá theo `khoaNutGiay`. Lỗi / chậm / chưa có khoá → không hiện, vào app bình thường. Cùng 1 bộ mã ở mọi app hệ DVBH (bản gốc ở linh-kien-app).

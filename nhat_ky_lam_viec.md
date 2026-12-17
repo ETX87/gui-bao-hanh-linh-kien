@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 17/12/2026 — v1.243: Báo "Đã có bản mới — Tải lại" sau mỗi lần deploy
+
+- Yêu cầu (nguyên văn): "sao ko thấy nút tải?" (sau v1.242) → nguyên nhân: tab mở từ trước lúc deploy vẫn chạy bản cũ tới khi F5 (máy chủ đã có v1.242) →
+  đề xuất thêm thông báo "Đã có bản mới — bấm để tải lại" → "Làm luôn".
+- Đã làm: Worker `GET /api/phien-ban` (đọc `index.html` qua ASSETS, trả tên file JS chính, `no-store`, không cần đăng nhập); FE `components/BanMoi.tsx`
+  (gắn ở `main.tsx`): so với file đang nạp mỗi 5 phút + khi quay lại tab; khác → thanh kính mờ trên cùng "✨ Đã có bản mới của app" + Tải lại / Để sau (30 phút).
+- Kiểm thử: typecheck + build; local qua Worker (localhost:8789, phục vụ bản build): cùng bản → không hiện; build lại (hash đổi) → `/api/phien-ban` trả hash mới,
+  quay lại tab → thanh báo hiện (đè cả popup); bấm Tải lại → lên v1.243, thanh báo tắt.
+- Lưu ý: tab đang mở bản ≤ v1.242 chưa có tính năng này → cần F5 tay 1 lần cuối; từ v1.243 trở đi tự báo.
+
 ## 17/12/2026 — v1.242: Phiếu trả — tải Excel danh sách chi tiết (danh sách + chi tiết phiếu)
 
 - Yêu cầu (nguyên văn, kèm ảnh chi tiết TR-001586): "thêm nút tải danh sách chi tiết ở chi tiết và danh sách table chung"
