@@ -3,7 +3,7 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
-## 17/12/2026 — (chưa phát hành): bước 2 "Vận chuyển về Kho" không bắt giải trình
+## 17/12/2026 — v1.241: bước 2 "Vận chuyển về Kho" không bắt giải trình + khovan nhận được thùng tự huỷ
 
 - Yêu cầu (chủ hệ thống, qua khovan): "1. SLA đổi trả bị sai rồi? sao không kéo SLA thực tế từ các hệ thống về => phân tích lại mốc và các xử lý từ các hệ gốc" → đối chiếu D1 thật: 5 thùng BH- trên màn Giải trình khovan đúng số liệu app này (KTV "đã gửi xe" 07–08/12, Kho chưa nhận, hạn 56h LV khớp khung giờ) → chốt "Không bắt Kho khi hàng chưa về" → bước 2 "Không ai giải trình" → lý do chậm lúc nhận "Bỏ luôn".
 - Đã làm: `lib/buoc.ts` bước 2 `giai_trinh: "khong"` (SLA + cảnh báo trễ giữ nguyên để theo dõi); hàm `canLyDoCham()` (quá SLA VÀ bước có người giải trình) thay `quaHanBuoc` ở 3 chỗ bắt lý do chậm khi Kho tiếp nhận / báo sự cố (`routes/kho.ts` ×2, `partnerKho.ts` khovan); `/thung-dang-gui` thêm cờ `bat_ly_do`; giao diện `useSlaGate` không hiện ô lý do chậm ở bước không giải trình. Hệ quả: bước 2 rời danh sách "Cần giải trình" của Kho, việc App Nhiệm vụ, `/sla/dang-mo` cho khovan.
