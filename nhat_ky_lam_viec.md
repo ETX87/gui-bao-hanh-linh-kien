@@ -15,6 +15,7 @@
 - Kiểm thử: typecheck; chạy đúng câu chọn đơn của cron trên dữ liệu thật (chỉ đọc) → 65 đơn (50 "đã nhận đủ LK", 15 "không đặt LK"), khớp rà soát. Cron đóng tối đa 15 đơn /
   15 phút → khoảng 1 giờ sau deploy hết tồn.
 - Chưa có mã việc Mây (người dùng xác định là sửa lỗi, không phải tính năng mới).
+- Đã lên bản thật 21/12/2026 (Worker suachua). Lượt cron đầu 14:46 đóng 15 đơn (4 "không đặt LK", 11 "đã nhận đủ LK"), đơn chuyển "Đã bàn giao máy — kết thúc luôn" kèm phiếu bàn giao; còn 73 đơn chờ NV sửa, phần đủ điều kiện còn lại đóng dần 15 đơn / 15 phút.
 
 ## 17/12/2026 — v1.244: Phiếu trả — nút tải Excel ở tab "Chờ tạo phiếu"
 
