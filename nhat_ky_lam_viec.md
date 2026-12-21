@@ -3,6 +3,19 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 21/12/2026 — v1.245: Sửa lỗi ca tồn ở NV sửa chữa — tự đóng 7 ngày (không đặt LK) / 1 ngày (LK đã nhận hết)
+
+- Yêu cầu (nguyên văn): "rà soát các đơn gửi nv sửa chữa tồn mà linh kiện đặt sửa đã nhận hết nếu từ khi nhận gửi sửa >7 ngày không đặt linh kiện sửa tự động đóng. nếu linh kiện đặt đều đã nhận hàng thì sau 1 ngày tự động đóng."
+  Bổ sung (nguyên văn): "đây là fix lỗi ca tồn do không đồng bộ các hệ thống, không phải làm tính năng mới"
+- Rà soát dữ liệu thật trước khi sửa (chỉ đọc): 88 đơn "Chờ NV sửa" đang mở — 25 không đặt LK (15 quá 7 ngày), 50 có đặt và đã nhận hết LK (cả 50 quá 1 ngày,
+  cũ nhất từ 24/11), 13 còn LK chưa nhận (giữ nguyên); 0 đơn khoá do lượt mở.
+- Đã làm: cron `tuDongDongCaNv` (`routes/nvSuaChua.ts`) thêm 2 mốc `tu_dong_khong_lk_ngay` (mặc định 7) và `tu_dong_da_nhan_ngay` (mặc định 1) trong cấu hình SLA
+  (`lib/buoc.ts`, `PUT /api/buoc/cau-hinh`, Cài đặt › SLA từng bước thêm 2 ô); mốc 30 ngày cũ giữ làm lưới an toàn. Cách đóng giữ nguyên ("Đã bàn giao máy — kết thúc
+  luôn"), nhật ký đơn ghi lý do theo nhóm.
+- Kiểm thử: typecheck; chạy đúng câu chọn đơn của cron trên dữ liệu thật (chỉ đọc) → 65 đơn (50 "đã nhận đủ LK", 15 "không đặt LK"), khớp rà soát. Cron đóng tối đa 15 đơn /
+  15 phút → khoảng 1 giờ sau deploy hết tồn.
+- Chưa có mã việc Mây (người dùng xác định là sửa lỗi, không phải tính năng mới).
+
 ## 17/12/2026 — v1.244: Phiếu trả — nút tải Excel ở tab "Chờ tạo phiếu"
 
 - Yêu cầu (nguyên văn, kèm ảnh tab "Chờ tạo phiếu" 140 đơn · 31 người nhận): "sao không thấy nút tải"

@@ -238,27 +238,46 @@ export default nvSuaChua;
 // Don con de xuat luong cu chua xuat (cho_cap / cho_ke_toan / da_cap chua Kho xuat) -> bo qua. Lan cap qua app Dat LK chua xac nhan da nhan ->
 // tu xac nhan (nhu NV dong don); Kho chua gui hang (chua du hang) -> khong xac nhan duoc -> bo qua, lan sau thu lai.
 // So ngay: Cai dat > SLA tung buoc (tu_dong_ca_ngay, mac dinh 30, 0 = tat). Moi luot toi da `toiDa` don vi (goi app Dat LK).
+// 21/12/2026 (v1.245) - sua loi ca ton do cac he thong khong dong bo. Nguyen van: "rà soát các đơn gửi nv sửa chữa tồn mà linh kiện đặt sửa đã
+// nhận hết nếu từ khi nhận gửi sửa >7 ngày không đặt linh kiện sửa tự động đóng. nếu linh kiện đặt đều đã nhận hàng thì sau 1 ngày tự động đóng."
+// Them 2 moc (Cai dat, ngay lich, 0 = tat), cung cach dong: (A) don KHONG co de xuat LK con hieu luc -> qua tu_dong_khong_lk_ngay (7) tu luc giao NV;
+// (B) co de xuat va MOI de xuat da nhan hang (luong cu: da_cap + Kho da xuat; app Dat LK: lk_buoc 'xong') -> qua tu_dong_da_nhan_ngay (1) tu lan
+// nhan cuoi. Moc 30 ngay cu giu nguyen lam luoi an toan (nhom Kho da gui nhung NV chua bam "Đã nhận" -> he thong tu xac nhan).
 export async function tuDongDongCaNv(env: Env, toiDa = 15): Promise<number> {
   const db = env.DB;
-  const ngay = (await cauHinhBuoc(db)).tu_dong_ca_ngay;
-  if (!ngay) return 0;
-  const moc = new Date(Date.now() + 7 * 3600_000 - ngay * 86400_000).toISOString().slice(0, 19).replace("T", " ");
+  const ch = await cauHinhBuoc(db);
+  const truNgay = (n: number) => new Date(Date.now() + 7 * 3600_000 - n * 86400_000).toISOString().slice(0, 19).replace("T", " ");
+  // 0 = tat -> moc rong, so sanh "< ''" luon sai
+  const mocCa = ch.tu_dong_ca_ngay ? truNgay(ch.tu_dong_ca_ngay) : "";
+  const mocKhongLk = ch.tu_dong_khong_lk_ngay ? truNgay(ch.tu_dong_khong_lk_ngay) : "";
+  const mocDaNhan = ch.tu_dong_da_nhan_ngay ? truNgay(ch.tu_dong_da_nhan_ngay) : "";
+  if (!mocCa && !mocKhongLk && !mocDaNhan) return 0;
   const { results } = await db
     .prepare(
-      `SELECT x.id, x.moc FROM (
-         SELECT u.id, COALESCE(
-           (SELECT MAX(COALESCE(d.kho_xuat_luc, d.updated_at)) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai NOT IN ('huy', 'tu_choi')),
-           (SELECT MAX(l.thoi_gian) FROM logs_bh l WHERE l.entity_type = 'phieu_sc_ct' AND l.entity_id = u.id AND l.den_trang_thai = 'cho_chan_doan'),
-           u.updated_at) AS moc
+      `SELECT x.id, CASE WHEN x.so_dx = 0 THEN x.moc_giao ELSE x.moc END AS moc,
+              CASE WHEN x.so_dx = 0 AND x.moc_giao < ? THEN 'khong_lk'
+                   WHEN x.so_dx > 0 AND x.chua_nhan_lk = 0 AND x.moc < ? THEN 'da_nhan'
+                   ELSE 'ca' END AS nhom
+       FROM (
+         SELECT u.id,
+           (SELECT COUNT(*) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai NOT IN ('huy', 'tu_choi')) AS so_dx,
+           (SELECT COUNT(*) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai = 'lien_ket' AND COALESCE(d.lk_buoc, '') NOT IN ('xong', 'dong')) AS chua_nhan_lk,
+           COALESCE((SELECT MAX(l.thoi_gian) FROM logs_bh l WHERE l.entity_type = 'phieu_sc_ct' AND l.entity_id = u.id AND l.den_trang_thai = 'cho_chan_doan'), u.updated_at) AS moc_giao,
+           COALESCE(
+             (SELECT MAX(COALESCE(d.kho_xuat_luc, d.updated_at)) FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.trang_thai NOT IN ('huy', 'tu_choi')),
+             (SELECT MAX(l.thoi_gian) FROM logs_bh l WHERE l.entity_type = 'phieu_sc_ct' AND l.entity_id = u.id AND l.den_trang_thai = 'cho_chan_doan'),
+             u.updated_at) AS moc
          FROM phieu_sua_chua_bh_ct u
          WHERE u.trang_thai = 'cho_chan_doan' AND COALESCE(u.nguoi_sua_chua, '') <> '' AND u.phieu_tra_id IS NULL
            AND NOT EXISTS (SELECT 1 FROM sc_kho_ca k WHERE k.unit_id = u.id AND k.trang_thai_ca IN ('cho_day', 'da_day'))
            AND NOT EXISTS (SELECT 1 FROM de_xuat_linh_kien_bh d WHERE d.unit_id = u.id AND d.nguon IS NULL
              AND (d.trang_thai IN ('cho_cap', 'cho_ke_toan') OR (d.trang_thai = 'da_cap' AND COALESCE(d.kho_tt, 'cho_in') <> 'da_xuat')))
-       ) x WHERE x.moc < ? ORDER BY x.moc LIMIT ?`,
+       ) x
+       WHERE (x.so_dx = 0 AND x.moc_giao < ?) OR (x.so_dx > 0 AND x.chua_nhan_lk = 0 AND x.moc < ?) OR x.moc < ?
+       ORDER BY moc LIMIT ?`,
     )
-    .bind(moc, toiDa)
-    .all<{ id: string; moc: string }>();
+    .bind(mocKhongLk, mocDaNhan, mocKhongLk, mocDaNhan, mocCa, toiDa)
+    .all<{ id: string; moc: string; nhom: "khong_lk" | "da_nhan" | "ca" }>();
   const ACTOR = "Hệ thống";
   let n = 0;
   for (const r of results) {
@@ -269,7 +288,13 @@ export async function tuDongDongCaNv(env: Env, toiDa = 15): Promise<number> {
         if (kq.loi.length) continue; // Kho chua gui het linh kien - chua du hang
       }
       const now = nowVN();
-      const ghiChu = `Tự đóng: đủ linh kiện từ ${r.moc.slice(8, 10)}/${r.moc.slice(5, 7)}/${r.moc.slice(0, 4)}, quá ${ngay} ngày NV chưa nộp kết quả`;
+      const ngayMoc = `${r.moc.slice(8, 10)}/${r.moc.slice(5, 7)}/${r.moc.slice(0, 4)}`;
+      const ghiChu =
+        r.nhom === "khong_lk"
+          ? `Tự đóng: không đặt linh kiện sửa, giao NV từ ${ngayMoc}, quá ${ch.tu_dong_khong_lk_ngay} ngày NV chưa nộp kết quả`
+          : r.nhom === "da_nhan"
+            ? `Tự đóng: đã nhận đủ linh kiện đặt sửa từ ${ngayMoc}, quá ${ch.tu_dong_da_nhan_ngay} ngày NV chưa nộp kết quả`
+            : `Tự đóng: đủ linh kiện từ ${ngayMoc}, quá ${ch.tu_dong_ca_ngay} ngày NV chưa nộp kết quả`;
       const up = await db
         .prepare("UPDATE phieu_sua_chua_bh_ct SET ket_qua_nv = 'da_sua_xong', ket_qua_chan_doan = ?, ghi_chu_nv = COALESCE(ghi_chu_nv, ?), trang_thai = 'cho_admin_xac_nhan', updated_at = ? WHERE id = ? AND trang_thai = 'cho_chan_doan'")
         .bind(KET_QUA_NV_TO_CU["da_sua_xong"] ?? null, ghiChu, now, r.id)

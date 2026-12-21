@@ -8581,3 +8581,17 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Đã chốt: xuất danh sách ĐANG LỌC tại máy (không phân trang server nên không cần API mới), 1 sheet "Don cho tao phieu", 1 dòng / đơn vị; nút qua `CongCuTren`
   (thanh trên, luật "Excel ở top banner"). Mã: `donChoCols`, `DonChoExcelButton` trong `shared/phieuTraExport.tsx`.
 
+
+
+## Sửa lỗi ca tồn NV sửa chữa — tự đóng 7 ngày / 1 ngày (21/12/2026) — v1.245
+
+- Nguyên văn: "rà soát các đơn gửi nv sửa chữa tồn mà linh kiện đặt sửa đã nhận hết nếu từ khi nhận gửi sửa >7 ngày không đặt linh kiện sửa tự động đóng. nếu linh kiện đặt đều đã nhận hàng thì sau 1 ngày tự động đóng."
+- Nguyên văn bổ sung: "đây là fix lỗi ca tồn do không đồng bộ các hệ thống, không phải làm tính năng mới" → xử lý như sửa lỗi, không qua BRD.
+- Đã chốt theo cách hiểu (ghi rõ để rà lại nếu sai):
+  - "Không đặt linh kiện" = đơn vị không có đề xuất LK nào còn hiệu lực (khác `huy` / `tu_choi`); mốc = lần chuyển vào `cho_chan_doan` cuối (giao NV), không có log → `updated_at`.
+  - "Đã nhận hàng" = luồng cũ `da_cap` + `kho_tt = 'da_xuat'`; app Đặt LK `lien_ket` + `lk_buoc = 'xong'` (NV đã xác nhận). Mốc = MAX(`kho_xuat_luc`, `updated_at`) các đề xuất.
+  - LK Kho đã gửi mà NV chưa bấm "Đã nhận" → KHÔNG thuộc nhóm 1 ngày, vẫn theo mốc 30 ngày cũ (hệ thống tự xác nhận khi đóng).
+  - Đếm ngày lịch (giống mốc 30 ngày cũ), không theo giờ làm việc. Kết quả đóng giữ "Đã sửa xong — Đã bàn giao máy (kết thúc luôn)" cho cả 2 nhóm mới.
+- Mã: `lib/buoc.ts` (2 khoá cấu hình + mặc định), `routes/buoc.ts` (GET / PUT), `routes/nvSuaChua.ts` `tuDongDongCaNv` (cột `nhom` khong_lk / da_nhan / ca),
+  FE `screens/qtri/CaiDat.tsx` (2 ô mới trong thẻ SLA từng bước).
+- Rà soát / kiểm thử: xem `nhat_ky_lam_viec.md` mục 21/12/2026 (88 đơn mở → 65 đơn sẽ đóng: 50 + 15).

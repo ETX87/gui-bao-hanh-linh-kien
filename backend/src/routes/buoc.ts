@@ -30,13 +30,15 @@ buoc.get("/", async (c) => {
     ngay_lv: NGAY_LV,
     tu_huy_ngay: ch.tu_huy_ngay,
     tu_dong_ca_ngay: ch.tu_dong_ca_ngay,
+    tu_dong_khong_lk_ngay: ch.tu_dong_khong_lk_ngay,
+    tu_dong_da_nhan_ngay: ch.tu_dong_da_nhan_ngay,
   });
 });
 
 buoc.put("/cau-hinh", async (c) => {
   const user = c.get("user");
   if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
-  type Body = { sla?: Record<string, number>; canh?: Record<string, number | null>; len_gs?: number; khung_gio?: unknown; tu_huy_ngay?: number; tu_dong_ca_ngay?: number };
+  type Body = { sla?: Record<string, number>; canh?: Record<string, number | null>; len_gs?: number; khung_gio?: unknown; tu_huy_ngay?: number; tu_dong_ca_ngay?: number; tu_dong_khong_lk_ngay?: number; tu_dong_da_nhan_ngay?: number };
   const body = await c.req.json<Body>().catch(() => ({}) as Body);
   const cur = await cauHinhBuoc(c.env.DB);
   const sla = { ...cur.sla };
@@ -82,7 +84,16 @@ buoc.put("/cau-hinh", async (c) => {
     if (!Number.isInteger(n) || n < 0 || n > 365) return c.json({ error: "INVALID_TU_DONG_CA_NGAY", message: "Số ngày tự đóng phải là số nguyên 0–365 (0 = tắt)." }, 400);
     tu_dong_ca_ngay = n;
   }
-  await luuCauHinhBuoc(c.env.DB, { sla, canh, len_gs, khung_gio, tu_huy_ngay, tu_dong_ca_ngay });
+  const docNgay = (x: number | undefined, cu: number): number | null => {
+    if (x === undefined) return cu;
+    const n = Number(x);
+    return Number.isInteger(n) && n >= 0 && n <= 365 ? n : null;
+  };
+  const tu_dong_khong_lk_ngay = docNgay(body.tu_dong_khong_lk_ngay, cur.tu_dong_khong_lk_ngay);
+  const tu_dong_da_nhan_ngay = docNgay(body.tu_dong_da_nhan_ngay, cur.tu_dong_da_nhan_ngay);
+  if (tu_dong_khong_lk_ngay === null || tu_dong_da_nhan_ngay === null)
+    return c.json({ error: "INVALID_TU_DONG_CA_NGAY", message: "Số ngày tự đóng phải là số nguyên 0–365 (0 = tắt)." }, 400);
+  await luuCauHinhBuoc(c.env.DB, { sla, canh, len_gs, khung_gio, tu_huy_ngay, tu_dong_ca_ngay, tu_dong_khong_lk_ngay, tu_dong_da_nhan_ngay });
   return c.json({ ok: true });
 });
 

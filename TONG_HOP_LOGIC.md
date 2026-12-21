@@ -95,9 +95,11 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   chờ Admin nhận nội bộ: 4 mức Dưới 1 ngày / 1–2 / 2–3 / Trên 3 ngày (ngày làm việc 8h, `GET /api/kho/thung-ton`), bấm mức để lọc
   (`?ton=`, `tonFilter`), kèm thùng tồn lâu nhất. Danh sách xếp thùng cũ nhất lên đầu; huy hiệu ghi "Tồn x ngày y giờ" màu theo SLA
   bước (bước 2 = 56h LV; từ 17/12/2026 bước 2 chỉ theo dõi — không ai giải trình, Kho nhận thùng trễ không phải nhập lý do chậm). KTV thấy "Chờ Kho nhận · đã gửi x ngày" (đỏ khi quá SLA). Mốc: thùng đang về = lúc KTV gửi; chờ Admin = lúc Kho nhận.
-- **Tự đóng đơn chờ NV sửa** (v1.205): đơn vị "Chờ NV sửa" đã giao NV, đủ linh kiện (không còn đề xuất chưa xuất; lần cấp qua app Đặt LK tự xác nhận đã nhận, Kho chưa gửi
-  thì chưa đóng) quá 30 ngày lịch kể từ lần cấp LK cuối (không có đề xuất: lúc giao NV) → cron đóng "Đã sửa xong — Đã bàn giao máy (kết thúc luôn)", không qua Kho / Kế toán.
-  Số ngày ở Cài đặt › SLA từng bước (0 = tắt).
+- **Tự đóng đơn chờ NV sửa** (v1.205, tách mốc từ v1.245): đơn vị "Chờ NV sửa" đã giao NV, không khoá do lượt mở, không còn đề xuất luồng cũ chưa xuất →
+  cron 15 phút đóng "Đã sửa xong — Đã bàn giao máy (kết thúc luôn)", không qua Kho / Kế toán, khi NV chưa nộp kết quả quá 1 trong 3 mốc (ngày lịch, Cài đặt › SLA từng bước, 0 = tắt):
+  (A) **không đặt linh kiện nào** — quá **7 ngày** từ lúc giao NV; (B) có đặt và **mọi linh kiện đã nhận hàng** (luồng cũ: Kho đã xuất; app Đặt LK: NV đã xác nhận nhận) —
+  quá **1 ngày** từ lần nhận cuối; (C) lưới an toàn cũ — đủ linh kiện quá **30 ngày** từ lần cấp cuối, lần cấp qua app Đặt LK Kho đã gửi mà NV chưa bấm "Đã nhận" thì hệ thống
+  tự xác nhận (Kho chưa gửi → chưa đóng). Nhật ký đơn ghi rõ lý do theo nhóm. Mỗi lượt tối đa 15 đơn.
 - **QL NV sửa chữa** (`la_ql_nv`, v1.204): mọi quyền NV sửa chữa + xem / thao tác (nộp kết quả, đóng ca, đề xuất / sửa / huỷ LK, đã nhận LK) trên mọi đơn vị đã giao
   NV thuộc **miền** của tài khoản (ô Miền ở Người dùng; chưa gán / cả 2 = mọi miền); nhận việc giải trình bước NV trong miền. Phạm vi: `lib/qlNv.ts` (`nvPhamVi`, `qlNvDuoc`).
 - **Tự huỷ thùng không về Kho** (v1.202): thùng đang gửi (Kho chưa nhận, không đang từ chối) quá 10 ngày lịch kể từ lần gửi cuối → cron huỷ, lý do "Không có hàng

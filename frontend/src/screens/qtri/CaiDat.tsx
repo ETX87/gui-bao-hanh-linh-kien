@@ -653,11 +653,15 @@ function BuocSlaCard() {
   const [gs, setGs] = useState("");
   const [tuHuy, setTuHuy] = useState("");
   const [tuDong, setTuDong] = useState("");
+  const [tuDongKhongLk, setTuDongKhongLk] = useState("");
+  const [tuDongDaNhan, setTuDongDaNhan] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    api.get<{ tu_huy_ngay?: number; tu_dong_ca_ngay?: number }>("/buoc").then((r) => {
+    api.get<{ tu_huy_ngay?: number; tu_dong_ca_ngay?: number; tu_dong_khong_lk_ngay?: number; tu_dong_da_nhan_ngay?: number }>("/buoc").then((r) => {
       setTuHuy(String(r.tu_huy_ngay ?? 10));
       setTuDong(String(r.tu_dong_ca_ngay ?? 30));
+      setTuDongKhongLk(String(r.tu_dong_khong_lk_ngay ?? 7));
+      setTuDongDaNhan(String(r.tu_dong_da_nhan_ngay ?? 1));
     }).catch(() => undefined);
   }, []);
   useEffect(() => {
@@ -683,6 +687,8 @@ function BuocSlaCard() {
         khung_gio: kg,
         ...(tuHuy.trim() ? { tu_huy_ngay: Number(tuHuy) } : {}),
         ...(tuDong.trim() ? { tu_dong_ca_ngay: Number(tuDong) } : {}),
+        ...(tuDongKhongLk.trim() ? { tu_dong_khong_lk_ngay: Number(tuDongKhongLk) } : {}),
+        ...(tuDongDaNhan.trim() ? { tu_dong_da_nhan_ngay: Number(tuDongDaNhan) } : {}),
       });
       await loadBuoc(true);
       toast("Đã lưu SLA từng bước.", "ok");
@@ -722,7 +728,15 @@ function BuocSlaCard() {
           <Input type="number" min={0} max={365} value={tuHuy} onChange={(e) => setTuHuy(e.target.value)} className="!w-20 !py-1 text-right" />
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <span className="flex-1">Đơn chờ NV sửa chữa đã <b>đủ linh kiện</b> quá bao nhiêu <b>ngày lịch</b> mà NV chưa nộp kết quả thì <b>tự đóng</b> (“Đã bàn giao máy — kết thúc luôn”). 0 = tắt</span>
+          <span className="flex-1">Đơn chờ NV sửa chữa <b>không đặt linh kiện</b> nào, quá bao nhiêu <b>ngày lịch</b> từ lúc giao NV mà NV chưa nộp kết quả thì <b>tự đóng</b> (“Đã bàn giao máy — kết thúc luôn”). 0 = tắt</span>
+          <Input type="number" min={0} max={365} value={tuDongKhongLk} onChange={(e) => setTuDongKhongLk(e.target.value)} className="!w-20 !py-1 text-right" />
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="flex-1">Đơn chờ NV sửa chữa có linh kiện đặt sửa <b>đều đã nhận hàng</b>, quá bao nhiêu <b>ngày lịch</b> từ lần nhận cuối mà NV chưa nộp kết quả thì <b>tự đóng</b>. 0 = tắt</span>
+          <Input type="number" min={0} max={365} value={tuDongDaNhan} onChange={(e) => setTuDongDaNhan(e.target.value)} className="!w-20 !py-1 text-right" />
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="flex-1">Đơn chờ NV sửa chữa đã <b>đủ linh kiện</b> (kể cả Kho đã gửi mà NV chưa bấm “Đã nhận” — hệ thống tự xác nhận) quá bao nhiêu <b>ngày lịch</b> thì <b>tự đóng</b>. 0 = tắt</span>
           <Input type="number" min={0} max={365} value={tuDong} onChange={(e) => setTuDong(e.target.value)} className="!w-20 !py-1 text-right" />
         </div>
         <div className="mt-3 border-t border-[var(--line)] pt-2">
