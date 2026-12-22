@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) BRD gửi Mây: kết nối app Sửa chữa tại kho lấy kết quả sửa chữa theo ID CRM
+
+- Yêu cầu (nguyên văn): "bỏ qua việc nội bộ đóngg 22 ca đi, chúng ta quan tâm là làm sao kết nối với hệ thống sửa chữa tại kho để lấy được kết quả sửa chữa. chỉ vậy thôi. xây dựng BRD để tôi gửi yêu cầu cho mây"
+- Đã làm: thay bản đề xuất cũ bằng `du an sua chua bao hanh/BRD-Ket-noi-Sua-chua-tai-kho-lay-ket-qua.md` (làn đầy đủ): mục tiêu, bối cảnh, phạm vi (bỏ việc
+  dọn ca tồn), 2 phương án (A kéo — app Sửa chữa tại kho cấp API tra theo mã case CRM, đề xuất chọn; B đẩy về cổng `sc-kho/ket-qua` có sẵn), BR / FR, đặc tả
+  đầu vào / đầu ra, bảng quy đổi trạng thái (trùng cổng có sẵn), phi chức năng, tiêu chí nghiệm thu, 5 câu hỏi mở, 5W1H.
+- Chưa sửa mã — chờ duyệt trên Mây.
+
 ## 22/12/2026 — (không đổi mã) Soạn đề xuất Mây: xin API kết quả sửa chữa theo ID CRM
 
 - Yêu cầu (nguyên văn): "tôi cần làm 1 yêu cầu gửi mây để đề xuất xin cấp API kết quả sửa chữa theo ID CRM để đóng các ca tồn sửa chữa đang trên hệ thống."
