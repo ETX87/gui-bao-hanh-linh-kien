@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) BRD + yêu cầu Mây: báo cáo đối chiếu công nợ đối tác tự động 100%
+
+- Yêu cầu (nguyên văn): "tôi muốn báo cáo này tự động 100% chỉ kéo dữ liệu từ các bên về". Mã việc Mây: chưa có.
+- Đã làm: viết lại BRD và yêu cầu gửi Mây thành báo cáo chỉ xem, tự chạy theo lịch: kéo tồn 3T (API) + xác chưa trả (app này) + số đối tác (mail kèm Excel / Google Sheet / API),
+  đối soát, lưu, thông báo. Bỏ nhập tay, xác nhận xác, chốt kỳ, trình EO trên app. Thay mức ≈ 60% ở mục nhật ký ngay dưới.
+- Căn cứ: app Thư ký mua hàng đã tự quét Gmail và đọc file Excel đính kèm (`thu ky mua hang/TONG_HOP_LOGIC.md` §2) — dùng lại cách làm.
+- Mở: hộp thư nhận file, đối tác làm trước, cách BH004 gửi số, "Kế toán duyệt thùng = đã trả xác". Chưa viết mã.
+
 ## 22/12/2026 — (không đổi mã) Yêu cầu gửi Mây: đối chiếu công nợ linh kiện đối tác, mức tự động ≈ 60%
 
 - Yêu cầu (nguyên văn): "kế hoạch này cần tự động bao nhiêu %? tạo yêu cầu để tôi gửi cho mây". Mã việc Mây: chưa có, người dùng tự gửi.
