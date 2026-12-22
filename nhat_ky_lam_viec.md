@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) BRD đối chiếu công nợ đối tác: rút gọn, chỉ dùng số mới nhất
+
+- Mã việc Mây: chưa có. Yêu cầu (nguyên văn): "ko cần chứng từ, chỉ cần số, chúng ta sẽ sử dụng số mới nhất theo thời gian định kỳ xuất báo cáo. chứ không cần kéo quá khứ về. khi kéo về sẽ lưu trên máy để tạo báo cáo."
+- Đã làm: bỏ sổ chi tiết / mã sự vụ / tồn tháng cũ / việc xin API xuất hàng; tồn 3T + xác chưa trả lưu cùng lúc theo từng báo cáo; khác ngày với số đối tác thì cảnh báo; thêm cách đọc lệch âm / dương.
+- Cách hiểu cần rà: "lưu trên máy" = lưu trong app theo từng báo cáo (mọi người có quyền cùng xem), không phải lưu ở máy tính cá nhân.
+- Thay cho phần "Mở" của mục nhật ký ngay dưới (không xin `/xuat-hang`, không cần bản tồn đúng 31/12). Chưa viết mã.
+
 ## 22/12/2026 — (không đổi mã) BRD đối chiếu công nợ đối tác: gọi thử API app kho của Giám đốc
 
 - Mã việc Mây: chưa có. Người dùng chuyển địa chỉ, tài liệu và khoá API "Tồn kho + Nhập hàng 3T" (khoá không ghi vào repo).
