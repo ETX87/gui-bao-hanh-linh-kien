@@ -15,6 +15,7 @@
   dòng đã đóng vẫn được trả → bỏ qua (đã sửa từ "lỗi" thành "bỏ qua"); đơn làm lại + kết quả cũ → không áp, kết quả mới hơn → áp; API 500 → báo lỗi, giữ mốc "lỗi từ".
   Giao diện: thẻ Cài đặt hiện đúng, "Kéo ngay" báo toast lỗi; console không lỗi. Không thử nhánh "sửa xong chưa bàn giao" ở local (đẩy thùng sang khovan qua binding remote) —
   nhánh này dùng nguyên mã cổng v1.211 đang chạy.
+- Đã lên bản thật 22/12/2026: migration 0050 áp D1 thật, deploy Worker suachua; kiểm tra: bảng `sc_kho_keo` có (0 dòng), chưa có cấu hình (đang TẮT), `/api/admin/sc-kho/keo` chưa đăng nhập trả 401.
 - Việc còn dở: chờ app Sửa chữa tại kho cấp URL + khoá → nạp secret `SC_KHO_KEO_KEY`, nhập URL, "Kéo ngay" chạy thử theo mục 7 tài liệu đặc tả → bật tự động.
   Câu hỏi mở BRD mục 10 (2–5) vẫn mở.
 
