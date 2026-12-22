@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Hệ thống** | App Bảo hành đổi trả 3T (Worker `suachua`) |
-| **Lấy dữ liệu từ** | App kho của Giám đốc (tồn kho và sổ chi tiết từ AMIS), qua API |
+| **Lấy dữ liệu từ** | App 3T Tồn Kho & Công nợ của Giám đốc, qua API (đã được cấp và gọi thử 22/12/2026) |
 | **Người đề xuất** | Chủ hệ thống app Bảo hành đổi trả 3T |
 | **Ngày** | 22/12/2026 |
 | **Mã việc Mây** | *(chưa có — điền khi khai báo)* |
@@ -91,7 +91,7 @@ Nguồn: file đối chiếu đối tác BH002 tháng 7/2026 (Hình 17), 18 mã 
 | 1–2. Tải tồn kho AMIS, lọc mã đối tác, xuất Excel | Mỗi đối tác 1 lần | Tự kéo qua API, tự chia theo mã đối tác |
 | 3. Lấy số đối tác (biên bản hoặc mail) | Hỏi người, tìm mail | Tải file lên kỳ, app đọc cột; biên bản scan thì nhập tay và đính kèm |
 | 4. Ghép 2 nguồn vào file mẫu | Chép từng mã | Tự ghép theo mã hàng |
-| 5. Tải sổ chi tiết TK 1542, điền "Theo dõi xác" | Chép từng mã ca | Tự kéo, tự nối với xác trong app |
+| 5. Tải sổ chi tiết TK 1542, điền "Theo dõi xác" | Chép từng mã ca | Tự nối với xác trong app; nguồn là API nếu được bổ sung, chưa có thì tải file (mục 11.3) |
 | 6. Kết luận, mail hỏi số xác chưa trả | Mail qua lại | Danh sách có sẵn; người phụ trách xác xác nhận trên app |
 | 7. Mail đối tác, điền số chốt | Chụp ảnh file, gửi mail | App xuất Excel và nội dung mail; ghi số chốt kèm bằng chứng |
 
@@ -115,7 +115,7 @@ Nguồn: file đối chiếu đối tác BH002 tháng 7/2026 (Hình 17), 18 mã 
 **Trong phạm vi**
 
 - Đối chiếu **số lượng** linh kiện ký gửi theo tháng, từng đối tác, từng mã hàng.
-- Kéo tồn kho và sổ chi tiết từ app kho của Giám đốc.
+- Kéo tồn kho và phiếu nhập từ app kho của Giám đốc; chứng từ trừ tồn qua API bổ sung hoặc file Excel.
 - Nhập số đối tác, tự giải trình bằng xác, xuất file, theo dõi xác nhận, chốt kỳ.
 - Bổ sung ngày đối tác nhận xác ở thùng trả xác.
 
@@ -231,31 +231,47 @@ Lưu ý khi nối:
 - Bảng lọc và sắp xếp kiểu Excel, bộ lọc chọn nhiều, nút xử lý ở thanh đáy, theo chuẩn giao diện hiện tại.
 - Điện thoại: đủ cho Admin BH / Trả xác xác nhận xác; phần nhập file dùng máy tính.
 
-## 11. Yêu cầu API với app kho của Giám đốc
+## 11. Kết nối API app kho của Giám đốc
 
-Chỉ đọc, có khoá riêng cho app này, trao qua kênh bảo mật.
+Giám đốc đã cấp API ngày 22/12/2026 (App 3T Tồn Kho & Công nợ, chỉ đọc). Tài liệu: `https://tro-ly-may.web.app/huong-dan/api-ton-kho-nhap-hang.md`.
+Khoá chỉ lưu trong kho bí mật của Worker (`wrangler secret`), không ghi vào tài liệu hay mã.
 
-**API 1 — Tổng hợp tồn kho theo kỳ**
+### 11.1. Kết quả gọi thử với dữ liệu thật (22/12/2026)
 
-- Đầu vào: từ ngày, đến ngày, phần đầu mã hàng (`BH002`), phân trang.
-- Đầu ra mỗi dòng: `ma_kho`, `ten_kho`, `ma_hang`, `ten_hang`, `dvt`, `dau_ky`, `nhap_kho`, `xuat_kho`, `cuoi_ky`; kèm `phien_ban`, `ky_tu_ngay`, `ky_den_ngay`.
-- **Bắt buộc lấy lại được tháng đã qua.** API chỉ trả tồn mới nhất là không đủ, vì ngày 5–8 mới đối chiếu tháng trước.
-
-**API 2 — Sổ chi tiết vật tư hàng hóa**
-
-- Đầu vào: từ ngày, đến ngày, phần đầu mã hàng, tài khoản đối ứng (bắt đầu bằng `1542`), phân trang.
-- Đầu ra mỗi dòng: `id`, `ma_kho`, `ten_kho`, `ma_hang`, `ten_hang`, `ngay_chung_tu`, `ngay_hach_toan`, `so_chung_tu`, `dien_giai`, `sl_nhap`, `sl_xuat`, `tk_doi_ung`, `ma_doi_tuong`, `ten_doi_tuong`, **`ma_su_vu`**.
-- **`ma_su_vu` là trường quyết định.** Thiếu nó thì không tự nối được với xác theo ca, chỉ còn cách tách mã từ diễn giải, kém chắc chắn hơn.
-
-**Tình hình đã kiểm tra (22/12/2026)**
-
-| Nguồn | Có gì | Còn thiếu |
+| Cần cho đối soát | API có | Kết luận |
 |---|---|---|
-| App kho của Giám đốc | **Chưa tìm thấy tài liệu API hoặc địa chỉ trong các kho mã hiện có** | Cần Giám đốc cung cấp (câu hỏi 1) |
-| App Phân tích tồn kho 3T (`phantichtonkho`) | Có tài liệu API tồn kho và sổ chi tiết từ AMIS | Tồn chỉ có phiên mới nhất; sổ chi tiết không có mã sự vụ và đối tượng; tài liệu ghi chưa triển khai, gọi thử địa chỉ không được |
-| App Đặt linh kiện | API tồn kho đang chạy, có đủ đầu / nhập / xuất / cuối | Chỉ có lần nhập mới nhất; không có sổ chi tiết |
+| Tồn 3T tại mọi kho | `/ton-kho` (kho công ty) + `/ton-kho-ktv` (kho KTV), đủ đầu / nhập / xuất / cuối | **Dùng được.** Tổng BH002 = 17 dòng, 74 cái, đúng bằng báo cáo AMIS trong Hình 3. Mọi dòng đều cân đối |
+| Hàng đối tác giao, đã nhập kho | `/nhap-hang`: số phiếu, ngày, diễn giải có tên đối tác và mã 3TDO | **Dùng được** từ 07/11/2026, là ngày cũ nhất đang có |
+| Tồn của tháng đã qua | Không có. Gửi thêm tham số kỳ thì API bỏ qua, vẫn trả tồn mới nhất | **Thiếu** — xử lý ở 11.2 |
+| Chứng từ trừ tồn khi nhận xác (TK 1542), kèm mã sự vụ | Không có đường dẫn xuất kho / sổ chi tiết | **Thiếu** — xử lý ở 11.3 |
 
-**Dự phòng:** nếu API chưa sẵn sàng, Kế toán tải lên 2 file Excel AMIS như đang làm. Phần đối soát phía sau giữ nguyên, nên không phải chờ API mới bắt đầu.
+Lưu ý khi nối:
+
+- Phải cộng **cả hai** đường dẫn tồn. Có đối tác không có hàng ở kho công ty, chỉ có ở kho KTV.
+- `nhapKy` / `xuatKy` **gồm cả chuyển kho nội bộ** (công ty → KTV), nên không được hiểu là hàng đối tác giao hay xác đã trừ.
+- Không suy ngược số trừ tồn bằng "đầu kỳ + phiếu nhập − cuối kỳ": thử với tháng 12/2026 ra **số âm** ở một số mã, vì có hàng vào kho KTV mà không có phiếu trong `/nhap-hang`.
+- API chỉ báo kỳ tồn **đến ngày nào**, không báo **từ ngày nào**.
+- Lọc `ma_hang` phải đúng cả mã, không lọc theo `BH002`. App kéo hết rồi tự chia; mỗi lần khoảng 10 lượt gọi, trong giới hạn 60 lượt / phút và 2.000 lượt / ngày.
+- Gọi `/tinh-trang` trước, chỉ kéo khi `phienBan` đổi. Gặp `409` thì bỏ lần kéo, làm lại từ đầu.
+- Có mã đuôi `-C` (ví dụ BH024-007-C): vẫn thuộc đối tác BH024, để thành dòng riêng.
+
+### 11.2. Bù phần thiếu tồn tháng cũ
+
+- App tự kéo mỗi ngày và **giữ bản tồn có ngày kỳ đúng bằng ngày chốt**.
+- Kế toán cần nạp file tồn đến **đúng ngày cuối tháng**. Nếu bỏ qua ngày đó thì không lấy lại được qua API, phải tải Excel AMIS lên.
+- Kỳ đầu tiên làm bằng API được là **tháng 12/2026**, với điều kiện có bản tồn đến hết 31/12. Các tháng trước dùng Excel.
+
+### 11.3. Bù phần thiếu chứng từ trừ tồn
+
+| Cách | Ưu / nhược |
+|---|---|
+| **A. Xin bổ sung `/xuat-hang`** (đề xuất) | Tự nối từng ca, không phải tải file |
+| B. Kế toán tải Excel Sổ chi tiết lọc TK 1542, 1 lần / tháng | Làm được ngay, vẫn còn một việc tay |
+
+Trường cần xin cho `/xuat-hang`: `ngayCt`, `soCt`, `maKho`, `maHang`, `slXuat`, `tkDoiUng`, **`maSuVu`**, `dienGiai`, `capNhatLuc`; lọc theo ngày và tài khoản đối ứng.
+Xin thêm: `kyTuNgay` trong `duLieuDen`, và `/ton-kho` theo ngày kỳ đã qua.
+
+Trong lúc chờ, giai đoạn 1 vẫn dùng được **xác chưa trả trong app** làm số X tạm, có ghi rõ "chưa đối chiếu với chứng từ trừ tồn".
 
 ## 12. Dữ liệu cần lưu (dự kiến)
 
@@ -296,15 +312,15 @@ Chỉ đọc, có khoá riêng cho app này, trao qua kênh bảo mật.
 
 | Giai đoạn | Nội dung | Phụ thuộc |
 |---|---|---|
-| **1. Đối soát được** | Khai báo đối tác, kỳ, nhập số đối tác, số 3T (API hoặc file), bảng đối soát, xuất Excel, chốt kỳ | Câu hỏi 2, 3, 4 |
-| **2. Tự giải trình theo ca** | Sổ chi tiết, nối xác theo ca, xác nhận xác, ngày đối tác nhận | Mã sự vụ (câu hỏi 1); câu hỏi 5 |
+| **1. Đối soát được** | Khai báo đối tác, kỳ, nhập số đối tác, số 3T (API hoặc file), bảng đối soát, xuất Excel, chốt kỳ | Câu hỏi 2, 3, 4. **API tồn đã sẵn sàng** |
+| **2. Tự giải trình theo ca** | Sổ chi tiết, nối xác theo ca, xác nhận xác, ngày đối tác nhận | API `/xuat-hang` hoặc file Sổ chi tiết (câu hỏi 1); câu hỏi 5 |
 | **3. Giảm việc tay** | Nhắc hạn, soạn mail, so nhiều kỳ, danh sách nợ xác của BH004 | Sau khi chạy ổn 1–2 kỳ |
 
 ## 16. Rủi ro
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| App kho không giữ tồn theo tháng cũ | App này tự lưu ảnh chụp đầu tháng; kỳ đầu dùng file Excel |
+| API không trả tồn tháng cũ | App tự lưu bản tồn đúng ngày chốt; lỡ ngày thì dùng file Excel (11.2) |
 | Xác trước 01/11/2026 không có trong app | Nhập danh sách xác đầu kỳ (BR-13) |
 | KTV khai sai mã linh kiện | Hiện "Lệch mã linh kiện", người kiểm quyết định |
 | Đối tác đổi mẫu file | Xem trước và chọn lại cột mỗi lần nhập |
@@ -314,10 +330,10 @@ Chỉ đọc, có khoá riêng cho app này, trao qua kênh bảo mật.
 
 | # | Câu hỏi | Ai trả lời | Đề xuất |
 |---|---|---|---|
-| 1 | App kho của Giám đốc là app nào? Địa chỉ, tài liệu API, có **mã sự vụ** và **tồn tháng cũ** không? | Giám đốc | Cấp 2 API ở mục 11 |
+| 1 | ~~App kho là app nào?~~ Đã có API. Còn lại: bổ sung `/xuat-hang` có **mã sự vụ** được không? | Giám đốc | Bổ sung theo 11.3; chưa có thì tải Excel |
 | 2 | Ngày chốt là cuối tháng hay ngày 20? | Kế toán | Cuối tháng, áp cho cả ba nguồn |
 | 3 | Đồng ý dùng "Hàng mới giao" và "Xác đã nhận" thay cho Nhập / Xuất phía đối tác? | Kế toán | Đồng ý; file xuất cho đối tác giữ tên cột họ quen |
-| 4 | Đối tác nào làm trước? Ngoài BH002, BH004 còn những mã nào phải đối chiếu hằng tháng? | Kế toán | Chạy thử BH002 và BH004 |
+| 4 | Đối tác nào làm trước? Ngoài BH002, BH004 còn những mã nào phải đối chiếu hằng tháng? | Kế toán | Chạy thử BH002 và BH004. Dữ liệu API còn cho thấy BH024 và BH047 có kho riêng ở công ty |
 | 5 | Đối tác nhận xác lúc nào được coi là đã trả: lúc duyệt thùng hay lúc ký biên bản? | Admin BH, Kế toán | Lúc đối tác ký nhận |
 | 6 | Trình EO có bắt buộc cả khi lệch nhưng đối tác đã xác nhận số chốt không? | Giám đốc | Bắt buộc với mọi kỳ |
 | 7 | Xác thất lạc hoặc tiêu huỷ thì 3T đền, hay đối tác chấp nhận trừ nợ? | Giám đốc | Chưa có đề xuất; app chỉ liệt kê, không tự xử lý |

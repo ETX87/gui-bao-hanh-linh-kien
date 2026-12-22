@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) BRD đối chiếu công nợ đối tác: gọi thử API app kho của Giám đốc
+
+- Mã việc Mây: chưa có. Người dùng chuyển địa chỉ, tài liệu và khoá API "Tồn kho + Nhập hàng 3T" (khoá không ghi vào repo).
+- Đã làm: gọi thử chỉ đọc (17 lượt), viết lại mục 11 BRD theo dữ liệu thật.
+- Kết quả: tồn dùng được (BH002 = 17 dòng / 74 cái, khớp báo cáo AMIS trong file Word); phiếu nhập có từ 07/11/2026; **không có** tồn tháng cũ và chứng từ xuất / mã sự vụ.
+  Suy ngược số trừ tồn từ đầu kỳ + nhập − cuối kỳ không tin được (một số mã ra âm).
+- Mở: xin bổ sung `/xuat-hang` có mã sự vụ; cần bản tồn đến đúng 31/12/2026 cho kỳ đầu. Chưa viết mã.
+
 ## 22/12/2026 — (không đổi mã) BRD: Đối chiếu công nợ linh kiện đối tác
 
 - Mã việc Mây: chưa có — cần khai báo trên Mây trước khi viết mã (làn đầy đủ).
