@@ -10,6 +10,10 @@
   còn 22 ca tồn đều có mã case CRM — 13 chờ LK, 9 không đặt LK chưa đủ 7 ngày), API cần xin (đầu vào mã case, đầu ra kết quả / ngày xong / người sửa / bàn giao),
   cách app dùng (cron 15 phút, đóng như NV nộp), 4 câu cần Giám đốc quyết (đang mở), 5W1H.
 - Chưa gửi lên Mây (người dùng tự gửi).
+- Viết lại cùng ngày theo bổ sung (nguyên văn): "kết quả từ app sửa chữa tại kho" · "trước đây cũng đã tạo sẵn cổng chờ rồi, giờ tạo lại đề xuất".
+  Kiểm tra: cổng `POST /api/partner/sc-kho/ket-qua` (v1.211) chưa bật (0 lượt mở ca, 1 lời gọi thử); cổng chỉ nhận theo mã đơn vị + ca đã mở → 22 ca tồn sẽ bị `KHONG_CO_CA`.
+  Đề xuất mới: sửa cổng nhận `case_id` CRM (kèm `ma_lk` tuỳ chọn) và nhận cả ca chưa mở đang ở "Chờ NV sửa"; app Sửa chữa tại kho gọi cổng mỗi khi NV báo xong
+  + gửi 1 lần toàn bộ kết quả ca tồn. Chưa sửa mã — chờ duyệt trên Mây.
 
 ## 21/12/2026 — v1.245: Sửa lỗi ca tồn ở NV sửa chữa — tự đóng 7 ngày (không đặt LK) / 1 ngày (LK đã nhận hết)
 
