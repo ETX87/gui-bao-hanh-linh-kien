@@ -8595,3 +8595,19 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Mã: `lib/buoc.ts` (2 khoá cấu hình + mặc định), `routes/buoc.ts` (GET / PUT), `routes/nvSuaChua.ts` `tuDongDongCaNv` (cột `nhom` khong_lk / da_nhan / ca),
   FE `screens/qtri/CaiDat.tsx` (2 ô mới trong thẻ SLA từng bước).
 - Rà soát / kiểm thử: xem `nhat_ky_lam_viec.md` mục 21/12/2026 (88 đơn mở → 65 đơn sẽ đóng: 50 + 15).
+
+
+## MAY-00982 — Kéo kết quả sửa chữa từ app Sửa chữa tại kho theo mã case CRM (22/12/2026) — v1.246
+
+- Chuỗi yêu cầu (nguyên văn): "tôi cần làm 1 yêu cầu gửi mây để đề xuất xin cấp API kết quả sửa chữa theo ID CRM để đóng các ca tồn sửa chữa đang trên hệ thống."
+  → "kết quả từ app sửa chữa tại kho" → "trước đây cũng đã tạo sẵn cổng chờ rồi, giờ tạo lại đề xuất" → "bỏ qua việc nội bộ đóngg 22 ca đi, chúng ta quan tâm là làm sao kết nối
+  với hệ thống sửa chữa tại kho để lấy được kết quả sửa chữa. chỉ vậy thôi. xây dựng BRD để tôi gửi yêu cầu cho mây" → "đã có mã MAY-00982" → "Duyệt phương án A".
+- Đã chốt: phương án A (app này KÉO, bên kia mở 1 API chỉ đọc). Cổng đẩy v1.211 (`/api/partner/sc-kho/ket-qua`, khoá đơn) giữ nguyên, không bật; đơn có lượt đẩy đang mở
+  bị loại khỏi việc kéo để 2 cơ chế không chồng nhau.
+- Quyết định kỹ thuật: dùng chung `apDungKetQuaDoiTac` (thêm tham số `nguon`, `lan` có thể null) → kết quả kéo đi đúng luồng NV nộp; ghép ưu tiên `ma_don_vi` > `ma_lk` > case 1 dòng
+  (mã LK nằm ở đơn cha — đơn cha số lượng > 1 có nhiều dòng cùng mã LK nên thêm `ma_don_vi` tuỳ chọn); dòng không khớp dòng nào đang chờ NV = bỏ qua (API trả theo case, có cả
+  kết quả cũ); chống trùng theo `cap_nhat_luc`; cron kéo chạy trước `tuDongDongCaNv` để kết quả thật thắng luật tự đóng.
+- Dữ liệu thật lúc làm: 22 dòng tồn "Chờ NV sửa" ứng với 22 case khác nhau (chưa có ca mơ hồ); cấu hình cổng đẩy v1.211 chưa từng bật.
+- Mã: `lib/scKhoKeo.ts`, `routes/partnerScKho.ts` (export `apDungKetQuaDoiTac`), `routes/adminBH.ts` (GET / PUT `/admin/sc-kho/keo`, POST `/admin/sc-kho/keo/chay`, chi tiết đơn
+  thêm `sc_kho_keo`), `index.ts` (cron), `types.ts` (`SC_KHO_KEO_KEY`), migration `0050_sc_kho_keo.sql`, FE `ScKhoKeoCard.tsx`, `CaiDat.tsx`, `UnitDetailModal.tsx`.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.246.

@@ -9,7 +9,7 @@
 | **Người đề xuất** | Chủ hệ thống app Bảo hành đổi trả 3T |
 | **Ngày** | 22/12/2026 |
 | **Mã việc Mây** | MAY-00982 |
-| **Trạng thái** | Đã khai trên Mây, chờ duyệt |
+| **Trạng thái** | **Đã duyệt — phương án A (kéo)** (người dùng báo 22/12/2026: "Duyệt phương án A"). Phía app Bảo hành đổi trả đã làm xong ở v1.246 (mặc định tắt); chờ app Sửa chữa tại kho cấp URL + khoá. Đặc tả gửi bên kia: `du an sua chua bao hanh/API-Keo-ket-qua-Sua-chua-tai-kho.html` |
 
 ---
 
@@ -149,7 +149,7 @@ Các giá trị này trùng với cổng đã có. Nếu app Sửa chữa tại 
 
 ## 10. Câu hỏi mở (cần trả lời trước khi làm)
 
-1. Giám đốc chọn **phương án A (kéo)** hay **B (đẩy về cổng có sẵn)**?
+1. ~~Chọn phương án A hay B~~ → **đã chốt A (kéo)**, 22/12/2026.
 2. Ai phụ trách app Sửa chữa tại kho; hạn hoàn thành?
 3. App Sửa chữa tại kho đang lưu mã case CRM ở dạng nào; có lưu mã linh kiện cho từng lần sửa không?
 4. App Sửa chữa tại kho đang dùng những giá trị kết quả nào (để chốt bảng 7.3)?

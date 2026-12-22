@@ -130,6 +130,21 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - Admin BH: "📤 Đẩy lại", "🔓 Gỡ khoá" (lý do; lượt `huy`, báo đối tác `huy_ca`, đơn ở lại NV nội bộ). Lùi đơn khỏi bước NV → tự huỷ lượt; lùi về NV → lượt mới.
 - Mã: `lib/scKho.ts`, `routes/partnerScKho.ts`; tài liệu đối tác `du an sua chua bao hanh/API-Sua-chua-tai-kho-doi-tac.html`.
 
+## 3C. Kéo kết quả từ app Sửa chữa tại kho theo mã case CRM (MAY-00982, v1.246 — mặc định TẮT)
+
+- Phương án A (Giám đốc duyệt 22/12/2026): app này **gọi API** của app Sửa chữa tại kho, không cần bên kia đẩy. Cài đặt › "🔄 Kéo kết quả từ app Sửa chữa tại kho"
+  (`sync_state` `sc_kho_keo_cau_hinh` = bật + URL; Admin hệ thống sửa, "↻ Kéo ngay" chạy 1 lần kể cả khi tắt); khoá gửi kèm `X-API-Key` = secret `SC_KHO_KEO_KEY`.
+- Cron 15 phút (chạy TRƯỚC tự đóng ca theo mốc thời gian): gom mã case CRM của đơn vị đang "Chờ NV sửa" (đã giao NV, không có lượt đẩy 3B đang mở) → `POST {"case_ids":[…]}`
+  lô ≤ 200 → nhận `ket_qua[]` (case_id, trang_thai, cap_nhat_luc, nguoi_sua, ngay_sua_xong, ma_lk?, ma_don_vi?, ban_giao?, ghi_chu?, anh?, ma_ca_sckho?).
+- Ghép dòng: `ma_don_vi` (chỉ đích danh) > `ma_lk` (khớp mã LK A / B / C của đơn vị) > case chỉ có 1 dòng chờ NV. Không khớp dòng nào đang chờ NV → bỏ qua (dòng đã xong);
+  > 1 dòng khớp → lỗi, không áp. Nhiều dòng cho 1 đơn vị → lấy `cap_nhat_luc` mới nhất.
+- Tiến độ → lưu `sc_kho_keo`, ghi nhật ký khi đổi, hiện ở chi tiết đơn ("App Sửa chữa tại kho: Đang sửa"). Kết quả cuối (bắt buộc người sửa + ngày sửa xong) → áp **như cổng 3B /
+  NV nộp** (`apDungKetQuaDoiTac`, nguồn "App Sửa chữa tại kho"): sửa xong + bàn giao → kết thúc luôn; sửa xong → phiếu trả sang Kho; khác → Chờ Admin xác nhận.
+- Chống áp trùng: chỉ áp khi `cap_nhat_luc` mới hơn lần đã áp (đơn bị yêu cầu làm lại quay về bước NV chỉ nhận kết quả mới). Lỗi gọi API → lần sau thử lại;
+  lỗi liên tục > 1 ngày → thẻ Cài đặt báo đỏ. Lần kéo gần nhất lưu `sc_kho_keo_lan_cuoi`.
+- Mã: `lib/scKhoKeo.ts`, `routes/adminBH.ts` (`/admin/sc-kho/keo`), FE `screens/qtri/ScKhoKeoCard.tsx`; bảng `sc_kho_keo` (migration 0050); đặc tả gửi bên kia
+  `du an sua chua bao hanh/API-Keo-ket-qua-Sua-chua-tai-kho.html`; BRD `docs/yeu-cau/MAY-00982.md`.
+
 ## 4. Cấp linh kiện sửa chữa (từ 16/11/2026 xử lý hoàn toàn ở app Đặt linh kiện)
 
 - NV / Admin BH tạo đề xuất ở đây hoặc NV đặt trực tiếp trên app Đặt linh kiện; đơn bên app LK là nơi duy nhất Kế toán / Kho xử lý.

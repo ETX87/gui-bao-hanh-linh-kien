@@ -27,6 +27,7 @@ import partnerKhoRoutes from "./routes/partnerKho";
 import partnerCaseRoutes from "./routes/partnerCase";
 import partnerScKhoRoutes from "./routes/partnerScKho";
 import { dayScKhoCho } from "./lib/scKho";
+import { keoKetQuaScKho } from "./lib/scKhoKeo";
 import workloadRoutes from "./routes/workload";
 import odooDonRoutes from "./routes/odooDon";
 import mienRoutes from "./routes/mien";
@@ -194,7 +195,15 @@ export default {
     ctx.waitUntil(tuHuyThungQuaHan(env).then(() => undefined).catch((e) => console.error("[tuHuyThung]", e instanceof Error ? e.message : e)));
     // v1.202: thung gui qua N ngay (Cai dat, mac dinh 10) Kho chua nhan -> tu huy "Không có hàng về kho".
     // v1.205: don cho NV sua da du linh kien qua N ngay (Cai dat, mac dinh 30) -> tu dong "Đã bàn giao máy (kết thúc luôn)".
-    ctx.waitUntil(tuDongDongCaNv(env).then((n) => { if (n) console.log("[tuDongDongCaNv]", n); }).catch((e) => console.error("[tuDongDongCaNv]", e instanceof Error ? e.message : e)));
+    // MAY-00982 (v1.246): keo ket qua tu app Sua chua tai kho TRUOC khi tu dong ca theo moc thoi gian -> ket qua that duoc uu tien.
+    ctx.waitUntil(
+      keoKetQuaScKho(env)
+        .then((r) => { if (r && (r.ap || r.tien_do || r.loi.length)) console.log("[scKhoKeo]", JSON.stringify({ ...r, loi: r.loi.slice(0, 5) })); })
+        .catch((e) => console.error("[scKhoKeo]", e instanceof Error ? e.message : e))
+        .then(() => tuDongDongCaNv(env))
+        .then((n) => { if (n) console.log("[tuDongDongCaNv]", n); })
+        .catch((e) => console.error("[tuDongDongCaNv]", e instanceof Error ? e.message : e)),
+    );
     ctx.waitUntil(tuHuyThungKhongVe(env).then((n) => { if (n) console.log("[tuHuyKhongVe]", n); }).catch((e) => console.error("[tuHuyKhongVe]", e instanceof Error ? e.message : e)));
     // 25/11/2026 (v1.160): xac don truoc 01/11/2026 phan loai muon -> tu danh dau "da xu ly ngoai" (luat chot 13/11).
     ctx.waitUntil(danhDauXacDonCu(env.DB, nowVN()).then(() => undefined).catch((e) => console.error("[xacDonCu]", e instanceof Error ? e.message : e)));

@@ -9,6 +9,7 @@ import type { SettingItem } from "../../lib/types";
 import { refreshLinhKien } from "../../hooks/useLinhKien";
 import { OdooImportExportModal } from "../shared/OdooImportExportModal";
 import { ScKhoCard } from "./ScKhoCard";
+import { ScKhoKeoCard } from "./ScKhoKeoCard";
 import { UserName, displayName } from "../../hooks/useUserNames";
 import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 import { BEN_LABEL, CHU_BUOC_LABEL, KHUNG_GIO_MAC_DINH, khungGio, loadBuoc, NGAY_LV, useBuoc } from "../../lib/buoc";
@@ -767,6 +768,7 @@ export function QtriCaiDatScreen() {
       <BuocSlaCard />
       <CongNhiemVuCard />
       <ScKhoCard />
+      <ScKhoKeoCard />
       <SettingListCard title="⏱ Lý do chậm (gắn bên chịu trách nhiệm)" path="/settings/ly-do-cham" coBen />
       <SettingListCard title="🚫 Lý do huỷ" path="/settings/ly-do-tu-choi" />
       <OdooSyncCard />

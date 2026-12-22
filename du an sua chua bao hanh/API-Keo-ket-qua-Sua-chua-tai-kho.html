@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API tra kết quả sửa chữa theo mã case CRM — đặc tả cho app Sửa chữa tại kho (MAY-00982)</title>
+<style>
+:root{--bg:#f5f5f7;--surface:#fff;--line:#e8e8ed;--ink:#1d1d1f;--ink2:#3a3a3c;--ink3:#6e6e73;--ink4:#86868b;
+--blue:#0071e3;--blue1:#e8f1fc;--green:#2fb350;--green6:#1d8a3c;--green1:#e2f6e7;--orange:#ff9500;--orange7:#9c4f00;--orange1:#fff1dc;
+--red:#ff3b30;--red6:#d70015;--red1:#ffe7e5;--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 70px}
+.tag{display:inline-block;background:var(--blue1);color:var(--blue);font-weight:650;font-size:12px;padding:4px 12px;border-radius:999px;letter-spacing:.04em}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.025em;margin:12px 0 6px}
+.sub{color:var(--ink3);margin:0}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:22px 26px;margin:18px 0}
+h2{font-size:20px;letter-spacing:-.02em;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h2 .n{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:8px 0}
+code{font:13px/1.4 "SF Mono",Consolas,Menlo,monospace;background:#f2f2f5;border-radius:6px;padding:1px 6px}
+pre{font:12.5px/1.5 "SF Mono",Consolas,Menlo,monospace;background:#1d1d1f;color:#f5f5f7;border-radius:14px;padding:16px 18px;overflow:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafafc;font-weight:650;color:var(--ink2);white-space:nowrap}
+td code{white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:650}
+.p-b{background:var(--blue1);color:var(--blue)}.p-g{background:var(--green1);color:var(--green6)}.p-o{background:var(--orange1);color:var(--orange7)}.p-r{background:var(--red1);color:var(--red6)}
+.tldr{background:linear-gradient(135deg,#0071e3,#2a8cf0);color:#fff;border-radius:20px;padding:22px 26px;box-shadow:var(--shadow);margin-top:18px}
+.tldr b{font-weight:700}
+.flow{display:flex;gap:0;overflow-x:auto;padding:8px 2px 4px}
+.st{flex:1;min-width:130px;text-align:center;position:relative}
+.st:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 24px);right:calc(-50% + 24px);height:3px;background:var(--green);border-radius:2px}
+.st.lock:not(:last-child)::after{background:var(--orange)}
+.dot{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--green1);box-shadow:0 0 0 3px var(--green) inset}
+.st.lock .dot{background:var(--orange1);box-shadow:0 0 0 3px var(--orange) inset}
+.st .t{font-weight:650;font-size:13.5px;line-height:1.3}.st .d{font-size:12px;color:var(--ink3);line-height:1.35;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.mini{background:#fafafc;border-radius:14px;padding:12px 14px}
+.mini b{display:block;margin-bottom:2px}
+.note{background:var(--orange1);color:var(--orange7);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+.ok{background:var(--green1);color:var(--green6);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+@media (max-width:640px){.card{padding:18px}h1{font-size:24px}}
+.pill.o{background:var(--orange1);color:var(--orange7)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">ĐẶC TẢ API · MAY-00982 · PHƯƠNG ÁN A (KÉO) · từ App v1.246</span>
+  <h1>API tra kết quả sửa chữa theo mã case CRM</h1>
+  <p class="sub">Tài liệu gửi đội phụ trách <b>app Sửa chữa tại kho</b>. App Bảo hành đổi trả 3T (Worker <code>suachua</code>) sẽ <b>gọi API này 15 phút / lần</b>
+  để lấy tiến độ và kết quả sửa chữa. App Sửa chữa tại kho chỉ cần mở <b>1 API chỉ đọc</b>, không phải gửi gì sang bên Bảo hành.</p>
+</header>
+
+<div class="tldr">
+  <b>Tóm tắt 1 câu:</b> App Bảo hành gửi <code>POST</code> danh sách <b>mã case CRM</b> (SC… / TSC…) của các đơn đang chờ NV sửa; app Sửa chữa tại kho trả về
+  <b>trạng thái mới nhất</b> của từng lần sửa thuộc các case đó (tiến độ hoặc kết quả cuối + người sửa + ngày sửa xong). Kết quả cuối được App Bảo hành áp như NV tự nộp kết quả.
+</div>
+
+<div class="card">
+  <h2><span class="n">1</span>Luồng tổng</h2>
+  <div class="flow">
+    <div class="st"><div class="dot">🧾</div><div class="t">Admin BH giao NV</div><div class="d">Đơn vào "Chờ NV sửa", có mã case CRM</div></div>
+    <div class="st"><div class="dot">🔧</div><div class="t">NV sửa ở app SC tại kho</div><div class="d">Ghi tiến độ / kết quả như hằng ngày</div></div>
+    <div class="st"><div class="dot">🔄</div><div class="t">App Bảo hành gọi API</div><div class="d">15 phút / lần, gửi mã case</div></div>
+    <div class="st"><div class="dot">✅</div><div class="t">Nhận kết quả cuối</div><div class="d">Người sửa + ngày sửa xong</div></div>
+    <div class="st"><div class="dot">➡️</div><div class="t">Đi tiếp luồng</div><div class="d">Như NV tự nộp kết quả</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>Kết nối & bảo mật</h2>
+  <table>
+    <tr><th>Mục</th><th>Giá trị</th></tr>
+    <tr><td>Phương thức</td><td><code>POST &lt;URL do app Sửa chữa tại kho cung cấp&gt;</code>, bắt buộc <code>https://</code>. Admin hệ thống bên Bảo hành nhập URL ở <b>Cài đặt › 🔄 Kéo kết quả từ app Sửa chữa tại kho</b>.</td></tr>
+    <tr><td>Xác thực</td><td>Header <code>X-API-Key: &lt;khoá&gt;</code>. Khoá do app Sửa chữa tại kho cấp, trao qua kênh bảo mật (không qua chat / email thường). Bên Bảo hành nạp vào secret <code>SC_KHO_KEO_KEY</code>. Sai khoá → trả <code>401</code>.</td></tr>
+    <tr><td>Header gửi</td><td><code>Content-Type: application/json</code>, <code>Accept: application/json</code></td></tr>
+    <tr><td>Tần suất</td><td>15 phút / lần; mỗi lần gửi tối đa <b>200 mã case</b> / request (nhiều hơn thì chia nhiều request).</td></tr>
+    <tr><td>Thời gian chờ</td><td>App Bảo hành chờ tối đa 20 giây / request; yêu cầu trả lời ≤ 5 giây cho 200 mã.</td></tr>
+    <tr><td>Giờ</td><td>Mọi ngày giờ là <b>giờ Việt Nam</b> dạng <code>YYYY-MM-DD HH:mm:ss</code> (hoặc ISO 8601 có múi giờ, ví dụ <code>2026-12-22T04:00:00Z</code>).</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>Request</h2>
+<pre><code>POST https://&lt;app-sua-chua-tai-kho&gt;/api/.../ket-qua-theo-case
+X-API-Key: &lt;khoá&gt;
+Content-Type: application/json
+
+{ "case_ids": ["SC2612070287", "TSC2611300025"] }</code></pre>
+  <p>Mã case viết hoa / thường đều được; bên Bảo hành so khớp không phân biệt hoa thường.</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span>Response (200)</h2>
+<pre><code>{
+  "ok": true,
+  "ket_qua": [
+    {
+      "case_id": "SC2612070287",
+      "ma_lk": "2013050026",
+      "ma_don_vi": "DH-013792-1",
+      "trang_thai": "da_sua_xong",
+      "nguoi_sua": "nguyenvana@3t.vn",
+      "ngay_sua_xong": "2026-12-22 10:30:00",
+      "cap_nhat_luc": "2026-12-22 10:31:05",
+      "ban_giao": true,
+      "ghi_chu": "Thay van 4 cửa",
+      "anh": ["https://.../sau-sua-1.jpg"],
+      "ma_ca_sckho": "SCK-000123"
+    }
+  ]
+}</code></pre>
+  <p>Mỗi phần tử = <b>1 lần sửa (1 linh kiện)</b> của case, ở trạng thái <b>mới nhất</b>. Case chưa có trên app Sửa chữa tại kho → không trả phần tử nào.
+  Bên Bảo hành cũng nhận mảng trần <code>[ … ]</code> hoặc khoá <code>data</code> / <code>rows</code> thay cho <code>ket_qua</code>. Lỗi toàn bộ → HTTP 4xx/5xx hoặc <code>{"ok": false, "message": "…"}</code>.</p>
+  <table>
+    <tr><th>Trường</th><th>Kiểu</th><th>Bắt buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>case_id</code></td><td>chuỗi</td><td><span class="pill o">Bắt buộc</span></td><td>Mã case CRM (đúng mã bên Bảo hành gửi sang).</td></tr>
+    <tr><td><code>trang_thai</code></td><td>chuỗi</td><td><span class="pill o">Bắt buộc</span></td><td>Một trong các giá trị ở mục 5.</td></tr>
+    <tr><td><code>cap_nhat_luc</code></td><td>ngày giờ</td><td><span class="pill o">Bắt buộc</span></td><td>Lần thay đổi cuối của dòng này. Dùng để chống áp trùng: cùng kết quả, cùng <code>cap_nhat_luc</code> thì chỉ áp 1 lần; muốn báo kết quả mới (sau khi bên Bảo hành yêu cầu làm lại) thì <code>cap_nhat_luc</code> phải mới hơn.</td></tr>
+    <tr><td><code>nguoi_sua</code></td><td>chuỗi</td><td><span class="pill o">Bắt buộc với kết quả cuối</span></td><td>NV thực tế sửa (email hoặc mã NV).</td></tr>
+    <tr><td><code>ngay_sua_xong</code></td><td>ngày giờ</td><td><span class="pill o">Bắt buộc với kết quả cuối</span></td><td>Ngày giờ sửa xong.</td></tr>
+    <tr><td><code>ma_lk</code></td><td>chuỗi</td><td><span class="pill o">Bắt buộc nếu case có &gt; 1 linh kiện đang sửa</span></td><td>Mã linh kiện được sửa — để bên Bảo hành ghép đúng dòng.</td></tr>
+    <tr><td><code>ma_don_vi</code></td><td>chuỗi</td><td>Nên có (nếu biết)</td><td>Mã đơn vị bên Bảo hành <code>DH-…-n</code>. Cần khi 1 case có nhiều dòng <b>cùng mã linh kiện</b> (số lượng &gt; 1).</td></tr>
+    <tr><td><code>ban_giao</code></td><td>true / false</td><td>Nên có</td><td>Máy / linh kiện đã bàn giao cho khách / KTV chưa.</td></tr>
+    <tr><td><code>ghi_chu</code></td><td>chuỗi</td><td>Nên có</td><td>Nội dung xử lý, linh kiện đã thay (tối đa 2000 ký tự).</td></tr>
+    <tr><td><code>anh</code></td><td>mảng link</td><td>Tuỳ chọn</td><td>Link ảnh sau sửa, <code>https://</code>, tối đa 10 ảnh.</td></tr>
+    <tr><td><code>ma_ca_sckho</code></td><td>chuỗi</td><td>Nên có</td><td>Mã ca bên app Sửa chữa tại kho, để đối chiếu.</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">5</span>Giá trị <code>trang_thai</code> và cách bên Bảo hành xử lý</h2>
+  <table>
+    <tr><th>Giá trị</th><th>Nghĩa</th><th>App Bảo hành xử lý</th></tr>
+    <tr><td><code>da_tiep_nhan</code> · <code>dang_kiem_tra</code> · <code>dang_sua</code> · <code>cho_linh_kien</code> · <code>tam_dung</code></td><td>Tiến độ</td><td>Chỉ ghi nhật ký đơn + hiện ở chi tiết đơn, không đổi trạng thái.</td></tr>
+    <tr><td><code>da_sua_xong</code> + <code>ban_giao: true</code></td><td>Sửa xong, đã giao máy</td><td>"Đã bàn giao máy — kết thúc luôn" (không qua Kho).</td></tr>
+    <tr><td><code>da_sua_xong</code></td><td>Sửa xong, chưa giao</td><td>Tự vào phiếu trả gửi Kho.</td></tr>
+    <tr><td><code>khong_sua_duoc</code></td><td>Không sửa được</td><td>Chờ Admin BH xác nhận.</td></tr>
+    <tr><td><code>khong_loi</code></td><td>Không lỗi</td><td>Chờ Admin BH xác nhận.</td></tr>
+    <tr><td><code>kiem_tra_tu_van</code></td><td>Chỉ kiểm tra, tư vấn</td><td>Chờ Admin BH xác nhận.</td></tr>
+  </table>
+  <p>Kèm theo kết quả cuối, bên Bảo hành tự xác nhận "đã nhận" các linh kiện đã cấp, huỷ đề xuất linh kiện còn chờ cấp, ghi nhật ký "🔓 App Sửa chữa tại kho báo kết quả: … | Người sửa | Sửa xong".
+  Nếu app Sửa chữa tại kho đang dùng giá trị khác, gửi bảng giá trị gốc để 2 bên chốt cách quy đổi.</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">6</span>Các trường hợp đặc biệt</h2>
+  <table>
+    <tr><th>Tình huống</th><th>Bên Bảo hành xử lý</th></tr>
+    <tr><td>Trả kết quả của dòng đã đóng bên Bảo hành</td><td>Bỏ qua, không báo lỗi (API được phép trả cả kết quả cũ trong case).</td></tr>
+    <tr><td>Case có nhiều dòng đang chờ NV mà không gửi <code>ma_lk</code> / <code>ma_don_vi</code> phân biệt</td><td>Không áp, ghi lỗi để Admin hệ thống xem.</td></tr>
+    <tr><td>Kết quả cuối thiếu <code>nguoi_sua</code> / <code>ngay_sua_xong</code>, hoặc <code>trang_thai</code> lạ</td><td>Không áp, ghi lỗi; lần kéo sau nếu đã đủ thì áp.</td></tr>
+    <tr><td>Cùng kết quả, cùng <code>cap_nhat_luc</code> trả nhiều lần</td><td>Chỉ áp 1 lần.</td></tr>
+    <tr><td>API lỗi / không trả lời</td><td>Lần sau (15 phút) gọi lại; lỗi liên tục quá 1 ngày → cảnh báo đỏ ở Cài đặt bên Bảo hành.</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">7</span>Chạy thử (nghiệm thu)</h2>
+  <ol>
+    <li>Bên app Sửa chữa tại kho gửi URL + khoá → bên Bảo hành nạp khoá, nhập URL, bấm <b>↻ Kéo ngay</b> (chưa bật tự động).</li>
+    <li>Thử đủ: 1 tiến độ, sửa xong có / không bàn giao, không sửa được, không lỗi, kiểm tra – tư vấn; 1 case có 2 linh kiện.</li>
+    <li>Kéo lại lần 2 → không áp trùng. Tắt API 1 giờ → bên Bảo hành không lỗi; bật lại → kết quả tự về.</li>
+    <li>Đạt → bật "Tự kéo kết quả (15 phút / lần)".</li>
+  </ol>
+</div>
+
+<footer>App Bảo hành đổi trả 3T · Đặc tả API kéo kết quả sửa chữa · MAY-00982 · 22/12/2026</footer>
+</div>
+</body>
+</html>

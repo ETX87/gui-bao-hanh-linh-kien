@@ -3,6 +3,21 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — v1.246 · MAY-00982: Kéo kết quả sửa chữa từ app Sửa chữa tại kho theo mã case CRM (phương án A)
+
+- Yêu cầu (nguyên văn): "Duyệt phương án A" (MAY-00982, BRD `docs/yeu-cau/MAY-00982.md`; yêu cầu gốc: "chúng ta quan tâm là làm sao kết nối với hệ thống sửa chữa tại kho để lấy được kết quả sửa chữa. chỉ vậy thôi.")
+- Đã làm: cron 15 phút `keoKetQuaScKho` (`lib/scKhoKeo.ts`, chạy trước tự đóng ca) gọi `POST <URL>` `{"case_ids":[…]}` (khoá `SC_KHO_KEO_KEY`), ghép theo mã case (+ `ma_don_vi` / `ma_lk`),
+  tiến độ ghi nhật ký, kết quả cuối áp như NV nộp (dùng chung `apDungKetQuaDoiTac` của cổng v1.211, thêm tham số nguồn); bảng `sc_kho_keo` (migration 0050); Cài đặt thẻ
+  "🔄 Kéo kết quả từ app Sửa chữa tại kho" (bật / URL / Kéo ngay / lần kéo gần nhất + lỗi / bảng 50 đơn vị gần nhất lọc + sắp xếp); chi tiết đơn hiện tiến độ bên kia.
+  Đặc tả gửi bên kia: `du an sua chua bao hanh/API-Keo-ket-qua-Sua-chua-tai-kho.html`. Mặc định TẮT.
+- Kiểm thử local (API giả lập cổng 8790, dữ liệu local): tiến độ ghi 1 lần; case lạ bỏ qua; 2 dòng cùng mã LK không gửi `ma_don_vi` → báo lỗi, không áp; `ma_don_vi` → áp đúng
+  ("Đã sửa xong" + bàn giao → kết thúc luôn, phiếu TR "KTV đã nhận"; "Không lỗi" → Chờ Admin xác nhận); thiếu `nguoi_sua` → lỗi rồi lần sau đủ thì áp; kéo lặp không áp trùng;
+  dòng đã đóng vẫn được trả → bỏ qua (đã sửa từ "lỗi" thành "bỏ qua"); đơn làm lại + kết quả cũ → không áp, kết quả mới hơn → áp; API 500 → báo lỗi, giữ mốc "lỗi từ".
+  Giao diện: thẻ Cài đặt hiện đúng, "Kéo ngay" báo toast lỗi; console không lỗi. Không thử nhánh "sửa xong chưa bàn giao" ở local (đẩy thùng sang khovan qua binding remote) —
+  nhánh này dùng nguyên mã cổng v1.211 đang chạy.
+- Việc còn dở: chờ app Sửa chữa tại kho cấp URL + khoá → nạp secret `SC_KHO_KEO_KEY`, nhập URL, "Kéo ngay" chạy thử theo mục 7 tài liệu đặc tả → bật tự động.
+  Câu hỏi mở BRD mục 10 (2–5) vẫn mở.
+
 ## 22/12/2026 — MAY-00982 (không đổi mã) BRD gửi Mây: kết nối app Sửa chữa tại kho lấy kết quả sửa chữa theo ID CRM
 
 - Mã việc Mây: MAY-00982 (người dùng báo 22/12/2026: "đã có mã MAY-00982"). Trạng thái duyệt + 5 câu hỏi mở trong BRD: mở.

@@ -25,6 +25,7 @@ import { lanTruocSql } from "../lib/lanTruoc";
 import { HANG_SQL, DOI_TAC_ID_SQL, DOI_TAC_TEN_SQL, DOI_TAC_KAROFI_SQL, COT_HANG_DOI_TAC, loaiDeXuatSuaChua } from "../lib/doiTac";
 import { kiemTraCase, ghiDoiCase } from "../lib/kiemTraCase";
 import { moCaScKho, dayCa, huyCaScKho, caMoiNhat, caDangMo, cauHinhScKho, luuCauHinhScKho, nhanTtDoiTac } from "../lib/scKho";
+import { cauHinhKeo, luuCauHinhKeo, lanCuoiKeo, keoKetQuaScKho, nhanTtKeo } from "../lib/scKhoKeo";
 
 // Man hinh Admin bao hanh - port dung toan bo luong tu prototype-html/index.html: tiep nhan noi bo,
 // xac nhan so luong (tach don vi con), phan loai (don le + hang loat), yeu cau bo sung, bao cao sai,
@@ -632,8 +633,12 @@ adminBH.get("/don-vi/:id", async (c) => {
   const gsList = guiRow ? await gsListOfKtv(c.env.DB, guiRow.nguoi_tao) : [];
   // v1.211: luot sua chua tai kho (app doi tac) moi nhat - FE hien bang khoa + trang thai doi tac.
   const scKho = await caMoiNhat(c.env.DB, id);
+  // MAY-00982: tien do / ket qua keo tu app Sua chua tai kho theo ma case CRM.
+  const scKeo = await c.env.DB.prepare("SELECT trang_thai, cap_nhat_luc, nguoi_sua, ngay_sua_xong, ap_ket_qua, ap_luc, loi FROM sc_kho_keo WHERE unit_id = ?")
+    .bind(id).first<{ trang_thai: string | null }>().catch(() => null);
   return c.json({
     sc_kho: scKho ? { ...scKho, tt_doi_tac_vi: nhanTtDoiTac(scKho.tt_doi_tac) } : null,
+    sc_kho_keo: scKeo ? { ...scKeo, trang_thai_vi: nhanTtKeo(scKeo.trang_thai) } : null,
     don_vi: u,
     don_cha: p,
     anh_em: anhEm.results,
@@ -707,6 +712,51 @@ adminBH.put("/sc-kho/cau-hinh", async (c) => {
   await luuCauHinhScKho(c.env.DB, { bat: !!b.bat, url });
   console.log("[scKho cau hinh]", user.email, JSON.stringify({ cu, moi: { bat: !!b.bat, url } }));
   return c.json({ ok: true });
+});
+
+// MAY-00982 (v1.246): keo ket qua tu app Sua chua tai kho theo ma case CRM - xem: Admin BH / qtri; sua + "Kéo ngay": qtri.
+adminBH.get("/sc-kho/keo", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const [ch, lan, ganDay, tk] = await Promise.all([
+    cauHinhKeo(c.env.DB),
+    lanCuoiKeo(c.env.DB),
+    c.env.DB.prepare("SELECT unit_id, case_id, ma_lk, trang_thai, cap_nhat_luc, nguoi_sua, ngay_sua_xong, ap_ket_qua, ap_luc, loi, nhan_luc FROM sc_kho_keo ORDER BY nhan_luc DESC LIMIT 50")
+      .all<{ trang_thai: string | null; ap_ket_qua: string | null }>().catch(() => ({ results: [] as { trang_thai: string | null; ap_ket_qua: string | null }[] })),
+    c.env.DB.prepare("SELECT COUNT(*) AS tong, SUM(ap_ket_qua IS NOT NULL) AS da_ap, SUM(loi IS NOT NULL) AS loi FROM sc_kho_keo")
+      .first<{ tong: number; da_ap: number | null; loi: number | null }>().catch(() => null),
+  ]);
+  return c.json({
+    ...ch,
+    sua_duoc: user.la_qtri,
+    co_khoa: !!c.env.SC_KHO_KEO_KEY,
+    lan_cuoi: lan,
+    thong_ke: { tong: tk?.tong ?? 0, da_ap: tk?.da_ap ?? 0, loi: tk?.loi ?? 0 },
+    gan_day: ganDay.results.map((r) => ({ ...r, trang_thai_vi: nhanTtKeo(r.trang_thai), ap_ket_qua_vi: nhanTtKeo(r.ap_ket_qua) })),
+  });
+});
+
+adminBH.put("/sc-kho/keo", async (c) => {
+  const user = c.get("user");
+  if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
+  const b = await c.req.json<{ bat?: boolean; url?: string }>().catch(() => ({}) as { bat?: boolean; url?: string });
+  const url = (b.url ?? "").trim();
+  // https bat buoc; http chi cho localhost (chay thu local).
+  if (url && !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/)\S+$/i.test(url)) return c.json({ error: "URL_KHONG_HOP_LE", message: "URL phải bắt đầu bằng https://" }, 400);
+  if (b.bat && !url) return c.json({ error: "THIEU_URL", message: "Bật kết nối phải có URL API của app Sửa chữa tại kho" }, 400);
+  const cu = await cauHinhKeo(c.env.DB);
+  await luuCauHinhKeo(c.env.DB, { bat: !!b.bat, url });
+  console.log("[scKhoKeo cau hinh]", user.email, JSON.stringify({ cu, moi: { bat: !!b.bat, url } }));
+  return c.json({ ok: true });
+});
+
+// Keo ngay 1 luot (ke ca khi dang tat - de chay thu sau khi nhap URL).
+adminBH.post("/sc-kho/keo/chay", async (c) => {
+  const user = c.get("user");
+  if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
+  const r = await keoKetQuaScKho(c.env, { boQuaTat: true });
+  if (!r) return c.json({ error: "THIEU_URL", message: "Chưa nhập URL API của app Sửa chữa tại kho" }, 400);
+  return c.json(r);
 });
 
 // ---------- 4. Phan loai (don le + hang loat) ----------

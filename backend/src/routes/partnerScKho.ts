@@ -163,33 +163,39 @@ partnerScKho.post("/ket-qua", async (c) => {
 
 // Ap ket qua cuoi doi tac bao = NV nop ket qua (routes/nvSuaChua.ts POST /don-vi/:id/chan-doan), khac: khong hoi ly do cham / ly do khong dung LK
 // bao thieu (ghi nhat ky), lan cap LK chua xac nhan da nhan -> tu xac nhan (loi chi ghi nhat ky, khong chan - doi tac la ben sua that).
-async function apDungKetQuaDoiTac(env: Env, ca: ScKhoCa, ketQua: KetQuaNv, nguoiSua: string, ngayXong: string, ghiChu: string | null, banGiao: boolean, anh: string[]) {
+// MAY-00982 (v1.246): dung chung cho luong KEO ket qua (lib/scKhoKeo.ts) - nguon = nhan nguon ghi nhat ky, lan = null khi khong co luot ca.
+export async function apDungKetQuaDoiTac(
+  env: Env,
+  ca: Pick<ScKhoCa, "unit_id" | "ma_ca_doi_tac" | "nguoi_mo"> & { lan: number | null },
+  ketQua: KetQuaNv, nguoiSua: string, ngayXong: string, ghiChu: string | null, banGiao: boolean, anh: string[],
+  nguon = "Đối tác SC tại kho",
+) {
   const db = env.DB;
   const id = ca.unit_id;
-  const ACTOR = `Đối tác SC tại kho (${nguoiSua})`;
+  const ACTOR = `${nguon} (${nguoiSua})`;
   const now = nowVN();
   const chuaNhan = await dxChuaNhan(db, id);
   if (chuaNhan.length) {
     const xn = await xacNhanDaNhan(env, chuaNhan, id, "cho_chan_doan", ACTOR, true);
     if (xn.loi.length) await addLog(db, "phieu_sc_ct", id, null, null, "Hệ thống", `⚠ Không tự xác nhận được đã nhận linh kiện: ${xn.loi.map((l) => `${l.id} — ${l.message}`).join("; ")}`);
   }
-  const ghiNv = `[Đối tác SC tại kho] Người sửa: ${nguoiSua} · Sửa xong: ${ngayXong}${ca.ma_ca_doi_tac ? ` · Mã ca đối tác: ${ca.ma_ca_doi_tac}` : ""}${ghiChu ? ` · ${ghiChu}` : ""}`.slice(0, 2000);
+  const ghiNv = `[${nguon}] Người sửa: ${nguoiSua} · Sửa xong: ${ngayXong}${ca.ma_ca_doi_tac ? ` · Mã ca đối tác: ${ca.ma_ca_doi_tac}` : ""}${ghiChu ? ` · ${ghiChu}` : ""}`.slice(0, 2000);
   await db.prepare("UPDATE phieu_sua_chua_bh_ct SET ket_qua_nv = ?, ket_qua_chan_doan = ?, ghi_chu_nv = ?, trang_thai = 'cho_admin_xac_nhan', updated_at = ? WHERE id = ? AND trang_thai = 'cho_chan_doan'")
     .bind(ketQua, KET_QUA_NV_TO_CU[ketQua] ?? null, ghiNv, now, id)
     .run();
-  const huy = await db.prepare("UPDATE de_xuat_linh_kien_bh SET trang_thai = 'huy', ly_do_tu_choi = 'Tự huỷ khi đối tác SC tại kho báo kết quả', nguoi_xu_ly = ?, xu_ly_luc = ?, updated_at = ? WHERE unit_id = ? AND trang_thai = 'cho_cap'")
-    .bind(ACTOR, now, now, id)
+  const huy = await db.prepare("UPDATE de_xuat_linh_kien_bh SET trang_thai = 'huy', ly_do_tu_choi = ?, nguoi_xu_ly = ?, xu_ly_luc = ?, updated_at = ? WHERE unit_id = ? AND trang_thai = 'cho_cap'")
+    .bind(`Tự huỷ khi ${nguon} báo kết quả`, ACTOR, now, now, id)
     .run();
   const urls = anh.filter((x) => typeof x === "string" && /^https:\/\//i.test(x)).slice(0, 10).map((x) => x.slice(0, 1000));
   if (urls.length) await db.batch(urls.map((x) => db.prepare("INSERT INTO phieu_sua_chua_bh_ct_anh (unit_id, loai, anh_url) VALUES (?, 'sau', ?)").bind(id, x)));
   await addLog(db, "phieu_sc_ct", id, "cho_chan_doan", "cho_admin_xac_nhan", ACTOR,
-    `🔓 Đối tác SC tại kho báo kết quả: ${TT_KET_QUA[ketQua]} (lượt ${ca.lan}) | Người sửa: ${nguoiSua} | Sửa xong: ${ngayXong}` +
+    `🔓 ${nguon} báo kết quả: ${TT_KET_QUA[ketQua]}${ca.lan != null ? ` (lượt ${ca.lan})` : ""} | Người sửa: ${nguoiSua} | Sửa xong: ${ngayXong}` +
       (ghiChu ? ` | Ghi chú: ${ghiChu}` : "") + (urls.length ? ` | ${urls.length} ảnh` : "") + (huy.meta.changes ? ` | Tự huỷ ${huy.meta.changes} đề xuất linh kiện chưa cấp` : ""));
   // phieu_tra_bh.nguoi_tao REFERENCES users(email) -> phieu tra ghi nguoi tao = NV duoc giao (hoac nguoi giao NV); nhat ky da ghi ro doi tac bao.
   const nv = await db.prepare("SELECT nguoi_sua_chua FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(id).first<{ nguoi_sua_chua: string | null }>();
   const actorTra = nv?.nguoi_sua_chua || ca.nguoi_mo;
   if (ketQua === "da_sua_xong" && banGiao) {
-    const r = await banGiaoKetThuc(db, id, actorTra, `${ghiChu ? `${ghiChu} | ` : ""}Đối tác SC tại kho báo (${nguoiSua})`);
+    const r = await banGiaoKetThuc(db, id, actorTra, `${ghiChu ? `${ghiChu} | ` : ""}${nguon} báo (${nguoiSua})`);
     return { trang_thai_app: "san_sang_gom_phieu_tra", phieu_tra_id: r, ban_giao: true };
   }
   if (ketQua === "da_sua_xong") {

@@ -83,6 +83,7 @@ export interface Env {
   // Chua dat NHAN -> cong ket qua tu choi moi request (401).
   SC_KHO_PUSH_KEY?: string;
   SC_KHO_NHAN_KEY?: string;
+  SC_KHO_KEO_KEY?: string; // MAY-00982: khoa app nay gui kem khi goi API tra ket qua cua app Sua chua tai kho
   // Cua sau dang nhap CHI danh cho local dev (xem routes/auth.ts GET /dev-login), giong co che
   // dvbh/linh-kien-app.
   LOCAL_DEV_BYPASS_AUTH?: string;

@@ -113,6 +113,7 @@ interface DetailResponse {
   ghi_chu?: GhiChuLog[];
   co_the_trao_doi?: boolean;
   sc_kho?: ScKhoCa | null; // v1.211: luot sua chua tai kho (app doi tac) moi nhat
+  sc_kho_keo?: { trang_thai_vi: string | null; cap_nhat_luc: string | null; nguoi_sua: string | null } | null; // MAY-00982: keo tu app SC tai kho
 }
 
 type SubModal = "ktv-bo-sung" | "hoan-tac" | "phan-loai" | "fast" | "bo-sung" | "bao-cao-sai" | "xac-nhan" | "tra-ktv" | "tra-kho" | "chan-doan" | null;
@@ -298,7 +299,13 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   if (ketThuc) dangO = "Đã kết thúc";
   else if (tt === "cho_bo_sung_tt") dangO = <>KTV {ktvEmail ? <UserName email={ktvEmail} /> : ""} — bổ sung thông tin</>;
   else if (tt === "cho_chan_doan" && khoaSc) dangO = <>Đối tác sửa chữa tại kho{data.sc_kho?.tt_doi_tac_vi ? ` — ${data.sc_kho.tt_doi_tac_vi}` : ""} (NV giao: {u.nguoi_sua_chua ? <UserName email={u.nguoi_sua_chua} /> : "—"})</>;
-  else if (tt === "cho_chan_doan") dangO = <>NV {u.nguoi_sua_chua ? <UserName email={u.nguoi_sua_chua} /> : ""} — chẩn đoán / sửa</>;
+  else if (tt === "cho_chan_doan")
+    dangO = (
+      <>
+        NV {u.nguoi_sua_chua ? <UserName email={u.nguoi_sua_chua} /> : ""} — chẩn đoán / sửa
+        {data.sc_kho_keo?.trang_thai_vi ? ` · App Sửa chữa tại kho: ${data.sc_kho_keo.trang_thai_vi}${data.sc_kho_keo.nguoi_sua ? ` (${data.sc_kho_keo.nguoi_sua})` : ""}` : ""}
+      </>
+    );
   else if (tt === "cho_phan_loai" || tt === "admin_can_xem_lai") dangO = "Admin bảo hành — phân loại";
   else if (tt === "cho_admin_xac_nhan") dangO = "Admin bảo hành — xác nhận hoàn tất";
   else if (!pt) dangO = "Admin bảo hành — gộp phiếu trả";
