@@ -37,6 +37,7 @@
 - **Nguyên nhân lệch bình thường:** 3T trừ tồn khi **nhận xác từ KTV**, còn đối tác chỉ trừ nợ khi **nhận xác từ 3T**. Xác đang nằm ở 3T là phần lệch hợp lý.
 - **Cách làm:** đến kỳ báo cáo, app kéo số tồn 3T mới nhất và lưu lại, nhập số đối tác từ file, lấy danh sách xác chưa trả đã có sẵn trong app, rồi tự tách phần lệch hợp lý và phần lệch thật.
 - **Kết quả:** Kế toán chỉ xử lý các mã **còn lệch sau khi đã tính xác**, có sẵn danh sách xác trong app để kiểm.
+- **Mức tự động:** khoảng 60% đầu việc (10 / 16 điểm); lấy số, ghép số, tính lệch là 100%. Cách tính: `Yeu-cau-gui-May-Doi-chieu-cong-no-doi-tac.md`.
 
 ## 2. Phân tích luồng
 

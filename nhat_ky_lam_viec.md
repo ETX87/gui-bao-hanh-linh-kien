@@ -3,6 +3,12 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) Yêu cầu gửi Mây: đối chiếu công nợ linh kiện đối tác, mức tự động ≈ 60%
+
+- Yêu cầu (nguyên văn): "kế hoạch này cần tự động bao nhiêu %? tạo yêu cầu để tôi gửi cho mây". Mã việc Mây: chưa có, người dùng tự gửi.
+- Đã làm: `du an sua chua bao hanh/Yeu-cau-gui-May-Doi-chieu-cong-no-doi-tac.md` (chấm 16 đầu việc: 10 / 16 ≈ 63%; giai đoạn 1 ≈ 56%, 2 ≈ 59%, 3 ≈ 63%). Ước tính theo đầu việc, chưa đo thời gian.
+- Mở: 3 câu cần Giám đốc quyết trong yêu cầu. Chưa viết mã.
+
 ## 22/12/2026 — (không đổi mã) BRD đối chiếu công nợ đối tác: rút gọn, chỉ dùng số mới nhất
 
 - Mã việc Mây: chưa có. Yêu cầu (nguyên văn): "ko cần chứng từ, chỉ cần số, chúng ta sẽ sử dụng số mới nhất theo thời gian định kỳ xuất báo cáo. chứ không cần kéo quá khứ về. khi kéo về sẽ lưu trên máy để tạo báo cáo."
