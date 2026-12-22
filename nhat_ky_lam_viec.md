@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) Soạn đề xuất Mây: xin API kết quả sửa chữa theo ID CRM
+
+- Yêu cầu (nguyên văn): "tôi cần làm 1 yêu cầu gửi mây để đề xuất xin cấp API kết quả sửa chữa theo ID CRM để đóng các ca tồn sửa chữa đang trên hệ thống."
+- Đã làm: `du an sua chua bao hanh/De-xuat-May-API-ket-qua-sua-chua-theo-ID-CRM.md` (làn đầy đủ): hiện trạng số liệu thật 22/12 (66 ca đã tự đóng theo v1.245,
+  còn 22 ca tồn đều có mã case CRM — 13 chờ LK, 9 không đặt LK chưa đủ 7 ngày), API cần xin (đầu vào mã case, đầu ra kết quả / ngày xong / người sửa / bàn giao),
+  cách app dùng (cron 15 phút, đóng như NV nộp), 4 câu cần Giám đốc quyết (đang mở), 5W1H.
+- Chưa gửi lên Mây (người dùng tự gửi).
+
 ## 21/12/2026 — v1.245: Sửa lỗi ca tồn ở NV sửa chữa — tự đóng 7 ngày (không đặt LK) / 1 ngày (LK đã nhận hết)
 
 - Yêu cầu (nguyên văn): "rà soát các đơn gửi nv sửa chữa tồn mà linh kiện đặt sửa đã nhận hết nếu từ khi nhận gửi sửa >7 ngày không đặt linh kiện sửa tự động đóng. nếu linh kiện đặt đều đã nhận hàng thì sau 1 ngày tự động đóng."
