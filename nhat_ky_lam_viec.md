@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) BRD + mô tả xin mã Mây: số đối tác import trước, kéo API sau
+
+- Yêu cầu (nguyên văn): "phần đối tác này ban đầu sẽ để cho nhân viên import, nhưng sau này sẽ sẵn sàng để kéo api tự động về => làm lại BRD và mô tả xin mã của mấy để tôi gửi cho mây". Mã việc Mây: chưa có.
+- Đã làm: BRD 2 giai đoạn (1 = nhân viên import Excel, còn lại tự động; 2 = kéo API từng đối tác, 100%), import và API dùng chung một dạng số nên đổi cách lấy chỉ là đổi cài đặt. Bỏ kênh mail / Google Sheet.
+  Yêu cầu gửi Mây rút thành mô tả ngắn để xin mã.
+- Mở: đối tác làm trước, ai được import (đề xuất: chỉ Kế toán), đối tác nào cấp API, "Kế toán duyệt thùng = đã trả xác". Chưa viết mã.
+
 ## 22/12/2026 — (không đổi mã) BRD + yêu cầu Mây: báo cáo đối chiếu công nợ đối tác tự động 100%
 
 - Yêu cầu (nguyên văn): "tôi muốn báo cáo này tự động 100% chỉ kéo dữ liệu từ các bên về". Mã việc Mây: chưa có.
