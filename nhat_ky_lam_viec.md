@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 22/12/2026 — (không đổi mã) BRD: Đối chiếu công nợ linh kiện đối tác
+
+- Mã việc Mây: chưa có — cần khai báo trên Mây trước khi viết mã (làn đầy đủ).
+- Yêu cầu (nguyên văn): "Xây dựng tính năng đối chiếu công nợ đối tác "Đối chiếu công nợ linh kiện đối tác" 1. Luồng quy trình sẽ là đối tác gửi hàng sang 3T nhập kho, 3T nhập kho rồi sẽ xuất cho KTV đi sửa chữa, KTV sửa chữa xong sẽ trả xác về cho admin BH, admin xác nhận và trả xác định kỳ cho đối tác. 2. Nhiệm vụ của chức năng này là đối soát xem công nợ thực tế (kéo về từ app tồn kho của giám đốc) có khớp với danh sách đối tác báo không? 3. Về logic là như vậy, đây là file mô tả luồng hoạt động cũ (việc tải từ amis hiện tại đã đẩy lên app kho của giám đốc rồi, chúng tả chỉ cần kéo API về là được) phân tích luồng rồi xây BRD chi tiết"
+- Đã làm: `du an sua chua bao hanh/BRD-Doi-chieu-cong-no-linh-kien-doi-tac.md` — phân tích luồng 2 sổ, công thức (lệch chưa rõ = tồn 3T + xác chưa trả + hàng đang về − số đối tác),
+  4 mâu thuẫn trong quy trình cũ, BR / FR, đối soát xác theo ca, đặc tả 2 API, nghiệm thu, giai đoạn, 5W1H.
+- Kiểm: thử công thức trên số tháng 7/2026 của đối tác BH002 (đọc từ ảnh trong file Word) — đúng cả 18 mã (78 − 75 = 3 = xác chưa lấy); công thức cuối kỳ ghi trong file Word ra 130, không khớp số thật.
+- Mở: 7 câu hỏi ở mục 17 BRD, trước hết là app kho của Giám đốc (chưa tìm thấy địa chỉ / tài liệu API trong các repo; cần có mã sự vụ và tồn tháng cũ). Chưa viết mã.
+
 ## 22/12/2026 — v1.246 · MAY-00982: Kéo kết quả sửa chữa từ app Sửa chữa tại kho theo mã case CRM (phương án A)
 
 - Yêu cầu (nguyên văn): "Duyệt phương án A" (MAY-00982, BRD `docs/yeu-cau/MAY-00982.md`; yêu cầu gốc: "chúng ta quan tâm là làm sao kết nối với hệ thống sửa chữa tại kho để lấy được kết quả sửa chữa. chỉ vậy thôi.")
