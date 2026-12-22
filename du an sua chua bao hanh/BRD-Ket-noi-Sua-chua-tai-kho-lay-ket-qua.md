@@ -8,7 +8,8 @@
 | **Hệ thống cung cấp** | App Sửa chữa tại kho |
 | **Người đề xuất** | Chủ hệ thống app Bảo hành đổi trả 3T |
 | **Ngày** | 22/12/2026 |
-| **Trạng thái** | Bản nháp, chờ duyệt trên Mây |
+| **Mã việc Mây** | MAY-00982 |
+| **Trạng thái** | Đã khai trên Mây, chờ duyệt |
 
 ---
 
