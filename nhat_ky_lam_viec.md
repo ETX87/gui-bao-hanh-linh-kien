@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 23/12/2026 — (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 2 theo MẪU CHUẨN HTML (chờ duyệt)
+
+- Mã việc Mây: chưa có. Yêu cầu (nguyên văn): "làm lại BRD "Đối chiếu công nợ linh kiện đối tác"" (tiếp yêu cầu "rà soát lại các BRD từng tạo mà chưa duyệt để tạo lại theo mẫu mới").
+- Đã làm: `thiet-ke/doi-chieu-cong-no-doi-tac.html` (+ `.spec.py`, dựng bằng `~/.claude/mau-BRD/dung_brd.py`), 5 bước: cài đặt đối tác · import số · app tự đối soát · xem báo cáo · chuyển sang API.
+  Phạm vi, công thức, quy tắc giữ như bản 1; 4 câu hỏi mở chuyển thành mục xin Giám đốc chốt, câu "khi nào coi là đã trả xác" và "ai import" có ví dụ A / B.
+  Gỡ bản chữ `BRD-Doi-chieu-cong-no-linh-kien-doi-tac.md` (còn ở commit c84f094); sửa link BRD trong `Yeu-cau-gui-May-Doi-chieu-cong-no-doi-tac.md`.
+- Kiểm: mở trang ở 1280px và 375px, không tràn ngang. Không đổi mã / dữ liệu.
+- Mở: xin mã Mây, Giám đốc duyệt + trả lời 4 câu. Chưa viết mã.
+
 ## 22/12/2026 — (không đổi mã) BRD + mô tả xin mã Mây: số đối tác import trước, kéo API sau
 
 - Yêu cầu (nguyên văn): "phần đối tác này ban đầu sẽ để cho nhân viên import, nhưng sau này sẽ sẵn sàng để kéo api tự động về => làm lại BRD và mô tả xin mã của mấy để tôi gửi cho mây". Mã việc Mây: chưa có.

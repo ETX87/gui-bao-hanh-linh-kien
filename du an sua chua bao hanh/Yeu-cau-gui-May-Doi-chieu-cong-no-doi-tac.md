@@ -54,4 +54,4 @@ Không đụng tiền, không lấy chứng từ, không kéo số quá khứ, k
 - **Tại sao:** bỏ việc tải và chép tay, tránh "khớp giả".
 - **Thế nào:** import số đối tác → app tự lấy tồn và xác → đối soát → lưu → thông báo.
 
-**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/du%20an%20sua%20chua%20bao%20hanh/BRD-Doi-chieu-cong-no-linh-kien-doi-tac.md
+**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 2; tải về mở bằng trình duyệt)
