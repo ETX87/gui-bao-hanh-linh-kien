@@ -1,10 +1,12 @@
 **Làn:** đầy đủ — báo cáo mới, đụng công nợ linh kiện với đối tác, cần Giám đốc duyệt.
 
+**Mã liên kết:** TDH-007 (chưa có mã MAY)
+
 **Tiêu đề:** Báo cáo đối chiếu công nợ linh kiện đối tác
 
 **App:** Bảo hành đổi trả 3T (Worker `suachua`)
 
-**Đề nghị:** cấp mã việc và trình Giám đốc duyệt BRD.
+**Đề nghị:** cấp mã việc MAY cho TDH-007. Nội dung BRD do chủ hệ thống chốt; duyệt việc theo luật Mây.
 
 ## Vấn đề
 
@@ -15,6 +17,8 @@ Mỗi tháng Kế toán tải tồn kho AMIS, chép tay vào file mẫu cùng s�
 Báo cáo so từng mã hàng của từng đối tác:
 
 **Lệch chưa rõ = Tồn 3T + Xác chưa trả − Số đối tác báo** (bằng 0 là khớp)
+
+Xác chưa trả gồm cả thùng đã duyệt mà đối tác chưa nhận (đề xuất, chờ chốt). Xác lưu kho, tiêu huỷ, thất lạc, không có xác để cột riêng làm lý do gợi ý.
 
 | Số liệu | Cách lấy | Tình trạng |
 |---|---|---|
@@ -28,8 +32,8 @@ Báo cáo so từng mã hàng của từng đối tác:
 
 ## Mức tự động
 
-- **Giai đoạn 1:** tự động hết, trừ một việc là import file số đối tác.
-- **Giai đoạn 2:** 100% việc lập báo cáo.
+- **Giai đoạn 1:** tự động lập báo cáo; việc tay là import file số đối tác và ghi ngày đối tác nhận thùng xác.
+- **Giai đoạn 2:** 100% việc lập báo cáo; ngày đối tác nhận thùng xác vẫn do người ghi.
 - Tìm nguyên nhân lệch, trao đổi với đối tác và trình EO vẫn do người làm, ngoài báo cáo.
 
 ## Không làm
@@ -38,20 +42,20 @@ Không đụng tiền, không lấy chứng từ, không kéo số quá khứ, k
 
 ## Kết quả cần đạt
 
-1. Import một file → có báo cáo và thông báo, không cần thao tác nào khác.
+1. Import một file → có báo cáo và thông báo, người import không cần thao tác nào khác.
 2. Chạy đúng số thật BH002 tháng 7/2026: đối tác 78, 3T 75, lệch 3, đúng bằng số xác chưa trả.
 3. Hai mã lệch ngược nhau, tổng bằng 0 → vẫn báo lệch.
 4. Chạy song song với cách làm tay 1 kỳ, 2 đối tác (BH002, BH004).
 
-**Mong muốn:** giai đoạn 1 chạy thử kỳ 5–8/01/2027.
+**Mong muốn:** giai đoạn 1 chạy thử kỳ 5–8/01/2027 (rất gấp; không kịp thì kỳ 5–8/02/2027).
 
 ## Tóm tắt 5W1H
 
-- **Ai:** Kế toán import; Admin BH, View xem kết quả.
+- **Ai:** Kế toán import; Admin BH, Trả xác ghi ngày đối tác nhận thùng xác; Admin BH, View xem kết quả.
 - **Khi nào:** ngày 5–8 hằng tháng (BH004: ngày 6–10).
 - **Ở đâu:** app Bảo hành đổi trả › Báo cáo › Đối chiếu công nợ đối tác.
 - **Làm gì:** so tồn 3T với số đối tác báo, tách lệch do xác chưa trả và lệch chưa rõ.
 - **Tại sao:** bỏ việc tải và chép tay, tránh "khớp giả".
 - **Thế nào:** import số đối tác → app tự lấy tồn và xác → đối soát → lưu → thông báo.
 
-**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 2; tải về mở bằng trình duyệt)
+**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 3; tải về mở bằng trình duyệt)

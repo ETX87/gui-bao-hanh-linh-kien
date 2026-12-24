@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 3 (chờ chốt)
+
+- Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "TDH-007 Chờ BRD Đối chiếu công nợ linh kiện đối tác … kiểm tra BRD" → "Lập bản 3. Sửa đủ các điểm, gắn TDH-007, đổi câu 1 sang A, giữ bản 2".
+- Kiểm bản 2 với mã trả xác đang chạy (`lib/xac.ts`, `routes/xac.ts`), phát hiện: đề xuất "Kế toán duyệt thùng = đã trả" báo lệch giả; xác lưu kho / tiêu huỷ / thất lạc gây lệch lặp lại;
+  xác vào "chờ gom" không chờ AMIS trừ tồn; app gắn xác theo đối tác CRM còn BRD theo đầu mã hàng.
+- Đã làm (`thiet-ke/doi-chieu-cong-no-doi-tac.html` + `.spec.py`): gắn TDH-007; câu 1 đề xuất A (đối tác nhận thùng), thêm bước 2 "Ghi ngày đối tác nhận xác" (nay 6 bước, trạng thái Đ1–Đ6);
+  cột "Xác xử lý khác"; lý do lệch do AMIS trừ chậm / khác ngày số liệu; ghi rõ báo cáo không chia miền; người chốt là chủ hệ thống; nêu mốc 5–8/01/2027 rất gấp. Bản 2 giữ ở `…-v2.html` + `.spec.py`.
+  Cập nhật `Yeu-cau-gui-May-Doi-chieu-cong-no-doi-tac.md` theo bản 3.
+- Kiểm: mở trang ở 1280px và 375px, không tràn ngang. Chưa gọi lại API tồn, chưa đối chiếu dữ liệu thật.
+- Mở: 6 câu ở mục "Còn cần chốt" (câu 1 mới là đề xuất, chưa chốt); hỏi Kế toán AMIS trừ tồn lúc nào, đơn Hỗ trợ sửa chữa 0 đồng có trừ không; xin mã MAY. Chưa viết mã.
+
 ## 24/12/2026 — (không đổi mã) Gỡ mã 3TNV-2601315 gắn nhầm khỏi BRD Đối chiếu công nợ
 
 - Yêu cầu (nguyên văn): "ko phải, đây là mã cho nhiệm vụ "TDH-061 … Tích hợp đẩy ca phản ánh, khiếu nại chờ xử lý sang App Nhiệm vụ eOffice"" (việc của app Khiếu nại).
