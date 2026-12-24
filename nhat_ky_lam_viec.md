@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 5 (gia88, mail, lúc AMIS trừ tồn)
+
+- Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "1. app giá là bên app gia88 đang sử dụng cho app linh kiện 2. hộp thư gửi mail sẽ áp dụng như hệ thống mail tự động đang dùng bên app mua doanh thu.
+  3. Amis trừ tồn khi xác được xác nhận trả thành công".
+- Tra cứu: API gia88 (`linh-kien-app/backend/src/lib/gia88Client.ts`, `/lkPrices?brand=3t`) chỉ trả bảng giá; trường `nhanHang` là mã đối tác (vd BH004), không có tên / email. Mail app Mua doanh thu
+  (`lib/gmail.ts`, `routes/mail.ts`): Gmail chỉ gửi, 1 hộp thư Admin kết nối, hàng đợi, chế độ thử; chưa có đính kèm.
+- Đã làm: BRD bản 5, giữ bản 4 ở `…-v4.html` + `.spec.py`. Công thức nay là Tồn 3T + xác thùng Kế toán đã duyệt mà đối tác chưa nhận − số đối tác; xác chờ gom / nháp / chờ duyệt KHÔNG cộng.
+  Thay ý "tính ngay" của câu 2 chốt trước đó cùng ngày. Cập nhật file yêu cầu gửi Mây.
+- Kiểm: mở trang ở 1280px và 375px, không tràn ngang. Chưa gọi API gia88, chưa thử dữ liệu thật.
+- Mở: "xác nhận trả thành công" đang hiểu là Kế toán duyệt thùng, chờ xác nhận; email có kèm số 3T không; lịch mặc định; nguồn email đối tác; chốt khi còn lệch; cách trình EO; xin mã MAY. Chưa viết mã.
+
 ## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 4 (chốt 6 câu, thêm lịch · Phí & Giá · email · chốt số · EO)
 
 - Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "Chốt cả 6 câu. Ghi 6 câu vào mục Đã chốt của BRD; chưa viết mã, chờ mã MAY"; tiếp theo: "1/Thiết lập lịch cho hệ thống luôn, chưa thấy logic lịch ở đây
