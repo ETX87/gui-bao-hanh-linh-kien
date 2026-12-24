@@ -18,7 +18,7 @@ Báo cáo so từng mã hàng của từng đối tác:
 
 **Lệch chưa rõ = Tồn 3T + Xác chưa trả − Số đối tác báo** (bằng 0 là khớp)
 
-Xác chưa trả gồm cả thùng đã duyệt mà đối tác chưa nhận (đề xuất, chờ chốt). Xác lưu kho, tiêu huỷ, thất lạc, không có xác để cột riêng làm lý do gợi ý.
+Xác chưa trả gồm cả thùng đã duyệt mà đối tác chưa nhận (đã chốt 24/12/2026). Xác lưu kho, tiêu huỷ, thất lạc, không có xác để cột riêng làm lý do gợi ý.
 
 | Số liệu | Cách lấy | Tình trạng |
 |---|---|---|
@@ -30,11 +30,21 @@ Xác chưa trả gồm cả thùng đã duyệt mà đối tác chưa nhận (đ
 - Import và API dùng chung một dạng số. Đối tác nào có API thì đổi cài đặt, không phải làm lại.
 - Chưa có số đối tác thì ghi rõ, không điền thay và không báo khớp.
 
+## Luồng mỗi kỳ (bổ sung 24/12/2026)
+
+1. Đối tác **kéo từ app Phí & Giá**, không khai tay. Mã trong AMIS phải theo; chưa khớp thì app yêu cầu sửa, đối tác đó chưa được chạy.
+2. **Lịch tự chạy** đặt ngay trên app: ngày giờ xuất báo cáo, hạn trả số, hạn chốt, hạn trình EO, lịch riêng từng đối tác.
+3. Đến ngày: app xuất báo cáo đối chiếu và **tự gửi email** cho đối tác.
+4. Kế toán up số đối tác → app đối soát → **theo dõi trao đổi**.
+5. **Chốt số** có biên bản ký làm bằng chứng → **trình EO**, dán mã EO, lưu lại.
+
+**Cần có trước khi làm:** API danh sách đối tác của app Phí & Giá, hộp thư gửi email.
+
 ## Mức tự động
 
-- **Giai đoạn 1:** tự động lập báo cáo; việc tay là import file số đối tác và ghi ngày đối tác nhận thùng xác.
+- **Giai đoạn 1:** tự động xuất báo cáo, gửi email, đối soát, nhắc hạn; việc tay là import số đối tác, ghi ngày đối tác nhận thùng xác, ghi trao đổi, chốt số và trình EO.
 - **Giai đoạn 2:** 100% việc lập báo cáo; ngày đối tác nhận thùng xác vẫn do người ghi.
-- Tìm nguyên nhân lệch, trao đổi với đối tác và trình EO vẫn do người làm, ngoài báo cáo.
+- Trao đổi, chốt số và trình EO vẫn do người làm, nhưng ghi và lưu ngay trong app.
 
 ## Không làm
 
@@ -47,15 +57,15 @@ Không đụng tiền, không lấy chứng từ, không kéo số quá khứ, k
 3. Hai mã lệch ngược nhau, tổng bằng 0 → vẫn báo lệch.
 4. Chạy song song với cách làm tay 1 kỳ, 2 đối tác (BH002, BH004).
 
-**Mong muốn:** giai đoạn 1 chạy thử kỳ 5–8/01/2027 (rất gấp; không kịp thì kỳ 5–8/02/2027).
+**Mong muốn:** giai đoạn 1 chạy thử kỳ 5–8/01/2027; do phạm vi rộng hơn, đề xuất dời sang kỳ 5–8/02/2027.
 
 ## Tóm tắt 5W1H
 
 - **Ai:** Kế toán import; Admin BH, Trả xác ghi ngày đối tác nhận thùng xác; Admin BH, View xem kết quả.
-- **Khi nào:** ngày 5–8 hằng tháng (BH004: ngày 6–10).
+- **Khi nào:** theo lịch đặt trên app; mặc định đề xuất gửi ngày 5, trả số ngày 8, chốt ngày 12, trình EO ngày 15 (BH004: 6, 10, 14, 15).
 - **Ở đâu:** app Bảo hành đổi trả › Báo cáo › Đối chiếu công nợ đối tác.
 - **Làm gì:** so tồn 3T với số đối tác báo, tách lệch do xác chưa trả và lệch chưa rõ.
 - **Tại sao:** bỏ việc tải và chép tay, tránh "khớp giả".
-- **Thế nào:** import số đối tác → app tự lấy tồn và xác → đối soát → lưu → thông báo.
+- **Thế nào:** app xuất báo cáo và gửi email theo lịch → import số đối tác → đối soát → trao đổi → chốt số có biên bản → trình EO.
 
-**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 3; tải về mở bằng trình duyệt)
+**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 4; tải về mở bằng trình duyệt)

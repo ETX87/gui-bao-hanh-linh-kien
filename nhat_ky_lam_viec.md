@@ -3,6 +3,17 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 4 (chốt 6 câu, thêm lịch · Phí & Giá · email · chốt số · EO)
+
+- Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "Chốt cả 6 câu. Ghi 6 câu vào mục Đã chốt của BRD; chưa viết mã, chờ mã MAY"; tiếp theo: "1/Thiết lập lịch cho hệ thống luôn, chưa thấy logic lịch ở đây
+  2/Ko cài đối tác mà kéo Đối tác từ app Phí & Giá về và khớp từ đó. Dữ liệu Amis phải ăn theo --> nếu chưa yêu cầu sửa 3/Đến ngày, hệ thống tự xuất ra báo cáo đối chiếu, tự gửi ttin email cho đối tác
+  --> Úp dữ liệu đối tác --> Có phần theo dõi trao đổi --> Chốt số (có BB làm bằng chứng) --> Trình EO lưu lại".
+- Đã chốt 6 câu: trả xác tính khi đối tác nhận thùng · tính xác ngay, ghi lý do AMIS chưa trừ · đối tác theo đầu mã hàng · chỉ Kế toán import · làm BH002, BH004 trước · hỏi API BH004 trước.
+- Đã làm: BRD bản 4 (10 bước, Đ1–Đ10), giữ bản 3 ở `…-v3.html` + `.spec.py`; cập nhật `Yeu-cau-gui-May-Doi-chieu-cong-no-doi-tac.md`. Trao đổi, chốt số, trình EO nay nằm TRONG app (thay phạm vi cũ).
+- Tra cứu: gửi email có mẫu đang dùng ở app Tính lương / Mua doanh thu (Gmail API, chỉ gửi). Chưa thấy tài liệu API app Phí & Giá và API tạo EO trong các thư mục đã tìm trên máy.
+- Kiểm: mở trang ở 1280px và 375px, không tràn ngang. Chưa thử với dữ liệu thật.
+- Mở: 7 điểm ở mục "Còn cần chốt" (email có kèm số 3T không, hộp thư gửi, lịch mặc định, chốt khi còn lệch, cách trình EO, API Phí & Giá, hỏi Kế toán về AMIS); xin mã MAY. Chưa viết mã.
+
 ## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 3 (chờ chốt)
 
 - Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "TDH-007 Chờ BRD Đối chiếu công nợ linh kiện đối tác … kiểm tra BRD" → "Lập bản 3. Sửa đủ các điểm, gắn TDH-007, đổi câu 1 sang A, giữ bản 2".
