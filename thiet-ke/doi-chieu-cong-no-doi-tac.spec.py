@@ -19,7 +19,7 @@ def bang(cot, dong, so=()):
 ST = {"khop": '<span class="st da">Khớp</span>', "lech": '<span class="st qua">Có lệch</span>',
       "chua": '<span class="st toi">Chưa có số đối tác</span>', "loi": '<span class="st tim">Lỗi dữ liệu</span>'}
 
-DS = bang(["Kỳ", "Đối tác", "Giai đoạn", "Kết quả", "Số đối tác (đến ngày)", "Tồn 3T (đến ngày)", "Xác chờ ĐT nhận", "Lệch chưa rõ", "Hạn"], [
+DS = bang(["Kỳ", "Đối tác", "Giai đoạn", "Kết quả", "Số đối tác (đến ngày)", "Tồn 3T (đến ngày)", "Xác trả sau ngày SL", "Lệch chưa rõ", "Hạn"], [
     ["01/2027", "<b>BH002</b>", '<span class="st dang">Chờ chốt số</span>', ST["khop"], "78 (31/12)", "75 (05/01)", "3", "<b>0</b>", "12/01"],
     ["01/2027", "<b>BH004</b>", '<span class="st dang">Đang trao đổi</span>', ST["lech"], "120 (31/12)", "117 (06/01)", "2", '<b style="color:#d70015">−1</b>', "14/01"],
     ["01/2027", "<b>BH00x</b>", '<span class="st dang">Đã gửi email</span>', ST["chua"], "—", "64 (05/01)", "1", "—", "08/01"]], (4, 5, 6, 7))
@@ -59,27 +59,27 @@ L_004 = luong([("Xuất báo cáo", "06/01 08:00", "ok"), ("Gửi email", "06/01
 
 def chi_tiet(tieu_de, dong, tt):
     return may(f'<div class="hdr"><h2>‹ {tieu_de} {tt}</h2><div><span class="chip">Bản 1 ▾</span><span class="chip">Mọi mã ▾</span><span class="btn">▾ Xem chi tiết</span><span class="btn p">Tải Excel</span></div></div>'
-               + (L_002 if "BH002" in tieu_de else L_004) + bang(["Mã hàng", "Số đối tác (A)", "Tồn 3T (B)", "Chênh lệch (B − A)", "Xác chờ ĐT nhận (X)", "Lệch chưa rõ", "Xác xử lý khác", "Lý do gợi ý"], dong, (1, 2, 3, 4, 5, 6)))
+               + (L_002 if "BH002" in tieu_de else L_004) + bang(["Mã hàng", "Số đối tác (A)", "Tồn 3T (B)", "Chênh lệch (B − A)", "Xác trả sau ngày SL (X)", "Lệch chưa rõ", "Xác xử lý khác", "Lý do gợi ý"], dong, (1, 2, 3, 4, 5, 6)))
 
 
 M_CT = chi_tiet("BH002 · kỳ 01/2027", [
-    ["BH002-034", "12", "11", "−1", "1", "0", "0", "Khớp · 1 xác chờ đối tác nhận"],
-    ["BH002-041", "9", "8", "−1", "1", "0", "0", "Khớp · 1 xác chờ đối tác nhận"],
-    ["BH002-017", "6", "5", "−1", "1", "0", "0", "Khớp · 1 xác chờ đối tác nhận"],
+    ["BH002-034", "12", "11", "−1", "1", "0", "0", "Khớp · 1 xác trả sau 31/12"],
+    ["BH002-041", "9", "8", "−1", "1", "0", "0", "Khớp · 1 xác trả sau 31/12"],
+    ["BH002-017", "6", "5", "−1", "1", "0", "0", "Khớp · 1 xác trả sau 31/12"],
     ["… 15 mã khác", "51", "51", "0", "0", "0", "0", "Khớp"],
     ["<b>Tổng 18 mã</b>", "<b>78</b>", "<b>75</b>", "<b>−3</b>", "<b>3</b>", "<b>0</b>", "<b>0</b>", ""]], ST["khop"])
 
 M_LECH = chi_tiet("BH004 · kỳ 01/2027", [
-    ["BH004-007", "10", "8", "−2", "1", '<b style="color:#d70015">−1</b>', "1", "1 xác thất lạc đã trừ tồn, đối tác chưa trừ nợ"],
-    ["BH004-012", "7", "6", "−1", "1", "0", "0", "Khớp · 1 xác chờ đối tác nhận"],
+    ["BH004-007", "10", "8", "−2", "1", '<b style="color:#d70015">−1</b>', "1", "1 xác thất lạc đã trừ tồn"],
+    ["BH004-012", "7", "6", "−1", "1", "0", "0", "Khớp · 1 xác trả sau 31/12"],
     ["… các mã khác", "103", "103", "0", "0", "0", "0", "Khớp"],
     ["<b>Tổng</b>", "<b>120</b>", "<b>117</b>", "<b>−3</b>", "<b>2</b>", '<b style="color:#d70015">−1</b>', "<b>1</b>", ""]], ST["lech"])
 
 MB_CT = ('<div class="mb"><div class="top"><span>‹ BH004 · 01/2027</span>' + ST["lech"] + '</div><div class="bd">'
          '<div class="dg"><span>Đối tác / Tồn 3T<br><small>31/12 / 06/01</small></span><b>120 / 117</b></div>'
-         '<div class="dg"><span>Xác chờ đối tác nhận</span><b>2</b></div><div class="dg"><span><b>Lệch chưa rõ</b></span><b style="color:#d70015">−1</b></div>'
-         '<div class="dg"><span><b>BH004-007</b><br><small>đối tác 10 · 3T 8 · xác 1 · thất lạc 1</small></span><span class="st qua">−1</span></div>'
-         '<div class="dg"><span><b>BH004-012</b><br><small>đối tác 7 · 3T 6 · xác 1</small></span><span class="st da">0</span></div>'
+         '<div class="dg"><span>Xác trả sau 31/12</span><b>2</b></div><div class="dg"><span><b>Lệch chưa rõ</b></span><b style="color:#d70015">−1</b></div>'
+         '<div class="dg"><span><b>BH004-007</b><br><small>đối tác 10 · 3T 8 · xác trả sau 31/12: 1 · thất lạc 1</small></span><span class="st qua">−1</span></div>'
+         '<div class="dg"><span><b>BH004-012</b><br><small>đối tác 7 · 3T 6 · xác trả sau 31/12: 1</small></span><span class="st da">0</span></div>'
          '<div style="padding:10px 0;text-align:right"><span class="btn p">Tải Excel</span></div></div>'
          '<div class="ft"><span>Tổng quan</span><span class="on">Báo cáo</span><span>Thêm</span></div></div>')
 
@@ -115,7 +115,7 @@ P_TD = ('<div class="fs"><div class="pop" style="max-width:640px;margin:0 auto">
         + '</div><div class="pf"><span>Hẹn phản hồi: <span class="chip">10/01/2027</span></span><span class="btn p">+ Ghi trao đổi</span></div></div></div>')
 
 P_CHOT = ('<div class="fs"><div class="pop" style="max-width:600px;margin:0 auto"><div class="ph"><b>Chốt số · BH004 · kỳ 01/2027</b><span>×</span></div><div class="pb" style="padding:12px 14px">'
-          '<div style="margin:5px 0">Số đối tác 120 · Tồn 3T 117 · Xác chờ đối tác nhận 2 · Lệch chưa rõ <b style="color:#d70015">−1</b></div>'
+          '<div style="margin:5px 0">Số đối tác 120 · Tồn 3T 117 · Xác trả sau 31/12: 2 · Lệch chưa rõ <b style="color:#d70015">−1</b></div>'
           + bang(["Mã còn lệch", "Lệch", "Lý do", "Hướng xử lý"], [["BH004-007", "−1", "1 xác thất lạc", "Đối tác trừ nợ kỳ 02/2027"]], (1,))
           + '<div style="margin:8px 0">Biên bản có chữ ký hai bên: <span class="chip">📄 BB_BH004_01-2027.pdf</span> <span class="btn">⬇ Tải biên bản điền sẵn</span></div>'
           '</div><div class="pf"><span>Chốt xong thì khoá số</span><span class="btn p">✔ Chốt số</span></div></div></div>')
@@ -137,17 +137,17 @@ M_THUNG = ('<div class="mk">' + RAIL.replace('it on', 'it').replace('<div class=
            + '<div class="menu2"><h4>Trả xác</h4><div class="mo-ta">Gom &amp; trả xác đối tác</div><div class="m sub">Xác chờ gom</div><div class="m sub">Thùng nháp</div>'
              '<div class="m sub">Chờ KT duyệt</div><div class="m sub on">Đã duyệt</div></div><div class="main">'
              '<div class="hdr"><h2>Thùng đã duyệt <span class="lu" style="font-size:10px;font-weight:400">3 / 3 thùng</span></h2>'
-             '<div><span class="chip">Đối tác ▾</span><span class="chip">Đối tác nhận ▾</span></div></div>'
-           + bang(["☐", "Thùng", "Đối tác", "Số xác", "Kế toán duyệt", "Đối tác nhận"], [
-               ["☑", "<b>TX-000101</b>", "BH002", "3", "28/12/2026", '<span class="st dang">Chưa nhận</span>'],
-               ["☐", "<b>TX-000102</b>", "BH004", "2", "29/12/2026", '<span class="st dang">Chưa nhận</span>'],
+             '<div><span class="chip">Đối tác ▾</span><span class="chip">Đã trả đối tác ▾</span></div></div>'
+           + bang(["☐", "Thùng", "Đối tác", "Số xác", "Kế toán duyệt", "Đã trả đối tác"], [
+               ["☑", "<b>TX-000101</b>", "BH002", "3", "28/12/2026", '<span class="st dang">Chờ duyệt trả</span>'],
+               ["☐", "<b>TX-000102</b>", "BH004", "2", "29/12/2026", '<span class="st da">03/01/2027</span>'],
                ["☐", "<b>TX-000098</b>", "BH002", "5", "10/12/2026", '<span class="st da">12/12/2026</span>']], (3,))
-           + '<div class="bar"><span>Đã chọn 1 thùng · 3 xác · Ngày nhận: <span class="chip">02/01/2027</span></span><span class="bt">✔ Đối tác đã nhận</span></div></div></div>')
+           + '<div class="bar"><span>Đã chọn 1 thùng · 3 xác · Ngày trả: <span class="chip">02/01/2027</span></span><span class="bt">✔ Duyệt trả xác thành công</span></div></div></div>')
 
-MB_THUNG = ('<div class="mb"><div class="top"><span>‹ TX-000101</span><span class="st dang">Chưa nhận</span></div><div class="bd">'
+MB_THUNG = ('<div class="mb"><div class="top"><span>‹ TX-000101</span><span class="st dang">Chờ duyệt trả</span></div><div class="bd">'
             '<div class="dg"><span>Đối tác</span><b>BH002</b></div><div class="dg"><span>Số xác</span><b>3</b></div>'
-            '<div class="dg"><span>Kế toán duyệt</span><b>28/12/2026</b></div><div class="dg"><span>Ngày đối tác nhận</span><span class="chip">02/01/2027</span></div>'
-            '<div style="padding:10px 0;text-align:right"><span class="btn p">✔ Đối tác đã nhận</span></div></div>'
+            '<div class="dg"><span>Kế toán duyệt</span><b>28/12/2026</b></div><div class="dg"><span>Ngày trả đối tác</span><span class="chip">02/01/2027</span></div>'
+            '<div style="padding:10px 0;text-align:right"><span class="btn p">✔ Duyệt trả thành công</span></div></div>'
             '<div class="ft"><span>Tổng quan</span><span class="on">Trả xác</span><span>Thêm</span></div></div>')
 
 
@@ -158,21 +158,21 @@ def tbl(cot, dong):
 
 BRD = {
     "ten": "Đối chiếu công nợ linh kiện đối tác",
-    "ban": 5, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-007", "thay": "Thay bản 4 (24/12)", "trang_thai": "Chờ chốt phần mới · chưa có mã MAY",
+    "ban": 6, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-007", "thay": "Thay bản 5 (24/12)", "trang_thai": "Chờ chốt phần mới · chưa có mã MAY",
     "phu": "App Bảo hành đổi trả 3T › Báo cáo › Đối chiếu công nợ đối tác (màn mới). Làn đầy đủ vì đụng công nợ linh kiện với đối tác và kết nối hệ khác. "
            "Số trong màn hình là số minh hoạ; riêng tổng của BH002 (78 · 75 · 3) lấy từ file đối chiếu tháng 7/2026. "
-           "<b>Bản 5 đổi gì:</b> sửa công thức theo lúc AMIS trừ tồn (chỉ cộng xác đã trừ tồn mà đối tác chưa nhận); đối tác lấy từ API gia88 mà app Linh kiện đang dùng; gửi mail theo hệ thống của app Mua doanh thu.",
+           "<b>Bản 6 đổi gì:</b> tồn 3T chỉ trừ ở bước cuối, khi Admin duyệt đã trả xác thành công cho đối tác. Vì vậy công thức chỉ còn bù xác trả trong khoảng giữa ngày số liệu của đối tác và ngày tồn 3T.",
     "hien_trang": [
         "Mỗi tháng Kế toán <b>tải tồn AMIS, chép tay</b> vào file mẫu cùng số đối tác, rồi hỏi thêm số xác chưa trả.",
         "Khi đối tác không gửi số, cách cũ <b>lấy số của chính 3T điền thay</b>. Hai bên cùng một nguồn nên gần như luôn “khớp”, không phát hiện được lệch.",
         "Công thức cuối kỳ trong tài liệu cũ (Đầu + Xuất − Nhập) <b>bị ngược</b>: áp vào số BH002 ra 130, trong khi số đúng là 78.",
-        "Đã thử cách tính mới trên số BH002 tháng 7/2026: đối tác 78, 3T 75, lệch 3, đúng bằng số xác đã trừ tồn mà đối tác chưa qua lấy; <b>cân đối đúng cả 18 mã</b>.",
+        "Đã thử cách tính mới trên số BH002 tháng 7/2026: đối tác 78, 3T 75, lệch 3, đúng bằng số xác đối tác chưa qua lấy, đủ cả 18 mã. Tức là khi đó AMIS <b>đã trừ tồn trước khi trả xong</b>, khác với luật chốt nay; Kế toán cần thống nhất trừ đúng lúc.",
         "Gửi báo cáo, trao đổi với đối tác, biên bản và EO đang nằm rải ngoài app, nên khó biết kỳ nào đã chốt, đang chờ ai.",
         "Tồn 3T đã lấy được tự động: gọi thử app Tồn Kho &amp; Công nợ ngày 22/12/2026, BH002 có 17 dòng, 74 cái, khớp báo cáo AMIS.",
     ],
     "khung_chung": "<b>Luồng mỗi kỳ:</b> đến ngày app xuất báo cáo ⇒ gửi email cho đối tác ⇒ up số đối tác ⇒ app đối soát ⇒ trao đổi ⇒ chốt số có biên bản ⇒ trình EO, lưu lại.<br><br><b>Cách tính, theo từng đối tác và từng mã hàng:</b><br>Chênh lệch = Tồn 3T − Số đối tác báo (số âm nghĩa là đối tác ghi nhiều hơn).<br>"
-                   "<b>Lệch chưa rõ = Tồn 3T + Xác chờ đối tác nhận − Số đối tác báo.</b> Bằng 0 là khớp.<br><b>Xác chờ đối tác nhận</b> = xác trong thùng <b>Kế toán đã duyệt</b> (AMIS đã trừ tồn) mà đối tác chưa nhận tính đến ngày số liệu.<br><b>Xác còn ở 3T</b> (chờ gom, thùng nháp, chờ Kế toán duyệt): AMIS chưa trừ, vẫn nằm trong tồn 3T, nên <b>không cộng</b> để khỏi tính hai lần.<br><b>Xác xử lý khác</b> (lưu kho, tiêu huỷ, thất lạc, không có xác) đứng cột riêng, không cộng vào công thức, dùng làm lý do gợi ý.<br><br><b>Không chia miền:</b> báo cáo cộng mọi kho và mọi xác cả hai miền, kể cả khi người xem chỉ phụ trách một miền, vì đối tác chỉ gửi một số chung.<br><br>"
-                   "<b>Hai giai đoạn:</b> giai đoạn 1, Kế toán import file số đối tác, còn xuất báo cáo, gửi email và đối soát app tự làm. Giai đoạn 2, app tự kéo số qua API của đối tác, bỏ hẳn việc import. Ngày đối tác nhận xác (bước 3), trao đổi, chốt số và trình EO vẫn do người làm ở cả hai giai đoạn. "
+                   "<b>Lệch chưa rõ = Tồn 3T + Xác trả sau ngày số liệu − Số đối tác báo.</b> Bằng 0 là khớp.<br><b>Lúc trừ tồn:</b> khi Admin duyệt đã trả xác thành công cho đối tác, bước cuối của luồng trả xác. Cùng lúc đó đối tác nhận xác và trừ sổ, nên <b>cùng ngày thì hai bên bằng nhau</b>.<br><b>Xác trả sau ngày số liệu</b> = xác đã trả thành công sau ngày số liệu của đối tác, tính tới ngày tồn 3T. 3T đã trừ mà số đối tác gửi chưa kịp trừ, nên cộng lại. Hai số cùng ngày thì phần này bằng 0; số đối tác mới hơn tồn 3T thì trừ ngược lại.<br><b>Xác chưa trả xong</b> (chờ gom, thùng nháp, chờ Kế toán duyệt, đã duyệt mà đối tác chưa nhận): vẫn nằm trong tồn cả hai bên, <b>không cộng</b>.<br><b>Xác xử lý khác</b> (lưu kho, tiêu huỷ, thất lạc, không có xác) đứng cột riêng, không cộng vào công thức, dùng làm lý do gợi ý.<br><br><b>Không chia miền:</b> báo cáo cộng mọi kho và mọi xác cả hai miền, kể cả khi người xem chỉ phụ trách một miền, vì đối tác chỉ gửi một số chung.<br><br>"
+                   "<b>Hai giai đoạn:</b> giai đoạn 1, Kế toán import file số đối tác, còn xuất báo cáo, gửi email và đối soát app tự làm. Giai đoạn 2, app tự kéo số qua API của đối tác, bỏ hẳn việc import. Duyệt trả xác thành công (bước 3), trao đổi, chốt số và trình EO vẫn do người làm ở cả hai giai đoạn. "
                    "Hai cách đưa số vào cùng một chỗ, nên chuyển đối tác sang API chỉ là đổi cài đặt.<br><br>"
                    "<b>Màn hình:</b> bảng kiểu Excel (lọc, sắp xếp trên tiêu đề cột, bộ lọc chọn nhiều), chia trang 50 / 100 / 200 dòng; điện thoại hiện dạng thẻ, cuộn tự tải thêm.",
     "cot_buoc": ["#", "Bước", "Ai", "Ở đâu", "Khi nào", "Trạng thái khi xong"],
@@ -183,10 +183,10 @@ BRD = {
          "app_ghi": "Danh sách đối tác, kết quả khớp, yêu cầu sửa",
          "thao_tac": ["App đọc API bảng giá của <b>app Phí &amp; Giá (gia88)</b>, đúng nguồn app Linh kiện đang dùng ⇒ lấy <b>nhãn hàng</b> làm danh sách mã đối tác (ví dụ BH004). Không thêm mã bằng tay.",
                       "App so với <b>đầu mã hàng trong AMIS</b> (BH002-034 ⇒ BH002). AMIS phải theo mã của Phí &amp; Giá.",
-                      "API này chưa có email và tên đối tác ⇒ điền email nhận một lần theo mã đã kéo về (câu 4 cần chốt).",
+                      "API này chưa có email và tên đối tác ⇒ điền email nhận một lần theo mã đã kéo về (câu 3 cần chốt).",
                       "Chưa khớp hoặc thiếu email ⇒ app nêu sai gì, sửa ở đâu; bấm <kbd>Gửi yêu cầu sửa</kbd> ⇒ báo Kế toán (AMIS) hoặc người phụ trách Phí &amp; Giá.",
                       "Sửa tại app gốc xong ⇒ <kbd>↻ Kéo lại</kbd>. Chưa khớp thì đối tác đó <b>chưa được chạy lịch, chưa gửi email</b>.",
-                      "Chỉ một lần khi bắt đầu: nạp <b>xác cũ đã trừ tồn mà đối tác chưa nhận</b> (app đang coi xác của đơn trước 01/11/2026 là đã xử lý ngoài) và ghi ngày nhận cho thùng đã duyệt từ trước."],
+                      "Chỉ một lần khi bắt đầu: ghi ngày trả cho các thùng Kế toán đã duyệt từ trước và đối tác đã nhận."],
          "ghi_lai": ["Bản chụp danh sách mỗi lần kéo. App Phí &amp; Giá lỗi ⇒ dùng bản gần nhất và báo Admin hệ thống.",
                      "Khoá API cất trong kho bí mật, không hiện trên màn hình.",
                      "Mã có trong AMIS mà không có ở Phí &amp; Giá cũng hiện ở danh sách cần sửa.",
@@ -205,24 +205,24 @@ BRD = {
                      "Mỗi đối tác mỗi kỳ chỉ tự chạy <b>một lần</b>. Lỡ giờ do sự cố ⇒ lượt sau chạy bù.",
                      "Tháng không có ngày đã chọn (30, 31) ⇒ chạy ngày cuối tháng.",
                      "Mẫu Log: “Admin hệ thống đặt lịch chung: ngày 5 lúc 08:00, hạn trả số ngày 8”."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 2 — máy tính", "html": P_LICH, "chu_thich": "Lịch chung và lịch riêng BH004. Ngày chốt 12, trình EO 15 là số đề xuất (câu 3 cần chốt). Trên điện thoại hiện thành tấm trượt."}]},
-        {"so": 3, "ten": "Ghi ngày đối tác nhận xác", "mo_ta": "mốc mới sau khi Kế toán duyệt thùng", "ai": "<b>Admin BH · Trả xác</b> · Admin hệ thống",
-         "o_dau_ngan": "Trả xác › Đã duyệt", "han": "ngay khi đối tác lấy thùng", "o_dau": "Trả xác › tab <kbd>Đã duyệt</kbd> › <kbd>✔ Đối tác đã nhận</kbd>",
-         "khi_nao": "Khi đối tác lấy thùng xác; muộn nhất trước ngày chạy lịch", "trang_thai": "Đ3 · Đối tác đã nhận xác",
-         "app_ghi": "Ngày đối tác nhận, người ghi, giờ ghi",
-         "thao_tac": ["Mở <kbd>Trả xác</kbd> › tab <kbd>Đã duyệt</kbd>, lọc <b>Đối tác nhận: Chưa</b>.",
-                      "Tick một hoặc nhiều thùng đối tác đã lấy ⇒ chọn <b>ngày nhận</b> theo biên bản bàn giao.",
-                      "Bấm <kbd>✔ Đối tác đã nhận</kbd>. Ngày nhận sau hôm nay hoặc trước ngày Kế toán duyệt ⇒ app báo lỗi, không ghi.",
-                      "Ghi nhầm ⇒ mở thùng, sửa hoặc xoá ngày nhận; báo cáo đã lập không đổi, muốn cập nhật thì chạy lại."],
-         "ghi_lai": ["Ngày nhận nằm trên thùng, áp cho mọi xác trong thùng. Kế toán vẫn duyệt thùng như hiện nay.",
-                     "Đối tác nhận <b>sau</b> ngày số liệu ⇒ kỳ đó vẫn tính là chờ đối tác nhận, vì sổ đối tác lúc ấy chưa trừ.",
-                     "Mẫu Log: “Admin BH ghi đối tác BH002 đã nhận thùng TX-000101 ngày 02/01/2027: 3 xác”."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 3 — máy tính", "html": M_THUNG, "chu_thich": "TX-000101 nhận ngày 02/01, sau ngày số liệu 31/12, nên kỳ 01/2027 vẫn tính 3 xác chờ đối tác nhận."},
-                      {"tieu_de": "Màn hình bước 3 — điện thoại", "html": MB_THUNG, "chu_thich": "Mở một thùng đã duyệt để ghi ngày nhận."}]},
+         "man_hinh": [{"tieu_de": "Màn hình bước 2 — máy tính", "html": P_LICH, "chu_thich": "Lịch chung và lịch riêng BH004. Ngày chốt 12, trình EO 15 là số đề xuất (câu 2 cần chốt). Trên điện thoại hiện thành tấm trượt."}]},
+        {"so": 3, "ten": "Duyệt trả xác thành công", "mo_ta": "bước cuối của luồng trả xác, lúc này mới trừ tồn", "ai": "<b>Admin BH</b> · Admin hệ thống",
+         "o_dau_ngan": "Trả xác › Đã duyệt", "han": "ngay khi đối tác lấy thùng", "o_dau": "Trả xác › tab <kbd>Đã duyệt</kbd> › <kbd>✔ Duyệt trả xác thành công</kbd>",
+         "khi_nao": "Khi đối tác lấy thùng xác; muộn nhất trước ngày chạy lịch", "trang_thai": "Đ3 · Đã trả xác, chờ trừ tồn",
+         "app_ghi": "Ngày trả, người duyệt, giờ duyệt",
+         "thao_tac": ["Mở <kbd>Trả xác</kbd> › tab <kbd>Đã duyệt</kbd>, lọc <b>Đã trả đối tác: Chưa</b>.",
+                      "Tick một hoặc nhiều thùng đối tác đã lấy ⇒ chọn <b>ngày trả</b> theo biên bản bàn giao.",
+                      "Bấm <kbd>✔ Duyệt trả xác thành công</kbd> ⇒ app báo Kế toán <b>trừ tồn trên AMIS</b> theo danh sách mã của thùng. Ngày trả sau hôm nay hoặc trước ngày Kế toán duyệt thùng ⇒ app báo lỗi, không ghi.",
+                      "Duyệt nhầm ⇒ mở thùng, sửa hoặc xoá ngày trả, app báo lại Kế toán; báo cáo đã lập không đổi, muốn cập nhật thì chạy lại."],
+         "ghi_lai": ["Ngày trả nằm trên thùng, áp cho mọi xác trong thùng. Kế toán vẫn duyệt thùng như hiện nay; duyệt thùng <b>chưa</b> trừ tồn.",
+                     "App không tự ghi vào AMIS. Trả <b>sau</b> ngày số liệu của đối tác ⇒ kỳ đó được cộng bù.",
+                     "Mẫu Log: “Admin BH duyệt trả thành công thùng TX-000101 cho BH002 ngày 02/01/2027: 3 xác”."],
+         "man_hinh": [{"tieu_de": "Màn hình bước 3 — máy tính", "html": M_THUNG, "chu_thich": "TX-000101 trả ngày 02/01, sau ngày số liệu 31/12, nên kỳ 01/2027 cộng bù 3 xác."},
+                      {"tieu_de": "Màn hình bước 3 — điện thoại", "html": MB_THUNG, "chu_thich": "Mở một thùng Kế toán đã duyệt để duyệt trả thành công."}]},
         {"so": 4, "ten": "Tự xuất báo cáo và gửi email", "mo_ta": "đến ngày là chạy, không cần bấm", "ai": "<b>Hệ thống tự làm</b>",
          "o_dau_ngan": "Chạy nền theo lịch", "han": "ngày 5, 08:00 (BH004: ngày 6)", "o_dau": "Chạy nền; xem ở chi tiết kỳ › <kbd>Email đã gửi</kbd>",
          "khi_nao": "Theo lịch ở bước 2, với đối tác đã khớp mã và có email", "trang_thai": "Đ4 · Đã gửi, chờ số đối tác", "app_ghi": "Báo cáo bản gửi, nội dung email, giờ gửi, kết quả gửi",
-         "thao_tac": ["Lấy <b>tồn 3T mới nhất</b> và <b>xác chờ đối tác nhận</b> ⇒ lập báo cáo đối chiếu của kỳ.",
+         "thao_tac": ["Lấy <b>tồn 3T mới nhất</b>, kèm danh sách xác đã trả và chưa trả ⇒ lập báo cáo đối chiếu của kỳ.",
                       "Tạo file Excel theo từng mã, có <b>cột trống để đối tác điền số của họ</b>.",
                       "Gửi email tới địa chỉ của đối tác ở bước 1, ghi rõ hạn trả số; báo Kế toán là đã gửi.",
                       "Chưa có số khi đến hạn ⇒ nhắc Kế toán mỗi ngày; quá hạn ⇒ kỳ chuyển đỏ, báo thêm Admin hệ thống.",
@@ -252,13 +252,13 @@ BRD = {
          "o_dau_ngan": "Chạy nền", "han": "ngay sau khi có số đối tác", "o_dau": "Chạy nền; kết quả hiện ở danh sách báo cáo", "khi_nao": "Ngay sau bước 5",
          "trang_thai": "Đ6 · Khớp / Có lệch", "app_ghi": "Báo cáo kèm toàn bộ số gốc của ba bên, nhật ký lần chạy",
          "thao_tac": ["Lấy lại <b>tồn 3T mới nhất</b> từ app Tồn Kho &amp; Công nợ, cộng mọi kho, gồm cả kho KTV / CTV / Trạm; ghi rõ mã nào đã đổi so với bản gửi ở bước 4.",
-                      "Cùng lúc lấy <b>xác chờ đối tác nhận</b> và <b>xác xử lý khác</b> trong app này, cả hai miền. Chỉ tính thùng Kế toán duyệt đến <b>ngày của tồn 3T</b>; thùng duyệt sau đó AMIS chưa kịp trừ nên chưa cộng.",
+                      "Cùng lúc lấy <b>xác trả sau ngày số liệu</b> và <b>xác xử lý khác</b> trong app này, cả hai miền. Chỉ tính thùng trả thành công sau ngày số liệu của đối tác và không muộn hơn <b>ngày của tồn 3T</b>.",
                       "So từng mã, tính lệch chưa rõ, liệt kê riêng xác bị vênh đối tác, ghi lý do gợi ý, xếp trạng thái báo cáo.",
                       "Lưu báo cáo, gửi thông báo cho Kế toán, Admin BH và người có quyền xem.",
                       "Lỗi mạng hoặc API ⇒ tự chạy lại; vẫn lỗi ⇒ trạng thái <b>Lỗi dữ liệu</b> và báo Admin hệ thống."],
          "ghi_lai": ["Số của ba bên, chi tiết từng kho và từng xác, tại đúng thời điểm chạy. Tồn đổi về sau thì báo cáo cũ <b>không đổi</b>.",
                      "Import lại trong cùng kỳ ⇒ lập <b>bản mới</b>, giữ bản cũ.",
-                     "Mẫu Log: “Đối soát BH002 kỳ 01/2027, bản 1: Khớp, 3 xác chờ đối tác nhận”."]},
+                     "Mẫu Log: “Đối soát BH002 kỳ 01/2027, bản 1: Khớp, 3 xác trả sau 31/12”."]},
         {"so": 7, "ten": "Xem báo cáo và theo dõi trao đổi", "mo_ta": "mã nào lệch, vì sao, đã nói gì với đối tác", "ai": "<b>Kế toán</b> ghi trao đổi · Admin BH · Trả xác · View xem",
          "o_dau_ngan": "Chi tiết kỳ", "han": "trước hạn chốt số", "o_dau": "Đối chiếu công nợ đối tác › bấm một dòng", "khi_nao": "Khi nhận thông báo có báo cáo",
          "trang_thai": "Đ7 · Đã trao đổi xong", "app_ghi": "Từng lần trao đổi: lúc, ai, mã hàng, nội dung, tệp, ngày hẹn",
@@ -269,7 +269,7 @@ BRD = {
                       "Bấm <kbd>Tải Excel</kbd> ⇒ file theo mẫu đang dùng, 2 sheet TỔNG HỢP và Theo dõi xác.",
                       "Sai số đối tác ⇒ import lại (bước 5). Sai tồn 3T ⇒ sửa ở AMIS rồi chạy lại."],
          "ghi_lai": ["Dòng thời gian gồm cả việc hệ thống làm (gửi mail, đối soát) và việc người ghi; không xoá được, ghi nhầm thì thêm dòng đính chính.", "App chỉ gửi email, <b>không tự đọc thư trả lời</b>; Kế toán ghi lại phản hồi và đính kèm.", "Không ai sửa được số trên báo cáo."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 7 — máy tính, báo cáo Khớp", "html": M_CT, "chu_thich": "BH002: lệch 3 được giải thích hết bằng 3 xác chờ đối tác nhận nên là Khớp. Hình đang chọn Mọi mã."},
+         "man_hinh": [{"tieu_de": "Màn hình bước 7 — máy tính, báo cáo Khớp", "html": M_CT, "chu_thich": "BH002: lệch 3 được giải thích hết bằng 3 xác trả ngày 02/01, sau ngày số liệu 31/12, nên là Khớp. Hình đang chọn Mọi mã."},
                       {"tieu_de": "Màn hình bước 7 — máy tính, báo cáo Có lệch", "html": M_LECH, "chu_thich": "BH004 (minh hoạ): mã BH004-007 lệch 1 cái; cột Xác xử lý khác cho thấy có 1 xác thất lạc nên app gợi ý đúng lý do đó. Trạng thái vẫn là Có lệch tới khi đối tác trừ nợ."},
                       {"tieu_de": "Theo dõi trao đổi — máy tính", "html": P_TD, "chu_thich": "Mỗi lần trao đổi một dòng, gắn mã hàng và tệp làm bằng chứng."},
                       {"tieu_de": "Màn hình bước 7 — điện thoại, bảng mã", "html": MB_CT, "chu_thich": "Mỗi mã là một thẻ; mã lệch nằm trên."},
@@ -285,7 +285,7 @@ BRD = {
                      "Chốt nhầm ⇒ chỉ <b>Admin hệ thống</b> mở lại được, bắt buộc ghi lý do; bản đã chốt vẫn giữ.",
                      "Chốt số <b>không</b> sửa tồn trên AMIS và không đổi công nợ tiền.",
                      "Mẫu Log: “Kế toán chốt BH004 kỳ 01/2027: 120 / 117, lệch −1 có lý do, biên bản BB_BH004_01-2027.pdf”."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 8 — máy tính", "html": P_CHOT, "chu_thich": "Còn lệch vẫn chốt được khi từng mã đã có lý do và hướng xử lý (câu 5 cần chốt)."}]},
+         "man_hinh": [{"tieu_de": "Màn hình bước 8 — máy tính", "html": P_CHOT, "chu_thich": "Còn lệch vẫn chốt được khi từng mã đã có lý do và hướng xử lý (câu 4 cần chốt)."}]},
         {"so": 9, "ten": "Trình EO và lưu lại", "mo_ta": "đóng kỳ", "ai": "<b>Kế toán</b>",
          "o_dau_ngan": "Chi tiết kỳ › Trình EO", "han": "hạn trình EO: ngày 15", "o_dau": "Chi tiết kỳ › <kbd>Trình EO</kbd>", "khi_nao": "Sau khi chốt số",
          "trang_thai": "Đ9 · Đã trình EO, đã lưu", "app_ghi": "Mã EO, người trình, giờ, bộ hồ sơ",
@@ -294,7 +294,7 @@ BRD = {
                       "Dán <b>mã EO</b> vào app ⇒ <kbd>Lưu mã EO, hoàn tất kỳ</kbd>. Chưa có mã EO thì kỳ chưa đóng, app nhắc tới khi xong."],
          "ghi_lai": ["Kỳ đã đóng xem lại được đủ: bản gửi, số đối tác, trao đổi, biên bản, mã EO.",
                      "Mẫu Log: “Kế toán lưu mã EO cho BH004 kỳ 01/2027, hoàn tất kỳ”."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 9 — máy tính", "html": P_EO, "chu_thich": "App soạn sẵn, người trình rồi dán mã EO, giống cách làm với thùng trả xác (câu 6 cần chốt)."}]},
+         "man_hinh": [{"tieu_de": "Màn hình bước 9 — máy tính", "html": P_EO, "chu_thich": "App soạn sẵn, người trình rồi dán mã EO, giống cách làm với thùng trả xác (câu 5 cần chốt)."}]},
         {"so": 10, "ten": "Chuyển đối tác sang API", "mo_ta": "giai đoạn 2, bỏ luôn việc import", "ai": "<b>Admin hệ thống</b>",
          "ghi_chu_truoc": "Giai đoạn 2 — làm từng đối tác một, khi đối tác cấp được API:",
          "o_dau_ngan": "Đối tác › Cách lấy số", "han": "khi đối tác cấp API", "o_dau": "<kbd>Đối tác</kbd> › bấm một đối tác › Cách lấy số", "khi_nao": "Khi đối tác cấp được API; không phải chờ đủ mọi đối tác",
@@ -308,15 +308,15 @@ BRD = {
         {"tieu_de": "Vì sao hai bên lệch — theo đường đi của linh kiện", "html": tbl(["#", "Việc xảy ra", "Tồn 3T", "Sổ đối tác", "Đối tác nhiều hơn 3T"], [
             ["1", "Đối tác gửi hàng, 3T chưa nhập kho", "chưa đổi", "+1", "<b>1: hàng đang về</b>"], ["2", "3T nhập kho", "+1", "đã ghi", "0"],
             ["3", "3T xuất cho KTV giữ", "không đổi (sang kho KTV)", "không đổi", "0"], ["4", "KTV thay cho khách, chưa trả xác", "không đổi", "không đổi", "0"],
-            ["5", "KTV trả xác về 3T; xác chờ gom, nằm trong thùng nháp hoặc chờ Kế toán duyệt", "chưa đổi", "không đổi", "0"],
-            ["6", "Kế toán duyệt thùng trả xác, AMIS trừ tồn", "−1", "chưa đổi", "<b>1: xác chờ đối tác nhận</b>"],
-            ["7", "Đối tác nhận thùng xác, trừ nợ", "không đổi", "−1", "0"],
+            ["5", "KTV trả xác về 3T; xác chờ gom, trong thùng, chờ hoặc đã được Kế toán duyệt", "chưa đổi", "không đổi", "0"],
+            ["6", "Admin duyệt trả xác thành công cho đối tác; AMIS trừ tồn, đối tác trừ sổ", "−1", "−1", "0"],
+            ["7", "Trả xác sau ngày số liệu đối tác gửi", "−1", "số đã gửi chưa trừ", "<b>1: xác trả sau ngày số liệu</b>, app cộng bù"],
             ["8", "Xác lưu kho, tiêu huỷ, thất lạc, không có xác", "không đổi; chỉ giảm khi Kế toán trừ tay", "chưa trừ", "0; thành <b>1: xác xử lý khác</b> nếu AMIS đã trừ tay"]])},
         {"tieu_de": "Trạng thái báo cáo và lý do gợi ý", "html": tbl(["Trạng thái / dấu hiệu", "Nghĩa"], [
             [ST["khop"], "Mọi mã có lệch chưa rõ bằng 0"], [ST["lech"], "Ít nhất một mã có lệch chưa rõ khác 0. Hai mã lệch ngược nhau, tổng bằng 0, <b>vẫn là Có lệch</b>"],
             [ST["chua"], "Chưa nhận số của đối tác. Vẫn hiện tồn 3T và xác; import muộn thì báo cáo tự cập nhật"], [ST["loi"], "API lỗi hoặc trả mã lạ; ghi rõ lỗi gì"],
-            ["Lệch chưa rõ <b>âm</b>", "Xác lưu kho / tiêu huỷ / thất lạc / không có xác mà AMIS đã trừ tay (app ghi rõ số lượng); đối tác chưa trừ xác đã nhận; hoặc hàng đang về"],
-            ["Lệch chưa rõ <b>dương</b>", "Thùng đã duyệt nhưng AMIS chưa trừ tồn; <b>hàng nhập kho sau ngày số liệu của đối tác</b>; hoặc đối tác giao hàng mà chưa ghi"]])},
+            ["Lệch chưa rõ <b>âm</b>", "Xác lưu kho / tiêu huỷ / thất lạc / không có xác mà AMIS đã trừ tay (app ghi rõ số lượng); <b>AMIS đã trừ tồn khi chưa trả xong</b> (app nêu thùng chưa trả có mã đó); đối tác chưa trừ xác đã nhận; hoặc hàng đang về"],
+            ["Lệch chưa rõ <b>dương</b>", "Đã trả xác thành công nhưng AMIS chưa trừ tồn; <b>hàng nhập kho sau ngày số liệu của đối tác</b>; hoặc đối tác giao hàng mà chưa ghi"]])},
         {"tieu_de": "Quy tắc bắt buộc", "html": '<div class="the"><ul>' + ''.join(f'<li>{x}</li>' for x in [
             "<b>Không bao giờ lấy số 3T điền thay số đối tác.</b> Chưa có số thì ghi “Chưa có số đối tác”, không báo khớp.",
             "Hàng và xác thuộc đối tác nào xem ở phần đầu mã hàng (BH002-034 ⇒ BH002). Xác có đối tác trên CRM khác với đầu mã thì liệt kê ở mục “Xác vênh đối tác”. Mã có đuôi <b>-C</b> là dòng riêng.",
@@ -337,22 +337,23 @@ BRD = {
             "1/Thiết lập lịch cho hệ thống luôn, chưa thấy logic lịch ở đây 2/Ko cài đối tác mà kéo Đối tác từ app Phí &amp; Giá về và khớp từ đó. Dữ liệu Amis phải ăn theo --&gt; nếu chưa yêu cầu sửa 3/Đến ngày, hệ thống tự xuất ra báo cáo đối chiếu, tự gửi ttin email cho đối tác --&gt; Úp dữ liệu đối tác --&gt; Có phần theo dõi trao đổi --&gt; Chốt số (có BB làm bằng chứng) --&gt; Trình EO lưu lại"])
             + '</ul><p class="phu">“Lưu trên máy” đang được hiểu là lưu trong app theo từng báo cáo, để mọi người có quyền cùng xem.</p></div>'},
         {"tieu_de": "Rủi ro và cách xử lý", "html": tbl(["Rủi ro", "Cách xử lý"], [
-            ["Đối tác chép lại số 3T trong email, thành “khớp giả”", "Xem câu 2. Dù chọn cách nào, app vẫn cảnh báo khi số đối tác trùng hệt số trong file 3T gửi"],
-            ["API gia88 không có email đối tác", "Đối tác thiếu email thì không gửi và nằm ở danh sách cần sửa; cách lấy email xem câu 4"],
+            ["Đối tác chép lại số 3T trong email, thành “khớp giả”", "Xem câu 1. Dù chọn cách nào, app vẫn cảnh báo khi số đối tác trùng hệt số trong file 3T gửi"],
+            ["API gia88 không có email đối tác", "Đối tác thiếu email thì không gửi và nằm ở danh sách cần sửa; cách lấy email xem câu 3"],
             ["Mã trong AMIS có mà bảng giá gia88 chưa có nhãn hàng", "Hiện ở danh sách cần sửa, yêu cầu bổ sung nhãn hàng ở Phí &amp; Giá"],
             ["Gửi nhầm số ra ngoài", "Kỳ đầu chạy thử, gửi về hộp thư nội bộ; tồn lỗi hoặc cũ thì không gửi"],
             ["Đối tác gửi muộn, hoặc quên import", "Nhắc hằng ngày tới khi có số; báo cáo ghi “Chưa có số đối tác”"], ["Nhập sai số", "Xem trước tổng số; lưu file gốc và người import để tra lại"],
             ["Đối tác đổi mẫu file", "Chọn lại cột lúc import, app nhớ cho lần sau"], ["Kế toán chưa nạp tồn mới", "Báo cáo ghi “tồn đến ngày…”, cũ quá 3 ngày thì cảnh báo"],
-            ["Quên ghi ngày đối tác nhận thùng", "Xác vẫn bị tính là chờ đối tác nhận nên có thể ra lệch <b>dương</b>; trước khi import, app liệt kê thùng đã duyệt chưa có ngày nhận"],
-            ["AMIS trừ tồn chậm hơn lúc Kế toán duyệt thùng", "Ra lệch <b>dương</b> kèm lý do gợi ý; hết khi AMIS trừ"],
+            ["Đã trả xác mà quên duyệt thành công", "Tồn 3T chưa trừ nên ra lệch <b>dương</b>; trước ngày chạy lịch, app nhắc Admin BH các thùng chưa duyệt trả"],
+            ["AMIS trừ tồn sớm, như số BH002 tháng 7/2026", "Ra lệch <b>âm</b>, app gợi ý đúng lý do; Kế toán cần thống nhất chỉ trừ khi có thông báo ở bước 3"],
+            ["AMIS trừ tồn chậm hơn lúc duyệt trả thành công", "Ra lệch <b>dương</b> kèm lý do gợi ý; hết khi AMIS trừ"],
             ["Mã hàng và đối tác trên CRM không khớp", "Liệt kê riêng ở mục “Xác vênh đối tác”, không tự sửa"]])},
     ],
-    "phan_quyen": {"tieu_de": "Phân quyền", "cot": ["Vai", "Xem", "Import số · ghi trao đổi · chốt số · trình EO", "Ghi ngày đối tác nhận xác", "Lịch · chạy ngay · mở lại kỳ đã chốt"], "dong": [
+    "phan_quyen": {"tieu_de": "Phân quyền", "cot": ["Vai", "Xem", "Import số · ghi trao đổi · chốt số · trình EO", "Duyệt trả xác thành công", "Lịch · chạy ngay · mở lại kỳ đã chốt"], "dong": [
         ["<b>Kế toán</b>", "✓ cả hai miền", "✓", "—", "Chỉ chạy ngay"], ["<b>Admin hệ thống</b>", "✓ cả hai miền", "✓ làm hộ khi cần", "✓", "✓"],
-        ["<b>Admin BH</b>", "✓ cả hai miền", "—", "✓ thùng thuộc miền mình", "—"], ["Trả xác", "✓ đối tác được gán, số cả hai miền", "—", "✓ đối tác được gán", "—"],
+        ["<b>Admin BH</b>", "✓ cả hai miền", "—", "✓ thùng thuộc miền mình", "—"], ["Trả xác", "✓ đối tác được gán, số cả hai miền", "—", "— (vẫn gom thùng như hiện nay)", "—"],
         ["View", "✓ cả hai miền", "—", "—", "—"], ["KTV · Kho · Giám sát · đối tác", "Không thấy màn này", "—", "—", "—"]]},
     "anh_huong": [
-        ("Không thay đổi", "Các bước gom thùng, Kế toán duyệt, trừ công nợ, tồn kho đang chạy. Luồng trả xác chỉ <b>thêm một mốc</b> sau khi Kế toán duyệt: ngày đối tác nhận. Không đụng công nợ tiền, không lấy chứng từ, không kéo số các tháng đã qua, không ghi ngược sang app khác. "
+        ("Không thay đổi", "Các bước gom thùng, Kế toán duyệt, trừ công nợ, tồn kho đang chạy. Luồng trả xác chỉ <b>thêm một bước cuối</b> sau khi Kế toán duyệt thùng: Admin duyệt trả thành công. Không đụng công nợ tiền, không lấy chứng từ, không kéo số các tháng đã qua, không ghi ngược sang app khác. "
                            "Chốt số chỉ khoá báo cáo của kỳ. Việc duyệt EO vẫn ở eOffice."),
         ("Hệ thống liên quan", "App 3T Tồn Kho &amp; Công nợ (chỉ đọc, khoảng 10 lượt gọi mỗi lần chạy, nhiều đối tác cùng ngày dùng chung một lần). <b>App Phí &amp; Giá</b> (gia88, chỉ đọc bảng giá để lấy mã đối tác; cần khoá API cho app này). <b>Gmail</b>: chép hệ thống gửi mail của app Mua doanh thu; phải làm thêm phần đính kèm file Excel vì bản đang chạy chỉ gửi nội dung thư. <b>eOffice</b>: chưa thấy API tạo EO, nên trước mắt người trình. Giai đoạn 2: API của đối tác."),
         ("Chi phí", "Chưa thấy khoản dịch vụ ngoài nào phải mua thêm cho giai đoạn 1. Giai đoạn 2 tuỳ đối tác có thu phí API hay không, chưa hỏi."),
@@ -363,9 +364,11 @@ BRD = {
             "Tồn 3T lỗi ⇒ không gửi email. Chạy thử ⇒ không có thư nào ra ngoài.",
             "Chưa tải biên bản ⇒ không chốt được. Chốt xong ⇒ không import, không chạy lại được. Chưa có mã EO ⇒ kỳ chưa đóng.",
             "Import một file ⇒ có báo cáo và thông báo, người import không cần thao tác nào khác.",
-            "Số BH002 tháng 7/2026 (78 · 75) có đủ 3 xác ⇒ Khớp; bỏ 1 xác ⇒ đúng mã đó lệch −1, trạng thái Có lệch.",
-            "Thùng 3 xác Kế toán đã duyệt, đối tác chưa nhận hoặc nhận sau ngày số liệu ⇒ vẫn tính 3 xác chờ đối tác nhận, Khớp. Nhận trước hoặc đúng ngày số liệu và đối tác đã trừ (75 · 75) ⇒ xác chờ đối tác nhận bằng 0, Khớp.",
-            "Xác mới ở chờ gom, thùng nháp hoặc chờ Kế toán duyệt ⇒ không làm đổi kết quả. Kế toán duyệt và AMIS trừ xong ⇒ vẫn Khớp.",
+            "Đối tác 78 (31/12), tồn 3T 75 (05/01), 3 xác trả thành công ngày 02/01 ⇒ cộng bù 3, Khớp. Bỏ 1 xác ⇒ đúng mã đó lệch −1, Có lệch.",
+            "Hai số cùng ngày, xác đã trả và hai bên đã trừ (75 · 75) ⇒ Khớp, không cộng bù.",
+            "Xác chờ gom, trong thùng, hoặc Kế toán đã duyệt mà chưa trả ⇒ không làm đổi kết quả.",
+            "AMIS trừ tồn khi thùng chưa trả xong (như BH002 tháng 7/2026) ⇒ Có lệch âm, lý do ghi đúng “AMIS trừ trước khi trả xong”.",
+            "Duyệt trả thành công ⇒ Kế toán nhận thông báo trừ tồn, đúng mã và số lượng của thùng.",
             "Một xác thất lạc mà AMIS đã trừ tồn ⇒ mã đó Có lệch −1, cột Xác xử lý khác ghi 1, lý do ghi đúng “thất lạc”.",
             "Xác có đầu mã BH002 nhưng ca trên CRM thuộc đối tác khác ⇒ hiện ở “Xác vênh đối tác”. Admin BH hai miền mở cùng báo cáo ⇒ thấy số giống nhau.",
             "Hai mã lệch ngược nhau, tổng bằng 0 ⇒ vẫn Có lệch. Không có số đối tác ⇒ không báo Khớp.",
@@ -375,8 +378,8 @@ BRD = {
             "Chạy song song với cách làm tay 1 kỳ, 2 đối tác ⇒ số giống nhau hoặc giải thích được chỗ khác."]) + "</ol>"),
     ],
     "da_chot": {"ngay": "24/12/2026", "y": [
-        "<b>Khi nào coi là đã trả xác:</b> khi <b>đối tác nhận thùng</b>, không phải khi Kế toán duyệt.",
-        "<b>AMIS trừ tồn:</b> khi xác được <b>xác nhận trả thành công</b>. Vì vậy xác chưa trả xong <b>không cộng</b> vào công thức, áp dụng cho mọi loại đơn, kể cả Hỗ trợ sửa chữa 0 đồng (mốc chính xác xem câu 1). Câu này <b>thay</b> ý “tính ngay” chốt trước đó cùng ngày.",
+        "<b>Khi nào coi là đã trả xác:</b> khi <b>Admin duyệt đã trả thành công cho đối tác</b>, bước cuối của luồng; không phải khi Kế toán duyệt thùng.",
+        "<b>Lúc trừ tồn:</b> cũng ở bước cuối đó. Xác chưa trả xong vẫn nằm trong tồn nên <b>không cộng</b> vào công thức. Câu này <b>thay</b> ý “tính ngay” chốt trước đó cùng ngày.",
         "<b>Xác thuộc đối tác nào:</b> theo <b>đầu mã hàng</b>; xác vênh với đối tác trên CRM thì liệt kê riêng.",
         "<b>Ai được import số đối tác:</b> <b>chỉ Kế toán</b>; Admin hệ thống làm hộ khi cần.",
         "<b>Làm trước:</b> BH002 và BH004.",
@@ -385,11 +388,7 @@ BRD = {
         "<b>Nguồn đối tác:</b> app Phí &amp; Giá là <b>gia88</b>, đang dùng cho app Linh kiện.",
         "<b>Gửi mail:</b> áp dụng như hệ thống mail tự động của <b>app Mua doanh thu</b>."]},
     "xin_chot": [
-        "<b>“Xác nhận trả thành công” là lúc nào?</b> Ví dụ: đối tác báo 10, có 1 xác KTV đã trả về 3T, đang chờ gom."
-        + ab("A · Khi Admin BH nhận xác từ KTV", "AMIS trừ ngay, tồn còn 9 ⇒ phải cộng mọi xác còn ở 3T: 9 + 1 − 10 = 0.", "Công thức như bản 4: cộng cả xác chờ gom, thùng nháp, chờ duyệt.",
-             "B · Khi Kế toán duyệt thùng trả xác", "Chưa duyệt nên tồn vẫn 10 ⇒ 10 + 0 − 10 = 0. Duyệt xong, đối tác chưa lấy: 9 + 1 − 10 = 0.", "Trong app, lúc này xác mới chuyển thành “Đã trả”. Bản 5 đang viết theo B.")
-        + "Em đang hiểu là <b>B</b>. Hiểu sai thì mọi mã có xác đang chờ đều báo lệch, nên cần anh/chị xác nhận.",
-        "<b>Email gửi đối tác có kèm số của 3T không?</b> Bản này đang viết theo ý anh/chị là gửi báo cáo đối chiếu. Ví dụ: 3T còn 75, có 3 xác chờ đối tác nhận."
+        "<b>Email gửi đối tác có kèm số của 3T không?</b> Bản này đang viết theo ý anh/chị là gửi báo cáo đối chiếu. Ví dụ: 3T còn 75, có 3 xác vừa trả sau ngày số liệu."
         + ab("A · Gửi luôn số của 3T", "Đối tác thấy 75 và 3 xác, điền số của họ bên cạnh.", "Nhanh, nhưng đối tác dễ chép lại 78 cho xong. Hai bên lại “khớp giả” như cách cũ.",
              "B · Gửi danh sách mã, đối tác điền trước", "File chỉ có mã hàng và cột trống. Up số xong, app tự gửi báo cáo đối chiếu đầy đủ.", "Số của đối tác là số độc lập. Thêm một email, cũng tự động.")
         + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
@@ -402,5 +401,5 @@ BRD = {
         "<b>Trình EO bằng cách nào?</b>" + ab("A · Chờ eOffice có API tạo EO", "App tự tạo EO, không phải dán mã.", "Chưa thấy API này; phải chờ đội eOffice.",
              "B · App soạn sẵn, người trình rồi dán mã EO", "Giống cách nhập mã EO của thùng trả xác hiện nay.", "Làm được ngay; có API thì nâng lên tự động sau.") + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
     ],
-    "ban_cu": ['<a href="doi-chieu-cong-no-doi-tac-v4.html">bản 4 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v3.html">bản 3 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v2.html">bản 2 (23/12/2026)</a>', "bản 1 (dạng chữ, 22/12/2026, file BRD-Doi-chieu-cong-no-linh-kien-doi-tac.md, xem lịch sử Git commit c84f094)"],
+    "ban_cu": ['<a href="doi-chieu-cong-no-doi-tac-v5.html">bản 5 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v4.html">bản 4 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v3.html">bản 3 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v2.html">bản 2 (23/12/2026)</a>', "bản 1 (dạng chữ, 22/12/2026, file BRD-Doi-chieu-cong-no-linh-kien-doi-tac.md, xem lịch sử Git commit c84f094)"],
 }

@@ -16,14 +16,14 @@ Mỗi tháng Kế toán tải tồn kho AMIS, chép tay vào file mẫu cùng s�
 
 Báo cáo so từng mã hàng của từng đối tác:
 
-**Lệch chưa rõ = Tồn 3T + Xác chờ đối tác nhận − Số đối tác báo** (bằng 0 là khớp)
+**Lệch chưa rõ = Tồn 3T + Xác trả sau ngày số liệu − Số đối tác báo** (bằng 0 là khớp)
 
-Xác chờ đối tác nhận = xác trong thùng Kế toán đã duyệt (AMIS đã trừ tồn) mà đối tác chưa nhận. Xác còn chờ gom / thùng nháp / chờ duyệt vẫn nằm trong tồn nên không cộng. Xác lưu kho, tiêu huỷ, thất lạc, không có xác để cột riêng làm lý do gợi ý.
+Tồn 3T chỉ trừ khi Admin duyệt trả xác thành công cho đối tác (bước cuối của luồng). Vì vậy chỉ cộng bù xác trả sau ngày số liệu của đối tác; xác chưa trả xong vẫn nằm trong tồn nên không cộng. Xác lưu kho, tiêu huỷ, thất lạc, không có xác để cột riêng làm lý do gợi ý.
 
 | Số liệu | Cách lấy | Tình trạng |
 |---|---|---|
 | Tồn 3T mới nhất | Tự kéo API app 3T Tồn Kho & Công nợ | Sẵn sàng, đã gọi thử 22/12/2026 |
-| Xác chờ đối tác nhận | Tự lấy trong app Bảo hành đổi trả | Cần thêm mốc ngày đối tác nhận thùng |
+| Xác trả sau ngày số liệu | Tự lấy trong app Bảo hành đổi trả | Cần thêm bước Admin duyệt trả thành công |
 | Số đối tác | **Giai đoạn 1:** nhân viên import Excel. **Giai đoạn 2:** tự kéo API đối tác | Giai đoạn 1 làm được ngay |
 
 - Import xong, app tự đối soát, lưu báo cáo, gửi thông báo và cho tải Excel.
@@ -42,8 +42,8 @@ Xác chờ đối tác nhận = xác trong thùng Kế toán đã duyệt (AMIS 
 
 ## Mức tự động
 
-- **Giai đoạn 1:** tự động xuất báo cáo, gửi email, đối soát, nhắc hạn; việc tay là import số đối tác, ghi ngày đối tác nhận thùng xác, ghi trao đổi, chốt số và trình EO.
-- **Giai đoạn 2:** 100% việc lập báo cáo; ngày đối tác nhận thùng xác vẫn do người ghi.
+- **Giai đoạn 1:** tự động xuất báo cáo, gửi email, đối soát, nhắc hạn; việc tay là import số đối tác, duyệt trả xác thành công, ghi trao đổi, chốt số và trình EO.
+- **Giai đoạn 2:** 100% việc lập báo cáo; duyệt trả xác thành công vẫn do Admin làm.
 - Trao đổi, chốt số và trình EO vẫn do người làm, nhưng ghi và lưu ngay trong app.
 
 ## Không làm
@@ -53,7 +53,7 @@ Không đụng tiền, không lấy chứng từ, không kéo số quá khứ, k
 ## Kết quả cần đạt
 
 1. Import một file → có báo cáo và thông báo, người import không cần thao tác nào khác.
-2. Chạy đúng số thật BH002 tháng 7/2026: đối tác 78, 3T 75, lệch 3, đúng bằng số xác đã trừ tồn mà đối tác chưa lấy.
+2. Đối tác 78 (31/12), 3T 75 (05/01), 3 xác trả ngày 02/01 → Khớp. AMIS trừ tồn khi chưa trả xong (như BH002 tháng 7/2026) → báo lệch, nêu đúng lý do.
 3. Hai mã lệch ngược nhau, tổng bằng 0 → vẫn báo lệch.
 4. Chạy song song với cách làm tay 1 kỳ, 2 đối tác (BH002, BH004).
 
@@ -61,11 +61,11 @@ Không đụng tiền, không lấy chứng từ, không kéo số quá khứ, k
 
 ## Tóm tắt 5W1H
 
-- **Ai:** Kế toán import; Admin BH, Trả xác ghi ngày đối tác nhận thùng xác; Admin BH, View xem kết quả.
+- **Ai:** Kế toán import; Admin BH duyệt trả xác thành công; Admin BH, View xem kết quả.
 - **Khi nào:** theo lịch đặt trên app; mặc định đề xuất gửi ngày 5, trả số ngày 8, chốt ngày 12, trình EO ngày 15 (BH004: 6, 10, 14, 15).
 - **Ở đâu:** app Bảo hành đổi trả › Báo cáo › Đối chiếu công nợ đối tác.
-- **Làm gì:** so tồn 3T với số đối tác báo, tách lệch do xác chờ đối tác nhận và lệch chưa rõ.
+- **Làm gì:** so tồn 3T với số đối tác báo, tách lệch do xác trả sau ngày số liệu và lệch chưa rõ.
 - **Tại sao:** bỏ việc tải và chép tay, tránh "khớp giả".
 - **Thế nào:** app xuất báo cáo và gửi email theo lịch → import số đối tác → đối soát → trao đổi → chốt số có biên bản → trình EO.
 
-**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 5; tải về mở bằng trình duyệt)
+**BRD chi tiết:** https://github.com/ETX87/gui-bao-hanh-linh-kien/blob/master/thiet-ke/doi-chieu-cong-no-doi-tac.html (bản 6; tải về mở bằng trình duyệt)

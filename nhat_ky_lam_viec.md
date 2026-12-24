@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 6 (trừ tồn ở bước cuối của luồng trả xác)
+
+- Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "trừ tồn khi admin duyệt trả xác thành công cho đối tác (bước cuối cùng của luồng)".
+- Đã làm: BRD bản 6, giữ bản 5 ở `…-v5.html` + `.spec.py`. Bước 3 thành "Duyệt trả xác thành công" (Admin BH), duyệt xong báo Kế toán trừ tồn AMIS. Công thức: Tồn 3T + xác trả sau ngày số liệu của
+  đối tác (tới ngày tồn 3T) − số đối tác; mọi xác chưa trả xong không cộng. Bản 5 hiểu "Kế toán duyệt thùng = trừ tồn" là SAI. Cập nhật file yêu cầu gửi Mây.
+- Phát hiện: số BH002 tháng 7/2026 (78 · 75, lệch 3 = xác đối tác chưa qua lấy) cho thấy khi đó AMIS trừ tồn TRƯỚC khi trả xong, khác luật vừa chốt → Kế toán cần thống nhất.
+- Kiểm: mở trang ở 1280px và 375px, không tràn ngang. Chưa thử dữ liệu thật.
+- Mở: 5 câu ở "Còn cần chốt" (email có kèm số 3T, lịch mặc định, nguồn email đối tác, chốt khi còn lệch, cách trình EO); xin mã MAY. Chưa viết mã.
+
 ## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 5 (gia88, mail, lúc AMIS trừ tồn)
 
 - Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "1. app giá là bên app gia88 đang sử dụng cho app linh kiện 2. hộp thư gửi mail sẽ áp dụng như hệ thống mail tự động đang dùng bên app mua doanh thu.
