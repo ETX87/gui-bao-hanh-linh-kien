@@ -3,6 +3,11 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 24/12/2026 — (không đổi mã) Gỡ mã 3TNV-2601315 gắn nhầm khỏi BRD Đối chiếu công nợ
+
+- Yêu cầu (nguyên văn): "ko phải, đây là mã cho nhiệm vụ "TDH-061 … Tích hợp đẩy ca phản ánh, khiếu nại chờ xử lý sang App Nhiệm vụ eOffice"" (việc của app Khiếu nại).
+- Đã làm: gỡ mã khỏi BRD và file yêu cầu gửi Mây. BRD này vẫn CHƯA có mã. Thay cho mục nhật ký ngay dưới (gắn nhầm).
+
 ## 24/12/2026 — 3TNV-2601315 (không đổi mã) Gắn mã giao việc cho BRD Đối chiếu công nợ linh kiện đối tác
 
 - Yêu cầu (nguyên văn): "mã giao việc "3TNV-2601315" thay cho mã MAY-xxxx".
