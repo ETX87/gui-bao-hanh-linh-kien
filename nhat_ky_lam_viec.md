@@ -3,6 +3,12 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 24/12/2026 — 3TNV-2601315 (không đổi mã) Gắn mã giao việc cho BRD Đối chiếu công nợ linh kiện đối tác
+
+- Yêu cầu (nguyên văn): "mã giao việc "3TNV-2601315" thay cho mã MAY-xxxx".
+- Đã làm: ghi mã vào nhãn đầu trang BRD bản 2 (`thiet-ke/doi-chieu-cong-no-doi-tac.html`) và file yêu cầu gửi Mây. Nội dung BRD không đổi. Từ nay commit / nhật ký của việc này dùng mã 3TNV-2601315.
+- Mở: Giám đốc duyệt + trả lời 4 câu. Chưa viết mã.
+
 ## 23/12/2026 — (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 2 theo MẪU CHUẨN HTML (chờ duyệt)
 
 - Mã việc Mây: chưa có. Yêu cầu (nguyên văn): "làm lại BRD "Đối chiếu công nợ linh kiện đối tác"" (tiếp yêu cầu "rà soát lại các BRD từng tạo mà chưa duyệt để tạo lại theo mẫu mới").

@@ -1,10 +1,12 @@
 **Làn:** đầy đủ — báo cáo mới, đụng công nợ linh kiện với đối tác, cần Giám đốc duyệt.
 
+**Mã giao việc:** 3TNV-2601315
+
 **Tiêu đề:** Báo cáo đối chiếu công nợ linh kiện đối tác
 
 **App:** Bảo hành đổi trả 3T (Worker `suachua`)
 
-**Đề nghị:** cấp mã việc và trình Giám đốc duyệt BRD.
+**Đề nghị:** trình Giám đốc duyệt BRD.
 
 ## Vấn đề
 

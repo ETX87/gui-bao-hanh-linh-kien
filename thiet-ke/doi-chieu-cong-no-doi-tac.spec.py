@@ -93,7 +93,7 @@ def tbl(cot, dong):
 
 BRD = {
     "ten": "Đối chiếu công nợ linh kiện đối tác",
-    "ban": 2, "ngay": "23/12/2026", "lan": "đầy đủ", "thay": "Thay bản 1 (chữ, 22/12)", "trang_thai": "Chưa có mã Mây · Chờ Giám đốc duyệt",
+    "ban": 2, "ngay": "23/12/2026", "lan": "đầy đủ", "ma_may": "3TNV-2601315", "thay": "Thay bản 1 (chữ, 22/12)", "trang_thai": "Chờ Giám đốc duyệt",
     "phu": "App Bảo hành đổi trả 3T › Báo cáo › Đối chiếu công nợ đối tác (màn mới). Làn đầy đủ vì đụng công nợ linh kiện với đối tác và kết nối hệ khác. "
            "Số trong màn hình là số minh hoạ; riêng tổng của BH002 (78 · 75 · 3) lấy từ file đối chiếu tháng 7/2026.",
     "hien_trang": [
