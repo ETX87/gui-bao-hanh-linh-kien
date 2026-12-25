@@ -1,3 +1,4 @@
+import { baoLechSoLuong, docCongTac, docGoiY, ghiLog, soGoiY } from "../lib/tuDongHoa";
 import { qlNvDuoc } from "../lib/qlNv";
 import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { Hono } from "hono";
@@ -918,7 +919,64 @@ adminBH.post("/don-vi/:id/phan-loai", async (c) => {
   const result = await applyPhanLoaiToUnit(c.env.DB, unit, body, user.email);
   if ("error" in result) return c.json(result, 400);
   await moCaSauGiaoNv(c, id, user.email, "Admin BH giao NV");
+  c.executionCtx.waitUntil(soGoiY(c.env.DB, id, body)); // TDH-048 chay thu: so goi y voi lua chon that
   return c.json({ ok: true });
+});
+
+// ---------- TDH-048: goi y phan loai + bao lech SL ----------
+type DvGoiY = UnitRow & { parent_id: string; ma_lk: string; ktv: string | null };
+async function docDvGoiY(db: D1Database, ids: string[], ms: { sql: string; binds: unknown[] }): Promise<DvGoiY[]> {
+  const { results } = await db.prepare(
+    `SELECT u.id, u.parent_id, u.trang_thai, u.updated_at, p.ma_lk, g.nguoi_tao AS ktv FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id LEFT JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
+     WHERE u.id IN (SELECT value FROM json_each(?)) AND u.trang_thai = 'cho_phan_loai'${ms.sql}`,
+  ).bind(JSON.stringify(ids.slice(0, 200)), ...ms.binds).all<DvGoiY>();
+  return results;
+}
+adminBH.post("/don-vi/goi-y", async (c) => {
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const { ids = [] } = await c.req.json<{ ids?: string[] }>().catch(() => ({}) as { ids?: string[] });
+  const dv = await docDvGoiY(c.env.DB, ids, mienScope(c.get("user"), "p"));
+  const g = await docGoiY(c.env.DB, dv.map((u) => u.ma_lk));
+  return c.json({ rows: dv.map((u) => ({ id: u.id, ma_lk: u.ma_lk, ktv: u.ktv, goi_y: g.get(u.ma_lk) ?? null })) });
+});
+// Admin bam duyet: moi don ap DUNG goi y tinh lai o server (khong nhan huong tu trinh duyet), di qua applyPhanLoaiToUnit nhu phan loai tay.
+adminBH.post("/don-vi/duyet-goi-y", async (c) => {
+  if (!requireAdminBH(c)) return c.json({ error: "FORBIDDEN" }, 403);
+  const db = c.env.DB;
+  if ((await docCongTac(db, "goi_y")).che_do !== "bat") return c.json({ error: "QUY_TAC_DANG_TAT" }, 409);
+  const user = c.get("user");
+  const { ids = [] } = await c.req.json<{ ids?: string[] }>().catch(() => ({}) as { ids?: string[] });
+  const dv = await docDvGoiY(db, ids, mienScope(user, "p"));
+  const g = await docGoiY(db, dv.map((u) => u.ma_lk));
+  const errors: Record<string, string> = {};
+  let applied = 0;
+  for (const u of dv) {
+    const y = g.get(u.ma_lk);
+    if (!y) {
+      errors[u.id] = "KHONG_CO_GOI_Y";
+      continue;
+    }
+    const loaiDoiTru = await defaultLoaiDoiTru(db, u.parent_id);
+    const r = await applyPhanLoaiToUnit(db, u, { loai_bao_hanh: y.loai_bao_hanh, huong_xu_ly: y.huong_xu_ly, xu_ly_xac: y.xu_ly_xac, loai_doi_tru: loaiDoiTru } as PhanLoaiBody, user.email);
+    if ("error" in r) {
+      errors[u.id] = r.error;
+      continue;
+    }
+    await attachToOrCreatePhieuTra(db, u.id, await ktvKeyOfUnit(db, u.parent_id), loaiDoiTru, user.email);
+    await ghiLog(db, "goi_y", u.id, "bat", "lam", `${user.email} duyệt gợi ý ${y.huong_xu_ly} (${Math.round(y.ty_le * 100)}% của ${y.tong} đơn)`);
+    applied++;
+  }
+  return c.json({ applied, errors });
+});
+adminBH.post("/don-cha/:id/bao-lech", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminBH(c) && !user.la_kho) return c.json({ error: "FORBIDDEN" }, 403);
+  const id = c.req.param("id");
+  const ms = mienScope(user, "p");
+  if (!(await c.env.DB.prepare(`SELECT 1 FROM phieu_sua_chua_bh p WHERE p.id = ?${ms.sql}`).bind(id, ...ms.binds).first())) return c.json({ error: "NOT_FOUND" }, 404);
+  const b = await c.req.json<{ so_luong?: number; ly_do?: string }>().catch(() => ({}) as { so_luong?: number; ly_do?: string });
+  const r = await baoLechSoLuong(c.env.DB, id, Number(b.so_luong), b.ly_do ?? "", user.email);
+  return "error" in r ? c.json(r, r.error === "NOT_FOUND" ? 404 : 400) : c.json(r);
 });
 
 // POST /don-vi/:id/thong-tin-bh {hang?, doi_tac_id?, loai_bao_hanh?} (16/11/2026, v1.142 - "admin BH có thể sửa lại nếu chưa chính xác"): sua
@@ -970,6 +1028,7 @@ adminBH.post("/don-vi/phan-loai-hang-loat", async (c) => {
       continue;
     }
     applied++;
+    c.executionCtx.waitUntil(soGoiY(c.env.DB, unit.id, body)); // TDH-048 chay thu
     await moCaSauGiaoNv(c, unit.id, user.email, "Admin BH giao NV (hàng loạt)");
     if (body.huong_xu_ly && HUONG_TAO_PHIEU_TRA.includes(body.huong_xu_ly)) {
       const ktvKey = await ktvKeyOfUnit(c.env.DB, unit.parent_id);

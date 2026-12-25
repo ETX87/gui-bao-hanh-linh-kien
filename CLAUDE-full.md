@@ -8611,3 +8611,9 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Mã: `lib/scKhoKeo.ts`, `routes/partnerScKho.ts` (export `apDungKetQuaDoiTac`), `routes/adminBH.ts` (GET / PUT `/admin/sc-kho/keo`, POST `/admin/sc-kho/keo/chay`, chi tiết đơn
   thêm `sc_kho_keo`), `index.ts` (cron), `types.ts` (`SC_KHO_KEO_KEY`), migration `0050_sc_kho_keo.sql`, FE `ScKhoKeoCard.tsx`, `CaiDat.tsx`, `UnitDetailModal.tsx`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.246.
+
+## Tự động hoá TDH-048 (25/12/2026)
+
+- Duyệt phiếu trả đi qua 1 hàm `duyetPhieuTra` (nút Duyệt + Lưu và duyệt). Gợi ý tính lại ở server lúc duyệt, không nhận hướng xử lý từ trình duyệt.
+- `tuGomPhieuTra` ghi khoá ngày (`sync_state` `tdh_da_gom_ngay`) TRƯỚC khi chạy để cron 15 phút không chạy chồng; đổi chế độ trong ngày thì chạy lại 1 lần.
+- Kiểm thử: `node scripts/kiem-tra-tdh048.mjs`.

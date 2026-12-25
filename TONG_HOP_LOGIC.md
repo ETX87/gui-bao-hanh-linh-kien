@@ -219,6 +219,15 @@ Số trên tab màn Trả xác (`useWorkload`, đếm phía server theo miền /
 Thùng nháp = `admin_thung_xac_nhap` (mọi thùng nháp, gồm KT trả lại) + pill `admin_thung_xac_chua_eo` · Chờ KT duyệt = `ketoan_thung_xac` (Kế toán / Admin hệ thống) hoặc
 `admin_thung_xac_cho_kt` (Admin BH / Trả xác — chỉ để hiện số, không lên Trang chủ / menu / thông báo). Kiểm soát xác, Tất cả xác, Đã duyệt, Đã xử lý khác không có số.
 
+## 6b. Máy làm việc chuẩn (TDH-048) — Cài đặt › Tự động hoá, mặc định TẮT
+
+- 3 nấc Tắt · Chạy thử (chỉ ghi `tu_dong_hoa_log`) · Bật; chỉ Admin hệ thống đổi. Người ghi `may-tu-lam@suachua.internal`.
+- **Nhận thùng 1 lần**: Kho tiếp nhận (app hoặc khovan) → bỏ bước Admin nhận từ Kho + xác nhận SL, SL = KTV khai, đơn vào thẳng Chờ phân loại. Kho báo sự cố / thùng đang bị từ chối → Admin làm như cũ.
+  Sai số lượng: Kho hoặc Admin BH bấm "Báo lệch SL" (mọi linh kiện của đơn còn Chờ phân loại): thiếu → huỷ "Không có hàng", dư → thêm linh kiện.
+- **Gợi ý phân loại**: mã LK có ≥ 10 đơn / 60 ngày và ≥ 90% cùng 1 hướng Đổi mới / Trừ công nợ trong bảo hành. Admin tick → "Duyệt theo gợi ý". Máy không tự phân loại. Không tính đơn huỷ "Không có hàng".
+- **Gom phiếu trả 16:00** (T2–T7, 1 lần / ngày): gom đơn sẵn sàng theo KTV + gửi Kế toán mọi phiếu nháp của KTV. Không đụng khách lẻ, phiếu trả đối tác, phiếu bị Kế toán / Kho trả về.
+- **Lưu và duyệt**: Kế toán lưu mã MISA + duyệt 1 lần bấm; vẫn có "Lưu mã MISA" riêng. **Tự đánh dấu đã in** khi Kho gửi hàng.
+
 ## 7. Lịch chạy tự động
 
 Cron mỗi 15 phút (`*/15 * * * *`) điều phối: đồng bộ đơn Odoo về app và đẩy trạng thái về DVBH theo các đợt trong ngày, danh bạ KTV /

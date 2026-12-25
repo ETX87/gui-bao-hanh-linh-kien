@@ -61,3 +61,8 @@ KTV / CTV / Trạm, KTV triển khai, Kho, Admin bảo hành, NV sửa chữa, K
 - Vai trò **QL NV sửa chữa**: như NV sửa chữa + mọi đơn của các NV sửa chữa trong miền được gán (ô Miền của tài khoản), thao tác được như NV (đề xuất LK, đóng ca…).
 - Thùng gửi quá 10 ngày (cài được) Kho chưa nhận tự huỷ "Không có hàng về kho"; KTV tìm thùng đã huỷ trong danh sách thùng và bấm "↻ Gửi lại" (về nháp) nếu cần.
 - Mọi thời gian giờ Việt Nam; SLA tính **giờ làm việc** từ 12/2026 (khung giờ + SLA + mốc cảnh báo 2h cuối từng bước do Admin hệ thống cài; tháng trước: bỏ Chủ nhật). Ảnh lưu Drive. Tối ưu lượt đọc D1 (index, tải lười).
+
+## Bổ sung 25/12/2026 — Tự động hoá (TDH-048)
+
+- Admin hệ thống đổi 5 quy tắc Tắt / Chạy thử / Bật (bắt buộc lý do); Admin BH và Kế toán xem nhật ký 7 ngày.
+- Nút theo quy tắc đang Bật: "Duyệt theo gợi ý", "Báo lệch SL" (Admin BH; Kho qua API), "Lưu và duyệt" (Kế toán).

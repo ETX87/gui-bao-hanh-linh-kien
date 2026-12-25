@@ -1,3 +1,4 @@
+import { BaoLechModal, DuyetGoiYModal, useCheDoTuDong } from "./TuDongHoa";
 import { useState, type ReactNode } from "react";
 import { api } from "../../lib/api";
 import { useToast } from "../../ui/Toast";
@@ -57,6 +58,8 @@ type Mo =
   | { k: "fast"; u: DonVi }
   | { k: "fast_loat"; us: DonVi[] }
   | { k: "pl_loat"; us: DonVi[] }
+  | { k: "goi_y"; ids: string[] }
+  | { k: "bao_lech"; pid: string }
   | { k: "doi_lk"; ids: string[] }
   | { k: "hoan_tat"; us: DonVi[] }
   | { k: "bo_sung"; pid: string }
@@ -65,6 +68,7 @@ type Mo =
   | { k: "thung"; id: string };
 
 export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onChanged: () => void; boChon: () => void }) {
+  const cheDo = useCheDoTuDong();
   const toast = useToast();
   const admin = !!(user.la_admin_bh || user.la_qtri);
   const [mo, setMo] = useState<Mo | null>(null);
@@ -121,6 +125,11 @@ export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onCh
           <Btn size="sm" variant="tint" disabled={dang} title="Xử lý nhanh: Đổi mới / Trừ công nợ / Sửa chữa…" onClick={stop(() => moDonVi([r.id], (us) => ({ k: "fast", u: us[0] })))}>
             ⚡
           </Btn>
+          {cheDo?.nhan_thung === "bat" && r.giai_doan === "cho_phan_loai" && (
+            <Btn size="sm" variant="tint" disabled={dang} title="Số lượng thực nhận khác số KTV khai" onClick={stop(() => setMo({ k: "bao_lech", pid: r.parent_id }))}>
+              ⚖ Báo lệch SL
+            </Btn>
+          )}
           <Btn size="sm" variant="tint" disabled={dang} title="Yêu cầu KTV bổ sung thông tin" onClick={stop(() => setMo({ k: "bo_sung", pid: r.parent_id }))}>
             Bổ sung
           </Btn>
@@ -146,6 +155,7 @@ export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onCh
     const viec: V[] = [];
     if (pl.length) {
       const ids = pl.map((r) => r.id);
+      if (cheDo?.goi_y === "bat") viec.push({ label: `✓ Duyệt theo gợi ý (${pl.length})`, ngan: `✓ Gợi ý (${pl.length})`, onClick: () => setMo({ k: "goi_y", ids }), title: "Xem gợi ý của máy theo lịch sử 60 ngày rồi duyệt một lần" });
       viec.push({ label: `Phân loại hàng loạt (${pl.length})`, ngan: `Phân loại (${pl.length})`, onClick: () => moDonVi(ids, (us) => ({ k: "pl_loat", us })) });
       viec.push({ label: "⚡ Xử lý nhanh hàng loạt", onClick: () => moDonVi(ids, (us) => ({ k: "fast_loat", us })), title: "Đổi mới / Trừ công nợ / Sửa chữa… cho cả nhóm, chọn 1 lần" });
       viec.push({ label: "🔩 Đổi linh kiện", onClick: () => setMo({ k: "doi_lk", ids }), title: "Đổi linh kiện thực tế gửi về (B) / đổi mới (C) cho các đơn đã chọn" });
@@ -184,6 +194,8 @@ export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onCh
       )}
       {mo.k === "fast_loat" && <FastActionsModal units={mo.us} isKhachLe={false} onClose={dong} onDone={xong} />}
       {mo.k === "pl_loat" && <BulkPhanLoaiModal unitIds={mo.us.map((u) => u.id)} units={mo.us} onClose={dong} onDone={xong} />}
+      {mo.k === "goi_y" && <DuyetGoiYModal ids={mo.ids} onClose={dong} onDone={xong} />}
+      {mo.k === "bao_lech" && <BaoLechModal parentId={mo.pid} onClose={dong} onDone={xong} />}
       {mo.k === "doi_lk" && <BulkDoiLinhKienModal ids={mo.ids} onClose={dong} onDone={xong} />}
       {mo.k === "hoan_tat" && <BulkXacNhanHoanTatModal units={mo.us} onClose={dong} onDone={xong} />}
       {mo.k === "bo_sung" && <YeuCauBoSungModal parentId={mo.pid} onClose={dong} onDone={xong} />}

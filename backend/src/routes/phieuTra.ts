@@ -1,3 +1,5 @@
+import type { Context } from "hono";
+import { docCongTac, ghiLog, ghiTrangThai, NGUOI_MAY, tuDanhDauIn } from "../lib/tuDongHoa";
 import { AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { eqFilters, distinctOpts, timeFilter, joinF } from "../lib/filters";
 import { tkPhieuTraOf } from "../lib/search";
@@ -41,6 +43,70 @@ async function createPhieuTraForUnits(db: D1Database, ktvKey: string, loai: Loai
   await addLog(db, "phieu_tra", id, null, "nhap", actor, `Tạo phiếu trả mới (${LBL[loai] || loai}) với ${unitIds.length} dòng`);
   await syncPhieuTraMien(db, id);
   return id;
+}
+
+/** Ke toan duyet 1 phieu dang "cho_ke_toan_duyet" (ben goi da kiem quyen + trang thai) - dung chung nut Duyet va "Luu va duyet" (TDH-048). */
+async function duyetPhieuTra(c: Context<{ Bindings: Env }>, id: string, nguoi: string): Promise<void> {
+  const ktvNhan = (await c.env.DB.prepare("SELECT ktv_nhan FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ ktv_nhan: string }>())?.ktv_nhan ?? "";
+  await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'da_duyet_ke_toan', ly_do_tu_choi_kt = NULL, updated_at = ? WHERE id = ?").bind(nowVN(), id).run();
+  await addLog(c.env.DB, "phieu_tra", id, "cho_ke_toan_duyet", "da_duyet_ke_toan", nguoi, "Kế toán duyệt");
+
+  const ktvInfo = await c.env.DB.prepare("SELECT ten_hien_thi FROM ktv_lien_he_bh WHERE email_dang_nhap = ?").bind(ktvNhan).first<{ ten_hien_thi: string | null }>();
+  const senderLabel = `Kho SC-BH (trả cho KTV ${ktvInfo?.ten_hien_thi || ktvNhan})`;
+  await pushBoxToKhovan(c.env, id, senderLabel, nguoi, "Trả bảo hành - chờ Kho đóng gói/gửi");
+}
+
+const KHOA_GOM_NGAY = "tdh_da_gom_ngay";
+/** TDH-048: tu 16:00 (T2-T7, 1 lan / ngay) gom don san sang cua KTV vao phieu nhap roi gui Ke toan MOI phieu nhap cua KTV co don. Khong dung: khach le,
+ *  phieu tra xac doi tac, phieu Ke toan / Kho vua day nguoc (dang cho Admin sua). `luc` chi de kiem thu. */
+export async function tuGomPhieuTra(db: D1Database, luc = nowVN()): Promise<{ gui: number; giu: number }> {
+  const kq = { gui: 0, giu: 0 };
+  const ngay = luc.slice(0, 10);
+  if (luc.slice(11, 13) < "16" || new Date(`${ngay}T00:00:00Z`).getUTCDay() === 0) return kq;
+  const { che_do } = await docCongTac(db, "gom_phieu");
+  if (che_do === "tat") return kq;
+  if ((await db.prepare("SELECT value FROM sync_state WHERE key = ?").bind(KHOA_GOM_NGAY).first<{ value: string }>())?.value === `${ngay}|${che_do}`) return kq;
+  await ghiTrangThai(db, KHOA_GOM_NGAY, `${ngay}|${che_do}`); // ghi TRUOC khi lam: lan cron sau khong chay chong
+
+  const { results: le } = await db.prepare(
+    `SELECT u.id, COALESCE(u.loai_doi_tru, 'doi_tra') AS loai, g.nguoi_tao AS ktv FROM phieu_sua_chua_bh_ct u JOIN phieu_sua_chua_bh p ON p.id = u.parent_id JOIN phieu_gui_bh g ON g.id = p.phieu_gui_id
+     WHERE u.trang_thai = 'san_sang_gom_phieu_tra' AND u.phieu_tra_id IS NULL AND g.nguoi_tao IS NOT NULL`,
+  ).all<{ id: string; loai: LoaiDoiTru; ktv: string }>();
+  const nhom = new Map<string, string[]>();
+  for (const r of le) nhom.set(`${r.ktv}::${r.loai}`, [...(nhom.get(`${r.ktv}::${r.loai}`) ?? []), r.id]);
+  if (che_do === "bat")
+    for (const [k, ids] of nhom) {
+      const [ktv, loai] = k.split("::") as [string, LoaiDoiTru];
+      const co = await db.prepare("SELECT id FROM phieu_tra_bh WHERE trang_thai = 'nhap' AND ktv_nhan = ? AND loai_doi_tru = ? AND ly_do_day_nguoc IS NULL AND ly_do_tu_choi_kt IS NULL ORDER BY created_at LIMIT 1").bind(ktv, loai).first<{ id: string }>();
+      if (!co) await createPhieuTraForUnits(db, ktv, loai, ids, NGUOI_MAY);
+      else {
+        await db.prepare("UPDATE phieu_sua_chua_bh_ct SET phieu_tra_id = ? WHERE id IN (SELECT value FROM json_each(?)) AND phieu_tra_id IS NULL").bind(co.id, JSON.stringify(ids)).run();
+        await addLog(db, "phieu_tra", co.id, "nhap", "nhap", NGUOI_MAY, `Hệ thống gộp thêm ${ids.length} đơn vị: ${ids.join(", ").slice(0, 400)}`);
+        await syncPhieuTraMien(db, co.id);
+      }
+    }
+  else for (const [k, ids] of nhom) await ghiLog(db, "gom_phieu", k.split("::")[0], "thu", "lam", `Sẽ gom ${ids.length} đơn vị vào phiếu trả`);
+
+  const { results: nhap } = await db.prepare(
+    `SELECT t.id, t.ktv_nhan, COALESCE(t.ly_do_day_nguoc, t.ly_do_tu_choi_kt) AS tra_ve, (SELECT count(*) FROM phieu_sua_chua_bh_ct u WHERE u.phieu_tra_id = t.id) AS n FROM phieu_tra_bh t WHERE t.trang_thai = 'nhap'`,
+  ).all<{ id: string; ktv_nhan: string; tra_ve: string | null; n: number }>();
+  for (const t of nhap) {
+    if (!t.n) continue;
+    const vuong = t.ktv_nhan === KHACH_LE_KEY ? "Khách lẻ" : t.ktv_nhan.startsWith(DOI_TAC_PREFIX) ? "Phiếu trả đối tác" : t.tra_ve ? `Phiếu bị trả về: ${t.tra_ve}` : null;
+    if (vuong) {
+      kq.giu++;
+      await ghiLog(db, "gom_phieu", t.id, che_do, "de_nguoi", `${vuong} — Admin BH tự gửi`);
+      continue;
+    }
+    if (che_do === "bat") {
+      const r = await db.prepare("UPDATE phieu_tra_bh SET trang_thai = 'cho_ke_toan_duyet', updated_at = ? WHERE id = ? AND trang_thai = 'nhap'").bind(luc, t.id).run();
+      if (!r.meta.changes) continue;
+      await addLog(db, "phieu_tra", t.id, "nhap", "cho_ke_toan_duyet", NGUOI_MAY, "Gửi duyệt kế toán (hệ thống gửi lúc 16:00)");
+    }
+    kq.gui++;
+    await ghiLog(db, "gom_phieu", t.id, che_do, "lam", `Gửi Kế toán ${t.n} đơn vị`);
+  }
+  return kq;
 }
 
 // ---------- Admin BH: tao & quan ly ----------
@@ -407,12 +473,22 @@ phieuTra.post("/:id/ma-misa", async (c) => {
     const a = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM phieu_tra_bh_anh WHERE phieu_tra_id = ?").bind(id).first<{ n: number }>();
     if ((a?.n ?? 0) > 0) return c.json({ error: "KHO_DA_XU_LY" }, 400);
   }
-  const body = await c.req.json<{ ma_misa?: string }>().catch(() => ({}) as { ma_misa?: string });
+  // TDH-048: duyet = true -> luu xong duyet luon (1 lan bam), chi khi quy tac duyet_misa dang BAT.
+  const body = await c.req.json<{ ma_misa?: string; duyet?: boolean }>().catch(() => ({}) as { ma_misa?: string; duyet?: boolean });
   const moi = (body.ma_misa ?? "").trim().slice(0, 200);
-  if ((t.ma_misa || "") === moi) return c.json({ ok: true, khong_doi: true });
+  const cheDo = (await docCongTac(c.env.DB, "duyet_misa")).che_do;
+  if (body.duyet && cheDo !== "bat") return c.json({ error: "QUY_TAC_DANG_TAT" }, 409);
+  if (body.duyet && !moi) return c.json({ error: "MISSING_MA_MISA" }, 400);
+  const duyetLuon = body.duyet && t.trang_thai === "cho_ke_toan_duyet";
+  if ((t.ma_misa || "") === moi) {
+    if (duyetLuon) await duyetPhieuTra(c, id, user.email);
+    return c.json({ ok: true, khong_doi: true, da_duyet: !!duyetLuon });
+  }
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET ma_misa = ?, updated_at = ? WHERE id = ?").bind(moi || null, nowVN(), id).run();
   await addLog(c.env.DB, "phieu_tra", id, t.trang_thai, t.trang_thai, user.email, `Kế toán ${t.ma_misa ? "sửa" : "nhập"} mã MISA: ${t.ma_misa || "(trống)"} → ${moi || "(trống)"}`);
-  return c.json({ ok: true });
+  if (duyetLuon) await duyetPhieuTra(c, id, user.email);
+  if (cheDo !== "tat" && moi && t.trang_thai === "cho_ke_toan_duyet") await ghiLog(c.env.DB, "duyet_misa", id, cheDo, duyetLuon || cheDo === "thu" ? "lam" : "de_nguoi", duyetLuon ? "Lưu mã MISA và duyệt" : cheDo === "thu" ? "Đã lưu mã MISA — sẽ duyệt được luôn" : "Kế toán chọn chỉ lưu mã");
+  return c.json({ ok: true, da_duyet: !!duyetLuon });
 });
 
 // DELETE /api/phieu-tra/:id/don-vi/:unitId - bo 1 don vi khoi phieu (don vi quay lai danh sach "cho tao
@@ -634,13 +710,7 @@ phieuTra.post("/:id/duyet", async (c) => {
   const t = await c.env.DB.prepare("SELECT trang_thai, ktv_nhan FROM phieu_tra_bh WHERE id = ?").bind(id).first<{ trang_thai: string; ktv_nhan: string }>();
   if (!t) return c.json({ error: "NOT_FOUND" }, 404);
   if (t.trang_thai !== "cho_ke_toan_duyet") return c.json({ error: "WRONG_STATE" }, 400);
-  await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'da_duyet_ke_toan', ly_do_tu_choi_kt = NULL, updated_at = ? WHERE id = ?").bind(nowVN(), id).run();
-  await addLog(c.env.DB, "phieu_tra", id, "cho_ke_toan_duyet", "da_duyet_ke_toan", user.email, "Kế toán duyệt");
-
-  const ktvInfo = await c.env.DB.prepare("SELECT ten_hien_thi FROM ktv_lien_he_bh WHERE email_dang_nhap = ?").bind(t.ktv_nhan).first<{ ten_hien_thi: string | null }>();
-  const senderLabel = `Kho SC-BH (trả cho KTV ${ktvInfo?.ten_hien_thi || t.ktv_nhan})`;
-  await pushBoxToKhovan(c.env, id, senderLabel, user.email, "Trả bảo hành - chờ Kho đóng gói/gửi");
-
+  await duyetPhieuTra(c, id, user.email);
   return c.json({ ok: true });
 });
 
@@ -771,6 +841,7 @@ phieuTra.post("/:id/gui", async (c) => {
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'da_gui', ma_van_don = COALESCE(?, ma_van_don), updated_at = ? WHERE id = ?")
     .bind(body.ma_van_don ?? null, nowVN(), id)
     .run();
+  await tuDanhDauIn(c.env.DB, id).catch((e) => console.error("[tdh-in]", e)); // TDH-048
   await addLog(c.env.DB, "phieu_tra", id, "da_duyet_ke_toan", "da_gui", user.email, "Kho gửi hàng");
   c.executionCtx.waitUntil(baoPhieuTraKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });

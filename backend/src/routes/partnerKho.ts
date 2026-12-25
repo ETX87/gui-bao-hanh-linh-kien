@@ -1,3 +1,4 @@
+import { tuDanhDauIn, tuNhanThung } from "../lib/tuDongHoa";
 import { ANH_TOI_DA_MOT_LAN, AnhLoi, chuanHoaAnh } from "../lib/anhDrive";
 import { Hono } from "hono";
 import type { Env } from "../types";
@@ -215,6 +216,7 @@ partnerKho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
   }
   await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", actor,
     (suCo ? "Kho báo sự cố tiếp nhận (qua Kho vận): " + suCo : "Kho xác nhận đã nhận (qua Kho vận)") + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
+  await tuNhanThung(c.env.DB, id, !!suCo).catch((e) => console.error("[tdh-nhan-thung]", e)); // TDH-048, nhu kho.ts /tiep-nhan
   c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
   return c.json({ ok: true });
 });
@@ -270,6 +272,7 @@ partnerKho.post("/phieu-tra/:id/gui", async (c) => {
   await c.env.DB.prepare("UPDATE phieu_tra_bh SET trang_thai = 'da_gui', ma_van_don = COALESCE(?, ma_van_don), updated_at = ? WHERE id = ?")
     .bind(body.ma_van_don ?? null, nowVN(), id)
     .run();
+  await tuDanhDauIn(c.env.DB, id).catch((e) => console.error("[tdh-in]", e)); // TDH-048
   await addLog(c.env.DB, "phieu_tra", id, "da_duyet_ke_toan", "da_gui", actor, "Kho gửi hàng (qua Kho vận)");
   return c.json({ ok: true });
 });

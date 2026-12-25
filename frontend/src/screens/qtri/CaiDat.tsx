@@ -1,3 +1,4 @@
+import { TuDongHoaCard } from "../shared/TuDongHoa";
 import { useEffect, useState } from "react";
 import { MienBadge } from "../../ui/MienBadge";
 import type { TuKhoa } from "../../lib/mien";
@@ -769,6 +770,7 @@ export function QtriCaiDatScreen() {
       <CongNhiemVuCard />
       <ScKhoCard />
       <ScKhoKeoCard />
+      <TuDongHoaCard />
       <SettingListCard title="⏱ Lý do chậm (gắn bên chịu trách nhiệm)" path="/settings/ly-do-cham" coBen />
       <SettingListCard title="🚫 Lý do huỷ" path="/settings/ly-do-tu-choi" />
       <OdooSyncCard />

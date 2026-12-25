@@ -1,3 +1,4 @@
+import { tuNhanThung } from "../lib/tuDongHoa";
 import { Hono } from "hono";
 import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -121,8 +122,10 @@ kho.post("/phieu-gui/:id/tiep-nhan", async (c) => {
     .bind(user.email, now, now, id)
     .run();
   await addLog(c.env.DB, "phieu_gui", id, "da_gui", "da_tiep_nhan", user.email, "Kho xác nhận đã nhận" + (body.ly_do_cham ? " | Lý do chậm: " + body.ly_do_cham : ""));
+  // TDH-048: bat quy tac nhan_thung -> bo qua Admin nhan tu Kho + xac nhan SL. Loi thi thung van o "da tiep nhan" cho Admin nhu cu.
+  const daVao = await tuNhanThung(c.env.DB, id, false).catch((e) => (console.error("[tdh-nhan-thung]", e), false));
   c.executionCtx.waitUntil(baoThungKhovan(c.env, id)); // 14/12/2026: báo khovan (cách B)
-  return c.json({ ok: true });
+  return c.json({ ok: true, da_vao_phan_loai: daVao });
 });
 
 interface SuCoBody {

@@ -1,3 +1,4 @@
+import { useCheDoTuDong } from "./TuDongHoa";
 import { normalizeImage } from "../../ui/ImagePicker";
 import { isPureKtv } from "../../layout/routes";
 import { useEffect, useState } from "react";
@@ -220,6 +221,9 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
   const canOpenUnit = !nested || !!onOpenUnit;
 
   const luuMisaKT = () => run(async () => { await api.post(`/phieu-tra/${traId}/ma-misa`, { ma_misa: maMisa }); toast("Đã lưu mã MISA.", "ok"); });
+  // TDH-048: "Lưu và duyệt" 1 lần bấm (chỉ khi quy tắc đang Bật).
+  const cheDo = useCheDoTuDong();
+  const luuVaDuyet = () => run(async () => { await api.post(`/phieu-tra/${traId}/ma-misa`, { ma_misa: maMisa, duyet: true }); toast("Đã lưu mã MISA và duyệt phiếu.", "ok"); });
   const saveCodes = () => run(async () => { await api.patch(`/phieu-tra/${traId}`, { ma_don_hang: maDonHang, ma_misa: maMisa, ma_van_don: maVanDon }); toast("Đã lưu mã.", "ok"); });
   const guiDuyetThat = (themIds: string[]) =>
     run(async () => {
@@ -632,9 +636,16 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
                   Lưu mã
                 </Btn>
               ) : ktSuaMisa ? (
+                <>
                 <Btn size="sm" onClick={luuMisaKT} disabled={busy || maMisa.trim() === (t.ma_misa || "")}>
                   Lưu mã MISA
                 </Btn>
+                {cheDo?.duyet_misa === "bat" && t.trang_thai === "cho_ke_toan_duyet" && (
+                  <Btn size="sm" variant="success" onClick={luuVaDuyet} disabled={busy || !maMisa.trim()}>
+                    Lưu và duyệt
+                  </Btn>
+                )}
+                </>
               ) : undefined
             }
           >

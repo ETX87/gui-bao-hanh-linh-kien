@@ -1,3 +1,5 @@
+import tuDongHoaRoutes from "./routes/tuDongHoa";
+import { tuGomPhieuTra } from "./routes/phieuTra";
 import { pushPhanLoaiPending } from "./lib/linhKienPush";
 import { dayCapLkCho } from "./lib/capLkPush";
 import { dongBoDonSc } from "./lib/donScLinhKien";
@@ -144,6 +146,7 @@ app.route("/api/khach-hang", khachHangRoutes);
 // 15/11/2026: chuong thong bao tong hop 12h + dang ky Web Push.
 app.route("/api/thong-bao", thongBaoRoutes);
 app.route("/api/bao-cao-nghen", baoCaoNghenRoutes);
+app.route("/api/tu-dong-hoa", tuDongHoaRoutes);
 
 app.onError((err, c) => {
   console.error(err);
@@ -163,6 +166,8 @@ export default {
     ctx.waitUntil(maybeRunDigest(env).then(() => undefined).catch((e) => console.error("[thongBao]", e instanceof Error ? e.message : e)));
     // 23/11/2026: viec can giai trinh qua han -> App Nhiem vu eOffice (anh chup du, 30 phut / lan).
     ctx.waitUntil(maybeDayGiaiTrinhLenCong(env).catch((e) => console.error("[congNhiemVu]", e instanceof Error ? e.message : e)));
+    // TDH-048: 16:00 T2-T7 gom don san sang + gui Ke toan (routes/phieuTra.ts tuGomPhieuTra, co cong tac, mac dinh Tat).
+    ctx.waitUntil(tuGomPhieuTra(env.DB).then(() => undefined).catch((e) => console.error("[tdh-gom]", e instanceof Error ? e.message : e)));
     // 12/11/2026: chuyen dan anh cu (base64 trong D1) sang Google Drive, moi lan toi da 25 anh.
     ctx.waitUntil(chuyenAnhCuSangDrive(env, 25, 120000).then(() => undefined).catch((e) => console.error("[anhDrive]", e instanceof Error ? e.message : e)));
     // 04/11/2026: thieu hang bao hanh - gui yeu cau con cho + keo trang thai ticket ben linh-kien-app.
