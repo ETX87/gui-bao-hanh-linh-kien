@@ -131,6 +131,7 @@ function DienGiaiMisa({ units, mien, ktvTen }: { units: ReturnUnit[]; mien: stri
 export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, onOpenUnit }: { traId: string; user: AppUser; onClose: () => void; onChanged: () => void; nested?: boolean; onOpenUnit?: (unitId: string) => void }) {
   const toast = useToast();
   const { nameOf } = useLkName();
+  const cheDo = useCheDoTuDong(); // PHAI dung truoc moi "return" som ben duoi (hook sau return -> trang trang khi phieu tai xong)
   const [data, setData] = useState<DetailResponse | null>(null);
   const [maDonHang, setMaDonHang] = useState("");
   const [maMisa, setMaMisa] = useState("");
@@ -222,7 +223,6 @@ export function PhieuTraDetailModal({ traId, user, onClose, onChanged, nested, o
 
   const luuMisaKT = () => run(async () => { await api.post(`/phieu-tra/${traId}/ma-misa`, { ma_misa: maMisa }); toast("Đã lưu mã MISA.", "ok"); });
   // TDH-048: "Lưu và duyệt" 1 lần bấm (chỉ khi quy tắc đang Bật).
-  const cheDo = useCheDoTuDong();
   const luuVaDuyet = () => run(async () => { await api.post(`/phieu-tra/${traId}/ma-misa`, { ma_misa: maMisa, duyet: true }); toast("Đã lưu mã MISA và duyệt phiếu.", "ok"); });
   const saveCodes = () => run(async () => { await api.patch(`/phieu-tra/${traId}`, { ma_don_hang: maDonHang, ma_misa: maMisa, ma_van_don: maVanDon }); toast("Đã lưu mã.", "ok"); });
   const guiDuyetThat = (themIds: string[]) =>

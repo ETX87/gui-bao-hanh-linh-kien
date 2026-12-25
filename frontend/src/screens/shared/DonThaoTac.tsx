@@ -121,7 +121,7 @@ export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onCh
       );
     if (laPhanLoai(r))
       return (
-        <span className="inline-flex gap-1">
+        <span className="inline-flex flex-wrap min-[980px]:flex-nowrap gap-1">
           <Btn size="sm" variant="tint" disabled={dang} onClick={stop(() => moDonVi([r.id], (us) => ({ k: "phan_loai", u: us[0] })))}>
             Phân loại
           </Btn>

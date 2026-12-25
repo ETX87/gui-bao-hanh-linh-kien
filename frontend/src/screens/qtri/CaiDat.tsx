@@ -716,7 +716,7 @@ function BuocSlaCard() {
         {buoc.filter((b) => !b.ket_thuc).map((b) => (
           <div key={b.gd} className="flex items-center gap-2 text-sm">
             <span className="w-8 text-xs font-bold text-[var(--ink-soft)]">{b.so}</span>
-            <span className="min-w-0 flex-1 truncate" title={b.viec}>{b.ten} <span className="text-xs text-[var(--ink-soft)]">· {CHU_BUOC_LABEL[b.chu]}{b.giai_trinh === "ktv" ? " · KTV giải trình" : b.giai_trinh === "khong" ? " · tự xử lý" : ""}</span></span>
+            <span className="min-w-0 flex-1 md:truncate" title={b.viec}>{b.ten} <span className="text-xs text-[var(--ink-soft)]">· {CHU_BUOC_LABEL[b.chu]}{b.giai_trinh === "ktv" ? " · KTV giải trình" : b.giai_trinh === "khong" ? " · tự xử lý" : ""}</span></span>
             <Input type="number" min={1} max={720} value={sla[b.gd] ?? ""} onChange={(e) => setSla((m) => ({ ...m, [b.gd]: e.target.value }))} className="!w-20 !py-1 text-right" title={`Mặc định ${b.sla_mac_dinh} giờ làm việc`} />
             <Input type="number" min={0.5} step={0.5} value={canh[b.gd] ?? ""} placeholder={String(b.canh_mac_dinh)} onChange={(e) => setCanh((m) => ({ ...m, [b.gd]: e.target.value }))} className="!w-20 !py-1 text-right" title="Đã dùng bao nhiêu giờ làm việc thì cảnh báo sắp hết hạn (để trống = 2 giờ cuối)" />
           </div>
@@ -764,7 +764,7 @@ function BuocSlaCard() {
 
 export function QtriCaiDatScreen() {
   return (
-    <div className="grid md:grid-cols-2 gap-6">
+    <div className="grid md:grid-cols-2 gap-6 [&>*]:min-w-0">
       <MienCard />
       <BuocSlaCard />
       <CongNhiemVuCard />

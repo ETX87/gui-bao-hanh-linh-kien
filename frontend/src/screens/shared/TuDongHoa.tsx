@@ -71,7 +71,7 @@ export function TuDongHoaCard() {
     }
   };
   return (
-    <Card title="🤖 Tự động hoá" className="p-4">
+    <Card title="🤖 Tự động hoá" className="p-4 min-w-0">
       <p className="text-sm opacity-70">Chạy thử chỉ ghi nhật ký, không đổi dữ liệu. Nên bật khi chạy thử khớp từ 97%.</p>
       {st.quy_tac.map((r) => {
         const dem = (k: string) => r.dem.filter((d) => d.ket_qua === k && d.che_do === r.che_do).reduce((s, d) => s + d.n, 0);
@@ -107,7 +107,7 @@ export function TuDongHoaCard() {
             <thead><tr>{COT.map((c) => <ThLoc key={c.key} L={L} k={c.key} />)}</tr></thead>
             <tbody>
               {L.rows.slice(0, 200).map((r) => (
-                <tr key={r.id}>{COT.map((c) => <td key={c.key} className="p-2">{c.key === "lu" ? fmtDate(r.luc) : String(c.get(r) ?? "")}</td>)}</tr>
+                <tr key={r.id}>{COT.map((c) => <td key={c.key} className={c.key === "nd" ? "p-2 min-w-[220px]" : "p-2 whitespace-nowrap"}>{c.key === "lu" ? fmtDate(r.luc) : String(c.get(r) ?? "")}</td>)}</tr>
               ))}
             </tbody>
           </table>
@@ -152,9 +152,9 @@ export function DuyetGoiYModal({ ids, onClose, onDone }: { ids: string[]; onClos
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t" style={{ borderColor: "var(--line)" }}>
-                    <td className="p-2">{r.id}</td><td className="p-2">{r.ma_lk}</td>
-                    <td className="p-2">{r.goi_y ? `Trong BH · ${(HUONG_XU_LY_LABELS as Record<string, string>)[r.goi_y.huong_xu_ly] ?? r.goi_y.huong_xu_ly} · ${XAC[r.goi_y.xu_ly_xac] ?? r.goi_y.xu_ly_xac}` : "Không có — phân loại tay"}</td>
-                    <td className="p-2">{r.goi_y ? `${Math.round(r.goi_y.ty_le * 100)}% của ${r.goi_y.tong} đơn trong 60 ngày` : "—"}</td>
+                    <td className="p-2 whitespace-nowrap">{r.id}</td><td className="p-2 whitespace-nowrap">{r.ma_lk}</td>
+                    <td className="p-2 min-w-[150px]">{r.goi_y ? `Trong BH · ${(HUONG_XU_LY_LABELS as Record<string, string>)[r.goi_y.huong_xu_ly] ?? r.goi_y.huong_xu_ly} · ${XAC[r.goi_y.xu_ly_xac] ?? r.goi_y.xu_ly_xac}` : "Không có — phân loại tay"}</td>
+                    <td className="p-2 min-w-[130px]">{r.goi_y ? `${Math.round(r.goi_y.ty_le * 100)}% của ${r.goi_y.tong} đơn trong 60 ngày` : "—"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 25/12/2026 (lần 3) — TDH-048 · 3TNV-2601274: Xem cỡ điện thoại, sửa lỗi hiển thị (nhánh `tdh-048`, CHƯA lên bản thật)
+
+**Yêu cầu nguyên văn:** "Xem cỡ điện thoại — Xem cả 4 app và màn chốt ca Khiếu nại, sửa lỗi hiển thị, không deploy"
+**Lỗi nặng do TDH-048, đã sửa:** mở bất kỳ phiếu trả nào là trắng cả màn hình (mọi cỡ màn): `useCheDoTuDong` gọi sau lệnh `return` sớm trong `PhieuTraDetailModal` → đưa lên đầu. Lần thử trước chưa mở màn này.
+**Đã sửa ở điện thoại:** nút "Báo lệch SL", "Bổ sung" tràn khỏi thẻ, kéo giãn cả trang làm hộp nhập tụt khỏi màn hình; trang Cài đặt tràn ngang (thẻ SLA, có từ trước); bảng gợi ý, nhật ký bị ép cột.
+**Đã xem:** 375px và 1280px, dữ liệu giả. **Kiểm thử:** `scripts/kiem-tra-tdh048.mjs` 23/23; typecheck, build.
+
 ## 25/12/2026 (lần 2) — TDH-048 · 3TNV-2601274: Báo cáo năng suất không đếm việc máy làm (nhánh `tdh-048`, CHƯA lên bản thật)
 
 **Yêu cầu nguyên văn:** "Làm phần 2 — Gỡ công tắc khảo sát, sửa 2 báo cáo năng suất; không deploy".
