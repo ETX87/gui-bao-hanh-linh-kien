@@ -221,7 +221,7 @@ Thùng nháp = `admin_thung_xac_nhap` (mọi thùng nháp, gồm KT trả lại)
 
 ## 6b. Máy làm việc chuẩn (TDH-048) — Cài đặt › Tự động hoá, mặc định TẮT
 
-- 3 nấc Tắt · Chạy thử (chỉ ghi `tu_dong_hoa_log`) · Bật; chỉ Admin hệ thống đổi. Người ghi `may-tu-lam@suachua.internal`.
+- 3 nấc Tắt · Chạy thử (chỉ ghi `tu_dong_hoa_log`) · Bật; chỉ Admin hệ thống đổi. Người ghi `may-tu-lam@suachua.internal`; tab "Năng suất vai trò" không đếm dòng của tài khoản này (bước sau vẫn tính giờ từ lúc máy chuyển).
 - **Nhận thùng 1 lần**: Kho tiếp nhận (app hoặc khovan) → bỏ bước Admin nhận từ Kho + xác nhận SL, SL = KTV khai, đơn vào thẳng Chờ phân loại. Kho báo sự cố / thùng đang bị từ chối → Admin làm như cũ.
   Sai số lượng: Kho hoặc Admin BH bấm "Báo lệch SL" (mọi linh kiện của đơn còn Chờ phân loại): thiếu → huỷ "Không có hàng", dư → thêm linh kiện.
 - **Gợi ý phân loại**: mã LK có ≥ 10 đơn / 60 ngày và ≥ 90% cùng 1 hướng Đổi mới / Trừ công nợ trong bảo hành. Admin tick → "Duyệt theo gợi ý". Máy không tự phân loại. Không tính đơn huỷ "Không có hàng".

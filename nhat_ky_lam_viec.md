@@ -3,6 +3,12 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 25/12/2026 (lần 2) — TDH-048 · 3TNV-2601274: Báo cáo năng suất không đếm việc máy làm (nhánh `tdh-048`, CHƯA lên bản thật)
+
+**Yêu cầu nguyên văn:** "Làm phần 2 — Gỡ công tắc khảo sát, sửa 2 báo cáo năng suất; không deploy".
+**Đã làm:** `lib/nangSuatVaiTro.ts` bỏ dòng nhật ký của tài khoản máy. Trước đó phiếu máy lập / gửi lúc 16:00 bị đếm cho Admin BH, đánh dấu in bị đếm cho Kho.
+**Kiểm thử:** bài kiểm mới hỏng khi chưa sửa, đạt sau khi sửa; `scripts/kiem-tra-tdh048.mjs` 23/23; typecheck, build.
+
 ## 25/12/2026 — TDH-048 · 3TNV-2601274: Nhận thùng 1 lần, gợi ý phân loại, gom phiếu 16:00, lưu MISA là duyệt (nhánh `tdh-048`, CHƯA lên bản thật)
 
 **Yêu cầu:** BRD "Giảm 50% bước" (kế hoạch tự động hoá); chủ hệ thống xác nhận dự án đã duyệt, dừng trước khi đưa lên bản thật.

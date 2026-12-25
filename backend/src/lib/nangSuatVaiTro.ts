@@ -1,6 +1,7 @@
 import { thangRange } from "./baoCaoBo";
 import { BUOC, cauHinhBuoc } from "./buoc";
 import { gioLamViecBetween, gioSlaBetween, parseVn, slaHoursBetween, SLA_LV_TU } from "./sla";
+import { NGUOI_MAY } from "./tuDongHoa";
 import { nowVN } from "./vnTime";
 
 // 10/12/2026 (v1.222) - BC KPIs thang, tab "Nang suat theo vai tro". Nguyen van: "trong báo cáo KPIs thêm 1 tab nữa báo cáo năng suất xử lý
@@ -190,10 +191,10 @@ export async function tinhNangSuat(db: D1Database, thang: string): Promise<BaoCa
       .prepare(
         `SELECT l.entity_type AS e, l.entity_id AS id, l.tu_trang_thai AS tu, l.den_trang_thai AS den, l.nguoi_thuc_hien AS n, l.thoi_gian AS luc,
            substr(COALESCE(l.ghi_chu, ''), 1, 160) AS ghi, CASE WHEN l.tu_trang_thai IS NULL THEN NULL ELSE ${VAO} END AS vao, ${MIEN} AS m
-         FROM logs_bh l WHERE l.thoi_gian >= ? AND l.thoi_gian < ? AND l.nguoi_thuc_hien NOT IN ('Hệ thống', '')
+         FROM logs_bh l WHERE l.thoi_gian >= ? AND l.thoi_gian < ? AND l.nguoi_thuc_hien NOT IN ('Hệ thống', '', ?)
            AND substr(COALESCE(l.ghi_chu, ''), 1, 2) <> '📝' ORDER BY l.id`,
       )
-      .bind(r.tu, den)
+      .bind(r.tu, den, NGUOI_MAY) // TDH-048: viec may lam khong dem; moc "vao" cua buoc sau van doc ca dong nhat ky cua may
       .all<LogRow>(),
     db
       .prepare(
