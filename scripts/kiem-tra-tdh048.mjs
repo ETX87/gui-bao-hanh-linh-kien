@@ -78,7 +78,9 @@ const T = nay.slice(0, 7), D1 = (gio) => `${T}-01 00:00:${gio}`;
 const nk = (id, ds) => { chen("phieu_tra_bh", { id, ktv_nhan: "ktv@t", trang_thai: "da_duyet_ke_toan", loai_doi_tru: "doi_tra", created_at: D1("01"), updated_at: D1("01") }); for (const [tu, den, ng, gio, ghi] of ds) chen("logs_bh", { entity_type: "phieu_tra", entity_id: id, tu_trang_thai: tu, den_trang_thai: den, nguoi_thuc_hien: ng, thoi_gian: D1(gio), ghi_chu: ghi }); };
 const luong = (ng) => [[null, "nhap", ng, "01", "Tạo phiếu trả mới"], ["nhap", "cho_ke_toan_duyet", ng, "02", "Gửi duyệt kế toán"], ["cho_ke_toan_duyet", "da_duyet_ke_toan", "kt@t", "03", "Kế toán duyệt"]];
 nk("NS-MAY", [...luong(m.NGUOI_MAY), ["da_duyet_ke_toan", "da_duyet_ke_toan", m.NGUOI_MAY, "04", "Kho đã in phiếu (hệ thống đánh dấu khi Kho gửi hàng)"]]); nk("NS-NG", luong("ad@t"));
+sq.exec(`UPDATE logs_bh SET thoi_gian = '${D1("05")}' WHERE entity_id = 'DH-T3-3'`); // lui ve qua khu: ky bao cao khong tinh dung giay hien tai
 const ns = await m.tinhNangSuat(db, T), cua = (id) => ns.rows.filter((r) => r.id === id);
 ok("may lap + gui + danh dau in -> khong dem; Ke toan duyet van dem, tinh tu luc may gui", () => assert.deepEqual(cua("NS-MAY").map((r) => [r.v, r.tu]), [["ketoan", D1("02")]]));
+const lechDv = ns.rows.filter((r) => r.id === "DH-T3-3"); ok("Kho bao lech -> khong bi dem thanh Admin tu choi / phan loai", () => { assert.equal(q("SELECT count(*) n FROM logs_bh WHERE entity_id='DH-T3-3' AND den_trang_thai='ket_thuc_tu_choi'")[0].n, 1); assert.deepEqual(lechDv.map((r) => r.t), []); });
 ok("Admin tu lam -> van dem du", () => assert.deepEqual(cua("NS-NG").map((r) => r.v), ["admin", "admin", "ketoan"]));
 console.error = loiThat; fs.rmSync(tmp, { recursive: true, force: true }); console.log(`\nDAT ${dem} kiem tra`); process.exit(0);

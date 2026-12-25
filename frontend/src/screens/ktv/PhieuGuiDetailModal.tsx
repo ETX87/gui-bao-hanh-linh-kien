@@ -30,6 +30,7 @@ import { moPhieuThung, taiPdfPhieuThung } from "../../lib/inPhieuThung";
 import { TuChoiInfo } from "../shared/TuChoiThung";
 import { KhoTuChoiBanner } from "../kho/KhoTuChoiThungModal";
 import { LuongNgang, lanDauVao } from "../../ui/LuongNgang";
+import { BaoLechModal, useCheDoTuDong } from "../shared/TuDongHoa";
 
 const HINH_THUC_OPTIONS = HINH_THUC_GUI_OPTIONS;
 
@@ -60,6 +61,9 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
   const auth = useAuth();
   const user = auth.status === "authenticated" ? auth.user : null;
   const [data, setData] = useState<DetailResponse | null>(null);
+  // TDH-048: Kho nhan la xong (SL = KTV khai) -> Kho / Admin BH bao lech ngay tren tung don cua thung. Hook PHAI truoc "return" som ben duoi.
+  const cheDoTd = useCheDoTuDong();
+  const [baoLech, setBaoLech] = useState<string | null>(null);
   const { items: lkItems } = useLinhKien();
   const lkName = (ma: string | null) => (ma ? lkLabel(lkItems.find((l) => l.ma_lk === ma)?.ten_lk, ma) : "Cả sản phẩm");
   const [hinhThuc, setHinhThuc] = useState("");
@@ -408,6 +412,8 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
   const renderDon = (d: DonCha) => {
     const td = tienDoOf(d.id);
     const clickable = (canOpenUnit && td.length > 0) || isNhap;
+    // Cung dieu kien voi backend baoLechSoLuong: moi don vi con "Cho phan loai", chua vao phieu tra.
+    const baoLechDuoc = cheDoTd?.nhan_thung === "bat" && !!user && (user.la_kho || user.la_admin_bh || user.la_qtri) && td.length > 0 && td.every((x) => x.trang_thai === "cho_phan_loai" && !x.tra_trang_thai);
     return (
       <div
         key={d.id}
@@ -433,6 +439,11 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
               </Badge>
             );
           })}
+          {baoLechDuoc && (
+            <Btn variant="tint" size="sm" className="ml-auto" title="Số lượng thực nhận khác số KTV khai" onClick={(e) => { e.stopPropagation(); setBaoLech(d.id); }}>
+              ⚖ Báo lệch SL
+            </Btn>
+          )}
           {isNhap && (
             <span className="ml-auto text-xs font-semibold text-[var(--link)]">✎ Sửa</span>
           )}
@@ -979,6 +990,17 @@ export function PhieuGuiDetailModal({ guiId, onClose, onChanged, nested, actions
             </Field>
           </div>
         </Modal>
+      )}
+      {baoLech && (
+        <BaoLechModal
+          parentId={baoLech}
+          onClose={() => setBaoLech(null)}
+          onDone={() => {
+            setBaoLech(null);
+            onChanged();
+            void load();
+          }}
+        />
       )}
     </>
   );

@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 25/12/2026 (lần 4) — TDH-048 · 3TNV-2601274: Kho báo lệch số lượng trên màn của mình (nhánh `tdh-048`, CHƯA lên bản thật)
+
+**Yêu cầu nguyên văn:** "Làm việc 1 và 2 — Gộp nhánh chính Khiếu nại, thêm nút Báo lệch SL cho Kho; không deploy"
+**Đã làm:** nút "Báo lệch SL" ở từng đơn trong chi tiết thùng (Kho, Admin BH, Quản trị), chỉ hiện khi quy tắc Nhận thùng 1 lần đang Bật và mọi linh kiện của đơn còn Chờ phân loại.
+Danh sách "Đã tiếp nhận gần đây" bấm vào thùng nay mở chi tiết (trước chỉ mở ghi chú nên Kho không tới được nút); ghi chú chuyển sang nút 💬.
+**Phát hiện:** báo cáo năng suất đếm linh kiện báo thiếu thành "Admin từ chối bảo hành" → bỏ khỏi cách đếm.
+**Kiểm thử:** `scripts/kiem-tra-tdh048.mjs` 24/24 (bài mới hỏng khi bỏ phần sửa); typecheck, build; đóng vai Kho nhận thùng → báo lệch 2 → 1 trên 375px, xem lại 1280px, dữ liệu giả.
+
 ## 25/12/2026 (lần 3) — TDH-048 · 3TNV-2601274: Xem cỡ điện thoại, sửa lỗi hiển thị (nhánh `tdh-048`, CHƯA lên bản thật)
 
 **Yêu cầu nguyên văn:** "Xem cỡ điện thoại — Xem cả 4 app và màn chốt ca Khiếu nại, sửa lỗi hiển thị, không deploy"

@@ -184,13 +184,14 @@ export function KhoTiepNhanScreen({ only, ton }: { only?: KhoPhan; ton?: string 
         ) : (
           <div className="space-y-0.5">
             {recent.map((g) => (
-              <div key={g.id} className="flex items-center flex-wrap gap-x-3 gap-y-1 rounded-lg px-2.5 py-1 text-[13px] hover:bg-[var(--surface-2)] cursor-pointer" onClick={() => setLogFor(g.id)}>
+              <div key={g.id} className="flex items-center flex-wrap gap-x-3 gap-y-1 rounded-lg px-2.5 py-1 text-[13px] hover:bg-[var(--surface-2)] cursor-pointer" title="Mở chi tiết thùng: xem đơn, báo lệch số lượng, trao đổi" onClick={() => setViewFor(g)}>
                 <span className="font-mono text-xs font-semibold text-[var(--link)]">{g.id}</span>
                 <DoiMienBadge kind="phieu-gui" id={g.id} mien={g.mien} ktvEmail={g.nguoi_tao} onDone={loadRecent} short />
                 <UserName email={g.nguoi_tao} className="flex-1 min-w-0 truncate text-[var(--ink-soft)]" />
                 {/* !! bat buoc - D1 tra ve so 0/1 chu khong phai true/false that, "0 && <Badge/>" se render chu "0" ra man hinh */}
                 {!!g.su_co_tiep_nhan && <Badge tone="red">⚠ Có sự cố</Badge>}
                 {!!g.admin_tiep_nhan && <Badge tone="green">Admin BH đã nhận</Badge>}
+                <Btn size="sm" title="Ghi chú / trao đổi" onClick={(e) => { e.stopPropagation(); setLogFor(g.id); }}>💬</Btn>
               </div>
             ))}
           </div>

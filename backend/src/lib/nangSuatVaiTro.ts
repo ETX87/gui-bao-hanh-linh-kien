@@ -102,8 +102,8 @@ export const DANH_MUC: Luat[] = [
   { v: "admin", l: L_THUNG, t: "Từ chối tiếp nhận thùng", k: "tu_choi", gd: "thung_cho_admin_nhan", e: "phieu_gui", den: "=tu", ghi: /Admin BH từ chối tiếp nhận thùng/i },
   { v: "admin", l: L_DON, t: "Xác nhận SL thực nhận", k: "duyet", gd: "cho_xac_nhan_so_luong", e: "phieu_sc", tu: "cho_xac_nhan_so_luong", den: "da_tach", khongGhi: /tự xác nhận/i },
   { v: "admin", l: L_DON, t: "Yêu cầu KTV bổ sung", k: "tu_choi", gd: "cho_phan_loai", e: "phieu_sc_ct", tu: "cho_phan_loai", den: "cho_bo_sung_tt" },
-  { v: "admin", l: L_DON, t: "Từ chối / huỷ bảo hành", k: "tu_choi", gd: "cho_phan_loai", e: "phieu_sc_ct", tu: "cho_phan_loai", den: "ket_thuc_tu_choi" },
-  { v: "admin", l: L_DON, t: "Phân loại & chọn hướng xử lý", k: "duyet", gd: "cho_phan_loai", e: "phieu_sc_ct", tu: "cho_phan_loai", khongGhi: /lùi lại đơn/i },
+  { v: "admin", l: L_DON, t: "Từ chối / huỷ bảo hành", k: "tu_choi", gd: "cho_phan_loai", e: "phieu_sc_ct", tu: "cho_phan_loai", den: "ket_thuc_tu_choi", khongGhi: /^Báo lệch SL/ },
+  { v: "admin", l: L_DON, t: "Phân loại & chọn hướng xử lý", k: "duyet", gd: "cho_phan_loai", e: "phieu_sc_ct", tu: "cho_phan_loai", khongGhi: /lùi lại đơn|^Báo lệch SL/i }, // TDH-048: bao lech SL (Kho / Admin) la dinh chinh so luong, khong phai phan loai / tu choi
   { v: "admin", l: L_DON, t: "Từ chối / huỷ bảo hành", k: "tu_choi", gd: "admin_can_xem_lai", e: "phieu_sc_ct", tu: "admin_can_xem_lai", den: "ket_thuc_tu_choi" },
   { v: "admin", l: L_DON, t: "Phân loại lại (NV trả về)", k: "duyet", gd: "admin_can_xem_lai", e: "phieu_sc_ct", tu: "admin_can_xem_lai", khongGhi: /lùi lại đơn/i },
   { v: "admin", l: L_DON, t: "Yêu cầu NV làm lại", k: "tu_choi", gd: "cho_admin_xac_nhan", e: "phieu_sc_ct", tu: "cho_admin_xac_nhan", den: "cho_chan_doan", ghi: /yêu cầu làm lại/i },
