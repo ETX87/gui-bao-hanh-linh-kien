@@ -3,6 +3,25 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 25/12/2026 — (sửa lỗi · không cần mã Mây: không đổi luồng, quy trình) Bỏ vai Admin BH của tài khoản kho miền Nam (sửa dữ liệu D1 thật, không đổi mã)
+
+- Yêu cầu (nguyên văn): "kiểm tra sao các ca này lại bị đẩy lên yêu cầu kho giải trình trên app của GĐ? ca 26-1 ko tồn ở bước kho sao kho lại phải giải trình?" → "Đồng ý, tra đi" → "Bỏ vai Admin BH".
+- Nguyên nhân: tài khoản kho dùng chung miền Nam giữ cả vai Kho và Admin BH → nhận việc giải trình bước 8 "Lập phiếu trả" (chủ bước Admin BH). Luật chia việc chạy đúng.
+- Đã làm: 13:23 đặt `la_admin_bh` 1 → 0 cho đúng 1 tài khoản, giữ `la_kho = 1`, miền không đổi. Hoàn lại: bật lại vai Admin BH ở quản lý người dùng.
+- Kiểm: đọc lại D1, 1 dòng đổi; miền Nam còn 3 tài khoản Admin BH. Chưa kiểm trên App Nhiệm vụ sau lần gửi kế tiếp.
+- Còn dở: 395 đơn miền Nam ở bước 8 chưa có phiếu trả, cũ nhất từ 07/10/2026.
+
+## 25/12/2026 — v1.247 (sửa lỗi · không cần mã Mây: không đổi luồng, quy trình) Sửa hiển thị thanh bước ở chi tiết đơn
+
+- Yêu cầu (nguyên văn): "bước này phải lỗi của nv sửa chữa chứ sao lại là lỗi cần kho giải trình?" → "và đóng rồi sao bước 6 vẫn tồn" → "Sửa hiển thị".
+- Nguyên nhân: đơn nhập từ AppSheet thiếu nhật ký NV nộp kết quả → bước 6 bị coi là chưa xong; app tô cam mốc chưa xong đầu tiên và gắn đồng hồ của bước Kho vào đó. Nhãn giờ ở góc đếm từ lần
+  cập nhật đơn vị, không theo phiếu trả.
+- Đã làm (`UnitDetailModal.tsx`): tô cam theo bước thật của đơn; mốc đã qua mà thiếu nhật ký ghi "xong (không có nhật ký)"; đơn kết thúc không còn mốc cam; nhãn giờ đếm và tô màu theo bước hiện tại,
+  đơn kết thúc thì ẩn; đơn đã vào phiếu trả thì nhãn giờ không còn bấm để ghi lý do chậm (dùng nút "📝 Giải trình").
+- Kiểm thử: typecheck + build qua; chạy ở máy trên bản sao dữ liệu thử, 12 đơn ở các bước 5, 5B, 6, 7, 8, 9, 10, hoàn tất, thất lạc, huỷ đều tô đúng; xem ở máy tính và khổ điện thoại 375px.
+- Mã việc: chủ hệ thống báo "không có đây là fix lỗi" → commit, deploy không kèm mã TDH / 3TNV. Phát hiện: nút "Giao trực tiếp Kho" / "Trả trực tiếp KTV" không hỏi lý do chậm khi bước 8 quá SLA (đổi thì cần mã MAY + duyệt).
+  D1 thật (chỉ đọc, 25/12): 395 đơn miền Nam ở bước 8 chưa có phiếu trả, 78 đơn có dấu vết AppSheet.
+
 ## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 6 (trừ tồn ở bước cuối của luồng trả xác)
 
 - Mã: TDH-007 (chưa có MAY). Yêu cầu (nguyên văn): "trừ tồn khi admin duyệt trả xác thành công cho đối tác (bước cuối cùng của luồng)".

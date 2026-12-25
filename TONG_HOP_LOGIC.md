@@ -300,6 +300,7 @@ chỉ đếm, không tính giờ; dòng đang chờ chỉ hiện ở tháng hi�
 - ≡ BỘ LỌC mở các ô lọc nhanh của bảng chính (tấm trượt). Thao tác hàng loạt giữ nguyên luật cũ: có tick = dòng đã chọn; nút "cả trang / mọi đơn chờ" chỉ ở chỗ bản cũ đã có.
 - v1.207: ô lọc theo dữ liệu ở mọi thanh lọc / Bộ lọc nhanh = **chọn nhiều** (`ui/ChonNhieuLoc.tsx`, gửi "a,b" → backend `eqFilters` IN); ô khoảng thời gian, mốc tồn, cảnh báo giữ chọn 1.
   Popup chi tiết đơn / thùng / phiếu trả: luồng ngang + "▾ Xem chi tiết" (`DetailParts.useMoChiTiet`, máy nhớ lựa chọn); thùng / phiếu trả: thu gọn chỉ ẩn cột nhật ký / trao đổi / ảnh.
+  Chi tiết đơn: mốc tô nổi = bước thật đơn đang dừng (theo phiếu trả nếu đã vào phiếu), mốc đã qua mà thiếu nhật ký ghi "xong (không có nhật ký)"; nhãn giờ đếm theo bước đó, đơn kết thúc thì ẩn.
 - v1.208: nút thao tác trên dòng / mục = `Btn variant="tint"` (nền xanh nhạt); nút xanh đặc chỉ ở thanh việc đáy + chân popup. `FilterBar total` → số dòng + Excel lên thanh trên;
   ô tìm màn tự viết → `useTimTren`; công cụ báo cáo → `CongCuTren` + `GiaiThich`. Lọc Người dùng (Duyệt / Vai trò / Miền) chọn nhiều — backend `/users` nhận "a,b" (vai trò = HOẶC).
 - v1.209: cột 1 = **7 nhóm** (`layout/routes.ts` `NHOM_MENU` / `nhomMenu`, mỗi mục khai `nhom`): Trang chủ · KTV · Thùng & Đơn · Linh kiện · Trả về · Báo cáo · Quản trị; số nhóm = `totalOf`

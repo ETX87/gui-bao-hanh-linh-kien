@@ -8611,3 +8611,12 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Mã: `lib/scKhoKeo.ts`, `routes/partnerScKho.ts` (export `apDungKetQuaDoiTac`), `routes/adminBH.ts` (GET / PUT `/admin/sc-kho/keo`, POST `/admin/sc-kho/keo/chay`, chi tiết đơn
   thêm `sc_kho_keo`), `index.ts` (cron), `types.ts` (`SC_KHO_KEO_KEY`), migration `0050_sc_kho_keo.sql`, FE `ScKhoKeoCard.tsx`, `CaiDat.tsx`, `UnitDetailModal.tsx`.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.246.
+
+## Thanh bước chi tiết đơn tô theo bước thật (25/12/2026) — v1.247, sửa lỗi, chủ hệ thống báo không có mã TDH / 3TNV
+
+- Nguyên văn: "bước này phải lỗi của nv sửa chữa chứ sao lại là lỗi cần kho giải trình?" (DH-000026-1), "và đóng rồi sao bước 6 vẫn tồn", "Sửa hiển thị".
+- Lỗi: `curIdx` = mốc đầu tiên chưa xong; bước 6 xong khi có nhật ký `cho_chan_doan → cho_admin_xac_nhan`, đơn nhập AppSheet không có. `SlaBadge` dùng `u.updated_at`, không truyền `gd`.
+- Sửa `UnitDetailModal.tsx`: `curIdx` lấy từ `buocOf(gdDonVi(...)).so` (5B → 5, 11B → 11), danh mục chưa tải thì theo cách cũ; mốc trước đó thiếu nhật ký → `khuyet`; `SlaBadge` dùng `buocTu` + `gdNay`,
+  ẩn khi kết thúc, chỉ bấm được khi chưa vào phiếu trả.
+- Mở: có bắt buộc lý do chậm ở `POST /phieu-tra/nhanh/:unitId` không (đổi quy trình, cần MAY).
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục 25/12/2026.

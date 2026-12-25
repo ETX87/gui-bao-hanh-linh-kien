@@ -258,7 +258,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
   const needNv = !!u.huong_xu_ly && ["sua_chua", "dich_vu_tinh_phi"].includes(u.huong_xu_ly);
 
   // ---- Thanh buoc (15/11/2026, quan tri theo buoc - doi tac): 11 buoc danh so nhu lib/buoc, buoc dang dung to noi + dong ho / SLA ----
-  type Step = { so: string; label: string; at?: string | null; done: boolean; skip?: boolean; red?: boolean; phu?: string };
+  type Step = { so: string; label: string; at?: string | null; done: boolean; skip?: boolean; red?: boolean; phu?: string; khuyet?: boolean };
   const ptTt = pt?.trang_thai || null;
   const PT_SAU_KT = ["da_duyet_ke_toan", "da_gui", "ktv_da_nhan", "khieu_nai_van_chuyen", "gui_that_bai", "ket_thuc_khong_gui"];
   const PT_SAU_GUI = ["da_gui", "ktv_da_nhan", "khieu_nai_van_chuyen", "gui_that_bai"];
@@ -281,9 +281,21 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
     steps.push({ so: "10", label: "Kho gửi", at: khoGuiLog?.thoi_gian, done: !!ptTt && PT_SAU_GUI.includes(ptTt), skip: ptTt === "ket_thuc_khong_gui" });
     steps.push({ so: "11", label: isKhachLe ? "Khách nhận" : "KTV nhận", at: nhanLog?.thoi_gian, done: ptTt === "ktv_da_nhan" || ptTt === "ket_thuc_khong_gui" || ptTt === "gui_that_bai", red: ptTt === "gui_that_bai", phu: ptTt === "khieu_nai_van_chuyen" ? "11B · Kho đánh giá" : undefined });
   }
-  const curIdx = steps.findIndex((s) => !s.done && !s.skip);
   const gdNay = gdDonVi(tt, ptTt);
   const buocNay = buocOf(gdNay);
+  // 25/12/2026: moc to noi lay theo BUOC THAT cua don (danh muc buoc: "5B" -> 5, "11B" -> 11), khong lay "moc dau tien chua xong" - don nhap tu
+  // AppSheet thieu nhat ky NV nop ket qua lam buoc 6 bi to cam du don da o buoc 10. Danh muc chua tai xong / buoc la -> cach cu.
+  const daHet = ketThuc || !!buocNay?.ket_thuc;
+  const idxThat = buocNay && !daHet ? steps.findIndex((s) => s.so === String(parseInt(buocNay.so, 10))) : -1;
+  const curIdx = daHet ? -1 : idxThat >= 0 ? idxThat : steps.findIndex((s) => !s.done && !s.skip);
+  // Moc nam truoc buoc hien tai (hoac don da ket thuc) ma chua danh dau xong = da qua nhung thieu nhat ky.
+  if (idxThat >= 0 || (daHet && !ketThuc))
+    steps.forEach((s, i) => {
+      if ((daHet || i < idxThat) && !s.done && !s.skip) {
+        s.done = true;
+        s.khuyet = true;
+      }
+    });
   const buocTu = ptTt ? pt?.updated_at : u.updated_at;
   const gioDung = hoursSince(buocTu);
   // 16/11/2026: dong ho hieu luc (tam dung cho hang / gia han ngoai canh) lay tu /buoc/trang-thai qua DongHoBuoc.
@@ -399,7 +411,9 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
         headerActions={
           <div className="flex items-center gap-2">
             <StatusBadge kind="unit" value={u.trang_thai} />
-            <SlaBadge since={u.updated_at} entityType="phieu_sc_ct" entityId={u.id} clickable={user.la_admin_bh || user.la_nv_sua_chua || user.la_qtri} />
+            {/* 25/12/2026: dem theo buoc dang dung (da vao phieu tra -> gio cua phieu tra); da ket thuc thi an. Da vao phieu tra thi giai trinh
+                bang nut "📝 Giải trình" (dung chu buoc), khong ghi ly do cham vao don vi nua. */}
+            {!daHet && <SlaBadge since={buocTu} gd={gdNay} entityType="phieu_sc_ct" entityId={u.id} clickable={!ptTt && (user.la_admin_bh || user.la_nv_sua_chua || user.la_qtri)} />}
           </div>
         }
         footerActions={
@@ -426,7 +440,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
               const cur = i === curIdx;
               const tre = cur && quaGio > 0;
               return (
-                <div key={s.so + s.label} className={`st${s.done && !s.red ? " done" : ""}${cur ? " cur" : ""}${s.skip ? " skip" : ""}${s.red ? " err" : ""}${tre ? " late" : ""}`} title={s.phu || s.label}>
+                <div key={s.so + s.label} className={`st${s.done && !s.red ? " done" : ""}${cur ? " cur" : ""}${s.skip ? " skip" : ""}${s.red ? " err" : ""}${tre ? " late" : ""}`} title={s.khuyet ? `${s.label} — đã qua, không có nhật ký` : s.phu || s.label}>
                   <div className="dot">
                     {s.done && !s.red ? "✓" : s.so}
                     {s.red && <span className="ex">!</span>}
@@ -434,7 +448,7 @@ export function UnitDetailModal({ unitId, user, onClose, onChanged, nested }: { 
                   <div className="k">B{s.so}</div>
                   <div className="nm">{s.label}</div>
                   <div className="dl">
-                    {cur ? (s.phu && (tt === "cho_bo_sung_tt" || ptTt === "khieu_nai_van_chuyen") ? s.phu : `⏱ ${fmtGio(gioDung)}`) : s.skip ? "bỏ qua (tự pass)" : s.done ? (s.at ? fmtDate(s.at).slice(0, 11) : "xong") : "chưa tới"}
+                    {cur ? (s.phu && (tt === "cho_bo_sung_tt" || ptTt === "khieu_nai_van_chuyen") ? s.phu : `⏱ ${fmtGio(gioDung)}`) : s.skip ? "bỏ qua (tự pass)" : s.done ? (s.at ? fmtDate(s.at).slice(0, 11) : s.khuyet ? "xong (không có nhật ký)" : "xong") : "chưa tới"}
                   </div>
                   {cur && buocNay && !buocNay.ket_thuc && <div className={`tg ${quaGio > 0 ? "late" : "wait"}`}>{quaGio > 0 ? `quá ${fmtGio(quaGio)}` : `SLA ${buocNay.sla}h`}</div>}
                 </div>
