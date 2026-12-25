@@ -8,7 +8,7 @@
 **Yêu cầu:** BRD "Giảm 50% bước" (kế hoạch tự động hoá); chủ hệ thống xác nhận dự án đã duyệt, dừng trước khi đưa lên bản thật.
 **Đã làm:** migration 0051; `lib/tuDongHoa.ts`, `routes/tuDongHoa.ts`; `tuGomPhieuTra`, `duyetPhieuTra` (phieuTra.ts); API gợi ý, duyệt gợi ý, báo lệch SL (adminBH.ts); thẻ Tự động hoá ở Cài đặt. 5 quy tắc mặc định TẮT.
 **Phát hiện:** linh kiện huỷ vì "Không có hàng" từng làm sai tỷ lệ gợi ý → loại khỏi lịch sử. Đo thật: gợi ý phủ 4.589 / 10.257 đơn (45%, 56 mã LK).
-**Kiểm thử:** `node scripts/kiem-tra-tdh048.mjs` (SQLite trong bộ nhớ); typecheck, build. Chưa thử trên trình duyệt.
+**Kiểm thử:** `node scripts/kiem-tra-tdh048.mjs` (SQLite trong bộ nhớ); typecheck, build. Đã chạy app trên máy với dữ liệu giả: nhận thùng → vào thẳng Chờ phân loại, duyệt 2 / 3 linh kiện theo gợi ý; phát hiện + sửa nút "Báo lệch SL" không hiện (bảng nhớ hàm vẽ cột cũ). Chưa xem ở cỡ điện thoại.
 **Khi lên bản thật:** tăng `APP_VERSION`, chạy migration 0051, để Chạy thử trước.
 
 ## 24/12/2026 — TDH-007 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 6 (trừ tồn ở bước cuối của luồng trả xác)

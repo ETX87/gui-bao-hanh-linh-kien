@@ -71,8 +71,7 @@ export function TuDongHoaCard() {
     }
   };
   return (
-    <Card>
-      <h3 className="font-semibold">🤖 Tự động hoá</h3>
+    <Card title="🤖 Tự động hoá" className="p-4">
       <p className="text-sm opacity-70">Chạy thử chỉ ghi nhật ký, không đổi dữ liệu. Nên bật khi chạy thử khớp từ 97%.</p>
       {st.quy_tac.map((r) => {
         const dem = (k: string) => r.dem.filter((d) => d.ket_qua === k && d.che_do === r.che_do).reduce((s, d) => s + d.n, 0);
@@ -87,7 +86,7 @@ export function TuDongHoaCard() {
               </div>
               <div className="flex gap-1">
                 {(["tat", "thu", "bat"] as CheDo[]).map((c) => (
-                  <Btn key={c} size="sm" variant={r.che_do === c ? "success" : "secondary"} disabled={!st.sua_duoc || r.che_do === c} onClick={() => { setDoi({ q: r.quy_tac, c }); setLyDo(""); }}>{NHAN[c]}</Btn>
+                  <Btn key={c} size="sm" variant={r.che_do === c ? "success" : "secondary"} disabled={!st.sua_duoc && r.che_do !== c} onClick={() => { if (r.che_do === c) return; setDoi({ q: r.quy_tac, c }); setLyDo(""); }}>{NHAN[c]}</Btn>
                 ))}
               </div>
             </div>
@@ -108,7 +107,7 @@ export function TuDongHoaCard() {
             <thead><tr>{COT.map((c) => <ThLoc key={c.key} L={L} k={c.key} />)}</tr></thead>
             <tbody>
               {L.rows.slice(0, 200).map((r) => (
-                <tr key={r.id}>{COT.map((c) => <td key={c.key} className="p-2">{c.key === "lu" ? r.luc.slice(0, 16) : String(c.get(r) ?? "")}</td>)}</tr>
+                <tr key={r.id}>{COT.map((c) => <td key={c.key} className="p-2">{c.key === "lu" ? fmtDate(r.luc) : String(c.get(r) ?? "")}</td>)}</tr>
               ))}
             </tbody>
           </table>

@@ -1,5 +1,5 @@
 import { BaoLechModal, DuyetGoiYModal, useCheDoTuDong } from "./TuDongHoa";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useRef } from "react";
 import { api } from "../../lib/api";
 import { useToast } from "../../ui/Toast";
 import { Btn } from "../../ui/primitives";
@@ -69,6 +69,9 @@ type Mo =
 
 export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onChanged: () => void; boChon: () => void }) {
   const cheDo = useCheDoTuDong();
+  // Bang nho lai ham ve cot tu lan render dau -> nut tren dong phai doc che do qua ref, doc thang bien se mai la "chua tai".
+  const cheDoRef = useRef(cheDo);
+  cheDoRef.current = cheDo;
   const toast = useToast();
   const admin = !!(user.la_admin_bh || user.la_qtri);
   const [mo, setMo] = useState<Mo | null>(null);
@@ -125,7 +128,7 @@ export function useDonThaoTac({ user, onChanged, boChon }: { user: AppUser; onCh
           <Btn size="sm" variant="tint" disabled={dang} title="Xử lý nhanh: Đổi mới / Trừ công nợ / Sửa chữa…" onClick={stop(() => moDonVi([r.id], (us) => ({ k: "fast", u: us[0] })))}>
             ⚡
           </Btn>
-          {cheDo?.nhan_thung === "bat" && r.giai_doan === "cho_phan_loai" && (
+          {cheDoRef.current?.nhan_thung === "bat" && r.giai_doan === "cho_phan_loai" && (
             <Btn size="sm" variant="tint" disabled={dang} title="Số lượng thực nhận khác số KTV khai" onClick={stop(() => setMo({ k: "bao_lech", pid: r.parent_id }))}>
               ⚖ Báo lệch SL
             </Btn>
