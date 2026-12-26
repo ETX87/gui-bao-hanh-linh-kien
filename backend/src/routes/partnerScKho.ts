@@ -167,19 +167,21 @@ partnerScKho.post("/ket-qua", async (c) => {
 export async function apDungKetQuaDoiTac(
   env: Env,
   ca: Pick<ScKhoCa, "unit_id" | "ma_ca_doi_tac" | "nguoi_mo"> & { lan: number | null },
-  ketQua: KetQuaNv, nguoiSua: string, ngayXong: string, ghiChu: string | null, banGiao: boolean, anh: string[],
+  ketQua: KetQuaNv, nguoiSua: string | null, ngayXong: string, ghiChu: string | null, banGiao: boolean, anh: string[],
   nguon = "Đối tác SC tại kho",
 ) {
   const db = env.DB;
   const id = ca.unit_id;
-  const ACTOR = `${nguon} (${nguoiSua})`;
+  const ACTOR = nguoiSua ? `${nguon} (${nguoiSua})` : nguon;
+  // nguoiSua null = lo tra hang chua qua buoc sua (MAY-00982, v1.248): ngayXong la ngay dong lo.
+  const aiKhi = (sep: string) => (nguoiSua ? `Người sửa: ${nguoiSua}${sep}Sửa xong: ${ngayXong}` : `Không qua bước sửa${sep}Lô đóng: ${ngayXong}`);
   const now = nowVN();
   const chuaNhan = await dxChuaNhan(db, id);
   if (chuaNhan.length) {
     const xn = await xacNhanDaNhan(env, chuaNhan, id, "cho_chan_doan", ACTOR, true);
     if (xn.loi.length) await addLog(db, "phieu_sc_ct", id, null, null, "Hệ thống", `⚠ Không tự xác nhận được đã nhận linh kiện: ${xn.loi.map((l) => `${l.id} — ${l.message}`).join("; ")}`);
   }
-  const ghiNv = `[${nguon}] Người sửa: ${nguoiSua} · Sửa xong: ${ngayXong}${ca.ma_ca_doi_tac ? ` · Mã ca đối tác: ${ca.ma_ca_doi_tac}` : ""}${ghiChu ? ` · ${ghiChu}` : ""}`.slice(0, 2000);
+  const ghiNv = `[${nguon}] ${aiKhi(" · ")}${ca.ma_ca_doi_tac ? ` · Mã ca đối tác: ${ca.ma_ca_doi_tac}` : ""}${ghiChu ? ` · ${ghiChu}` : ""}`.slice(0, 2000);
   await db.prepare("UPDATE phieu_sua_chua_bh_ct SET ket_qua_nv = ?, ket_qua_chan_doan = ?, ghi_chu_nv = ?, trang_thai = 'cho_admin_xac_nhan', updated_at = ? WHERE id = ? AND trang_thai = 'cho_chan_doan'")
     .bind(ketQua, KET_QUA_NV_TO_CU[ketQua] ?? null, ghiNv, now, id)
     .run();
@@ -189,13 +191,13 @@ export async function apDungKetQuaDoiTac(
   const urls = anh.filter((x) => typeof x === "string" && /^https:\/\//i.test(x)).slice(0, 10).map((x) => x.slice(0, 1000));
   if (urls.length) await db.batch(urls.map((x) => db.prepare("INSERT INTO phieu_sua_chua_bh_ct_anh (unit_id, loai, anh_url) VALUES (?, 'sau', ?)").bind(id, x)));
   await addLog(db, "phieu_sc_ct", id, "cho_chan_doan", "cho_admin_xac_nhan", ACTOR,
-    `🔓 ${nguon} báo kết quả: ${TT_KET_QUA[ketQua]}${ca.lan != null ? ` (lượt ${ca.lan})` : ""} | Người sửa: ${nguoiSua} | Sửa xong: ${ngayXong}` +
+    `🔓 ${nguon} báo kết quả: ${TT_KET_QUA[ketQua]}${ca.lan != null ? ` (lượt ${ca.lan})` : ""} | ${aiKhi(" | ")}` +
       (ghiChu ? ` | Ghi chú: ${ghiChu}` : "") + (urls.length ? ` | ${urls.length} ảnh` : "") + (huy.meta.changes ? ` | Tự huỷ ${huy.meta.changes} đề xuất linh kiện chưa cấp` : ""));
   // phieu_tra_bh.nguoi_tao REFERENCES users(email) -> phieu tra ghi nguoi tao = NV duoc giao (hoac nguoi giao NV); nhat ky da ghi ro doi tac bao.
   const nv = await db.prepare("SELECT nguoi_sua_chua FROM phieu_sua_chua_bh_ct WHERE id = ?").bind(id).first<{ nguoi_sua_chua: string | null }>();
   const actorTra = nv?.nguoi_sua_chua || ca.nguoi_mo;
   if (ketQua === "da_sua_xong" && banGiao) {
-    const r = await banGiaoKetThuc(db, id, actorTra, `${ghiChu ? `${ghiChu} | ` : ""}${nguon} báo (${nguoiSua})`);
+    const r = await banGiaoKetThuc(db, id, actorTra, `${ghiChu ? `${ghiChu} | ` : ""}${nguon} báo${nguoiSua ? ` (${nguoiSua})` : ""}`);
     return { trang_thai_app: "san_sang_gom_phieu_tra", phieu_tra_id: r, ban_giao: true };
   }
   if (ketQua === "da_sua_xong") {

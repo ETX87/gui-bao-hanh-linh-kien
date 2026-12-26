@@ -8620,3 +8620,13 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   ẩn khi kết thúc, chỉ bấm được khi chưa vào phiếu trả.
 - Mở: có bắt buộc lý do chậm ở `POST /phieu-tra/nhanh/:unitId` không (đổi quy trình, cần MAY).
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục 25/12/2026.
+
+## MAY-00982 — Kéo kết quả theo API lô hàng 1.2 (26/12/2026) — v1.248, vẫn TẮT
+
+- Nguyên văn: "Đồng ý cả 4" · "Sửa mã, thử ở máy, commit rồi deploy, vẫn để tắt". Thay hợp đồng gọi (POST `case_ids`) và cách ghép `ma_don_vi` / `ma_lk` của v1.246; 4 điểm chốt ở
+  `docs/yeu-cau/MAY-00982.md` mục 9B, logic hiện hành ở `TONG_HOP_LOGIC.md` 3C.
+- Quyết định kỹ thuật: tài liệu bên kia không ghi khoá bước KTV sửa chữa trong `buoc` (`b8` là Gửi hàng đi) → nhận bước theo `dongLuc` = `ktvSua.xongLuc`, thử lần lượt `nguoi`, `nguoiLam`, `ktv`, `nguoiDong`;
+  không ra đúng 1 người → lỗi. `noi_dung` chỉ lưu mã lô, trạng thái, `ketQuaSua` (không lưu người gửi). Trạng thái tiến độ lưu thẳng tên bước bên kia.
+- Lô trả hàng thường không qua bước sửa nên không có người sửa: vẫn áp (điểm 1), nhật ký ghi "Không qua bước sửa", ngày = giờ huỷ hoặc `capNhatLuc`.
+- Kiểm thử: 22 kịch bản với API giả lập trên bản sao dữ liệu local đều đạt (đang tắt không gọi; tiến độ ghi 1 lần; 4 hình thức bàn giao; trả hàng; thiếu người sửa; 2 lô; 2 dòng chờ; lô huỷ;
+  lô đã áp đơn khác; lần sửa cũ; kéo lặp; làm lại; API 500; chưa nạp khoá; 120 case chia 50/50/20). Typecheck + build qua. Chưa gọi API thật (chưa có khoá), chưa xem thẻ Cài đặt trên trình duyệt.

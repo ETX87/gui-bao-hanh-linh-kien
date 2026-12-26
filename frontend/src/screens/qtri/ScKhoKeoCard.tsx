@@ -86,7 +86,7 @@ export function ScKhoKeoCard() {
       const r = await api.post<LanCuoi>("/admin/sc-kho/keo/chay", {});
       toast(
         r.ok
-          ? `Đã kéo: ${r.so_case} case · ${r.so_dong} dòng trả về · áp ${r.ap} kết quả · ${r.tien_do} tiến độ${r.loi.length ? ` · ${r.loi.length} lỗi` : ""}`
+          ? `Đã kéo: ${r.so_case} case · ${r.so_dong} lô trả về · áp ${r.ap} kết quả · ${r.tien_do} tiến độ${r.loi.length ? ` · ${r.loi.length} lỗi` : ""}`
           : `Gọi API lỗi: ${r.loi[0] ?? "không rõ"}`,
         r.ok && !r.loi.length ? "ok" : "error",
       );
@@ -115,9 +115,9 @@ export function ScKhoKeoCard() {
       }
     >
       <p className="text-sm text-[var(--ink-soft)]">
-        Bật thì cứ 15 phút app gửi <b>mã case CRM</b> của các đơn đang “Chờ NV sửa” sang API của app Sửa chữa tại kho và nhận về tiến độ / kết quả sửa.
-        Kết quả cuối được áp <b>như NV tự nộp kết quả</b> (sửa xong → phiếu trả / kết thúc luôn nếu đã bàn giao; không sửa được / không lỗi / kiểm tra tư vấn →
-        Chờ Admin xác nhận). Tiến độ chỉ ghi nhật ký. Chạy trước luật tự đóng theo thời gian nên kết quả thật được ưu tiên. (MAY-00982)
+        Bật thì cứ 15 phút app tra <b>mã case CRM</b> của các đơn đang “Chờ NV sửa” trên API của app Sửa chữa tại kho và nhận về tiến độ / kết quả sửa.
+        Kết quả cuối được áp <b>như NV tự nộp kết quả</b>: sửa xong và khách đã nhận → kết thúc luôn; sửa xong còn lại → phiếu trả sang Kho; lô trả hàng →
+        Chờ Admin xác nhận kèm lý do. Chỉ tự áp khi case có đúng 1 lô và 1 dòng đang chờ; sửa xong mà thiếu người sửa thì báo lỗi, không áp. (MAY-00982)
       </p>
       <div className="mt-3 space-y-2 text-sm">
         <label className="flex items-center gap-2">
@@ -125,15 +125,15 @@ export function ScKhoKeoCard() {
           <span className="font-semibold">Bật tự kéo kết quả (15 phút / lần)</span>
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-44 text-[var(--ink-soft)]">URL API tra kết quả (POST)</span>
-          <Input className="min-w-[320px] flex-1" value={url} disabled={!st.sua_duoc} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/api/…/ket-qua-theo-case" />
+          <span className="w-44 text-[var(--ink-soft)]">URL API lô hàng (GET)</span>
+          <Input className="min-w-[320px] flex-1" value={url} disabled={!st.sua_duoc} onChange={(e) => setUrl(e.target.value)} placeholder="https://sua-chua-tai-kho.web.app/api/doi-tac/v1/lo-hang" />
         </div>
         <div className="text-xs">
-          Khoá gửi kèm (SC_KHO_KEO_KEY): {st.co_khoa ? "✅ đã nạp" : <b className="text-[var(--red-700)]">chưa nạp — gửi không kèm khoá</b>}
+          Khoá API (SC_KHO_KEO_KEY): {st.co_khoa ? "✅ đã nạp" : <b className="text-[var(--red-700)]">chưa nạp — chưa gọi được API</b>}
         </div>
         {lc && (
           <div className={`rounded-lg px-3 py-2 text-xs ${lc.ok ? "bg-[var(--surface-2,#f5f5f7)]" : "bg-[var(--red-50,#ffe7e5)] text-[var(--red-700)]"}`}>
-            Lần kéo gần nhất {fmtDate(lc.luc)}: {lc.ok ? "✅ thành công" : "⛔ gọi API lỗi"} · {lc.so_case} case gửi đi · {lc.so_dong} dòng trả về · áp {lc.ap} kết quả ·{" "}
+            Lần kéo gần nhất {fmtDate(lc.luc)}: {lc.ok ? "✅ thành công" : "⛔ gọi API lỗi"} · {lc.so_case} case gửi đi · {lc.so_dong} lô trả về · áp {lc.ap} kết quả ·{" "}
             {lc.tien_do} tiến độ · {lc.bo_qua} bỏ qua
             {loiLau && <b> · Lỗi liên tục từ {fmtDate(lc.loi_tu)} (quá 1 ngày) — kiểm tra URL / khoá với bên app Sửa chữa tại kho</b>}
             {lc.loi.length > 0 && (
@@ -145,8 +145,7 @@ export function ScKhoKeoCard() {
           </div>
         )}
         <div className="text-xs text-[var(--ink-faint)]">
-          Tổng: {st.thong_ke.tong} đơn vị đã nhận tin · {st.thong_ke.da_ap} đã áp kết quả · {st.thong_ke.loi} đang lỗi. Đặc tả API: “docs/yeu-cau/MAY-00982.md”,
-          tài liệu gửi bên kia “du an sua chua bao hanh/API-Keo-ket-qua-Sua-chua-tai-kho.html”.
+          Tổng: {st.thong_ke.tong} đơn vị đã nhận tin · {st.thong_ke.da_ap} đã áp kết quả · {st.thong_ke.loi} đang lỗi. Tài liệu API: sua-chua-tai-kho.web.app/thiet-ke/api-doi-tac.html.
         </div>
       </div>
       {st.gan_day.length > 0 && (

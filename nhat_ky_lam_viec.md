@@ -3,6 +3,16 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — v1.248 · MAY-00982: Đổi phần kéo kết quả sang API lô hàng 1.2 của app Sửa chữa tại kho (vẫn TẮT)
+
+- Yêu cầu (nguyên văn): chuyển tin "API lô hàng Sửa chữa tại kho … vừa lên bản 1.2" → "Đồng ý cả 4" · "Sửa mã, thử ở máy, commit rồi deploy, vẫn để tắt".
+- Vì sao: bản v1.246 gọi `POST` 200 mã theo đặc tả đề nghị; API thật là `GET ?id_crm=` tối đa 50 mã, mỗi lô một khối `ketQuaSua` → bật nguyên bản cũ sẽ lỗi 405.
+- Đã làm: `lib/scKhoKeo.ts` gọi + quy đổi theo API 1.2 và 4 điểm đã chốt (`docs/yeu-cau/MAY-00982.md` mục 9B); `partnerScKho.ts` cho phép kết quả không có người sửa (lô trả hàng);
+  thẻ Cài đặt sửa chữ. Thêm 2 chặn an toàn: lô đã áp cho đơn vị khác, lô xong trước khi đơn vị được tạo → không áp. Không có migration.
+- Kiểm thử: 22 kịch bản với API giả lập trên bản sao dữ liệu local đều đạt (đang tắt không gọi; tiến độ ghi 1 lần; 4 hình thức bàn giao; trả hàng; thiếu người sửa; 2 lô; 2 dòng chờ; lô huỷ;
+  lô đã áp đơn khác; lần sửa cũ; kéo lặp; làm lại; API 500; chưa nạp khoá; 120 case chia 50/50/20). Typecheck + build qua. Chưa gọi API thật (chưa có khoá), chưa xem thẻ Cài đặt trên trình duyệt.
+- Còn dở: nạp secret `SC_KHO_KEO_KEY`, nhập URL, gọi thử chỉ đọc vài case để xác nhận tên trường người làm bước sửa (tài liệu bên kia không ghi rõ), rồi mới "Kéo ngay" / bật.
+
 ## 25/12/2026 — (sửa lỗi · không cần mã Mây: không đổi luồng, quy trình) Bỏ vai Admin BH của tài khoản kho miền Nam (sửa dữ liệu D1 thật, không đổi mã)
 
 - Yêu cầu (nguyên văn): "kiểm tra sao các ca này lại bị đẩy lên yêu cầu kho giải trình trên app của GĐ? ca 26-1 ko tồn ở bước kho sao kho lại phải giải trình?" → "Đồng ý, tra đi" → "Bỏ vai Admin BH".

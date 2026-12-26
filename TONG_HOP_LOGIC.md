@@ -130,20 +130,24 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - Admin BH: "📤 Đẩy lại", "🔓 Gỡ khoá" (lý do; lượt `huy`, báo đối tác `huy_ca`, đơn ở lại NV nội bộ). Lùi đơn khỏi bước NV → tự huỷ lượt; lùi về NV → lượt mới.
 - Mã: `lib/scKho.ts`, `routes/partnerScKho.ts`; tài liệu đối tác `du an sua chua bao hanh/API-Sua-chua-tai-kho-doi-tac.html`.
 
-## 3C. Kéo kết quả từ app Sửa chữa tại kho theo mã case CRM (MAY-00982, v1.246 — mặc định TẮT)
+## 3C. Kéo kết quả từ app Sửa chữa tại kho theo mã case CRM (MAY-00982, v1.248 — mặc định TẮT)
 
-- Phương án A (Giám đốc duyệt 22/12/2026): app này **gọi API** của app Sửa chữa tại kho, không cần bên kia đẩy. Cài đặt › "🔄 Kéo kết quả từ app Sửa chữa tại kho"
-  (`sync_state` `sc_kho_keo_cau_hinh` = bật + URL; Admin hệ thống sửa, "↻ Kéo ngay" chạy 1 lần kể cả khi tắt); khoá gửi kèm `X-API-Key` = secret `SC_KHO_KEO_KEY`.
-- Cron 15 phút (chạy TRƯỚC tự đóng ca theo mốc thời gian): gom mã case CRM của đơn vị đang "Chờ NV sửa" (đã giao NV, không có lượt đẩy 3B đang mở) → `POST {"case_ids":[…]}`
-  lô ≤ 200 → nhận `ket_qua[]` (case_id, trang_thai, cap_nhat_luc, nguoi_sua, ngay_sua_xong, ma_lk?, ma_don_vi?, ban_giao?, ghi_chu?, anh?, ma_ca_sckho?).
-- Ghép dòng: `ma_don_vi` (chỉ đích danh) > `ma_lk` (khớp mã LK A / B / C của đơn vị) > case chỉ có 1 dòng chờ NV. Không khớp dòng nào đang chờ NV → bỏ qua (dòng đã xong);
-  > 1 dòng khớp → lỗi, không áp. Nhiều dòng cho 1 đơn vị → lấy `cap_nhat_luc` mới nhất.
-- Tiến độ → lưu `sc_kho_keo`, ghi nhật ký khi đổi, hiện ở chi tiết đơn ("App Sửa chữa tại kho: Đang sửa"). Kết quả cuối (bắt buộc người sửa + ngày sửa xong) → áp **như cổng 3B /
-  NV nộp** (`apDungKetQuaDoiTac`, nguồn "App Sửa chữa tại kho"): sửa xong + bàn giao → kết thúc luôn; sửa xong → phiếu trả sang Kho; khác → Chờ Admin xác nhận.
-- Chống áp trùng: chỉ áp khi `cap_nhat_luc` mới hơn lần đã áp (đơn bị yêu cầu làm lại quay về bước NV chỉ nhận kết quả mới). Lỗi gọi API → lần sau thử lại;
-  lỗi liên tục > 1 ngày → thẻ Cài đặt báo đỏ. Lần kéo gần nhất lưu `sc_kho_keo_lan_cuoi`.
-- Mã: `lib/scKhoKeo.ts`, `routes/adminBH.ts` (`/admin/sc-kho/keo`), FE `screens/qtri/ScKhoKeoCard.tsx`; bảng `sc_kho_keo` (migration 0050); đặc tả gửi bên kia
-  `du an sua chua bao hanh/API-Keo-ket-qua-Sua-chua-tai-kho.html`; BRD `docs/yeu-cau/MAY-00982.md`.
+- App này **gọi API lô hàng** của app Sửa chữa tại kho (bản 1.2, tài liệu https://sua-chua-tai-kho.web.app/thiet-ke/api-doi-tac.html), chỉ đọc. Cài đặt › "🔄 Kéo kết quả từ app Sửa chữa tại kho"
+  (`sync_state` `sc_kho_keo_cau_hinh` = bật + URL `…/api/doi-tac/v1/lo-hang`; Admin hệ thống sửa, "↻ Kéo ngay" chạy 1 lần kể cả khi tắt và **ghi kết quả thật**);
+  khoá `X-API-Key` = secret `SC_KHO_KEO_KEY`, chưa nạp thì không gọi.
+- Cron 15 phút (chạy TRƯỚC tự đóng ca theo mốc thời gian): gom mã case CRM của đơn vị đang "Chờ NV sửa" (đã giao NV, không có lượt đẩy 3B đang mở) → `GET ?id_crm=…` ≤ 50 mã / lượt
+  → đọc `duLieu[]`, mỗi lô 1 khối `ketQuaSua`.
+- Ghép qua `ketQuaSua.maCase`: chỉ tự áp khi case có **đúng 1 lô và 1 dòng đang chờ NV** (API không có mã linh kiện). Nhiều lô / nhiều dòng, lô đã áp cho đơn vị khác, hoặc lô xong
+  trước khi đơn vị được tạo → báo lỗi ở Cài đặt, Admin xử lý tay. Case không có lô (kể cả lô khách lẻ, API không trả) → không đổi gì.
+- Quy đổi (chủ hệ thống chốt 26/12/2026):
+  - `sua_xong` + bàn giao `khach_nhan` → kết thúc luôn; `sua_xong` còn lại (chưa bàn giao, gửi hàng, chuyển bộ phận, giao người ngoài) → phiếu trả sang Kho.
+  - `khong_sua_duoc` (mọi lô trả hàng, kể cả khách huỷ / từ chối báo giá) → Chờ Admin xác nhận, ghi chú có lý do thật.
+  - Đang xử lý → chỉ lưu tên bước, ghi nhật ký khi đổi, hiện ở chi tiết đơn. Lô huỷ → báo lỗi, không áp.
+- Người sửa = người làm bước KTV sửa chữa (bước có `dongLuc` = `ktvSua.xongLuc`). Sửa xong mà không xác định được đúng 1 người → báo lỗi, không áp, không lấy người kiểm tra thay.
+  Lô trả hàng chưa qua bước sửa → ghi "Không qua bước sửa · Lô đóng: …".
+- Chống áp trùng: chỉ áp khi `capNhatLuc` mới hơn lần đã áp. Lỗi gọi API → lần sau thử lại; lỗi liên tục > 1 ngày → thẻ Cài đặt báo đỏ. Lần kéo gần nhất lưu `sc_kho_keo_lan_cuoi`.
+- Mã: `lib/scKhoKeo.ts`, `routes/adminBH.ts` (`/admin/sc-kho/keo`), FE `screens/qtri/ScKhoKeoCard.tsx`; bảng `sc_kho_keo` (migration 0050); BRD `docs/yeu-cau/MAY-00982.md`.
+  File `API-Keo-ket-qua-Sua-chua-tai-kho.html` là đặc tả đề nghị cũ (POST), không còn dùng.
 
 ## 4. Cấp linh kiện sửa chữa (từ 16/11/2026 xử lý hoàn toàn ở app Đặt linh kiện)
 
