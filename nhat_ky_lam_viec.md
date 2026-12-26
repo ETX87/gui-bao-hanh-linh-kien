@@ -9,6 +9,9 @@
 - Nguyên nhân: app Đặt linh kiện đổi mã KTV thì chỉ đẩy mã mới sang, dòng mã cũ ở `ktv_lien_he_bh` còn nguyên khu vực cũ → 1 email 2 dòng, app lấy trúng dòng cũ (NS-3925 MB2 thay vì MN3).
 - Đã làm: `mienOfKtv` + `computeEmailGs` ưu tiên dòng đồng bộ mới nhất; `POST /sync/ktv` cập nhật khu vực + miền gán của các mã cũ cùng email theo mã vừa về (giữ mã cũ để tra đơn Odoo / case).
 - Kiểm thử: 10 kiểm tra trên D1 giả lập ở máy đều đạt (miền, GS, mã cũ theo mã mới, KTV khác không đổi, khu vực trống không lan, 2 dòng cùng lần đẩy); typecheck + build qua.
+- Đã lên bản thật 26/12/2026: commit `445b643`, bản deploy `505e8ab3`; trang chạy 1.250. Sửa dữ liệu D1 thật 2 dòng danh bạ: NS-3925 MB2 → MN3, NS-3939 MB2 → PTDV_MN.
+- Rà thùng cũ của các KTV có nhiều mã: 8 thùng còn sai miền (2 nháp, 6 đã huỷ, tháng 11); 30 thùng có GS trên đơn khác GS khu vực hiện tại. Chưa đổi, chờ chủ hệ thống.
+- Còn dở: BH-002157 bị từ chối nhầm do sai miền, cần Admin bấm "↩ Rút lại" ở Thùng hàng › Từ chối.
 - Còn dở: khu vực đổi bằng thao tác "xác nhận khu vực" ở app Đặt linh kiện có trường hợp chưa sang app này (5 mã đang lệch).
 
 ## 26/12/2026 — MAY-00982 (đổi cấu hình bản thật, không đổi mã) Xem thử lần đầu trên bản thật: API báo sai khoá
