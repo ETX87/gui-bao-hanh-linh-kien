@@ -10,6 +10,7 @@
 - Đã làm: `keoKetQuaScKho` thêm `xemThu` (dùng chung luật ghép + quy đổi), `POST /admin/sc-kho/keo/xem-thu` (chỉ Admin hệ thống), thẻ Cài đặt thêm nút + cửa sổ bảng lọc / sắp xếp. Không có migration.
 - Kiểm thử: băm toàn bộ bảng trước / sau xem thử không đổi, 0 lệnh ghi, không gọi app khác; 8 loại dòng ra đúng "Sẽ làm"; kéo thật ngay sau đó khớp xem thử; 22 kịch bản v1.248 vẫn đạt; xem trên trình duyệt
   1440 và 390 px với API giả lập, không tràn ngang. Typecheck qua. Chưa gọi API thật (chưa nạp khoá).
+- Đã lên bản thật 26/12/2026: commit `2ce5bc2`, bản deploy `1330bd2f`. Kiểm: trang chạy 1.249; `/xem-thu` chưa đăng nhập trả 401; D1 thật chưa có cấu hình kéo (TẮT), `sc_kho_keo` 0 dòng.
 - Còn dở: nạp secret `SC_KHO_KEO_KEY`, lưu URL (để tắt), bấm "Xem thử" đối chiếu với app Sửa chữa tại kho rồi mới bật.
 
 ## 26/12/2026 — v1.248 · MAY-00982: Đổi phần kéo kết quả sang API lô hàng 1.2 của app Sửa chữa tại kho (vẫn TẮT)
