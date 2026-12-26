@@ -69,7 +69,7 @@ Không đụng tiền, không lấy chứng từ, không kéo số quá khứ, k
 ## Tóm tắt 5W1H
 
 - **Ai:** Kế toán import; Admin BH duyệt trả xác thành công; Admin hệ thống xác nhận EO đã duyệt; Admin BH, View xem kết quả.
-- **Khi nào:** theo lịch đặt trên app; mặc định đề xuất gửi ngày 5, trả số ngày 8, chốt ngày 12, trình EO ngày 15 (BH004: 6, 10, 14, 15).
+- **Khi nào:** theo lịch đặt trên app; mặc định gửi ngày 5, trả số ngày 8, chốt ngày 12, trình EO ngày 15 (BH004: 6, 10, 14, 15).
 - **Ở đâu:** app Bảo hành đổi trả › Báo cáo › Đối chiếu công nợ đối tác.
 - **Làm gì:** so tồn 3T với số đối tác báo, tách lệch do xác trả sau ngày số liệu và lệch chưa rõ.
 - **Tại sao:** bỏ việc tải và chép tay, tránh "khớp giả".

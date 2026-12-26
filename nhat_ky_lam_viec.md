@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — TDH-007 · 3TNV-2601268 (không đổi mã) BRD Đối chiếu công nợ: chốt 4 câu của bản 7
+
+- Mã: TDH-007 · 3TNV-2601268 (chưa có MAY). Yêu cầu (nguyên văn): "Chốt cả 4 câu. Ghi 4 câu vào mục Đã chốt của BRD; câu 4 vẫn mở, chưa viết mã".
+- Đã chốt: email xin số không kèm số 3T · xác treo tối đa 2 kỳ rồi phải kết luận · dán mã EO, Admin hệ thống đối chiếu rồi xác nhận · lịch 5 / 8 / 12 / 15 (BH004: 6 / 10 / 14 / 15), trùng Chủ nhật sang thứ Hai.
+- Đã làm: chuyển 4 câu sang mục "Đã chốt", giữ số bản 7 vì nội dung luồng không đổi.
+- Mở: category + luồng duyệt thật trên eOffice (cần ảnh màn hình tạo EO); hạn thẻ 09/01; xin mã MAY. Chưa viết mã.
+
 ## 26/12/2026 — TDH-007 · 3TNV-2601268 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 7 theo góp ý Giám đốc
 
 - Mã: TDH-007 · 3TNV-2601268 (chưa có MAY). Giám đốc trả về (nguyên văn): "Bước 6: Hẹ thống tự động gửi mail cho đối tác theo email cài đặt. Bước 8: CHốt số, có 2 trường hợp xảy ra

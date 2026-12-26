@@ -201,7 +201,7 @@ def tbl(cot, dong):
 
 BRD = {
     "ten": "Đối chiếu công nợ linh kiện đối tác",
-    "ban": 7, "ngay": "26/12/2026", "lan": "đầy đủ", "ma_may": "TDH-007 · 3TNV-2601268", "thay": "Thay bản 6 (24/12)", "trang_thai": "Sửa theo góp ý Giám đốc · chờ duyệt",
+    "ban": 7, "ngay": "26/12/2026", "lan": "đầy đủ", "ma_may": "TDH-007 · 3TNV-2601268", "thay": "Thay bản 6 (24/12)", "trang_thai": "Sửa theo góp ý Giám đốc · còn 1 câu mở · chờ duyệt",
     "phu": "App Bảo hành đổi trả 3T › Báo cáo › Đối chiếu công nợ đối tác (màn mới). Làn đầy đủ vì đụng công nợ linh kiện với đối tác và kết nối hệ khác. "
            "Số trong màn hình là số minh hoạ; riêng tổng của BH002 (78 · 75 · 3) lấy từ file đối chiếu tháng 7/2026. "
            "<b>Bản 7 sửa theo góp ý của Giám đốc:</b> (bước 6) đối soát xong tự gửi mail kết quả theo email cài đặt; (bước 8) chốt số tách hai trường hợp, muốn chạy lại phải có EO duyệt, mọi thay đổi lưu vết; "
@@ -250,7 +250,7 @@ BRD = {
                      "Mỗi đối tác mỗi kỳ chỉ tự chạy <b>một lần</b>. Lỡ giờ do sự cố ⇒ lượt sau chạy bù.",
                      "Tháng không có ngày đã chọn (30, 31) ⇒ chạy ngày cuối tháng.",
                      "Mẫu Log: “Admin hệ thống đặt lịch chung: ngày 5 lúc 08:00, hạn trả số ngày 8”."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 2 — máy tính", "html": P_LICH, "chu_thich": "Lịch chung và lịch riêng BH004. Ngày chốt 12, trình EO 15 là số đề xuất (câu 2 cần chốt). Trên điện thoại hiện thành tấm trượt."}]},
+         "man_hinh": [{"tieu_de": "Màn hình bước 2 — máy tính", "html": P_LICH, "chu_thich": "Lịch chung và lịch riêng BH004. Ngày chốt 12, trình EO 15 theo lịch đã chốt 26/12/2026. Trên điện thoại hiện thành tấm trượt."}]},
         {"so": 3, "ten": "Duyệt trả xác thành công", "mo_ta": "bước cuối của luồng trả xác, lúc này mới trừ tồn", "ai": "<b>Admin BH</b> · Admin hệ thống",
          "o_dau_ngan": "Trả xác › Đã duyệt", "han": "ngay khi đối tác lấy thùng", "o_dau": "Trả xác › tab <kbd>Đã duyệt</kbd> › <kbd>✔ Duyệt trả xác thành công</kbd>",
          "khi_nao": "Khi đối tác lấy thùng xác; muộn nhất trước ngày chạy lịch", "trang_thai": "Đ3 · Đã trả xác, chờ trừ tồn",
@@ -268,7 +268,7 @@ BRD = {
          "o_dau_ngan": "Chạy nền theo lịch", "han": "ngày 5, 08:00 (BH004: ngày 6)", "o_dau": "Chạy nền; xem ở chi tiết kỳ › <kbd>Email đã gửi</kbd>",
          "khi_nao": "Theo lịch ở bước 2, với đối tác đã khớp mã và có email", "trang_thai": "Đ4 · Đã gửi, chờ số đối tác", "app_ghi": "Báo cáo bản gửi, nội dung email, giờ gửi, kết quả gửi",
          "thao_tac": ["Lấy <b>tồn 3T mới nhất</b>, kèm danh sách xác đã trả và chưa trả ⇒ lưu bản số 3T của kỳ, <b>chỉ dùng trong nội bộ</b>.",
-                      "Tạo file Excel danh sách mã, <b>cột số lượng để trống cho đối tác điền</b>, không kèm số của 3T (câu 1). Thêm sheet <b>xác đang treo</b> theo từng mã sự vụ, đối tác đánh dấu <b>đã trừ sổ hay chưa</b>.",
+                      "Tạo file Excel danh sách mã, <b>cột số lượng để trống cho đối tác điền</b>, không kèm số của 3T. Thêm sheet <b>xác đang treo</b> theo từng mã sự vụ, đối tác đánh dấu <b>đã trừ sổ hay chưa</b>.",
                       "Gửi email tới địa chỉ đã cài ở bước 1, ghi rõ hạn trả số; báo Kế toán là đã gửi.",
                       "Chưa có số khi đến hạn ⇒ nhắc Kế toán mỗi ngày; quá hạn ⇒ kỳ chuyển đỏ, báo thêm Admin hệ thống.",
                       "Tồn 3T lỗi hoặc cũ quá 3 ngày ⇒ <b>không gửi</b>, báo Kế toán nạp tồn rồi bấm <kbd>Chạy ngay</kbd>."],
@@ -343,7 +343,7 @@ BRD = {
          "thao_tac": ["Bấm <kbd>Trình EO</kbd> ⇒ app chọn đúng loại và điền sẵn <b>tiêu đề, category, nội dung, tệp đính kèm</b> theo bảng “Ba loại EO” bên dưới.",
                       "Kế toán xem lại, bổ sung phần đề nghị nếu cần. Số trong nội dung do app điền, <b>không sửa được</b>.",
                       "Tạo EO trên eOffice bằng các nút <kbd>Chép</kbd> và <kbd>⬇ Tải cả bộ tệp</kbd> ⇒ dán <b>mã EO</b> vào app ⇒ <kbd>Lưu mã EO</kbd>.",
-                      "EO có kết quả ⇒ tải ảnh hoặc PDF kết quả ⇒ Admin hệ thống đối chiếu, bấm <kbd>Xác nhận EO đã duyệt</kbd> ⇒ kỳ khoá. Có API eOffice thì hai việc này tự động (câu 3).",
+                      "EO có kết quả ⇒ tải ảnh hoặc PDF kết quả ⇒ Admin hệ thống đối chiếu, bấm <kbd>Xác nhận EO đã duyệt</kbd> ⇒ kỳ khoá. Có API eOffice thì hai việc này tự động.",
                       "EO bị từ chối ⇒ kỳ quay về bước 8 kèm ý kiến của người duyệt."],
          "ghi_lai": ["Mọi EO của kỳ, kể cả EO bị từ chối, và bản nội dung đúng lúc trình.",
                      "Chưa duyệt thì kỳ chưa khoá, app nhắc tới khi xong.",
@@ -385,7 +385,7 @@ BRD = {
                 "<b>Có dấu hiệu mâu thuẫn thì hỏi:</b> số cho thấy xác treo đã xong mà chưa có bằng chứng, hoặc ngược lại ⇒ app gắn “cần kiểm”, chưa kết luận Khớp.",
                 "<b>BH004:</b> app của đối tác xuất được danh sách nợ xác theo từng ca ⇒ import kèm để đóng treo theo ca. Cần một file thật để thử ghép mã.",
                 "Một mã có nhiều xác treo mà số chỉ giảm một phần ⇒ app hỏi Kế toán xác nào đã xong, không tự chọn hộ.",
-                "<b>Treo không phải chỗ để giấu lệch.</b> Mỗi xác phải có mã ca, nơi đang ở, người giữ, ngày hẹn. Quá <b>2 kỳ</b> ⇒ chuyển đỏ và phải kết luận ngay trong kỳ: trả được, hoặc thất lạc rồi giải trình ở bước 8 (câu 2).",
+                "<b>Treo không phải chỗ để giấu lệch.</b> Mỗi xác phải có mã ca, nơi đang ở, người giữ, ngày hẹn. Quá <b>2 kỳ</b> ⇒ chuyển đỏ và phải kết luận ngay trong kỳ: trả được, hoặc thất lạc rồi giải trình ở bước 8.",
                 "Danh sách treo nằm trong EO chốt số mỗi kỳ, nên Giám đốc thấy đủ xác nào còn treo, treo mấy kỳ.",
                 "Thêm, cập nhật, đóng xác treo đều lưu vết. Xác treo của kỳ đã khoá không xoá được."]) + '</ul></div>'},
         {"tieu_de": "Ba loại EO — tiêu đề · category · nội dung · tệp đính kèm", "html": tbl(["Loại · khi nào", "Tiêu đề", "Category", "Nội dung (app soạn sẵn)", "Tệp đính kèm", "Duyệt xong"], [
@@ -397,7 +397,7 @@ BRD = {
                  "① Giải trình và bằng chứng (bắt buộc) ② Bảng số trước, sau.xlsx ③ Bảng đối chiếu bản đang có.xlsx", "Mở đúng một lần chạy lại, chỉ các dòng trong EO"],
                 ["<b>3. Mở lại kỳ đã khoá</b><br>phát hiện sai sau khi EO chốt đã duyệt", "[Đối chiếu công nợ LK] Đề nghị mở lại kỳ MM/YYYY · BH00x", "Nhóm việc: Kế toán, công nợ<br>Loại: Đề nghị mở lại kỳ<br>Đối tác · Kỳ",
                  "Như loại 2, thêm: mã EO chốt số cũ · đã thống nhất lại với đối tác chưa · ảnh hưởng tới xác treo và kỳ sau", "Như loại 2, thêm ④ EO chốt số cũ.pdf ⑤ Xác nhận của đối tác", "Mở lại kỳ, làm lại từ bước 6; chỉ mở được kỳ gần nhất. Kỳ cũ hơn thì điều chỉnh ở kỳ đang chạy"]])
-            + '<p class="phu">Cả ba loại đi luồng: Kế toán trình ⇒ Quản lý kế toán thẩm định ⇒ Giám đốc phê duyệt. “Nhóm việc: Kế toán, công nợ” lấy theo thẻ TDH-007; <b>tên các loại là đề xuất</b>, cần đối chiếu với danh mục thật trên eOffice trước khi làm (câu 4).</p>'},
+            + '<p class="phu">Cả ba loại đi luồng: Kế toán trình ⇒ Quản lý kế toán thẩm định ⇒ Giám đốc phê duyệt. “Nhóm việc: Kế toán, công nợ” lấy theo thẻ TDH-007; <b>tên các loại là đề xuất</b>, cần đối chiếu với danh mục thật trên eOffice trước khi làm (mục Còn cần chốt).</p>'},
         {"tieu_de": "Vì sao hai bên lệch — theo đường đi của linh kiện", "html": tbl(["#", "Việc xảy ra", "Tồn 3T", "Sổ đối tác", "Đối tác nhiều hơn 3T"], [
             ["1", "Đối tác gửi hàng, 3T chưa nhập kho", "chưa đổi", "+1", "<b>1: hàng đang về</b>"], ["2", "3T nhập kho", "+1", "đã ghi", "0"],
             ["3", "3T xuất cho KTV giữ", "không đổi (sang kho KTV)", "không đổi", "0"], ["4", "KTV thay cho khách, chưa trả xác", "không đổi", "không đổi", "0"],
@@ -490,17 +490,13 @@ BRD = {
         "<b>API đối tác:</b> hỏi <b>BH004</b> trước; không chặn giai đoạn 1.",
         "<b>Bổ sung cùng ngày:</b> có lịch tự chạy; đối tác kéo từ app Phí &amp; Giá, AMIS phải theo; luồng xuất báo cáo ⇒ email ⇒ up số ⇒ trao đổi ⇒ chốt số có biên bản ⇒ trình EO. Phần này <b>thay</b> phạm vi cũ, vốn để trao đổi, chốt và trình EO ngoài app.",
         "<b>Nguồn đối tác:</b> app Phí &amp; Giá là <b>gia88</b>, đang dùng cho app Linh kiện.",
-        "<b>Gửi mail:</b> áp dụng như hệ thống mail tự động của <b>app Mua doanh thu</b>."]},
+        "<b>Gửi mail:</b> áp dụng như hệ thống mail tự động của <b>app Mua doanh thu</b>.",
+        "<b>Email xin số (bước 4):</b> <b>không kèm số của 3T</b>, chỉ gửi danh sách mã với cột số để trống. Có số đối tác rồi, bước 6 mới gửi kết quả đầy đủ. (26/12)",
+        "<b>Xác treo:</b> tối đa <b>2 kỳ</b>, sang kỳ sau nữa phải kết luận: trả được, hoặc thất lạc và có giải trình. (26/12)",
+        "<b>Biết EO đã duyệt:</b> người trình <b>dán mã EO</b> kèm ảnh kết quả, <b>Admin hệ thống đối chiếu rồi xác nhận</b>; hai người phải khác nhau. Có API eOffice thì chuyển sang tự động. (26/12)",
+        "<b>Lịch mặc định:</b> gửi email xin số ngày 5 lúc 08:00, hạn trả số ngày 8, chốt số ngày 12, trình EO ngày 15; BH004 lần lượt là 6, 10, 14, 15; trùng Chủ nhật thì chuyển sang thứ Hai. (26/12)"]},
     "xin_chot": [
-        "<b>Email xin số ở bước 4 có kèm số của 3T không?</b>"
-        + ab("A · Kèm luôn số 3T", "Đối tác thấy tồn 3T là 75, điền số của họ bên cạnh.", "Đối tác dễ chép lại số 3T cho xong, thành “khớp giả”.",
-             "B · Chỉ gửi danh sách mã, cột số để trống", "Có số đối tác rồi, bước 6 tự gửi kết quả đầy đủ.", "Số của đối tác là số độc lập. Bản này đang viết theo B.") + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
-        "<b>Xác được treo tối đa mấy kỳ?</b>" + ab("A · Không giới hạn", "Xác treo từ tháng 1, tới tháng 6 vẫn treo.", "Không ai chịu trách nhiệm, che mất xác thất lạc.",
-             "B · Tối đa 2 kỳ rồi phải kết luận", "Treo kỳ 01 và 02; tới kỳ 03 phải trả được hoặc kết luận thất lạc, có giải trình.", "Có hạn rõ, Giám đốc thấy trong EO.") + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
-        "<b>Biết EO đã duyệt bằng cách nào?</b>" + ab("A · Chờ eOffice có API", "App tự tạo EO và tự nhận kết quả.", "Chưa thấy tài liệu API này; phải chờ đội eOffice.",
-             "B · Người trình dán mã EO, Admin hệ thống đối chiếu rồi xác nhận", "Hai người khác nhau, kèm ảnh kết quả duyệt.", "Làm được ngay; có API thì chuyển sang tự động.") + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
         "<b>Category trên eOffice:</b> xin anh/chị gửi danh mục category thật, hoặc ảnh màn hình tạo EO, và luồng duyệt thật (đang ghi: Quản lý kế toán thẩm định ⇒ Giám đốc phê duyệt), để thay ba tên đang đề xuất: Tờ trình chốt số · Đề nghị chạy lại, sửa số · Đề nghị mở lại kỳ.",
-        "<b>Lịch mặc định?</b> Em đề xuất: gửi email xin số ngày 5 lúc 08:00, hạn trả số ngày 8, chốt ngày 12, trình EO ngày 15; BH004 lần lượt là 6, 10, 14, 15; trùng Chủ nhật thì chuyển sang thứ Hai. Anh/chị đồng ý không?",
     ],
     "ban_cu": ['<a href="doi-chieu-cong-no-doi-tac-v6.html">bản 6 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v5.html">bản 5 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v4.html">bản 4 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v3.html">bản 3 (24/12/2026)</a>', '<a href="doi-chieu-cong-no-doi-tac-v2.html">bản 2 (23/12/2026)</a>', "bản 1 (dạng chữ, 22/12/2026, file BRD-Doi-chieu-cong-no-linh-kien-doi-tac.md, xem lịch sử Git commit c84f094)"],
 }
