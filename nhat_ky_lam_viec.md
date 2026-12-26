@@ -11,6 +11,7 @@
   thẻ Cài đặt sửa chữ. Thêm 2 chặn an toàn: lô đã áp cho đơn vị khác, lô xong trước khi đơn vị được tạo → không áp. Không có migration.
 - Kiểm thử: 22 kịch bản với API giả lập trên bản sao dữ liệu local đều đạt (đang tắt không gọi; tiến độ ghi 1 lần; 4 hình thức bàn giao; trả hàng; thiếu người sửa; 2 lô; 2 dòng chờ; lô huỷ;
   lô đã áp đơn khác; lần sửa cũ; kéo lặp; làm lại; API 500; chưa nạp khoá; 120 case chia 50/50/20). Typecheck + build qua. Chưa gọi API thật (chưa có khoá), chưa xem thẻ Cài đặt trên trình duyệt.
+- Đã lên bản thật 26/12/2026: commit `fb8d9b4`, bản deploy `2fce1f34`. Kiểm: trang chạy 1.248; D1 thật chưa có cấu hình kéo (đang TẮT, chưa có URL); chưa nạp `SC_KHO_KEO_KEY`.
 - Còn dở: nạp secret `SC_KHO_KEO_KEY`, nhập URL, gọi thử chỉ đọc vài case để xác nhận tên trường người làm bước sửa (tài liệu bên kia không ghi rõ), rồi mới "Kéo ngay" / bật.
 
 ## 25/12/2026 — (sửa lỗi · không cần mã Mây: không đổi luồng, quy trình) Bỏ vai Admin BH của tài khoản kho miền Nam (sửa dữ liệu D1 thật, không đổi mã)
