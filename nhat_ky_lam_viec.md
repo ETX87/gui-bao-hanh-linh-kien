@@ -3,6 +3,18 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — TDH-007 · 3TNV-2601268 (không đổi mã) BRD Đối chiếu công nợ linh kiện đối tác: bản 7 theo góp ý Giám đốc
+
+- Mã: TDH-007 · 3TNV-2601268 (chưa có MAY). Giám đốc trả về (nguyên văn): "Bước 6: Hẹ thống tự động gửi mail cho đối tác theo email cài đặt. Bước 8: CHốt số, có 2 trường hợp xảy ra
+  - Số giữ nguyên và 2 bên thống nhất clear. Phải ghi giải trình - Chạy lại số và dữ liệu do có sai sốt trong nhập liệu --> Trình EO và EO duyệt mới đc chạy (có thể chạy tay, sửa thay) và các việc này đều phải lưu vết.
+  Ko đc tự ý sửa dữ liệu . Phải phân định đc các TH lệch số do "xác đang lênh đênh" và cho vào danh sách treo hay ntn đó để kỳ sau theo sát và ko bị tính vào nữa. Nói chung logic kỹ phần này.
+  Bước 9: Trình EO làm rõ nội dung tiều đề, các Category, body , file đính kèm".
+- Đã làm: BRD bản 7 (giữ bản 6 ở `…-v6.html` + `.spec.py`, số bước giữ nguyên). Công thức thêm khoản treo: Tồn 3T + trả sau ngày số liệu + treo − số đối tác. Danh sách treo 9 trường hợp, đóng theo bằng chứng từng xác
+  TRƯỚC khi tính lệch (nếu suy từ con số tổng thì lệch mới cùng mã bị che). Ba loại EO: chốt số · chạy lại số · mở lại kỳ. Cập nhật file yêu cầu gửi Mây.
+- Phát hiện từ tài liệu Word gốc: AMIS đang trừ tồn từ lúc KTV trả xác (Sổ chi tiết vật tư, TK 1542), khác luật chốt 24/12 (trừ ở bước cuối) → kỳ đầu nạp danh sách treo từ sheet "Theo dõi xác".
+- Kiểm: 7 phép tính mẫu trong BRD ra đúng; mở trang ở 1280px và 375px, không tràn ngang. Chưa thử dữ liệu thật.
+- Mở: 5 câu ở "Còn cần chốt" (email xin số có kèm số 3T, treo tối đa mấy kỳ, cách biết EO đã duyệt, category + luồng duyệt thật trên eOffice, lịch mặc định); hạn thẻ TDH-007 là 09/01; xin mã MAY. Chưa viết mã.
+
 ## 26/12/2026 — v1.250 (sửa lỗi · không cần mã Mây: không đổi luồng, quy trình) Lấy nhầm mã KTV cũ nên gán sai miền
 
 - Yêu cầu (nguyên văn): "NS-3925 này miền nam mà? có set mb ở đâu vậy" → "Sửa lỗi này". Mã việc: chủ hệ thống báo việc sửa lỗi không có mã TDH / 3TNV.
