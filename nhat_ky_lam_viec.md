@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — MAY-00982 (đổi cấu hình bản thật, không đổi mã) Xem thử lần đầu trên bản thật: API báo sai khoá
+
+- Yêu cầu (nguyên văn): "Đã nạp khoá và lưu URL, kiểm tra kết quả Xem thử" → "Tôi đã đăng nhập".
+- Đã làm: URL API lô hàng bị lưu nhầm ở thẻ "Sửa chữa tại kho (app đối tác)" → xoá ở đó, lưu sang thẻ "Kéo kết quả từ app Sửa chữa tại kho". Cả hai vẫn TẮT.
+- Kết quả: bấm "Xem thử" 10:29 — 13 case gửi đi, API trả HTTP 401 "Thiếu hoặc sai khoá API", 0 lô. Không ghi gì vào đơn.
+- Còn dở: nạp lại đúng khoá vào `SC_KHO_KEO_KEY` rồi "Xem thử" lại; chưa đối chiếu được dữ liệu thật.
+
 ## 26/12/2026 — v1.249 · MAY-00982: Nút "Xem thử" cho phần kéo kết quả app Sửa chữa tại kho (vẫn TẮT)
 
 - Yêu cầu (nguyên văn): "Làm nút Xem thử" · "Thêm nút gọi API, hiện kết quả sẽ áp, không ghi gì; deploy, vẫn tắt".
