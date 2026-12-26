@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SaoMa } from "../../ui/SaoMa";
 import { api, errorMessage } from "../../lib/api";
 import { fmtDate } from "../../lib/format";
+import { Modal } from "../../ui/Modal";
 import { useToast } from "../../ui/Toast";
 import { Card, Btn, Input } from "../../ui/primitives";
 import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
@@ -48,6 +49,29 @@ const COT: CotLoc<DongKeo>[] = [
   { key: "ns", label: "Người sửa", kieu: "multi", get: (r) => r.nguoi_sua ?? "" },
   { key: "cn", label: "Nhận lúc", kieu: "date", get: (r) => r.nhan_luc },
 ];
+interface DongXem {
+  case_id: string;
+  unit_id: string;
+  ma_lo: string | null;
+  trang_thai_vi: string | null;
+  nguoi_sua: string | null;
+  ngay: string | null;
+  ghi_chu: string | null;
+  se_lam: string;
+  loi: string | null;
+  buoc_sua: string | null;
+}
+type KetQuaXem = LanCuoi & { xem: DongXem[] };
+const COT_XEM: CotLoc<DongXem>[] = [
+  { key: "dv", label: "Đơn vị", kieu: "text", get: (r) => r.unit_id },
+  { key: "sl", label: "Sẽ làm", kieu: "multi", get: (r) => r.se_lam },
+  { key: "cs", label: "Mã case", kieu: "text", get: (r) => r.case_id },
+  { key: "lo", label: "Mã lô", kieu: "text", get: (r) => r.ma_lo ?? "" },
+  { key: "tt", label: "App SC báo", kieu: "multi", get: (r) => r.trang_thai_vi ?? "" },
+  { key: "ns", label: "Người sửa", kieu: "multi", get: (r) => r.nguoi_sua ?? "" },
+  { key: "ng", label: "Sửa xong / đóng lô", kieu: "date", get: (r) => r.ngay },
+  { key: "gc", label: "Ghi chú / lý do", kieu: "text", get: (r) => r.loi ?? r.ghi_chu ?? "" },
+];
 const MOT_NGAY = 24 * 3600_000;
 
 export function ScKhoKeoCard() {
@@ -56,6 +80,8 @@ export function ScKhoKeoCard() {
   const [bat, setBat] = useState(false);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
+  const [xem, setXem] = useState<KetQuaXem | null>(null);
+  const LX = useLocTaiCho(xem?.xem ?? [], COT_XEM);
   const load = () =>
     api
       .get<TrangThai>("/admin/sc-kho/keo")
@@ -97,6 +123,16 @@ export function ScKhoKeoCard() {
       setBusy(false);
     }
   };
+  const xemThu = async () => {
+    setBusy(true);
+    try {
+      setXem(await api.post<KetQuaXem>("/admin/sc-kho/keo/xem-thu", {}));
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
   const L = useLocTaiCho(st?.gan_day ?? [], COT);
   if (!st) return null;
   const doi = bat !== st.bat || url.trim() !== st.url;
@@ -108,7 +144,8 @@ export function ScKhoKeoCard() {
       actions={
         st.sua_duoc ? (
           <div className="flex gap-2">
-            <Btn size="sm" variant="ghost" disabled={busy || !st.url} onClick={keoNgay} title="Gọi API ngay 1 lần (kể cả khi đang tắt)">↻ Kéo ngay</Btn>
+            <Btn size="sm" variant="ghost" disabled={busy || !st.url} onClick={xemThu} title={st.url ? "Gọi API, hiện kết quả sẽ áp — không ghi gì" : "Nhập URL rồi bấm Lưu trước (vẫn để tắt)"}>👁 Xem thử</Btn>
+            <Btn size="sm" variant="ghost" disabled={busy || !st.url} onClick={keoNgay} title="Gọi API ngay 1 lần và GHI kết quả vào đơn (kể cả khi đang tắt)">↻ Kéo ngay</Btn>
             <Btn size="sm" variant="tint" disabled={busy || !doi} onClick={luu}>{busy ? "Đang lưu…" : "Lưu"}</Btn>
           </div>
         ) : undefined
@@ -148,6 +185,42 @@ export function ScKhoKeoCard() {
           Tổng: {st.thong_ke.tong} đơn vị đã nhận tin · {st.thong_ke.da_ap} đã áp kết quả · {st.thong_ke.loi} đang lỗi. Tài liệu API: sua-chua-tai-kho.web.app/thiet-ke/api-doi-tac.html.
         </div>
       </div>
+      {xem && (
+        <Modal title="👁 Xem thử — chưa ghi gì" onClose={() => setXem(null)} maxWidthClass="max-w-7xl">
+          <p className="text-sm text-[var(--ink-soft)]">
+            {fmtDate(xem.luc)} · {xem.so_case} case gửi đi · {xem.so_dong} lô trả về. Cột “Sẽ làm” là việc app sẽ làm nếu kéo thật.
+          </p>
+          {!xem.ok && <div className="mt-2 rounded-lg bg-[var(--red-50,#ffe7e5)] px-3 py-2 text-xs text-[var(--red-700)]">⛔ {xem.loi.join(" · ")}</div>}
+          {xem.xem.length > 0 ? (
+            <>
+              <DongLoc L={LX} donVi="đơn vị" className="mt-2" />
+              <div className="mt-2 max-h-[60vh] overflow-auto rounded-lg border border-[var(--line)]">
+                <table className="tbl w-full">
+                  <thead>
+                    <tr>{COT_XEM.map((c) => <ThLoc key={c.key} L={LX} k={c.key} className="text-left" />)}</tr>
+                  </thead>
+                  <tbody>
+                    {LX.rows.map((r) => (
+                      <tr key={r.unit_id}>
+                        <td className="whitespace-nowrap"><a className="text-[var(--link)] font-semibold" href={`/${r.unit_id}`}>{r.unit_id}</a><SaoMa text={r.unit_id} /></td>
+                        <td className={`whitespace-nowrap font-semibold ${r.loi ? "text-[var(--red-700)]" : ""}`}>{r.se_lam}</td>
+                        <td className="whitespace-nowrap">{r.case_id}<SaoMa text={r.case_id} /></td>
+                        <td className="whitespace-nowrap">{r.ma_lo ? <>{r.ma_lo}<SaoMa text={r.ma_lo} /></> : "—"}</td>
+                        <td className="whitespace-nowrap">{r.trang_thai_vi ?? "—"}</td>
+                        <td className="whitespace-nowrap" title={r.buoc_sua ?? undefined}>{r.nguoi_sua ?? "—"}{r.buoc_sua ? " ⓘ" : ""}</td>
+                        <td className="whitespace-nowrap">{r.ngay ? fmtDate(r.ngay) : "—"}</td>
+                        <td className="max-w-[360px] truncate" title={r.loi ?? r.ghi_chu ?? undefined}>{r.loi ?? r.ghi_chu ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            xem.ok && <p className="mt-2 text-xs text-[var(--ink-faint)]">Không có đơn nào đang “Chờ NV sửa” để tra.</p>
+          )}
+        </Modal>
+      )}
       {st.gan_day.length > 0 && (
         <>
           <DongLoc L={L} donVi="đơn vị" className="mt-3" />

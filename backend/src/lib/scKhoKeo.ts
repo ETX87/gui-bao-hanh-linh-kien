@@ -42,6 +42,20 @@ export interface KeoLanCuoi {
   bo_qua: number;
   loi: string[];
   loi_tu: string | null; // lan dau loi goi API trong chuoi loi lien tiep
+  xem?: DongXem[]; // chi co khi xem thu
+}
+// 26/12/2026 (v1.249) "Xem thử": goi API that, tinh dung nhu khi keo nhung KHONG ghi gi (sc_kho_keo, nhat ky, don, sync_state).
+export interface DongXem {
+  case_id: string;
+  unit_id: string;
+  ma_lo: string | null;
+  trang_thai_vi: string | null;
+  nguoi_sua: string | null;
+  ngay: string | null;
+  ghi_chu: string | null;
+  se_lam: string;
+  loi: string | null;
+  buoc_sua: string | null; // ten khoa buoc / truong ben kia, de doi chieu nguon "người sửa"
 }
 
 async function docState<T>(db: D1Database, key: string): Promise<T | null> {
@@ -162,6 +176,15 @@ function nguoiSuaCuaLo(lo: Lo): string | null {
   return ten.size === 1 ? [...ten][0] : null;
 }
 
+// Chi ten khoa, khong co gia tri: buoc dong cung gio voi ktvSua; khong co thi liet ke moi buoc.
+function moTaBuocSua(lo: Lo): string | null {
+  const xong = chu(lo.ketQuaSua?.ktvSua?.xongLuc);
+  if (!xong) return null;
+  const bs = Object.entries(lo.buoc ?? {}).filter((x): x is [string, Record<string, unknown>] => !!x[1] && typeof x[1] === "object");
+  const trung = bs.filter(([, b]) => chu(b.dongLuc) === xong);
+  return `${trung.length ? "Bước trùng giờ sửa xong" : "Không bước nào trùng giờ sửa xong; các bước"}: ${(trung.length ? trung : bs).map(([k, b]) => `${k} {${Object.keys(b).join(", ")}}`).join("; ")}`.slice(0, 1500);
+}
+
 interface QuyDoi {
   tt: string;
   cuoi: boolean;
@@ -205,7 +228,7 @@ export function quyDoiLo(lo: Lo): QuyDoi {
 }
 
 // Chay 1 luot keo. chiCase: chi keo cac case nay (nut "Kéo ngay" / thu nghiem); bo trong = moi don vi dang cho NV.
-export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean } = {}): Promise<KeoLanCuoi | null> {
+export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean; xemThu?: boolean } = {}): Promise<KeoLanCuoi | null> {
   const db = env.DB;
   const ch = await cauHinhKeo(db);
   if (!ch.url || (!ch.bat && !opt.boQuaTat)) return null;
@@ -213,6 +236,7 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean } = {})
   const now = nowVN();
   const kq: KeoLanCuoi = { luc: now, ok: true, so_case: 0, so_dong: 0, tien_do: 0, ap: 0, bo_qua: 0, loi: [], loi_tu: null };
 
+  const xem: DongXem[] = [];
   const { results: dv } = await db
     .prepare(
       `SELECT u.id, UPPER(TRIM(p.case_id)) AS case_id, u.nguoi_sua_chua, u.created_at
@@ -263,6 +287,8 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean } = {})
     const dvCase = [...new Set(mas.flatMap((m) => caseCuaLo.get(m) ?? []))].flatMap((x) => theoCase.get(x) ?? []);
     if (mas.length > 1 || dvCase.length > 1) {
       kq.loi.push(`${cs}: ${mas.length} lô (${mas.join(", ")}) / ${dvCase.length} dòng đang chờ NV (${dvCase.map((d) => d.id).join(", ")}) — không tự ghép được, Admin xử lý tay`);
+      for (const d of theoCase.get(cs) ?? [])
+        xem.push({ case_id: cs, unit_id: d.id, ma_lo: mas.join(", "), trang_thai_vi: null, nguoi_sua: null, ngay: null, ghi_chu: null, se_lam: "Không áp", loi: `${mas.length} lô / ${dvCase.length} dòng đang chờ, Admin xử lý tay`, buoc_sua: null });
       continue;
     }
     chon.push({ d: dvCase[0], lo: los.get(mas[0])!, maLo: mas[0] });
@@ -278,6 +304,15 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean } = {})
       const khac = await db.prepare("SELECT unit_id FROM sc_kho_keo WHERE ma_ca_sckho = ? AND unit_id <> ? AND ap_ket_qua IS NOT NULL").bind(maLo, d.id).first<{ unit_id: string }>();
       if (khac) loi = `Lô ${maLo} đã áp cho ${khac.unit_id} — Admin xử lý tay`;
       else if (d.created_at && q.ngay! < d.created_at) loi = `Lô ${maLo} xong ${q.ngay}, trước khi tạo đơn vị (${d.created_at}) — có thể là lần sửa cũ, Admin xử lý tay`;
+    }
+    if (opt.xemThu) {
+      const daAp = await db.prepare("SELECT ap_cap_nhat_luc AS luc FROM sc_kho_keo WHERE unit_id = ?").bind(d.id).first<{ luc: string | null }>();
+      const seLam = loi ? "Không áp"
+        : !q.cuoi ? "Chỉ ghi tiến độ"
+        : daAp?.luc != null && !(capNhat && daAp.luc < capNhat) ? "Bỏ qua (đã áp trước đó)"
+        : q.tt === "da_sua_xong" ? (q.banGiao ? "Kết thúc luôn" : "Phiếu trả sang Kho") : "Chờ Admin xác nhận";
+      xem.push({ case_id: d.case_id, unit_id: d.id, ma_lo: maLo, trang_thai_vi: nhanTtKeo(q.tt || null), nguoi_sua: q.nguoiSua, ngay: q.ngay, ghi_chu: q.ghiChu, se_lam: seLam, loi, buoc_sua: moTaBuocSua(lo) });
+      continue;
     }
     // Chi luu phan can doi chieu, khong luu thong tin khach / nguoi gui cua lo.
     const goc = JSON.stringify({ maLo, capNhatLuc: lo.capNhatLuc, trangThaiChuTrinh: lo.trangThaiChuTrinh, ketQuaSua: lo.ketQuaSua }).slice(0, 4000);
@@ -324,6 +359,13 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean } = {})
   kq.ok = !loiGoi;
   kq.loi = kq.loi.slice(0, 50);
   kq.loi_tu = loiGoi ? (truoc && !truoc.ok && truoc.loi_tu ? truoc.loi_tu : now) : null;
+  if (opt.xemThu) {
+    if (!loiGoi)
+      for (const [cs, ds] of theoCase)
+        if (!loTheoCase.has(cs))
+          for (const d of ds) xem.push({ case_id: cs, unit_id: d.id, ma_lo: null, trang_thai_vi: null, nguoi_sua: null, ngay: null, ghi_chu: null, se_lam: "Không có lô", loi: null, buoc_sua: null });
+    return { ...kq, xem };
+  }
   await ghiState(db, KEY_LAN, kq);
   return kq;
 }

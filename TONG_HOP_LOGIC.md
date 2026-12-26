@@ -146,7 +146,9 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - Người sửa = người làm bước KTV sửa chữa (bước có `dongLuc` = `ktvSua.xongLuc`). Sửa xong mà không xác định được đúng 1 người → báo lỗi, không áp, không lấy người kiểm tra thay.
   Lô trả hàng chưa qua bước sửa → ghi "Không qua bước sửa · Lô đóng: …".
 - Chống áp trùng: chỉ áp khi `capNhatLuc` mới hơn lần đã áp. Lỗi gọi API → lần sau thử lại; lỗi liên tục > 1 ngày → thẻ Cài đặt báo đỏ. Lần kéo gần nhất lưu `sc_kho_keo_lan_cuoi`.
-- Mã: `lib/scKhoKeo.ts`, `routes/adminBH.ts` (`/admin/sc-kho/keo`), FE `screens/qtri/ScKhoKeoCard.tsx`; bảng `sc_kho_keo` (migration 0050); BRD `docs/yeu-cau/MAY-00982.md`.
+- "👁 Xem thử" (v1.249, Admin hệ thống, chạy cả khi tắt): gọi API thật, cùng luật ghép + quy đổi, hiện từng đơn "Sẽ làm" gì + lý do không áp + tên trường bước sửa bên kia (ⓘ); **không ghi gì**
+  (đơn, nhật ký, `sc_kho_keo`, lần kéo gần nhất đều giữ nguyên). Cần lưu URL + nạp khoá trước.
+- Mã: `lib/scKhoKeo.ts`, `routes/adminBH.ts` (`/admin/sc-kho/keo`, `/chay`, `/xem-thu`), FE `screens/qtri/ScKhoKeoCard.tsx`; bảng `sc_kho_keo` (migration 0050); BRD `docs/yeu-cau/MAY-00982.md`.
   File `API-Keo-ket-qua-Sua-chua-tai-kho.html` là đặc tả đề nghị cũ (POST), không còn dùng.
 
 ## 4. Cấp linh kiện sửa chữa (từ 16/11/2026 xử lý hoàn toàn ở app Đặt linh kiện)

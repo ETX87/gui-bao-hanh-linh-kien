@@ -8630,3 +8630,10 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Lô trả hàng thường không qua bước sửa nên không có người sửa: vẫn áp (điểm 1), nhật ký ghi "Không qua bước sửa", ngày = giờ huỷ hoặc `capNhatLuc`.
 - Kiểm thử: 22 kịch bản với API giả lập trên bản sao dữ liệu local đều đạt (đang tắt không gọi; tiến độ ghi 1 lần; 4 hình thức bàn giao; trả hàng; thiếu người sửa; 2 lô; 2 dòng chờ; lô huỷ;
   lô đã áp đơn khác; lần sửa cũ; kéo lặp; làm lại; API 500; chưa nạp khoá; 120 case chia 50/50/20). Typecheck + build qua. Chưa gọi API thật (chưa có khoá), chưa xem thẻ Cài đặt trên trình duyệt.
+
+## MAY-00982 — Nút "Xem thử" (26/12/2026) — v1.249, kéo vẫn TẮT
+
+- Nguyên văn: "Làm nút Xem thử" · "Thêm nút gọi API, hiện kết quả sẽ áp, không ghi gì; deploy, vẫn tắt".
+- Cùng 1 hàm với kéo thật (`xemThu` rẽ nhánh trước mọi lệnh ghi) để kết quả xem thử không lệch luật. Cột ⓘ "Người sửa" chỉ liệt kê tên khoá bước / trường bên kia, không có giá trị.
+- Kiểm thử: băm toàn bộ bảng trước / sau xem thử không đổi, 0 lệnh ghi, không gọi app khác; 8 loại dòng ra đúng "Sẽ làm"; kéo thật ngay sau đó khớp xem thử; 22 kịch bản v1.248 vẫn đạt; xem trên trình duyệt
+  1440 và 390 px với API giả lập, không tràn ngang. Typecheck qua. Chưa gọi API thật (chưa nạp khoá).

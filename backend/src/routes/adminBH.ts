@@ -759,6 +759,15 @@ adminBH.post("/sc-kho/keo/chay", async (c) => {
   return c.json(r);
 });
 
+// Xem thu (26/12/2026, v1.249): goi API that, tra ve ket qua SE ap, khong ghi gi.
+adminBH.post("/sc-kho/keo/xem-thu", async (c) => {
+  const user = c.get("user");
+  if (!user.la_qtri) return c.json({ error: "FORBIDDEN" }, 403);
+  const r = await keoKetQuaScKho(c.env, { boQuaTat: true, xemThu: true });
+  if (!r) return c.json({ error: "THIEU_URL", message: "Chưa lưu URL API của app Sửa chữa tại kho" }, 400);
+  return c.json(r);
+});
+
 // ---------- 4. Phan loai (don le + hang loat) ----------
 
 interface PhanLoaiBody {

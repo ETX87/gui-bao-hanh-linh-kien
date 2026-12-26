@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — v1.249 · MAY-00982: Nút "Xem thử" cho phần kéo kết quả app Sửa chữa tại kho (vẫn TẮT)
+
+- Yêu cầu (nguyên văn): "Làm nút Xem thử" · "Thêm nút gọi API, hiện kết quả sẽ áp, không ghi gì; deploy, vẫn tắt".
+- Vì sao: "Kéo ngay" ghi kết quả thật vào đơn kể cả khi tắt → cần cách đối chiếu dữ liệu thật trước khi bật, nhất là nguồn "người sửa".
+- Đã làm: `keoKetQuaScKho` thêm `xemThu` (dùng chung luật ghép + quy đổi), `POST /admin/sc-kho/keo/xem-thu` (chỉ Admin hệ thống), thẻ Cài đặt thêm nút + cửa sổ bảng lọc / sắp xếp. Không có migration.
+- Kiểm thử: băm toàn bộ bảng trước / sau xem thử không đổi, 0 lệnh ghi, không gọi app khác; 8 loại dòng ra đúng "Sẽ làm"; kéo thật ngay sau đó khớp xem thử; 22 kịch bản v1.248 vẫn đạt; xem trên trình duyệt
+  1440 và 390 px với API giả lập, không tràn ngang. Typecheck qua. Chưa gọi API thật (chưa nạp khoá).
+- Còn dở: nạp secret `SC_KHO_KEO_KEY`, lưu URL (để tắt), bấm "Xem thử" đối chiếu với app Sửa chữa tại kho rồi mới bật.
+
 ## 26/12/2026 — v1.248 · MAY-00982: Đổi phần kéo kết quả sang API lô hàng 1.2 của app Sửa chữa tại kho (vẫn TẮT)
 
 - Yêu cầu (nguyên văn): chuyển tin "API lô hàng Sửa chữa tại kho … vừa lên bản 1.2" → "Đồng ý cả 4" · "Sửa mã, thử ở máy, commit rồi deploy, vẫn để tắt".
