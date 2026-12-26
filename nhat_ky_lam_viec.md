@@ -3,6 +3,12 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — TDH-007 · 3TNV-2601268 (không đổi mã) BRD Đối chiếu công nợ: sửa chữ bản 7
+
+- Đã làm: rà bản 7 với góp ý Giám đốc (bước 6, 8, 9, xác treo): đủ. Sửa chữ còn theo bản 6: bước 4 là "lấy tồn 3T, gửi email xin số" (không phải "xuất báo cáo"); mốc luồng ghi "Đối soát, gửi kết quả". Nội dung luồng không đổi, giữ số bản 7.
+- Kiểm: mở trang ở 1280px và 375px, không tràn ngang.
+- Mở: category + luồng duyệt thật trên eOffice; hạn thẻ 09/01; xin mã MAY. Chưa viết mã.
+
 ## 26/12/2026 — TDH-007 · 3TNV-2601268 (không đổi mã) BRD Đối chiếu công nợ: chốt 4 câu của bản 7
 
 - Mã: TDH-007 · 3TNV-2601268 (chưa có MAY). Yêu cầu (nguyên văn): "Chốt cả 4 câu. Ghi 4 câu vào mục Đã chốt của BRD; câu 4 vẫn mở, chưa viết mã".

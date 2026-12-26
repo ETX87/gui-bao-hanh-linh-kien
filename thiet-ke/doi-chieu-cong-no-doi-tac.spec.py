@@ -51,9 +51,9 @@ def luong(moc):
             + ''.join(f'<div class="s {k}"><i>{"✓" if k == "ok" else i + 1}</i><b>{t}</b>{g}</div>' for i, (t, g, k) in enumerate(moc)) + '</div></div>')
 
 
-L_002 = luong([("Xuất báo cáo", "05/01 08:00", "ok"), ("Gửi email", "05/01 08:05", "ok"), ("Có số đối tác", "05/01 09:12", "ok"), ("Đối soát", "+1 phút", "ok"),
+L_002 = luong([("Lấy tồn 3T", "05/01 08:00", "ok"), ("Gửi email", "05/01 08:05", "ok"), ("Có số đối tác", "05/01 09:12", "ok"), ("Đối soát, gửi kết quả", "+31 phút", "ok"),
                ("Trao đổi", "không cần", "ok"), ("Chốt số", "đang chờ", "now"), ("Trình EO", "", "")])
-L_004 = luong([("Xuất báo cáo", "06/01 08:00", "ok"), ("Gửi email", "06/01 08:05", "ok"), ("Có số đối tác", "07/01 09:12", "ok"), ("Đối soát", "+1 phút", "ok"),
+L_004 = luong([("Lấy tồn 3T", "06/01 08:00", "ok"), ("Gửi email", "06/01 08:05", "ok"), ("Có số đối tác", "07/01 09:12", "ok"), ("Đối soát, gửi kết quả", "+31 phút", "ok"),
                ("Trao đổi", "đang chờ", "now"), ("Chốt số", "", ""), ("Trình EO", "", "")])
 
 
@@ -94,7 +94,7 @@ M_DT = may('<div class="hdr"><h2>Đối tác đối chiếu <span class="lu" sty
 
 P_LICH = ('<div class="fs"><div class="pop" style="max-width:600px;margin:0 auto"><div class="ph"><b>⏱ Lịch chạy đối chiếu</b><span>×</span></div><div class="pb" style="padding:12px 14px">'
           '<div style="margin:5px 0">Lịch chung: <span class="seg"><span class="on">Bật</span><span>Tắt</span></span> Lặp: <span class="chip">Hằng tháng ▾</span></div>'
-          '<div style="margin:5px 0">Xuất báo cáo và gửi email: <span class="chip">ngày 5</span> <span class="chip">08:00</span></div>'
+          '<div style="margin:5px 0">Lấy tồn 3T và gửi email xin số: <span class="chip">ngày 5</span> <span class="chip">08:00</span></div>'
           '<div style="margin:5px 0">Hạn đối tác trả số: <span class="chip">ngày 8</span> Hạn chốt số: <span class="chip">ngày 12</span> Hạn trình EO: <span class="chip">ngày 15</span></div>'
           '<div style="margin:5px 0">Nhắc: <span class="chip">mỗi ngày 08:30 tới khi có số</span> Trùng Chủ nhật: <span class="chip">chuyển sang thứ Hai ▾</span></div>'
           + bang(["Đối tác có lịch riêng", "Xuất + gửi", "Hạn trả số", "Hạn chốt", "Lần chạy tới"], [["<b>BH004</b>", "ngày 6 · 08:00", "ngày 10", "ngày 14", "06/01/2027 08:00"]])
@@ -214,7 +214,7 @@ BRD = {
         "Gửi báo cáo, trao đổi với đối tác, biên bản và EO đang nằm rải ngoài app, nên khó biết kỳ nào đã chốt, đang chờ ai.",
         "Tồn 3T đã lấy được tự động: gọi thử app Tồn Kho &amp; Công nợ ngày 22/12/2026, BH002 có 17 dòng, 74 cái, khớp báo cáo AMIS.",
     ],
-    "khung_chung": "<b>Luồng mỗi kỳ:</b> đến ngày app xuất báo cáo ⇒ gửi email cho đối tác ⇒ up số đối tác ⇒ app đối soát, <b>tự gửi mail kết quả</b> ⇒ trao đổi ⇒ chốt số có biên bản ⇒ trình EO ⇒ EO duyệt thì khoá kỳ, <b>xác treo chuyển sang kỳ sau</b>.<br><br><b>Cách tính, theo từng đối tác và từng mã hàng:</b><br>Chênh lệch = Tồn 3T − Số đối tác báo (số âm nghĩa là đối tác ghi nhiều hơn).<br>"
+    "khung_chung": "<b>Luồng mỗi kỳ:</b> đến ngày app lấy tồn 3T ⇒ gửi email xin số đối tác ⇒ up số đối tác ⇒ app đối soát, <b>tự gửi mail kết quả</b> ⇒ trao đổi ⇒ chốt số có biên bản ⇒ trình EO ⇒ EO duyệt thì khoá kỳ, <b>xác treo chuyển sang kỳ sau</b>.<br><br><b>Cách tính, theo từng đối tác và từng mã hàng:</b><br>Chênh lệch = Tồn 3T − Số đối tác báo (số âm nghĩa là đối tác ghi nhiều hơn).<br>"
                    "<b>Lệch chưa rõ = Tồn 3T + Xác trả sau ngày số liệu + Xác treo − Số đối tác báo.</b> Bằng 0 là khớp. Xác treo mang dấu + khi đối tác đang ghi nhiều hơn, dấu − khi 3T đang ghi nhiều hơn.<br><b>Lúc trừ tồn:</b> khi Admin duyệt đã trả xác thành công cho đối tác, bước cuối của luồng trả xác. Cùng lúc đó đối tác nhận xác và trừ sổ, nên <b>cùng ngày thì hai bên bằng nhau</b>.<br><b>Xác trả sau ngày số liệu</b> = xác đã trả thành công sau ngày số liệu của đối tác, tính tới ngày tồn 3T. 3T đã trừ mà số đối tác gửi chưa kịp trừ, nên cộng lại. Hai số cùng ngày thì phần này bằng 0; số đối tác mới hơn tồn 3T thì trừ ngược lại.<br><b>Xác chưa trả xong</b> (chờ gom, thùng nháp, chờ Kế toán duyệt, đã duyệt mà đối tác chưa nhận): vẫn nằm trong tồn cả hai bên, <b>không cộng</b>.<br><b>Xác treo</b> = xác “lênh đênh”: hai sổ ghi nhận khác lúc nhưng đã chỉ đích danh được mã ca (xem mục Danh sách xác treo). Một xác chỉ nằm ở một chỗ, đã treo thì không tính ở “trả sau ngày số liệu”.<br><b>Xác xử lý khác</b> (lưu kho, tiêu huỷ, thất lạc, không có xác) đứng cột riêng, không cộng vào công thức, dùng làm lý do gợi ý.<br><br><b>Không chia miền:</b> báo cáo cộng mọi kho và mọi xác cả hai miền, kể cả khi người xem chỉ phụ trách một miền, vì đối tác chỉ gửi một số chung.<br><br>"
                    "<b>Không ai tự ý sửa số:</b> số đối tác đã xác nhận và báo cáo đã lập chỉ đổi được khi có EO duyệt chạy lại. Mọi thay đổi ghi trước, sau, ai, lúc nào, lý do, mã EO.<br><br>"
                    "<b>Hai giai đoạn:</b> giai đoạn 1, Kế toán import file số đối tác, còn gửi email, đối soát và gửi kết quả app tự làm. Giai đoạn 2, app tự kéo số qua API của đối tác, bỏ hẳn việc import. Duyệt trả xác thành công (bước 3), trao đổi, chốt số và trình EO vẫn do người làm ở cả hai giai đoạn. "
@@ -241,10 +241,10 @@ BRD = {
          "o_dau_ngan": "Nút ⏱ Lịch chạy", "han": "một lần, sửa khi cần", "o_dau": "Đối chiếu công nợ đối tác › <kbd>⏱ Lịch chạy</kbd>",
          "khi_nao": "Đặt trước kỳ đầu tiên; sửa lúc nào cũng được, áp dụng từ lần chạy tới", "trang_thai": "Đ2 · Lịch đang bật",
          "app_ghi": "Lịch, người sửa, giờ sửa, nhật ký từng lần chạy",
-         "thao_tac": ["Bấm <kbd>⏱ Lịch chạy</kbd> ⇒ bật lịch chung ⇒ chọn <b>ngày và giờ</b> xuất báo cáo, gửi email.",
+         "thao_tac": ["Bấm <kbd>⏱ Lịch chạy</kbd> ⇒ bật lịch chung ⇒ chọn <b>ngày và giờ</b> tự gửi email xin số.",
                       "Đặt <b>hạn đối tác trả số</b>, <b>hạn chốt số</b>, <b>hạn trình EO</b> và cách nhắc.",
                       "Đối tác có ngày khác (BH004: ngày 6–10) ⇒ thêm <b>lịch riêng</b>, đè lên lịch chung.",
-                      "Bấm <kbd>Chạy thử</kbd> ⇒ xem báo cáo và email sẽ gửi, <b>không gửi ra ngoài</b>. Đạt thì bấm <kbd>Lưu lịch</kbd>.",
+                      "Bấm <kbd>Chạy thử</kbd> ⇒ xem số 3T và email sẽ gửi, <b>không gửi ra ngoài</b>. Đạt thì bấm <kbd>Lưu lịch</kbd>.",
                       "Màn hình luôn hiện <b>lần chạy tới</b>. Cần sớm hơn thì mở đối tác, bấm <kbd>Chạy ngay</kbd>."],
          "ghi_lai": ["App kiểm lịch 15 phút một lần (dùng lịch nền đang có), nên chạy trễ tối đa khoảng 15 phút.",
                      "Mỗi đối tác mỗi kỳ chỉ tự chạy <b>một lần</b>. Lỡ giờ do sự cố ⇒ lượt sau chạy bù.",
