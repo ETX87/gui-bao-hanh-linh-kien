@@ -25,6 +25,8 @@
 | Giám sát (chính / phụ theo khu vực), View | Theo dõi khu vực; GS bổ sung thông tin thay KTV |
 | Admin hệ thống (qtri) | Quản trị, xem như người dùng khác |
 
+**Miền / GS của KTV** lấy theo khu vực trong danh bạ; 1 email có nhiều mã KTV (mã cũ đã đổi) → theo mã đồng bộ mới nhất, đồng bộ về thì mã cũ cùng email đổi khu vực theo (`lib/mien.ts`, `lib/gs.ts`, `routes/sync.ts`).
+
 **Phạm vi miền** (`lib/mien.ts`): Kho / Admin BH / NV / Kế toán có miền MB hoặc MN → chỉ thấy đơn / phiếu miền mình + đơn chưa khai báo miền; miền trống / "Cả 2" → mọi miền;
 Admin hệ thống thấy tất cả. Áp dụng cả màn Đơn bảo hành (mọi tab / giai đoạn, kể cả đơn ở giai đoạn trả hàng — `/tra-cuu/don-vi`, `/tra-cuu/tong-quan`; Admin BH từ v1.238),
 danh sách phiếu trả, menu nhóm KTV. Giám sát / View theo khu vực.

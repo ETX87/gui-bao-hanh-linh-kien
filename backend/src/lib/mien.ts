@@ -26,8 +26,9 @@ export function detectMien(khuVucMa: string | null | undefined, tk: Record<Mien,
 // Mien theo KTV (email dang nhap) - qua khu vuc trong danh ba.
 export async function mienOfKtv(db: D1Database, email: string | null | undefined, tk?: Record<Mien, string[]>): Promise<Mien | null> {
   if (!email) return null;
+  // 26/12/2026: 1 email co the con dong ma KTV CU (app Dat LK doi ma, dong bo khong xoa) -> uu tien dong dong bo moi nhat.
   const k = await db
-    .prepare("SELECT khu_vuc_ma, mien_gan FROM ktv_lien_he_bh WHERE email_dang_nhap = ? ORDER BY (mien_gan IS NULL), (khu_vuc_ma IS NULL) LIMIT 1")
+    .prepare("SELECT khu_vuc_ma, mien_gan FROM ktv_lien_he_bh WHERE email_dang_nhap = ? ORDER BY (mien_gan IS NULL), (khu_vuc_ma IS NULL), dong_bo_luc DESC LIMIT 1")
     .bind(email)
     .first<{ khu_vuc_ma: string | null; mien_gan: Mien | null }>();
   if (!k) return null;

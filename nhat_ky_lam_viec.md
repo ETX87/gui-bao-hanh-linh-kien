@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 26/12/2026 — v1.250 (sửa lỗi · không cần mã Mây: không đổi luồng, quy trình) Lấy nhầm mã KTV cũ nên gán sai miền
+
+- Yêu cầu (nguyên văn): "NS-3925 này miền nam mà? có set mb ở đâu vậy" → "Sửa lỗi này". Mã việc: chủ hệ thống báo việc sửa lỗi không có mã TDH / 3TNV.
+- Nguyên nhân: app Đặt linh kiện đổi mã KTV thì chỉ đẩy mã mới sang, dòng mã cũ ở `ktv_lien_he_bh` còn nguyên khu vực cũ → 1 email 2 dòng, app lấy trúng dòng cũ (NS-3925 MB2 thay vì MN3).
+- Đã làm: `mienOfKtv` + `computeEmailGs` ưu tiên dòng đồng bộ mới nhất; `POST /sync/ktv` cập nhật khu vực + miền gán của các mã cũ cùng email theo mã vừa về (giữ mã cũ để tra đơn Odoo / case).
+- Kiểm thử: 10 kiểm tra trên D1 giả lập ở máy đều đạt (miền, GS, mã cũ theo mã mới, KTV khác không đổi, khu vực trống không lan, 2 dòng cùng lần đẩy); typecheck + build qua.
+- Còn dở: khu vực đổi bằng thao tác "xác nhận khu vực" ở app Đặt linh kiện có trường hợp chưa sang app này (5 mã đang lệch).
+
 ## 26/12/2026 — MAY-00982 (đổi cấu hình bản thật, không đổi mã) Xem thử lần đầu trên bản thật: API báo sai khoá
 
 - Yêu cầu (nguyên văn): "Đã nạp khoá và lưu URL, kiểm tra kết quả Xem thử" → "Tôi đã đăng nhập".

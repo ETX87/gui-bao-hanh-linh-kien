@@ -8,7 +8,7 @@ export async function computeEmailGs(db: D1Database, ktvEmail: string): Promise<
       `SELECT COALESCE(kv.gs_email, (SELECT x.gs_email FROM khu_vuc_gs_bh x WHERE x.khu_vuc_ma = k.khu_vuc_ma ORDER BY x.gs_email LIMIT 1)) AS gs_email
        FROM ktv_lien_he_bh k
        LEFT JOIN khu_vuc_bh kv ON kv.ma = k.khu_vuc_ma
-       WHERE k.email_dang_nhap = ?`,
+       WHERE k.email_dang_nhap = ? ORDER BY (k.khu_vuc_ma IS NULL), k.dong_bo_luc DESC LIMIT 1`,
     )
     .bind(ktvEmail)
     .first<{ gs_email: string | null }>();

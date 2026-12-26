@@ -62,6 +62,19 @@ sync.post("/ktv", async (c) => {
       ).bind(row.ma_ktv, row.ten_hien_thi ?? null, row.sdt ?? null, row.gmail ?? null, row.email_dang_nhap ?? null, row.vai_tro_ktv ?? null, row.khu_vuc_ma ?? null, row.ktv_cap1_phu_trach ?? null, now),
     );
   }
+  // 26/12/2026: app Dat LK doi ma KTV (NS-xxxx -> ma khu vuc) chi day ma MOI, dong ma cu o day con nguyen khu vuc cu -> don / GS bi gan
+  // sai mien. Email trong danh ba goc la duy nhat -> cac dong khac cung email (khong nam trong lan day nay) theo khu vuc + mien gan cua
+  // dong vua ve. GIU dong ma cu + email: tra don Odoo / case theo ma cu van can (lib/ktvMa.ts).
+  const maDay = JSON.stringify(body.rows.map((r) => r.ma_ktv).filter(Boolean));
+  for (const row of body.rows) {
+    if (!row.ma_ktv || !row.email_dang_nhap || !row.khu_vuc_ma) continue;
+    statements.push(
+      c.env.DB.prepare(
+        `UPDATE ktv_lien_he_bh SET khu_vuc_ma = ?1, mien_gan = (SELECT m.mien_gan FROM ktv_lien_he_bh m WHERE m.ma_ktv = ?2)
+         WHERE email_dang_nhap = ?3 AND ma_ktv <> ?2 AND ma_ktv NOT IN (SELECT value FROM json_each(?4))`,
+      ).bind(row.khu_vuc_ma, row.ma_ktv, row.email_dang_nhap, maDay),
+    );
+  }
   if (statements.length) {
     await c.env.DB.batch(statements);
   }
@@ -69,7 +82,7 @@ sync.post("/ktv", async (c) => {
   // khong doi lan dang nhap sau.
   // 04/11/2026: dong bo luon ten cong ty + co KTV cho tai khoan chua co vai tro (lib/taiKhoan.ts).
   const tuDuyet = statements.length ? (await dongBoTaiKhoan(c.env.DB)).tu_duyet : 0;
-  return c.json({ upserted: statements.length, skipped, tu_duyet: tuDuyet });
+  return c.json({ upserted: body.rows.length - skipped, skipped, tu_duyet: tuDuyet });
 });
 
 interface KhuVucSyncRow {

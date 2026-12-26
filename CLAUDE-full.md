@@ -8637,3 +8637,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Cùng 1 hàm với kéo thật (`xemThu` rẽ nhánh trước mọi lệnh ghi) để kết quả xem thử không lệch luật. Cột ⓘ "Người sửa" chỉ liệt kê tên khoá bước / trường bên kia, không có giá trị.
 - Kiểm thử: băm toàn bộ bảng trước / sau xem thử không đổi, 0 lệnh ghi, không gọi app khác; 8 loại dòng ra đúng "Sẽ làm"; kéo thật ngay sau đó khớp xem thử; 22 kịch bản v1.248 vẫn đạt; xem trên trình duyệt
   1440 và 390 px với API giả lập, không tràn ngang. Typecheck qua. Chưa gọi API thật (chưa nạp khoá).
+
+## 1 email nhiều mã KTV: lấy mã mới nhất (26/12/2026) — v1.250, sửa lỗi, không có mã TDH / 3TNV
+
+- Nguyên văn: "NS-3925 này miền nam mà? có set mb ở đâu vậy" → "Sửa lỗi này".
+- Lỗi: đồng bộ KTV từ app Đặt LK là upsert theo `ma_ktv`, không xoá → đổi mã để lại dòng cũ (21 mã, 26/12/2026). `mienOfKtv` / `computeEmailGs` lấy dòng bất kỳ.
+- Sửa: ưu tiên `dong_bo_luc` mới nhất; `/sync/ktv` lan `khu_vuc_ma` + `mien_gan` sang mã khác cùng email (trừ mã trong cùng lần đẩy, bỏ qua khi khu vực trống) để mọi truy vấn GS / View theo khu vực đúng theo.
+  Không xoá mã cũ, không gỡ email: `lib/ktvMa.ts` cần mọi mã của 1 email.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.250.
