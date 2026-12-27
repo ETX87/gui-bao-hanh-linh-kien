@@ -3,6 +3,13 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 27/12/2026 — MAY-00982 (đổi khoá bản thật, không đổi mã) Cất `SC_KHO_KEO_KEY` vào kho etx87-khoa, giá trị TẠM
+
+- Trợ lý Mây báo 03:30 27/12: khoá `SC_KHO_KEO_KEY` của `suachua` trên Cloudflare chưa có bản gốc trong kho. Yêu cầu của chủ hệ thống: đặt khoá tạm trước, có khoá thật thì thay sau.
+- Đã làm: `dat-khoa suachua SC_KHO_KEO_KEY` (kho trước, Cloudflare sau), đè lên khoá cũ vốn bị API báo 401 ngày 26/12.
+- Kiểm: kho có bản 1 đang bật; Cloudflare có tên khoá; trang chủ app trả 200; kéo kết quả trên bản thật đang TẮT.
+- **Còn dở: đây là khoá tạm, KHÔNG gọi được API.** Có khoá thật → chạy lại `dat-khoa suachua SC_KHO_KEO_KEY`, bấm "Xem thử" hết 401 rồi mới bật kéo.
+
 ## 26/12/2026 — TDH-007 · 3TNV-2601268 (không đổi mã) BRD Đối chiếu công nợ: sửa chữ bản 7
 
 - Đã làm: rà bản 7 với góp ý Giám đốc (bước 6, 8, 9, xác treo): đủ. Sửa chữ còn theo bản 6: bước 4 là "lấy tồn 3T, gửi email xin số" (không phải "xuất báo cáo"); mốc luồng ghi "Đối soát, gửi kết quả". Nội dung luồng không đổi, giữ số bản 7.
