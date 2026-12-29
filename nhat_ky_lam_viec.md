@@ -9,6 +9,7 @@
 - Nguyên nhân: API ghi `buocDangO` = "B5 Lên đơn CRM" cho cả lô đã xong B5 và đang chờ linh kiện (bước 9 / 10 / 11 chạy bên trong B5).
 - Đã làm: `tenBuocThat` trong `lib/scKhoKeo.ts` đọc bước con đang mở. Không có migration. Đơn đã lưu tên cũ sẽ đổi ở lượt kéo kế tiếp.
 - Kiểm thử: typecheck qua; 8 ca tên bước + toàn bộ kịch bản kéo / xem thử cũ đạt; chạy với 85 lô đang xử lý thật (chỉ đọc): 33 lô "B5" → "Chờ linh kiện về", 1 → "KTV đang sửa chữa", 1 → "Chưa đặt linh kiện", 50 lô bước khác giữ nguyên.
+- Đã lên bản thật 29/12/2026: commit `a21468d`, bản deploy `27372698`; kéo vẫn TẮT.
 - Đã xảy ra 29/12 09:00: 1 lượt kéo thật (kéo tự động vẫn tắt, tức do nút "Kéo ngay") áp 4 đơn: 3 phiếu trả sang Kho, 1 chờ Admin; 0 lỗi.
 - Còn dở (chủ hệ thống chưa cho sửa): đơn đã áp bị yêu cầu làm lại có thể nhận lại kết quả cũ khi lô chỉ đổi việc khác, vì so theo `capNhatLuc`; chưa lưu lịch sử từng lần kéo (FR-06).
 
