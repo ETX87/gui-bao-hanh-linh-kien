@@ -3,6 +3,18 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 29/12/2026 — MAY-00982 (đổi khoá, không đổi mã) Khoá API lô hàng đã đúng; đối chiếu dữ liệu thật (kéo vẫn TẮT)
+
+- Yêu cầu (nguyên văn): "chưa đổi khóa, tạo mã để tôi set mã mới" → "đã thêm key, check".
+- Đã làm: chủ hệ thống đặt lại `SC_KHO_KEO_KEY` bằng `dat-khoa` (kho `etx87-khoa` bản 3 + Worker `suachua`). Gọi thẳng API bằng khoá trong kho, chỉ đọc: HTTP 200.
+- Đối chiếu 5 đơn đang "Chờ NV sửa": cả 5 có đúng 1 lô — 3 sửa xong (đều bàn giao "gửi hàng"), 1 trả hàng (khách huỷ báo giá lần 1), 1 đang ở B5 Lên đơn CRM.
+- Phát hiện (656 lô đã đóng từ 01/10/2026):
+  - Bước KTV sửa chữa là `b11`, KHÔNG có trường người làm → bản v1.249 sẽ báo lỗi, không áp cho mọi lô sửa xong. Nguồn thay thế: `ketQuaSua.ktvLada` (có ở 255 / 255 lô có giờ sửa xong)
+    hoặc người bấm Hoàn thành bước 11 trong nhật ký chi tiết lô (có lô là "hệ thống").
+  - 364 / 619 lô sửa xong không có `ktvSua` (lô cũ) → không có giờ sửa xong, không tự áp.
+  - Hình thức bàn giao `khach_den_lay` (45 lô) không có trong tài liệu bên kia, app chưa quy đổi.
+- Còn dở: chờ chốt nguồn người sửa + cách hiểu `khach_den_lay`; chưa bấm Xem thử trong app (trình duyệt chưa đăng nhập).
+
 ## 27/12/2026 — MAY-00982 (đổi khoá bản thật, không đổi mã) Cất `SC_KHO_KEO_KEY` vào kho etx87-khoa, giá trị TẠM
 
 - Trợ lý Mây báo 03:30 27/12: khoá `SC_KHO_KEO_KEY` của `suachua` trên Cloudflare chưa có bản gốc trong kho. Yêu cầu của chủ hệ thống: đặt khoá tạm trước, có khoá thật thì thay sau.
