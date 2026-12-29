@@ -142,7 +142,7 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - Ghép qua `ketQuaSua.maCase`: chỉ tự áp khi case có **đúng 1 lô và 1 dòng đang chờ NV** (API không có mã linh kiện). Nhiều lô / nhiều dòng, lô đã áp cho đơn vị khác, hoặc lô xong
   trước khi đơn vị được tạo → báo lỗi ở Cài đặt, Admin xử lý tay. Case không có lô (kể cả lô khách lẻ, API không trả) → không đổi gì.
 - Quy đổi (chủ hệ thống chốt 26/12 + 29/12/2026):
-  - `sua_xong` + bàn giao `khach_nhan` / `khach_den_lay` → kết thúc luôn; `sua_xong` còn lại (chưa bàn giao, gửi hàng, chuyển bộ phận, giao người ngoài) → phiếu trả sang Kho.
+  - `sua_xong` + bàn giao `khach_nhan` / `khach_den_lay` → kết thúc luôn; `sua_xong` còn lại (chưa bàn giao, gửi hàng, chuyển bộ phận, giao người ngoài) → phiếu trả sang Kho (lô "gửi hàng" bên kia = máy về Kho).
   - `khong_sua_duoc` (mọi lô trả hàng, kể cả khách huỷ / từ chối báo giá) → Chờ Admin xác nhận, ghi chú có lý do thật.
   - Đang xử lý → chỉ lưu tên bước, ghi nhật ký khi đổi, hiện ở chi tiết đơn. Lô huỷ → báo lỗi, không áp.
 - Người sửa = `ketQuaSua.ktvLada` (tên KTV trên Lada; API không ghi người làm bước KTV sửa chữa `b11`). Sửa xong mà thiếu tên hoặc thiếu giờ xong (lô cũ) → báo lỗi, không áp, không lấy người kiểm tra thay.
