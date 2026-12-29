@@ -10,6 +10,7 @@
 - Đã làm: tab chữ trên thanh trên — SLA từng bước · Chia miền · Lý do chậm / huỷ · Kết nối app · Đồng bộ dữ liệu. `TabDef.con` + `?muc=` dùng chung ở `ui/TabScreen.tsx`; nội dung thẻ và quyền xem giữ nguyên.
   Thẻ trong màn này có khoảng đệm (trước chữ dính mép). Không có migration, không đổi backend.
 - Kiểm thử: typecheck + build qua; chạy ở máy trên bản sao dữ liệu thử: đủ 11 thẻ ở 5 tab, đổi tab ghi `?muc=` lên URL, nút Back đúng tab, số đang gõ chưa lưu vẫn giữ khi đổi tab, không tràn ngang ở 1440 và 390 px.
+- Đã lên bản thật 29/12/2026: commit `9bf760a`, bản deploy `5f5657f6`; kéo kết quả Sửa chữa tại kho vẫn TẮT.
 
 ## 29/12/2026 — v1.252 · MAY-00982: Hiện đúng bước thật của lô bên app Sửa chữa tại kho (kéo vẫn TẮT)
 
