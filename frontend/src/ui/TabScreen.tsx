@@ -25,8 +25,11 @@ export interface TabDef {
   buoc?: string[];
   // v1.224: tab nay la NHANH cua muc dang mo (ve ngay duoi muc o cot 2) - co dem so van la nhanh, khong vao nhom "Theo giai đoạn".
   nhanh?: boolean;
+  // v1.253: TAB CON cua muc nay -> tab chu tren thanh tren, luu o ?muc= tren URL (chi dung khi thanh tren chua co tab khac). Man tu doc ?muc=.
+  con?: { k: string; l: string }[];
   render: () => React.ReactNode;
 }
+export const mucDangMo = (con: { k: string }[], query: URLSearchParams) => con.find((x) => x.k === query.get("muc"))?.k ?? con[0]?.k;
 
 export function visibleTabs(tabs: TabDef[], u: AppUser): TabDef[] {
   return tabs.filter((t) => t.show(u));
@@ -73,15 +76,17 @@ export function TabScreen({ user, tabs, title, actions, nhomNhan = "Theo giai đ
   const tabTren = tabNhanh ? [] : tabPhu;
   const tabNh = tabNhanh ? tabPhu : vis.filter((t) => t.nhanh && !tabPhu.includes(t));
   const khoaTren = tabTren.map((t) => t.key + ":" + t.label).join("|");
+  const con = !tabTren.length ? active?.con : undefined;
+  const muc = con ? mucDangMo(con, query) : undefined;
   useThanhTren(
     {
       tieuDe: title.replace(/^\p{Extended_Pictographic}️?\s*/u, ""),
       sau: actions || undefined,
-      tabs: tabTren.length ? tabTren.map((t) => ({ k: t.key, l: t.label })) : undefined,
-      tab: active?.key,
-      onTab: go,
+      tabs: tabTren.length ? tabTren.map((t) => ({ k: t.key, l: t.label })) : con,
+      tab: con ? muc : active?.key,
+      onTab: con ? (k) => nav(`${path}?tab=${active.key}&muc=${k}`) : go,
     },
-    [title, actions, khoaTren, active?.key, path, query.get("ktv")],
+    [title, actions, khoaTren, active?.key, muc, path, query.get("ktv")],
   );
   const c2 = active ? (
     <div className="c2-tabs">

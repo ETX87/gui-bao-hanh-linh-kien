@@ -11,6 +11,8 @@ import { OdooImportExportModal } from "../shared/OdooImportExportModal";
 import { ScKhoCard } from "./ScKhoCard";
 import { ScKhoKeoCard } from "./ScKhoKeoCard";
 import { UserName, displayName } from "../../hooks/useUserNames";
+import { mucDangMo } from "../../ui/TabScreen";
+import { useRoute } from "../../router/Router";
 import { useLocTaiCho, ThLoc, DongLoc, type CotLoc } from "../../ui/LocTaiCho";
 import { BEN_LABEL, CHU_BUOC_LABEL, KHUNG_GIO_MAC_DINH, khungGio, loadBuoc, NGAY_LV, useBuoc } from "../../lib/buoc";
 
@@ -761,20 +763,53 @@ function BuocSlaCard() {
   );
 }
 
-export function QtriCaiDatScreen() {
-  return (
-    <div className="grid md:grid-cols-2 gap-6">
-      <MienCard />
-      <BuocSlaCard />
-      <CongNhiemVuCard />
-      <ScKhoCard />
-      <ScKhoKeoCard />
+// v1.253 (29/12/2026 - "Quản trị => Cài đặt hệ thống => chia thành các tab"): 11 the chia 5 tab chu tren thanh tren (?muc=).
+export const CAI_DAT_MUC = [
+  { k: "sla", l: "SLA từng bước" },
+  { k: "mien", l: "Chia miền" },
+  { k: "ly_do", l: "Lý do chậm / huỷ" },
+  { k: "ket_noi", l: "Kết nối app" },
+  { k: "dong_bo", l: "Đồng bộ dữ liệu" },
+];
+const THE_THEO_MUC: Record<string, () => React.ReactNode> = {
+  sla: () => <BuocSlaCard />,
+  mien: () => <MienCard />,
+  ly_do: () => (
+    <>
       <SettingListCard title="⏱ Lý do chậm (gắn bên chịu trách nhiệm)" path="/settings/ly-do-cham" coBen />
       <SettingListCard title="🚫 Lý do huỷ" path="/settings/ly-do-tu-choi" />
+    </>
+  ),
+  ket_noi: () => (
+    <>
+      <ScKhoKeoCard />
+      <ScKhoCard />
+      <CongNhiemVuCard />
+    </>
+  ),
+  dong_bo: () => (
+    <>
       <OdooSyncCard />
       <EtxSyncCard />
       <AnhDriveCard />
       <TopLinhKienCard />
-    </div>
+    </>
+  ),
+};
+
+export function QtriCaiDatScreen() {
+  const { query } = useRoute();
+  const muc = mucDangMo(CAI_DAT_MUC, query)!;
+  // Tab da mo thi giu lai (chi an) -> doi tab khong mat noi dung dang go chua bam Luu; tab chua mo thi chua tai du lieu.
+  const [daMo, setDaMo] = useState<string[]>([muc]);
+  useEffect(() => setDaMo((ds) => (ds.includes(muc) ? ds : [...ds, muc])), [muc]);
+  return (
+    <>
+      {CAI_DAT_MUC.filter((m) => m.k === muc || daMo.includes(m.k)).map((m) => (
+        <div key={m.k} hidden={m.k !== muc}>
+          <div className={`grid items-start gap-3 [&>.shadow-card]:p-4 ${m.k === "sla" || m.k === "mien" ? "max-w-4xl" : "md:grid-cols-2"}`}>{THE_THEO_MUC[m.k]()}</div>
+        </div>
+      ))}
+    </>
   );
 }

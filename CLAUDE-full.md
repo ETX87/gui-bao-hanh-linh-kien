@@ -8659,3 +8659,9 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Nguyên văn: "Sửa hiện đúng bước" · "Hiện "Chờ linh kiện về", thử, deploy, vẫn tắt kéo; chưa sửa lỗi áp lại".
 - `tenBuocThat`: chỉ thay tên khi API ghi B5; ưu tiên b10 > b11 > b9 vì khi b10 mở thì b11 thường "tam_dung".
 - Kiểm thử: typecheck qua; 8 ca tên bước + toàn bộ kịch bản kéo / xem thử cũ đạt; chạy với 85 lô đang xử lý thật (chỉ đọc): 33 lô "B5" → "Chờ linh kiện về", 1 → "KTV đang sửa chữa", 1 → "Chưa đặt linh kiện", 50 lô bước khác giữ nguyên.
+
+## Cài đặt hệ thống chia 5 tab (29/12/2026) — v1.253, không đổi luồng
+
+- Nguyên văn: "Quản trị => Cài đặt hệ thống => chia thành các tab".
+- `TabDef.con` (`ui/TabScreen.tsx`): tab con của 1 mục ở cột 2 → tab chữ trên thanh trên, lưu `?muc=`; chỉ dùng khi thanh trên chưa có tab khác. Tab đã mở chỉ ẩn, không gỡ, để không mất nội dung chưa lưu.
+- Kiểm thử: typecheck + build qua; chạy ở máy trên bản sao dữ liệu thử: đủ 11 thẻ ở 5 tab, đổi tab ghi `?muc=` lên URL, nút Back đúng tab, số đang gõ chưa lưu vẫn giữ khi đổi tab, không tràn ngang ở 1440 và 390 px.

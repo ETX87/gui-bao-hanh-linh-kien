@@ -121,7 +121,7 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 
 ## 3B. Sửa chữa tại kho qua app đối tác (v1.212 — mặc định TẮT)
 
-- Cài đặt › "🏭 Sửa chữa tại kho (app đối tác)" (`sync_state` `sc_kho_cau_hinh` = bật + URL; Admin hệ thống sửa). Tắt = luồng NV nội bộ như cũ.
+- Cài đặt hệ thống › tab "Kết nối app" › "🏭 Sửa chữa tại kho (app đối tác)" (`sync_state` `sc_kho_cau_hinh` = bật + URL; Admin hệ thống sửa). Tắt = luồng NV nội bộ như cũ.
 - Bật: mỗi lượt đơn vị vào `cho_chan_doan` (phân loại / xử lý nhanh / hàng loạt / yêu cầu làm lại / lùi về NV) → 1 dòng `sc_kho_ca` + `POST` `mo_ca` (toàn bộ dữ liệu đơn) sang URL đối tác,
   header khoá `SC_KHO_PUSH_KEY`; lỗi → cron 15 phút gửi lại (tối đa 96 lần). Đơn đã ở bước NV trước khi bật không bị ảnh hưởng.
 - Lượt mở (`cho_day` / `da_day`) = **đơn bị khoá**: `POST /api/nv/don-vi/:id/chan-doan` trả `KHOA_SC_KHO`, tự đóng ca 30 ngày bỏ qua, FE ẩn nút nộp kết quả. Vẫn đề xuất LK được.
@@ -134,7 +134,7 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 
 ## 3C. Kéo kết quả từ app Sửa chữa tại kho theo mã case CRM (MAY-00982, v1.252 — mặc định TẮT)
 
-- App này **gọi API lô hàng** của app Sửa chữa tại kho (bản 1.2, tài liệu https://sua-chua-tai-kho.web.app/thiet-ke/api-doi-tac.html), chỉ đọc. Cài đặt › "🔄 Kéo kết quả từ app Sửa chữa tại kho"
+- App này **gọi API lô hàng** của app Sửa chữa tại kho (bản 1.2, tài liệu https://sua-chua-tai-kho.web.app/thiet-ke/api-doi-tac.html), chỉ đọc. Cài đặt hệ thống › tab "Kết nối app" › "🔄 Kéo kết quả từ app Sửa chữa tại kho"
   (`sync_state` `sc_kho_keo_cau_hinh` = bật + URL `…/api/doi-tac/v1/lo-hang`; Admin hệ thống sửa, "↻ Kéo ngay" chạy 1 lần kể cả khi tắt và **ghi kết quả thật**);
   khoá `X-API-Key` = secret `SC_KHO_KEO_KEY`, chưa nạp thì không gọi.
 - Cron 15 phút (chạy TRƯỚC tự đóng ca theo mốc thời gian): gom mã case CRM của đơn vị đang "Chờ NV sửa" (đã giao NV, không có lượt đẩy 3B đang mở) → `GET ?id_crm=…` ≤ 50 mã / lượt

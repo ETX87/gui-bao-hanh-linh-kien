@@ -3,6 +3,14 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 29/12/2026 — v1.253 · MAY-00982 (chủ hệ thống chỉ định mã; không đổi luồng, quy trình): Chia Cài đặt hệ thống thành 5 tab
+
+- Yêu cầu (nguyên văn): "Quản trị => Cài đặt hệ thống => chia thành các tab".
+- Vì sao: 11 thẻ dồn 1 trang dài, khó tìm; 2 thẻ Sửa chữa tại kho nằm cạnh nhau dễ nhập nhầm (đã xảy ra 26/12).
+- Đã làm: tab chữ trên thanh trên — SLA từng bước · Chia miền · Lý do chậm / huỷ · Kết nối app · Đồng bộ dữ liệu. `TabDef.con` + `?muc=` dùng chung ở `ui/TabScreen.tsx`; nội dung thẻ và quyền xem giữ nguyên.
+  Thẻ trong màn này có khoảng đệm (trước chữ dính mép). Không có migration, không đổi backend.
+- Kiểm thử: typecheck + build qua; chạy ở máy trên bản sao dữ liệu thử: đủ 11 thẻ ở 5 tab, đổi tab ghi `?muc=` lên URL, nút Back đúng tab, số đang gõ chưa lưu vẫn giữ khi đổi tab, không tràn ngang ở 1440 và 390 px.
+
 ## 29/12/2026 — v1.252 · MAY-00982: Hiện đúng bước thật của lô bên app Sửa chữa tại kho (kéo vẫn TẮT)
 
 - Yêu cầu (nguyên văn): "sao đơn này tồn 20 ngày rồi mà bên sctk vẫn tồn à?" → "Sửa hiện đúng bước" · "Hiện "Chờ linh kiện về", thử, deploy, vẫn tắt kéo; chưa sửa lỗi áp lại".
