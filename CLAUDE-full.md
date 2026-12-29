@@ -8645,3 +8645,11 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Sửa: ưu tiên `dong_bo_luc` mới nhất; `/sync/ktv` lan `khu_vuc_ma` + `mien_gan` sang mã khác cùng email (trừ mã trong cùng lần đẩy, bỏ qua khi khu vực trống) để mọi truy vấn GS / View theo khu vực đúng theo.
   Không xoá mã cũ, không gỡ email: `lib/ktvMa.ts` cần mọi mã của 1 email.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.250.
+
+## MAY-00982 — Người sửa = ktvLada, khach_den_lay kết thúc luôn (29/12/2026) — v1.251, kéo vẫn TẮT
+
+- Nguyên văn: "Đồng ý cả 2" · "Lấy ktvLada, khach_den_lay kết thúc luôn; thử, deploy, vẫn tắt kéo".
+- Lý do: bước KTV sửa chữa (`buoc.b11`) không có trường người; `ktvLada` có ở 255 / 255 lô có giờ sửa xong. `khach_den_lay` (45 / 656 lô đã đóng) không có trong tài liệu API 1.2.
+- Thay cách nhận bước theo `dongLuc` của v1.248 và `moTaBuocSua` của v1.249 (đã bỏ).
+- Kiểm thử: typecheck qua; toàn bộ kịch bản API giả lập (kéo + xem thử) đạt, thêm ca khách đến lấy; chạy mã mới với API thật ở chế độ xem thử trên bản sao dữ liệu thử:
+  5 case thật → 3 phiếu trả sang Kho, 1 chờ Admin, 1 chỉ tiến độ, 0 lỗi, 0 lệnh ghi. Chưa bấm Xem thử trong app bản thật.

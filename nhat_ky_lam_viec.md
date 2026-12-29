@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 29/12/2026 — v1.251 · MAY-00982: Người sửa lấy tên KTV Lada, "khách đến lấy" kết thúc luôn (kéo vẫn TẮT)
+
+- Yêu cầu (nguyên văn): "Đồng ý cả 2" · "Lấy ktvLada, khach_den_lay kết thúc luôn; thử, deploy, vẫn tắt kéo".
+- Đã làm (`lib/scKhoKeo.ts`): người sửa = `ketQuaSua.ktvLada`, bỏ cách dò bước theo giờ và ô ⓘ của Xem thử; bàn giao `khach_den_lay` → kết thúc luôn. Lô trả hàng chưa qua bước sửa vẫn ghi
+  "Không qua bước sửa". Thẻ Cài đặt sửa chữ. Không có migration.
+- Kiểm thử: typecheck qua; toàn bộ kịch bản API giả lập (kéo + xem thử) đạt, thêm ca khách đến lấy; chạy mã mới với API thật ở chế độ xem thử trên bản sao dữ liệu thử:
+  5 case thật → 3 phiếu trả sang Kho, 1 chờ Admin, 1 chỉ tiến độ, 0 lỗi, 0 lệnh ghi. Chưa bấm Xem thử trong app bản thật.
+- Mở: các lô sửa xong đều "gửi hàng" bên kia nhưng app vẫn tạo phiếu trả sang Kho — cần hỏi Kho máy có thực sự về Kho để đóng gói không, trước khi bật.
+
 ## 29/12/2026 — MAY-00982 (đổi khoá, không đổi mã) Khoá API lô hàng đã đúng; đối chiếu dữ liệu thật (kéo vẫn TẮT)
 
 - Yêu cầu (nguyên văn): "chưa đổi khóa, tạo mã để tôi set mã mới" → "đã thêm key, check".

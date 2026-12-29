@@ -13,8 +13,8 @@ import { apDungKetQuaDoiTac, chuanNgayVN } from "../routes/partnerScKho";
 // "Đồng ý cả 4" diem quy doi. Cron 15 phut (Cai dat bat + URL): gom ma case CRM cua cac don vi dang "Chờ NV sửa" (khong co ca day dang mo), goi theo lo <= 50 ma:
 //   GET <url>?id_crm=SC…,SC…   header X-API-Key = secret SC_KHO_KEO_KEY   -> {"ok": true, "duLieu": [ {maLo, capNhatLuc, trangThaiChuTrinh, buoc, ketQuaSua} ]}
 // 1) ketQuaTam = khong_sua_duoc (moi lo tra hang, ca khach huy / tu choi bao gia) -> "khong_sua_duoc" -> Cho Admin xac nhan, kem ly do that trong ghi chu.
-// 2) Chi hinhThuc = khach_nhan moi la "đã bàn giao" (ket thuc luon); gui_hang / chuyen_bp / giao_nguoi_ngoai -> phieu tra sang Kho.
-// 3) Nguoi sua = nguoi lam o buoc KTV sua chua (buoc co dongLuc = ktvSua.xongLuc). Sua xong ma khong xac dinh duoc -> loi, KHONG lay nguoi kiem tra thay.
+// 2) Chi hinhThuc = khach_nhan / khach_den_lay (29/12/2026) moi la "đã bàn giao" (ket thuc luon); gui_hang / chuyen_bp / giao_nguoi_ngoai -> phieu tra sang Kho.
+// 3) Nguoi sua = ketQuaSua.ktvLada (chot lai 29/12/2026, API khong ghi nguoi lam buoc KTV sua chua). Thieu -> loi, KHONG lay nguoi kiem tra thay.
 //    Lo tra hang chua qua buoc sua -> khong co nguoi sua, nhat ky ghi "không qua bước sửa".
 // 4) API khong co ma linh kien -> chi ap khi case co dung 1 lo VA 1 dong dang cho NV; con lai -> loi, Admin xu ly tay.
 // Them 2 chan an toan: lo da ap cho don vi khac, hoac lo xong truoc khi don vi duoc tao (lan sua cu cua cung case) -> khong ap.
@@ -55,7 +55,6 @@ export interface DongXem {
   ghi_chu: string | null;
   se_lam: string;
   loi: string | null;
-  buoc_sua: string | null; // ten khoa buoc / truong ben kia, de doi chieu nguon "người sửa"
 }
 
 async function docState<T>(db: D1Database, key: string): Promise<T | null> {
@@ -83,16 +82,11 @@ export const lanCuoiKeo = (db: D1Database) => docState<KeoLanCuoi>(db, KEY_LAN);
 // Tien do luu thang ten buoc ben kia (vd "B8 KTV sửa chữa").
 export const nhanTtKeo = (m: string | null | undefined) => (m ? TT_KET_QUA[m] ?? m : null);
 
-interface Nguoi {
-  maNS?: unknown;
-  hoTen?: unknown;
-}
 interface Lo {
   maLo?: unknown;
   capNhatLuc?: unknown;
   trangThaiChuTrinh?: unknown;
   tenBuocHienTai?: unknown;
-  buoc?: Record<string, Record<string, unknown> | null> | null;
   ketQuaSua?: {
     maCase?: unknown;
     trangThaiChuTrinh?: unknown;
@@ -101,7 +95,8 @@ interface Lo {
     lyDoTraHang?: unknown;
     huyLuc?: unknown;
     kiemTra?: { vanDe?: unknown; nguyenNhan?: unknown; giaiPhap?: unknown } | null;
-    ktvSua?: ({ xongLuc?: unknown; nguoi?: unknown } & Record<string, unknown>) | null;
+    ktvSua?: { xongLuc?: unknown } | null;
+    ktvLada?: unknown;
     banGiao?: { daBanGiao?: unknown; hinhThuc?: unknown; anh?: unknown } | null;
   } | null;
 }
@@ -117,9 +112,12 @@ const LY_DO_TRA: Record<string, string> = {
   huy_bg2: "Khách huỷ ở báo giá lần 2",
   tu_choi_bg2: "Khách từ chối báo giá lần 2",
 };
+// Hinh thuc = khach da cam may -> ket thuc luon.
+const DA_GIAO_KHACH = ["khach_nhan", "khach_den_lay"];
 const HINH_THUC: Record<string, string> = {
   gui_hang: "gửi hàng",
   khach_nhan: "khách nhận",
+  khach_den_lay: "khách đến lấy",
   chuyen_bp: "chuyển bộ phận khác",
   giao_nguoi_ngoai: "giao người ngoài",
 };
@@ -146,44 +144,8 @@ async function goiApi(env: Env, url: string, caseIds: string[]): Promise<Lo[]> {
   return body.duLieu as Lo[];
 }
 
-const tenNguoi = (v: unknown): string | null => {
-  if (!v || typeof v !== "object") return null;
-  const n = v as Nguoi;
-  const ten = chu(n.hoTen, 150);
-  const ma = chu(n.maNS, 40);
-  return ten ? (ma ? `${ten} (${ma})` : ten) : ma;
-};
-
-// Nguoi lam buoc KTV sua chua. Tai lieu ben kia khong ghi khoa cua buoc nay -> nhan theo gio dong buoc = ktvSua.xongLuc; phai ra dung 1 nguoi.
-function nguoiSuaCuaLo(lo: Lo): string | null {
-  const sua = lo.ketQuaSua?.ktvSua;
-  if (!sua) return null;
-  const truc = tenNguoi(sua.nguoi);
-  if (truc) return truc;
-  const xong = chu(sua.xongLuc);
-  if (!xong) return null;
-  const ten = new Set<string>();
-  for (const b of Object.values(lo.buoc ?? {})) {
-    if (!b || typeof b !== "object" || chu(b.dongLuc) !== xong) continue;
-    for (const k of ["nguoi", "nguoiLam", "ktv", "nguoiDong"]) {
-      const t = tenNguoi(b[k]);
-      if (t) {
-        ten.add(t);
-        break;
-      }
-    }
-  }
-  return ten.size === 1 ? [...ten][0] : null;
-}
-
-// Chi ten khoa, khong co gia tri: buoc dong cung gio voi ktvSua; khong co thi liet ke moi buoc.
-function moTaBuocSua(lo: Lo): string | null {
-  const xong = chu(lo.ketQuaSua?.ktvSua?.xongLuc);
-  if (!xong) return null;
-  const bs = Object.entries(lo.buoc ?? {}).filter((x): x is [string, Record<string, unknown>] => !!x[1] && typeof x[1] === "object");
-  const trung = bs.filter(([, b]) => chu(b.dongLuc) === xong);
-  return `${trung.length ? "Bước trùng giờ sửa xong" : "Không bước nào trùng giờ sửa xong; các bước"}: ${(trung.length ? trung : bs).map(([k, b]) => `${k} {${Object.keys(b).join(", ")}}`).join("; ")}`.slice(0, 1500);
-}
+// Nguoi sua = ten KTV tren Lada (chu he thong chot 29/12/2026: buoc KTV sua chua b11 ben kia khong ghi nguoi lam). Chua qua buoc sua -> khong co nguoi sua.
+const nguoiSuaCuaLo = (lo: Lo): string | null => (lo.ketQuaSua?.ktvSua ? chu(lo.ketQuaSua.ktvLada, 200) : null);
 
 interface QuyDoi {
   tt: string;
@@ -215,8 +177,8 @@ export function quyDoiLo(lo: Lo): QuyDoi {
   const chung = { ...rong, nguoiSua, ghiChu: phan.join(" · ").slice(0, 1500) || null, anh: Array.isArray(k.banGiao?.anh) ? (k.banGiao.anh as string[]) : [] };
   if (ketQua === "sua_xong")
     return {
-      ...chung, tt: "da_sua_xong", cuoi: true, ngay: xongLuc, banGiao: hinhThuc === "khach_nhan",
-      loi: !xongLuc ? "Sửa xong nhưng thiếu giờ xong ở bước KTV sửa chữa" : !nguoiSua ? "Sửa xong nhưng không xác định được người làm ở bước KTV sửa chữa" : null,
+      ...chung, tt: "da_sua_xong", cuoi: true, ngay: xongLuc, banGiao: !!hinhThuc && DA_GIAO_KHACH.includes(hinhThuc),
+      loi: !xongLuc ? "Sửa xong nhưng thiếu giờ xong ở bước KTV sửa chữa" : !nguoiSua ? "Sửa xong nhưng thiếu tên KTV (ktvLada)" : null,
     };
   if (ketQua === "khong_sua_duoc") {
     const ngay = xongLuc ?? chuanNgayVN(k.huyLuc) ?? chuanNgayVN(lo.capNhatLuc);
@@ -288,7 +250,7 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean; xemThu
     if (mas.length > 1 || dvCase.length > 1) {
       kq.loi.push(`${cs}: ${mas.length} lô (${mas.join(", ")}) / ${dvCase.length} dòng đang chờ NV (${dvCase.map((d) => d.id).join(", ")}) — không tự ghép được, Admin xử lý tay`);
       for (const d of theoCase.get(cs) ?? [])
-        xem.push({ case_id: cs, unit_id: d.id, ma_lo: mas.join(", "), trang_thai_vi: null, nguoi_sua: null, ngay: null, ghi_chu: null, se_lam: "Không áp", loi: `${mas.length} lô / ${dvCase.length} dòng đang chờ, Admin xử lý tay`, buoc_sua: null });
+        xem.push({ case_id: cs, unit_id: d.id, ma_lo: mas.join(", "), trang_thai_vi: null, nguoi_sua: null, ngay: null, ghi_chu: null, se_lam: "Không áp", loi: `${mas.length} lô / ${dvCase.length} dòng đang chờ, Admin xử lý tay` });
       continue;
     }
     chon.push({ d: dvCase[0], lo: los.get(mas[0])!, maLo: mas[0] });
@@ -311,7 +273,7 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean; xemThu
         : !q.cuoi ? "Chỉ ghi tiến độ"
         : daAp?.luc != null && !(capNhat && daAp.luc < capNhat) ? "Bỏ qua (đã áp trước đó)"
         : q.tt === "da_sua_xong" ? (q.banGiao ? "Kết thúc luôn" : "Phiếu trả sang Kho") : "Chờ Admin xác nhận";
-      xem.push({ case_id: d.case_id, unit_id: d.id, ma_lo: maLo, trang_thai_vi: nhanTtKeo(q.tt || null), nguoi_sua: q.nguoiSua, ngay: q.ngay, ghi_chu: q.ghiChu, se_lam: seLam, loi, buoc_sua: moTaBuocSua(lo) });
+      xem.push({ case_id: d.case_id, unit_id: d.id, ma_lo: maLo, trang_thai_vi: nhanTtKeo(q.tt || null), nguoi_sua: q.nguoiSua, ngay: q.ngay, ghi_chu: q.ghiChu, se_lam: seLam, loi });
       continue;
     }
     // Chi luu phan can doi chieu, khong luu thong tin khach / nguoi gui cua lo.
@@ -363,7 +325,7 @@ export async function keoKetQuaScKho(env: Env, opt: { boQuaTat?: boolean; xemThu
     if (!loiGoi)
       for (const [cs, ds] of theoCase)
         if (!loTheoCase.has(cs))
-          for (const d of ds) xem.push({ case_id: cs, unit_id: d.id, ma_lo: null, trang_thai_vi: null, nguoi_sua: null, ngay: null, ghi_chu: null, se_lam: "Không có lô", loi: null, buoc_sua: null });
+          for (const d of ds) xem.push({ case_id: cs, unit_id: d.id, ma_lo: null, trang_thai_vi: null, nguoi_sua: null, ngay: null, ghi_chu: null, se_lam: "Không có lô", loi: null });
     return { ...kq, xem };
   }
   await ghiState(db, KEY_LAN, kq);

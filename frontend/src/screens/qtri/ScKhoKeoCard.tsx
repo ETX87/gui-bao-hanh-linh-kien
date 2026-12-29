@@ -59,7 +59,6 @@ interface DongXem {
   ghi_chu: string | null;
   se_lam: string;
   loi: string | null;
-  buoc_sua: string | null;
 }
 type KetQuaXem = LanCuoi & { xem: DongXem[] };
 const COT_XEM: CotLoc<DongXem>[] = [
@@ -153,8 +152,8 @@ export function ScKhoKeoCard() {
     >
       <p className="text-sm text-[var(--ink-soft)]">
         Bật thì cứ 15 phút app tra <b>mã case CRM</b> của các đơn đang “Chờ NV sửa” trên API của app Sửa chữa tại kho và nhận về tiến độ / kết quả sửa.
-        Kết quả cuối được áp <b>như NV tự nộp kết quả</b>: sửa xong và khách đã nhận → kết thúc luôn; sửa xong còn lại → phiếu trả sang Kho; lô trả hàng →
-        Chờ Admin xác nhận kèm lý do. Chỉ tự áp khi case có đúng 1 lô và 1 dòng đang chờ; sửa xong mà thiếu người sửa thì báo lỗi, không áp. (MAY-00982)
+        Kết quả cuối được áp <b>như NV tự nộp kết quả</b>: sửa xong và khách đã nhận / đến lấy → kết thúc luôn; sửa xong còn lại → phiếu trả sang Kho; lô trả hàng →
+        Chờ Admin xác nhận kèm lý do. Chỉ tự áp khi case có đúng 1 lô và 1 dòng đang chờ; người sửa lấy theo tên KTV trên Lada, thiếu thì báo lỗi, không áp. (MAY-00982)
       </p>
       <div className="mt-3 space-y-2 text-sm">
         <label className="flex items-center gap-2">
@@ -207,7 +206,7 @@ export function ScKhoKeoCard() {
                         <td className="whitespace-nowrap">{r.case_id}<SaoMa text={r.case_id} /></td>
                         <td className="whitespace-nowrap">{r.ma_lo ? <>{r.ma_lo}<SaoMa text={r.ma_lo} /></> : "—"}</td>
                         <td className="whitespace-nowrap">{r.trang_thai_vi ?? "—"}</td>
-                        <td className="whitespace-nowrap" title={r.buoc_sua ?? undefined}>{r.nguoi_sua ?? "—"}{r.buoc_sua ? " ⓘ" : ""}</td>
+                        <td className="whitespace-nowrap">{r.nguoi_sua ?? "—"}</td>
                         <td className="whitespace-nowrap">{r.ngay ? fmtDate(r.ngay) : "—"}</td>
                         <td className="max-w-[360px] truncate" title={r.loi ?? r.ghi_chu ?? undefined}>{r.loi ?? r.ghi_chu ?? "—"}</td>
                       </tr>
