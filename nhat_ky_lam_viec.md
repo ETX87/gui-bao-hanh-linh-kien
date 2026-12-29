@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 29/12/2026 — v1.252 · MAY-00982: Hiện đúng bước thật của lô bên app Sửa chữa tại kho (kéo vẫn TẮT)
+
+- Yêu cầu (nguyên văn): "sao đơn này tồn 20 ngày rồi mà bên sctk vẫn tồn à?" → "Sửa hiện đúng bước" · "Hiện "Chờ linh kiện về", thử, deploy, vẫn tắt kéo; chưa sửa lỗi áp lại".
+- Nguyên nhân: API ghi `buocDangO` = "B5 Lên đơn CRM" cho cả lô đã xong B5 và đang chờ linh kiện (bước 9 / 10 / 11 chạy bên trong B5).
+- Đã làm: `tenBuocThat` trong `lib/scKhoKeo.ts` đọc bước con đang mở. Không có migration. Đơn đã lưu tên cũ sẽ đổi ở lượt kéo kế tiếp.
+- Kiểm thử: typecheck qua; 8 ca tên bước + toàn bộ kịch bản kéo / xem thử cũ đạt; chạy với 85 lô đang xử lý thật (chỉ đọc): 33 lô "B5" → "Chờ linh kiện về", 1 → "KTV đang sửa chữa", 1 → "Chưa đặt linh kiện", 50 lô bước khác giữ nguyên.
+- Đã xảy ra 29/12 09:00: 1 lượt kéo thật (kéo tự động vẫn tắt, tức do nút "Kéo ngay") áp 4 đơn: 3 phiếu trả sang Kho, 1 chờ Admin; 0 lỗi.
+- Còn dở (chủ hệ thống chưa cho sửa): đơn đã áp bị yêu cầu làm lại có thể nhận lại kết quả cũ khi lô chỉ đổi việc khác, vì so theo `capNhatLuc`; chưa lưu lịch sử từng lần kéo (FR-06).
+
 ## 29/12/2026 — v1.251 · MAY-00982: Người sửa lấy tên KTV Lada, "khách đến lấy" kết thúc luôn (kéo vẫn TẮT)
 
 - Yêu cầu (nguyên văn): "Đồng ý cả 2" · "Lấy ktvLada, khach_den_lay kết thúc luôn; thử, deploy, vẫn tắt kéo".

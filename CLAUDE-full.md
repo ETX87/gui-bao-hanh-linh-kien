@@ -8653,3 +8653,9 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Thay cách nhận bước theo `dongLuc` của v1.248 và `moTaBuocSua` của v1.249 (đã bỏ).
 - Kiểm thử: typecheck qua; toàn bộ kịch bản API giả lập (kéo + xem thử) đạt, thêm ca khách đến lấy; chạy mã mới với API thật ở chế độ xem thử trên bản sao dữ liệu thử:
   5 case thật → 3 phiếu trả sang Kho, 1 chờ Admin, 1 chỉ tiến độ, 0 lỗi, 0 lệnh ghi. Chưa bấm Xem thử trong app bản thật.
+
+## MAY-00982 — Hiện đúng bước thật của lô (29/12/2026) — v1.252, kéo vẫn TẮT
+
+- Nguyên văn: "Sửa hiện đúng bước" · "Hiện "Chờ linh kiện về", thử, deploy, vẫn tắt kéo; chưa sửa lỗi áp lại".
+- `tenBuocThat`: chỉ thay tên khi API ghi B5; ưu tiên b10 > b11 > b9 vì khi b10 mở thì b11 thường "tam_dung".
+- Kiểm thử: typecheck qua; 8 ca tên bước + toàn bộ kịch bản kéo / xem thử cũ đạt; chạy với 85 lô đang xử lý thật (chỉ đọc): 33 lô "B5" → "Chờ linh kiện về", 1 → "KTV đang sửa chữa", 1 → "Chưa đặt linh kiện", 50 lô bước khác giữ nguyên.

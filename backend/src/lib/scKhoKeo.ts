@@ -79,7 +79,7 @@ export async function cauHinhKeo(db: D1Database): Promise<KeoCauHinh> {
 export const luuCauHinhKeo = (db: D1Database, v: KeoCauHinh) => ghiState(db, KEY_CH, v);
 export const lanCuoiKeo = (db: D1Database) => docState<KeoLanCuoi>(db, KEY_LAN);
 
-// Tien do luu thang ten buoc ben kia (vd "B8 KTV sửa chữa").
+// Tien do luu thang ten buoc (tenBuocThat, vd "Chờ linh kiện về").
 export const nhanTtKeo = (m: string | null | undefined) => (m ? TT_KET_QUA[m] ?? m : null);
 
 interface Lo {
@@ -87,6 +87,7 @@ interface Lo {
   capNhatLuc?: unknown;
   trangThaiChuTrinh?: unknown;
   tenBuocHienTai?: unknown;
+  buoc?: Record<string, { trangThai?: unknown; moLuc?: unknown; dongLuc?: unknown } | null | undefined> | null;
   ketQuaSua?: {
     maCase?: unknown;
     trangThaiChuTrinh?: unknown;
@@ -147,6 +148,21 @@ async function goiApi(env: Env, url: string, caseIds: string[]): Promise<Lo[]> {
 // Nguoi sua = ten KTV tren Lada (chu he thong chot 29/12/2026: buoc KTV sua chua b11 ben kia khong ghi nguoi lam). Chua qua buoc sua -> khong co nguoi sua.
 const nguoiSuaCuaLo = (lo: Lo): string | null => (lo.ketQuaSua?.ktvSua ? chu(lo.ketQuaSua.ktvLada, 200) : null);
 
+// 29/12/2026 (v1.252): lo dang o B5 thi API luon ghi "B5 Lên đơn CRM" du B5 da xong va lo dang cho linh kien / dang sua (b9, b10, b11 chay ben trong B5).
+// -> lay ten buoc that; cac buoc khac API ghi dung, giu nguyen. b10 mo thi b11 co the "tam_dung" -> uu tien "Chờ linh kiện về".
+function tenBuocThat(lo: Lo): string {
+  const api = chu(lo.ketQuaSua?.buocDangO, 100) ?? chu(lo.tenBuocHienTai, 100) ?? "Đang xử lý";
+  if (!/^B5\b/.test(api)) return api;
+  const mo = (k: string) => {
+    const b = lo.buoc?.[k];
+    return !!b && !!b.moLuc && !b.dongLuc;
+  };
+  if (mo("b10")) return "Chờ linh kiện về";
+  if (mo("b11")) return lo.buoc?.b11?.trangThai === "tam_dung" ? "Tạm dừng sửa chữa" : "KTV đang sửa chữa";
+  if (mo("b9")) return "Chưa đặt linh kiện";
+  return api;
+}
+
 interface QuyDoi {
   tt: string;
   cuoi: boolean;
@@ -186,7 +202,7 @@ export function quyDoiLo(lo: Lo): QuyDoi {
   }
   if (ketQua) return { ...chung, tt: ketQua, loi: `ketQuaTam "${ketQua}" chưa có quy đổi` };
   if ((chu(k.trangThaiChuTrinh) ?? chu(lo.trangThaiChuTrinh)) === "huy") return { ...chung, tt: "Lô đã huỷ", loi: "Lô đã huỷ bên app Sửa chữa tại kho, không có kết quả" };
-  return { ...chung, tt: chu(k.buocDangO, 100) ?? chu(lo.tenBuocHienTai, 100) ?? "Đang xử lý" };
+  return { ...chung, tt: tenBuocThat(lo) };
 }
 
 // Chay 1 luot keo. chiCase: chi keo cac case nay (nut "Kéo ngay" / thu nghiem); bo trong = moi don vi dang cho NV.

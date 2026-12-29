@@ -132,7 +132,7 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - Admin BH: "📤 Đẩy lại", "🔓 Gỡ khoá" (lý do; lượt `huy`, báo đối tác `huy_ca`, đơn ở lại NV nội bộ). Lùi đơn khỏi bước NV → tự huỷ lượt; lùi về NV → lượt mới.
 - Mã: `lib/scKho.ts`, `routes/partnerScKho.ts`; tài liệu đối tác `du an sua chua bao hanh/API-Sua-chua-tai-kho-doi-tac.html`.
 
-## 3C. Kéo kết quả từ app Sửa chữa tại kho theo mã case CRM (MAY-00982, v1.251 — mặc định TẮT)
+## 3C. Kéo kết quả từ app Sửa chữa tại kho theo mã case CRM (MAY-00982, v1.252 — mặc định TẮT)
 
 - App này **gọi API lô hàng** của app Sửa chữa tại kho (bản 1.2, tài liệu https://sua-chua-tai-kho.web.app/thiet-ke/api-doi-tac.html), chỉ đọc. Cài đặt › "🔄 Kéo kết quả từ app Sửa chữa tại kho"
   (`sync_state` `sc_kho_keo_cau_hinh` = bật + URL `…/api/doi-tac/v1/lo-hang`; Admin hệ thống sửa, "↻ Kéo ngay" chạy 1 lần kể cả khi tắt và **ghi kết quả thật**);
@@ -144,7 +144,7 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
 - Quy đổi (chủ hệ thống chốt 26/12 + 29/12/2026):
   - `sua_xong` + bàn giao `khach_nhan` / `khach_den_lay` → kết thúc luôn; `sua_xong` còn lại (chưa bàn giao, gửi hàng, chuyển bộ phận, giao người ngoài) → phiếu trả sang Kho (lô "gửi hàng" bên kia = máy về Kho).
   - `khong_sua_duoc` (mọi lô trả hàng, kể cả khách huỷ / từ chối báo giá) → Chờ Admin xác nhận, ghi chú có lý do thật.
-  - Đang xử lý → chỉ lưu tên bước, ghi nhật ký khi đổi, hiện ở chi tiết đơn. Lô huỷ → báo lỗi, không áp.
+  - Đang xử lý → chỉ lưu tên bước, ghi nhật ký khi đổi, hiện ở chi tiết đơn. Lô API ghi "B5 Lên đơn CRM" thì lấy bước con đang mở: b10 → "Chờ linh kiện về", b11 → "KTV đang sửa chữa" / "Tạm dừng sửa chữa", b9 → "Chưa đặt linh kiện"; bước khác giữ tên API. Lô huỷ → báo lỗi, không áp.
 - Người sửa = `ketQuaSua.ktvLada` (tên KTV trên Lada; API không ghi người làm bước KTV sửa chữa `b11`). Sửa xong mà thiếu tên hoặc thiếu giờ xong (lô cũ) → báo lỗi, không áp, không lấy người kiểm tra thay.
   Lô trả hàng chưa qua bước sửa → ghi "Không qua bước sửa · Lô đóng: …".
 - Chống áp trùng: chỉ áp khi `capNhatLuc` mới hơn lần đã áp. Lỗi gọi API → lần sau thử lại; lỗi liên tục > 1 ngày → thẻ Cài đặt báo đỏ. Lần kéo gần nhất lưu `sc_kho_keo_lan_cuoi`.
