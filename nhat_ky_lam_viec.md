@@ -10,6 +10,7 @@
   "Không qua bước sửa". Thẻ Cài đặt sửa chữ. Không có migration.
 - Kiểm thử: typecheck qua; toàn bộ kịch bản API giả lập (kéo + xem thử) đạt, thêm ca khách đến lấy; chạy mã mới với API thật ở chế độ xem thử trên bản sao dữ liệu thử:
   5 case thật → 3 phiếu trả sang Kho, 1 chờ Admin, 1 chỉ tiến độ, 0 lỗi, 0 lệnh ghi. Chưa bấm Xem thử trong app bản thật.
+- Đã lên bản thật 29/12/2026: commit `be293a9`, bản deploy `40350252`. Kiểm: trang chạy 1.251; D1 thật: kéo TẮT, đẩy TẮT, `sc_kho_keo` 0 dòng.
 - Mở: các lô sửa xong đều "gửi hàng" bên kia nhưng app vẫn tạo phiếu trả sang Kho — cần hỏi Kho máy có thực sự về Kho để đóng gói không, trước khi bật.
 
 ## 29/12/2026 — MAY-00982 (đổi khoá, không đổi mã) Khoá API lô hàng đã đúng; đối chiếu dữ liệu thật (kéo vẫn TẮT)
