@@ -12,7 +12,7 @@
   1211 và 390 px không tràn ngang. Ảnh thử bằng link giả, chưa thử tải ảnh thật lên Drive.
 - BRD bản 1: `thiet-ke/them-don-nhieu-linh-kien.html` (làn thường) ↔ TDH-077 · 3TNV-2601429.
 - Đã lên bản thật 31/12/2026: commit `2e4f270`, bản deploy `dee453ad`. Không có migration.
-- Còn dở: chưa thử ảnh thật lên Drive (khoá ở máy là khoá thử, trả `INVALID_KEY`) và chưa thử với case CRM thật; kiểm ở lần gửi thật đầu tiên có ảnh.
+- Chủ hệ thống kiểm trên bản thật 31/12/2026 (nguyên văn): "đã kiểm, ảnh và đơn đều đúng, báo hoàn thành đi". Không còn việc dở.
 
 ## 29/12/2026 — v1.253 · MAY-00982 (chủ hệ thống chỉ định mã; không đổi luồng, quy trình): Chia Cài đặt hệ thống thành 5 tab
 
