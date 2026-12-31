@@ -229,6 +229,20 @@ Số trên tab màn Trả xác (`useWorkload`, đếm phía server theo miền /
 Thùng nháp = `admin_thung_xac_nhap` (mọi thùng nháp, gồm KT trả lại) + pill `admin_thung_xac_chua_eo` · Chờ KT duyệt = `ketoan_thung_xac` (Kế toán / Admin hệ thống) hoặc
 `admin_thung_xac_cho_kt` (Admin BH / Trả xác — chỉ để hiện số, không lên Trang chủ / menu / thông báo). Kiểm soát xác, Tất cả xác, Đã duyệt, Đã xử lý khác không có số.
 
+## 6B. Đối chiếu công nợ linh kiện đối tác (TDH-007 · 3TNV-2601268 — ĐANG LÀM, chưa deploy, chưa có màn hình)
+
+Làm theo BRD bản 7 (`thiet-ke/doi-chieu-cong-no-doi-tac.html`), chia 11 phần (bảng ở `nhat_ky_lam_viec.md` 31/12/2026). Mới xong phần 1: bảng dữ liệu + hàm tính; chưa nơi nào trong app gọi tới.
+
+- **Cách tính duy nhất**: `doiSoat()` ở `backend/src/lib/doiChieu.ts` (hàm thuần). Theo từng đối tác, từng mã hàng: Lệch chưa rõ = Tồn 3T + Xác trả sau ngày số liệu + Xác treo − Số đối tác; mọi mã bằng 0 là Khớp
+  (hai mã lệch ngược nhau vẫn là Có lệch). Đối tác = đầu mã hàng (BH002-034 → BH002), đuôi -C là dòng riêng.
+- Xác trả sau: ngày trả > ngày số đối tác và ≤ ngày tồn 3T → cộng; số đối tác mới hơn tồn → trừ ngược. Xác chờ gom / thùng nháp / chờ duyệt / Kế toán đã duyệt mà chưa trả: không vào công thức, chỉ dùng gợi ý lý do.
+  Xác lưu kho / tiêu huỷ / thất lạc / không có xác: cột riêng, không cộng.
+- Xác treo: đóng trước theo bằng chứng của bên còn thiếu (ngày ghi sổ không muộn hơn ngày số liệu của bên đó), tính lệch sau; xác đã treo không tính ở "trả sau". Loại "chờ điều chỉnh sổ" chỉ đóng khi vừa có xác nhận
+  vừa khớp số. Số và bằng chứng mâu thuẫn → `canKiem`, không tự chọn hộ. Sang kỳ thứ 3 → `treoQuaHan`.
+- Chưa có số đối tác → `chua_co_so`, không điền số 3T thay; mã lạ / trùng / âm / của đối tác khác, thiếu tồn → `loi_du_lieu`. Tồn cũ quá 3 ngày, hai số khác ngày → cảnh báo, vẫn lập.
+- Bảng (migration 0052): `dccn_doi_tac`, `dccn_lich` (mặc định TẮT; chung 5 / 8 / 12 / 15, BH004 6 / 10 / 14 / 15, Chủ nhật sang thứ Hai), `dccn_ky`, `dccn_ban` + `dccn_dong`, `dccn_treo`, `dccn_nhat_ky`.
+  Bản báo cáo, dòng đối chiếu, nhật ký chỉ ghi thêm (trigger chặn sửa / xoá); từ bản 2 bắt buộc mã EO; xác treo không xoá, chỉ đóng có lý do.
+
 ## 7. Lịch chạy tự động
 
 Cron mỗi 15 phút (`*/15 * * * *`) điều phối: đồng bộ đơn Odoo về app và đẩy trạng thái về DVBH theo các đợt trong ngày, danh bạ KTV /

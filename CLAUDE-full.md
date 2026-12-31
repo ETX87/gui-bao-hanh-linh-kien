@@ -8674,3 +8674,14 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
   để đơn sau dùng lại, không tải ảnh lên lại. Lỗi giữa chừng: bỏ linh kiện đã lưu khỏi danh sách; đóng hộp thì tải lại danh sách.
 - Chưa áp cho "Đơn dịch vụ" của Admin BH (`DonDichVuModal`), ngoài phạm vi yêu cầu.
 - Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.254.
+
+## TDH-007 · 3TNV-2601268 — Đối chiếu công nợ linh kiện đối tác, phần 1: nền dữ liệu + hàm đối soát (31/12/2026) — chưa deploy
+
+- Nguyên văn: "tiếp tục các dự án đang dở". Giám đốc duyệt BRD trên Mây 09:42 ngày 29/12/2026; làm theo bản 7. Kế hoạch 11 phần ở `nhat_ky_lam_viec.md`.
+- Migration số 0052 vì 0051 đã dùng ở nhánh `tdh-048`. Chỉ thêm bảng mới `dccn_*`, không đụng bảng cũ; `dccn_lich` mặc định TẮT.
+- "Không ai tự ý sửa số" chặn ngay ở D1 bằng trigger + CHECK (dòng phải đúng công thức, bản 2 trở đi phải có mã EO), không chỉ ở route.
+- Bằng chứng đóng treo ghi rõ bên ghi sổ (`ben`) + ngày: ngày muộn hơn ngày số liệu của bên đó thì kỳ này chưa đóng, vì số đang so chưa gồm lần ghi đó.
+- Chưa có số đối tác: tạm lấy ngày cuối tháng trước (ngày xin số trong email) để vẫn hiện được cột xác trả sau.
+- Không cảnh báo mã lạ trong `doiSoat()`: tồn AMIS gồm mọi mã công ty (vd `2013010021`); việc rà mã thuộc bước khớp mã (phần 3).
+- Mở: lời giao việc ghi công thức của bản 5 (cộng xác thùng Kế toán đã duyệt mà đối tác chưa nhận); bản 6, 7 ghi cách đó là SAI. Đang làm theo bản 7, chờ xác nhận.
+- Phép thử: `npm test --workspace backend` (`backend/test/doiChieu.test.ts`, node:test, không thêm thư viện).

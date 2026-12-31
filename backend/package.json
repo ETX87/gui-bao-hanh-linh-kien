@@ -7,7 +7,8 @@
     "deploy": "wrangler deploy --config ../wrangler.jsonc",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --config ../wrangler.jsonc --persist-to ../.wrangler/state",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote --config ../wrangler.jsonc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^1.0.2",

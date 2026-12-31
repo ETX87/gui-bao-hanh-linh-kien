@@ -25,6 +25,11 @@
 - Vì sao phần 1 đi trước: mọi phần sau đều đọc / ghi các bảng này và dùng chung 1 hàm tính. Giai đoạn 2 (API đối tác, bước 10) tách riêng, khi đối tác có API.
 - Công thức làm theo BRD bản 7: Tồn 3T + xác trả sau ngày số liệu + xác treo − số đối tác. Lời giao việc ghi "cộng xác trong thùng Kế toán đã duyệt mà đối tác chưa nhận" là công thức bản 5, bản 6 đã ghi là SAI
   (chốt 24/12: trừ tồn ở bước cuối). Chờ chủ hệ thống xác nhận lại.
+- **Xong phần 1/11** (nền dữ liệu + hàm đối soát): migration `0052_doi_chieu_cong_no.sql` (7 bảng `dccn_*`, lịch mặc định TẮT), `backend/src/lib/doiChieu.ts`, phép thử `backend/test/doiChieu.test.ts`
+  (chạy `npm test --workspace backend`). Chưa màn hình / route nào gọi tới, app đang chạy không đổi.
+- Kiểm thử ở máy: 20 / 20 phép thử đạt, gồm số BH002 (78 · 75 · 3 xác trả sau → Khớp), BH004 và 5 dòng ví dụ xác treo trong BRD, trigger chặn sửa / xoá; typecheck + build qua; áp đủ mọi migration lên D1 tạm không lỗi.
+  Chưa thử dữ liệu thật, chưa chạy migration trên D1 thật.
+- Kế tiếp: phần 2 (duyệt trả xác thành công). Mở: xác nhận công thức bản 7; category + luồng duyệt eOffice; khoá API, email đối tác, file số BH002 / BH004.
 
 ## 31/12/2026 — v1.254 · TDH-077 · 3TNV-2601429 (không cần mã Mây: không đổi luồng, quy trình): Thêm đơn bảo hành — tích chọn nhiều linh kiện, tự tách thành đơn riêng
 
