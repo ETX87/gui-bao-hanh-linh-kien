@@ -3,6 +3,29 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 31/12/2026 — TDH-007 · 3TNV-2601268 (chưa deploy, chưa tăng phiên bản) Đối chiếu công nợ linh kiện đối tác: bắt đầu làm, chia 11 phần
+
+- Yêu cầu (nguyên văn): "tiếp tục các dự án đang dở". Giám đốc duyệt BRD TDH-007 trên Trợ lý Mây 09:42 ngày 29/12/2026; làm theo BRD bản 7 `thiet-ke/doi-chieu-cong-no-doi-tac.html`. Hạn thẻ 09/01/2027.
+- Chia phần (mỗi phần 1 kết quả riêng, 1 commit, tối đa 45 phút; xong 1 phần thì dừng chờ báo):
+
+| Phần | Kết quả | Bước BRD | Cần có trước |
+|---|---|---|---|
+| 1 | Nền dữ liệu + hàm đối soát thuần, có phép thử | nền | — |
+| 2 | Duyệt trả xác thành công: ngày trả trên thùng, báo Kế toán trừ tồn | 3 | — |
+| 3 | Kéo tồn 3T (app Tồn Kho & Công nợ) + đối tác (app Phí & Giá), khớp mã | 1 | khoá API 2 app |
+| 4 | Màn Đối tác (email, khớp mã) + Lịch chạy | 1, 2 | — |
+| 5 | Import số đối tác, xem trước, xác nhận thì chạy đối soát và lưu bản báo cáo | 5, 6 | file số BH002, BH004 để thử |
+| 6 | Danh sách kỳ, chi tiết kỳ, ghi trao đổi, tải Excel | 7 | — |
+| 7 | Xác treo: nạp đầu kỳ, đưa vào, cập nhật vị trí, đóng, kết luận | xác treo | sheet "Theo dõi xác" |
+| 8 | Email xin số + email kết quả (chờ 30 phút, Giữ lại, chế độ thử) | 4, 6 | email đối tác, hộp thư gửi |
+| 9 | Lịch tự chạy, chạy bù, nhắc hạn, quá hạn | 2, 4 | — |
+| 10 | Chốt số 2 trường hợp, khoá số, chạy lại đúng dòng, lưu vết | 8 | — |
+| 11 | Trình EO 3 loại, xác nhận EO, khoá kỳ, mở lại kỳ | 9 | category + luồng duyệt thật trên eOffice |
+
+- Vì sao phần 1 đi trước: mọi phần sau đều đọc / ghi các bảng này và dùng chung 1 hàm tính. Giai đoạn 2 (API đối tác, bước 10) tách riêng, khi đối tác có API.
+- Công thức làm theo BRD bản 7: Tồn 3T + xác trả sau ngày số liệu + xác treo − số đối tác. Lời giao việc ghi "cộng xác trong thùng Kế toán đã duyệt mà đối tác chưa nhận" là công thức bản 5, bản 6 đã ghi là SAI
+  (chốt 24/12: trừ tồn ở bước cuối). Chờ chủ hệ thống xác nhận lại.
+
 ## 31/12/2026 — v1.254 · TDH-077 · 3TNV-2601429 (không cần mã Mây: không đổi luồng, quy trình): Thêm đơn bảo hành — tích chọn nhiều linh kiện, tự tách thành đơn riêng
 
 - Yêu cầu (nguyên văn): "cho phép tích chọn nhiều lk khi gửi bảo hành, khi tích như vậy, các thông tin nhập sẽ tính chung dữ liệu, lk sẽ tự tách thành các đơn riêng. có thể thay đổi số lượng, vấn đề mô tả".
