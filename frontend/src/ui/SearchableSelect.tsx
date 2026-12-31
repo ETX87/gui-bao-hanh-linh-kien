@@ -21,12 +21,15 @@ export function SearchableSelect({
   onChange,
   placeholder = "— Chọn —",
   allowEmpty = true,
+  nhieu,
 }: {
   options: SearchableOption[];
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   allowEmpty?: boolean;
+  /** v1.254: che do tich chon nhieu - co prop nay thi bo qua value / onChange, bam 1 dong = tich / bo tich, danh sach khong tu dong. */
+  nhieu?: { values: string[]; onChange: (v: string[]) => void; donVi: string };
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -63,7 +66,9 @@ export function SearchableSelect({
     };
   }, [open]);
 
-  const selected = options.find((o) => o.value === value);
+  const daChon = new Set(nhieu ? nhieu.values : value ? [value] : []);
+  const selected = options.find((o) => o.value === (nhieu ? nhieu.values[0] : value));
+  const nhan = nhieu && nhieu.values.length > 1 ? `Đã chọn ${nhieu.values.length} ${nhieu.donVi}` : selected?.label;
 
   useEffect(() => {
     if (open) {
@@ -94,6 +99,10 @@ export function SearchableSelect({
   }, [options, index, query]);
 
   const pick = (v: string) => {
+    if (nhieu) {
+      nhieu.onChange(daChon.has(v) ? nhieu.values.filter((x) => x !== v) : [...nhieu.values, v]);
+      return;
+    }
     onChange(v);
     setOpen(false);
   };
@@ -137,7 +146,7 @@ export function SearchableSelect({
         onKeyDown={onButtonKeyDown}
         className={`${FIELD_CLASS} text-left truncate pr-8 relative`}
       >
-        {selected ? selected.label : <span className="text-[var(--ink-faint)]">{placeholder}</span>}
+        {nhan ? nhan : <span className="text-[var(--ink-faint)]">{placeholder}</span>}
         <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--ink-soft)]">▼</span>
       </button>
       {open && pos && createPortal(
@@ -158,7 +167,7 @@ export function SearchableSelect({
             className="w-full px-3 py-2.5 text-base lg:py-2 lg:text-sm border-b border-[var(--line)] bg-[rgba(118,118,128,.08)] focus:bg-white focus:outline-none"
           />
           <div className="flex-1 min-h-0 overflow-y-auto">
-            {allowEmpty && (
+            {allowEmpty && !nhieu && (
               <div
                 onClick={() => pick("")}
                 className={`px-3 py-2.5 lg:py-2 text-base lg:text-sm cursor-pointer text-[var(--ink-soft)] ${highlight === -1 ? "bg-[var(--accent-soft)]" : ""} hover:bg-[var(--accent-soft)]`}
@@ -172,14 +181,17 @@ export function SearchableSelect({
                 key={o.value}
                 onMouseEnter={() => setHighlight(i)}
                 onClick={() => pick(o.value)}
-                className={`px-3 py-2.5 lg:py-2 text-base lg:text-sm cursor-pointer truncate ${o.value === value ? "font-semibold text-[var(--accent-ink)]" : "text-[var(--ink-body)]"} ${
+                role={nhieu ? "checkbox" : undefined}
+                aria-checked={nhieu ? daChon.has(o.value) : undefined}
+                className={`px-3 py-2.5 lg:py-2 text-base lg:text-sm cursor-pointer truncate ${daChon.has(o.value) ? "font-semibold text-[var(--accent-ink)]" : "text-[var(--ink-body)]"} ${
                   highlight === i ? "bg-[var(--accent-soft)]" : ""
                 }`}
               >
-                {o.hint ? (
+                {o.hint || nhieu ? (
                   <span className="flex items-center gap-2">
+                    {nhieu && <input type="checkbox" readOnly tabIndex={-1} checked={daChon.has(o.value)} className="pointer-events-none h-4 w-4 shrink-0 accent-[var(--accent)]" />}
                     <span className="truncate flex-1">{o.label}</span>
-                    <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-soft)]">{o.hint}</span>
+                    {o.hint && <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-soft)]">{o.hint}</span>}
                   </span>
                 ) : (
                   o.label
@@ -187,6 +199,19 @@ export function SearchableSelect({
               </div>
             ))}
           </div>
+          {nhieu && (
+            <div className="flex shrink-0 items-center gap-2 border-t border-[var(--line)] px-3 py-2">
+              <span className="mr-auto text-xs font-semibold text-[var(--ink-soft)]">Đã chọn {nhieu.values.length}</span>
+              {nhieu.values.length > 0 && (
+                <button type="button" onClick={() => nhieu.onChange([])} className="focus-ring min-h-[36px] rounded-full px-3 text-sm font-semibold text-[var(--ink-soft)] hover:bg-[var(--surface-2)]">
+                  Bỏ chọn
+                </button>
+              )}
+              <button type="button" onClick={() => setOpen(false)} className="focus-ring min-h-[36px] rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-white">
+                Xong
+              </button>
+            </div>
+          )}
         </div>,
         document.body,
       )}

@@ -32,6 +32,7 @@ KTV / CTV / Trạm, KTV triển khai, Kho, Admin bảo hành, NV sửa chữa, K
 ## 4. Quy tắc nhập liệu
 
 - Mã case bắt buộc mỗi đơn, phải khớp KTV (lệch KTV thì tạo thay có ghi nhận); không trùng case + linh kiện đang mở.
+- Thêm đơn được tích nhiều linh kiện (v1.254): thông tin nhập dùng chung, mỗi linh kiện tự tách thành 1 đơn; số lượng + mô tả sửa riêng được.
 - Giao NV sửa: bắt buộc Hãng, Đối tác, còn / hết bảo hành. Huỷ / từ chối / trả lại: bắt buộc lý do.
 - Sửa chữa tại kho qua app đối tác (v1.212, bật ở Cài đặt): giao NV → đơn khoá, chỉ đối tác báo kết quả qua API; kết quả cuối bắt buộc người thực tế sửa + ngày sửa xong (ghi chú tuỳ chọn); Gỡ khoá bắt buộc lý do.
 - Cài đặt hệ thống (Admin hệ thống) chia 5 tab trên thanh trên (v1.253): SLA từng bước · Chia miền · Lý do chậm / huỷ · Kết nối app · Đồng bộ dữ liệu.

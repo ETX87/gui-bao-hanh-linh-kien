@@ -549,7 +549,8 @@ phieuGui.post("/:id/don", async (c) => {
     await c.env.DB.batch(anhUrls.map((url) => c.env.DB.prepare("INSERT INTO phieu_sua_chua_bh_anh (parent_id, anh_url) VALUES (?, ?)").bind(id, url)));
   }
   c.executionCtx.waitUntil(capNhatTimKiem(c.env.DB, [id]).catch(() => 0));
-  return c.json({ id }, 201);
+  // v1.254: tra link anh Drive de form tich nhieu linh kien dung lai cho cac don sau, khong tai anh len lai tung don.
+  return c.json({ id, anh: anhUrls }, 201);
 });
 
 // POST /api/phieu-gui/:id/don-tu-odoo - { odoo_ids: number[] } - KTV chon don bao hanh tao tren Odoo

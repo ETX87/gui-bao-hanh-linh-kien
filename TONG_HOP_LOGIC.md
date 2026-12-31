@@ -116,6 +116,8 @@ KTV tạo thùng (nháp) → thêm đơn (mã case bắt buộc, chặn trùng c
   Khác "Lỗi của tôi" thì bắt buộc **bằng chứng**: mô tả chữ hoặc ảnh (ảnh lưu Google Drive, D1 chỉ lưu link). Lý do chậm chọn ở cổng SLA
   (tự ghi giải trình vai BO) không có phân loại lỗi.
 
+- **Thêm nhiều linh kiện 1 lần** (v1.254): tích nhiều linh kiện cho 1 mã case → mỗi linh kiện 1 đơn riêng (gửi lần lượt). Số lượng, mô tả lấy theo ô chung, sửa riêng từng dòng được;
+  loại đối trừ + ảnh dùng chung. Có linh kiện trùng → phải bỏ dòng đó. Lỗi giữa chừng: đơn đã lưu giữ nguyên, form còn lại phần chưa gửi.
 - **Thêm đơn vào thùng nháp không tạo trùng** (v1.175): server chèn đơn có điều kiện (không có đơn còn hiệu lực cùng case + linh kiện); app gặp báo trùng
   mà đơn trùng nằm trong chính thùng đang mở → coi như lần gửi trước đã lưu, tải lại danh sách.
 

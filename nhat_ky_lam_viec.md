@@ -3,6 +3,15 @@
 > Mỗi đợt làm việc 1 mục, **mới nhất ở trên**: ngày, phiên bản, yêu cầu, đã làm gì, kiểm thử gì, việc còn dở. Chỉ ghi thêm, không xoá mục cũ.
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
+## 31/12/2026 — v1.254 · TDH-077 · 3TNV-2601429 (không cần mã Mây: không đổi luồng, quy trình): Thêm đơn bảo hành — tích chọn nhiều linh kiện, tự tách thành đơn riêng
+
+- Yêu cầu (nguyên văn): "cho phép tích chọn nhiều lk khi gửi bảo hành, khi tích như vậy, các thông tin nhập sẽ tính chung dữ liệu, lk sẽ tự tách thành các đơn riêng. có thể thay đổi số lượng, vấn đề mô tả".
+- Đã làm: ô "Linh kiện lỗi" có checkbox chọn nhiều; từ 2 linh kiện trở lên hiện mỗi linh kiện 1 dòng, số lượng + mô tả lấy theo ô chung và sửa riêng được; mã case, loại đối trừ, ảnh dùng chung.
+  App gửi lần lượt từng đơn qua đường thêm đơn cũ; ảnh chỉ tải lên Drive 1 lần, đơn sau dùng lại link. Lỗi giữa chừng → báo đã thêm mấy đơn, giữ lại phần chưa gửi. Không có migration.
+- Kiểm thử ở máy (D1 máy): 3 linh kiện → 3 đơn đúng số lượng / mô tả; giả lỗi ở đơn 2 → bấm lại chỉ gửi 2 đơn còn thiếu; báo trùng đúng dòng; bỏ còn 1 linh kiện vẫn giữ số lượng / mô tả riêng;
+  1211 và 390 px không tràn ngang. Ảnh thử bằng link giả, chưa thử tải ảnh thật lên Drive.
+- BRD bản 1: `thiet-ke/them-don-nhieu-linh-kien.html` (làn thường) ↔ TDH-077 · 3TNV-2601429.
+
 ## 29/12/2026 — v1.253 · MAY-00982 (chủ hệ thống chỉ định mã; không đổi luồng, quy trình): Chia Cài đặt hệ thống thành 5 tab
 
 - Yêu cầu (nguyên văn): "Quản trị => Cài đặt hệ thống => chia thành các tab".

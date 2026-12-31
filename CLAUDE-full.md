@@ -8665,3 +8665,12 @@ bản tài liệu kèm khoá để gửi đối tác ở `du an sua chua bao han
 - Nguyên văn: "Quản trị => Cài đặt hệ thống => chia thành các tab".
 - `TabDef.con` (`ui/TabScreen.tsx`): tab con của 1 mục ở cột 2 → tab chữ trên thanh trên, lưu `?muc=`; chỉ dùng khi thanh trên chưa có tab khác. Tab đã mở chỉ ẩn, không gỡ, để không mất nội dung chưa lưu.
 - Kiểm thử: typecheck + build qua; chạy ở máy trên bản sao dữ liệu thử: đủ 11 thẻ ở 5 tab, đổi tab ghi `?muc=` lên URL, nút Back đúng tab, số đang gõ chưa lưu vẫn giữ khi đổi tab, không tràn ngang ở 1440 và 390 px.
+
+## Thêm đơn: tích nhiều linh kiện, tự tách đơn (31/12/2026) — v1.254 · TDH-077 · 3TNV-2601429
+
+- Nguyên văn: "cho phép tích chọn nhiều lk khi gửi bảo hành, khi tích như vậy, các thông tin nhập sẽ tính chung dữ liệu, lk sẽ tự tách thành các đơn riêng. có thể thay đổi số lượng, vấn đề mô tả".
+- `SearchableSelect` thêm prop `nhieu` (chế độ checkbox); `useAddDonForm` giữ `maLks` + `rieng` (giá trị sửa tay từng linh kiện, trống = dùng chung); dòng từng linh kiện ở `screens/ktv/DongLinhKien.tsx`, dùng chung máy tính / điện thoại.
+- Tách đơn ở FE bằng nhiều lời gọi `POST /phieu-gui/:id/don` LẦN LƯỢT (không song song: `nextSequentialId` cấp số theo thứ tự), nên giữ nguyên mọi luật kiểm tra case / chặn trùng. Route trả thêm `anh` (link Drive)
+  để đơn sau dùng lại, không tải ảnh lên lại. Lỗi giữa chừng: bỏ linh kiện đã lưu khỏi danh sách; đóng hộp thì tải lại danh sách.
+- Chưa áp cho "Đơn dịch vụ" của Admin BH (`DonDichVuModal`), ngoài phạm vi yêu cầu.
+- Kiểm thử: xem `nhat_ky_lam_viec.md` mục v1.254.

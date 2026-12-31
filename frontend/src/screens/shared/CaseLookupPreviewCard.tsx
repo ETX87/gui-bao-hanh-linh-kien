@@ -42,7 +42,7 @@ export function CaseLookupPreviewCard({
 }: {
   lookup: CaseLookupResult;
   caseId: string;
-  maLk: string;
+  maLk: string | string[];
   linhKien: LinhKien[];
   ktvEmail?: string;
   onValidityChange?: (valid: boolean) => void;
@@ -119,8 +119,12 @@ export function CaseLookupPreviewCard({
   }
   if (status !== "found" || !preview) return null;
 
-  const lk = linhKien.find((l) => l.ma_lk === maLk);
-  const w = computeWarranty(preview.ngay_mua, lk?.so_thang_bao_hanh ?? null, preview.thoi_gian_cskh_tiep_nhan);
+  // v1.254: form them don tich duoc nhieu linh kien -> canh bao het han rieng tung linh kien.
+  const dsMa = Array.isArray(maLk) ? maLk : [maLk];
+  const hetHan = linhKien
+    .filter((l) => dsMa.includes(l.ma_lk))
+    .map((lk) => ({ lk, w: computeWarranty(preview.ngay_mua, lk.so_thang_bao_hanh ?? null, preview.thoi_gian_cskh_tiep_nhan) }))
+    .filter((x) => x.w.known && x.w.expired);
   const mismatch = !!ktvEmail && khopKtv === false;
   // v1.180: ca co KTV trien khai khac Tram -> hien ca 2 (duoc tao don neu la 1 trong 2).
   const ktvTk = preview.ktv_trien_khai && preview.ktv_trien_khai !== preview.ky_thuat_vien ? preview.ktv_trien_khai : null;
@@ -157,11 +161,11 @@ export function CaseLookupPreviewCard({
           </label>
         </div>
       )}
-      {lk && w.known && w.expired && (
-        <p className="text-xs font-bold text-[var(--red-700)] bg-[var(--red-100)] rounded px-2 py-1.5">
-          ⚠ Sản phẩm này đã hết thời gian bảo hành (hạn {w.limitDate}, đã dùng {w.daysUsed} ngày / {w.months} tháng bảo hành) — chỉ là cảnh báo, vẫn chọn "Trong bảo hành" được nếu cần.
+      {hetHan.map(({ lk, w }) => (
+        <p key={lk.ma_lk} className="text-xs font-bold text-[var(--red-700)] bg-[var(--red-100)] rounded px-2 py-1.5">
+          ⚠ {dsMa.length > 1 ? lkLabel(lk.ten_lk, lk.ma_lk) : "Sản phẩm này"} đã hết thời gian bảo hành (hạn {w.limitDate}, đã dùng {w.daysUsed} ngày / {w.months} tháng bảo hành) — chỉ là cảnh báo, vẫn chọn "Trong bảo hành" được nếu cần.
         </p>
-      )}
+      ))}
     </div>
   );
 }
@@ -208,7 +212,7 @@ export function CaseIdField({
   placeholder?: string;
   caseId: string;
   setCaseId: (v: string) => void;
-  maLk: string;
+  maLk: string | string[];
   linhKien: LinhKien[];
   ktvEmail?: string;
   onValidityChange?: (valid: boolean) => void;
